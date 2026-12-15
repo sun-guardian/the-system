@@ -1,27 +1,31 @@
 {
  "v": 3,
+ "FL": 26,
  "spec": {
   "id": "ember",
   "kind": "anchor",
   "name": "The Ember Reach",
-  "blurb": "A few bright oases in a starving dark. Every meal is contested.",
+  "blurb": "A few bright oases in a starving dark. Every meal is contested. Here almost nobody hunts.",
   "blobs": 4,
-  "regrow": 0.005,
+  "regrow": 0.004116234699545174,
   "start": 5,
   "hostile": 1,
-  "quirks": [],
+  "quirks": [
+   "still"
+  ],
   "tint": [
-   10
-  ]
+   22
+  ],
+  "em": 0.5854694885750394
  },
- "t": 2418,
- "nid": 927,
+ "t": 720655,
+ "nid": 228425,
  "cycle": 1,
  "stab": 1,
  "dying": 0,
  "owed": 0,
  "outbreak": 0,
- "nl": 5,
+ "nl": 25,
  "blobs": [
   {
    "x": 544,
@@ -64,213 +68,2104 @@
   {
    "id": 1,
    "name": "Kokoos",
-   "h": 12,
+   "h": 33,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 0,
-   "tech": [],
+   "k": 15641,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
    "src": "",
-   "pop": 122,
-   "gen": 3,
-   "g": {
-    "h": 12,
-    "sp": 1.64,
-    "se": 103,
-    "sz": 4.88,
-    "so": 0.57,
-    "ag": 0.42,
-    "ge": 0.62,
-    "iq": 0.33
+   "beh": {
+    "f": 0.96,
+    "k": 1.34,
+    "l": 2.25,
+    "h": 0.94,
+    "g": 0.01,
+    "s": 0.87,
+    "ld": -0.25,
+    "m": -0.77,
+    "t": 0.9,
+    "atk": 0.99,
+    "shr": 0,
+    "warn": -0.08
    },
-   "towns": {},
-   "roam": 122,
-   "cx": 526,
-   "cy": 1454
+   "traits": [
+    "fierce",
+    "shadow",
+    "timid"
+   ],
+   "pop": 15,
+   "gen": 304,
+   "g": {
+    "h": 34,
+    "sp": 2,
+    "se": 142,
+    "sz": 4.11,
+    "so": 0.71,
+    "ag": 0.4,
+    "ge": 0.62,
+    "iq": 0.08,
+    "mu": 0.89,
+    "kt": 23,
+    "inv": 0.45,
+    "rt": 0.93,
+    "lf": 1.05
+   },
+   "br": "AAj+/AH6+Pz/+fwI+/ICDBABCQfrBgENAf/w/hsG8fcD9PwBAAgT+/4D7f/6CfoK6AT3+hgJ8ff0ByUH/PwECfb/BQXyBP8DBQMADfsD8gr9DwkH9R4F/wcYDAgC8PzuAQLrDgD/+vjv9QL+/wEB/vcO8PUD/AEFCP8A/QgIAwIN//T6BPADBAnz+f0GDggPBewBCgQN/P3+CAMQ+wIP+wnw/PYZ9ggSBur//hAD+gHz+fn7/vcI7f8FBhADCQINBgAAA+4E+PMCAfr9CvoM",
+   "towns": {
+    "10529": 15
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
   },
   {
    "id": 30,
    "name": "Lire",
-   "h": 94,
+   "h": 70,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 29,
-   "tech": [],
+   "k": 134189,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
    "src": "",
-   "pop": 149,
-   "gen": 3,
+   "beh": {
+    "f": 1.03,
+    "k": 0.25,
+    "l": 0.47,
+    "h": 0.94,
+    "g": 1.77,
+    "s": -0.2,
+    "ld": -0.41,
+    "m": -0.13,
+    "t": 0.97,
+    "atk": 0.01,
+    "shr": 0.01,
+    "warn": 0.67
+   },
+   "traits": [
+    "bold",
+    "loner",
+    "warn"
+   ],
+   "pop": 43,
+   "gen": 304,
    "g": {
-    "h": 94,
-    "sp": 1.38,
-    "se": 103,
-    "sz": 3.49,
-    "so": 0.56,
-    "ag": 0.98,
-    "ge": 0.38,
-    "iq": 0.51
+    "h": 70,
+    "sp": 1.54,
+    "se": 110,
+    "sz": 3.43,
+    "so": 0.5,
+    "ag": 0.8,
+    "ge": 0.23,
+    "iq": 0.77,
+    "mu": 1.04,
+    "kt": 26,
+    "inv": 0.41,
+    "rt": 0.99,
+    "lf": 1.04
    },
+   "br": "/QL+A/0K+wgWA/f/9g33//QY+/kJBwH69gr9+gb4EPDt8vv4BAIHBPn9Afv///z/Fez6EAX0AQkF+voCAfEF9QEICxADAxP6AgT+BAz86wL1+fb2+/wB9hQHABQGCAf9FPD89QcSAf/s9vwM8P3+/gQC/gQBBekC+Pz/7wsP+AHz9+/6/v0CAgIGCfML+v70DPQW/PwE8fUK+gECDfz+9/r6ACAAAQ8B/PcS/QEB/PQGAPQK/w/3/PMG/fD6AgAP/vz6/ggAAv0RBfr9AvcF",
    "towns": {
-    "469": 131
+    "469": 43
    },
-   "roam": 18,
-   "cx": 1436,
-   "cy": 100
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
   },
   {
    "id": 59,
    "name": "Irarfe",
-   "h": 160,
+   "h": 69,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 2,
-   "tech": [],
+   "k": 37466,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
    "src": "",
-   "pop": 119,
-   "gen": 3,
+   "beh": {
+    "f": 1.11,
+    "k": -0.03,
+    "l": 0.94,
+    "h": 1.23,
+    "g": 0.91,
+    "s": 0.39,
+    "ld": -0.37,
+    "m": -0.4,
+    "t": 1.04,
+    "atk": 0.01,
+    "shr": 0.01,
+    "warn": 0.09
+   },
+   "traits": [
+    "shadow",
+    "loner"
+   ],
+   "pop": 89,
+   "gen": 304,
    "g": {
-    "h": 160,
-    "sp": 1.36,
-    "se": 94,
-    "sz": 5.03,
-    "so": 0.27,
-    "ag": 0.98,
-    "ge": 0.1,
-    "iq": 0.04
+    "h": 69,
+    "sp": 1.53,
+    "se": 42,
+    "sz": 4.1,
+    "so": 0.26,
+    "ag": 0.44,
+    "ge": 0.84,
+    "iq": 0.37,
+    "mu": 1.11,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 0.9,
+    "lf": 0.96
    },
+   "br": "APn6Auz7/f8B/An5/w33/w3nBgsD2wUE+voABgX7BQb8+/IFCgX7Aw8I/wUAEfYHAP0REA0CBQYGDPcDAPgHAP//EAcC/QoD+Q/75Or0+P4EAfkKBg0IAgr+9gD3Be0MAAcE+f4KA/v54ubzCgYBA/z4CPYI/v8LBPHt/v8O8gf9BvL8/v0AGQAMCv4R+wjzBwnmCRYIAwH2//8BDQPmDP35Bvz7BwTxDAAEACX/Cf4BAA0C8wD9AfMB/vz67AX9Cu36BQUE/u77CgP9/PPy",
    "towns": {
-    "471": 96
+    "471": 89
    },
-   "roam": 23,
-   "cx": 1277,
-   "cy": 1067
-  },
-  {
-   "id": 88,
-   "name": "Thavel",
-   "h": 220,
-   "origin": "founding",
-   "parent": 0,
-   "born": 0,
-   "ann": 1,
-   "place": "",
-   "k": 3,
-   "tech": [],
-   "src": "",
-   "pop": 122,
-   "gen": 3,
-   "g": {
-    "h": 220,
-    "sp": 1.44,
-    "se": 119,
-    "sz": 3.62,
-    "so": 0.28,
-    "ag": 0.94,
-    "ge": 0.59,
-    "iq": 0.24
-   },
-   "towns": {
-    "741": 100
-   },
-   "roam": 22,
-   "cx": 1024,
-   "cy": 1003
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
   },
   {
    "id": 117,
    "name": "Nyan",
-   "h": 315,
+   "h": 235,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 1,
-   "tech": [],
+   "k": 48534,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
    "src": "",
-   "pop": 102,
-   "gen": 3,
+   "beh": {
+    "f": 1.3,
+    "k": -0.06,
+    "l": 2.09,
+    "h": 0.58,
+    "g": 1.44,
+    "s": -0.12,
+    "ld": -0.03,
+    "m": -0.48,
+    "t": 1.1,
+    "atk": 0.19,
+    "shr": 0,
+    "warn": 0.14
+   },
+   "traits": [
+    "loner",
+    "timid"
+   ],
+   "pop": 10,
+   "gen": 305,
    "g": {
-    "h": 315,
-    "sp": 1.56,
-    "se": 116,
-    "sz": 4.6,
-    "so": 0.14,
-    "ag": 0.66,
-    "ge": 0.94,
-    "iq": 0.02
+    "h": 236,
+    "sp": 0.76,
+    "se": 166,
+    "sz": 2.91,
+    "so": 0.97,
+    "ag": 0.54,
+    "ge": 0.01,
+    "iq": 0.95,
+    "mu": 1.36,
+    "kt": 27,
+    "inv": 0.42,
+    "rt": 1.01,
+    "lf": 0.89
    },
+   "br": "9P/69xPnAAflCQj6BwEM8vwG/gPzHAIM+wr6CfUCC/n99gvnA/z5AAH9+e//EAUfDu3/Agb79fsEBO72CgUBEv//7QUM9Af8/fwC9AL9+wni/wH2/QT4EgYN/fzu/gUHBAAR/AYHAgYD/wr9+wP4AQv6Avz6FBDo/vUPCQcFBQwJBRD4+ggEBggA+AMFDALv+gEK/vj/BAD5+fIHBv78AQbz/vz99wwDBAD3B+34//rl+AD0Eff5BgwCAvETEvgJCugGCvf5BPT6DQf6+/j6",
    "towns": {
-    "470": 93
+    "470": 10
    },
-   "roam": 9,
-   "cx": 629,
-   "cy": 1378
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
   },
   {
-   "id": 459,
-   "name": "Karuim",
-   "h": 218,
+   "id": 16814,
+   "name": "Rean",
+   "h": 35,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 57342,
+   "ann": 1,
+   "place": "",
+   "k": 41620,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Rean",
+   "beh": {
+    "f": 0.1,
+    "k": 0.22,
+    "l": -0.14,
+    "h": 1.03,
+    "g": 1.5,
+    "s": -0.6,
+    "ld": -0.83,
+    "m": -0.84,
+    "t": 1.25,
+    "atk": 0.85,
+    "shr": 0,
+    "warn": 0.03
+   },
+   "traits": [
+    "shun",
+    "sprint",
+    "bold",
+    "fierce",
+    "loner"
+   ],
+   "pop": 6,
+   "gen": 306,
+   "g": {
+    "h": 34,
+    "sp": 1.86,
+    "se": 102,
+    "sz": 6.67,
+    "so": 0.02,
+    "ag": 0.28,
+    "ge": 0.31,
+    "iq": 0.99,
+    "mu": 1.28,
+    "kt": 29,
+    "inv": 0.45,
+    "rt": 0.93,
+    "lf": 0.94
+   },
+   "br": "Aw//BQMEBgEA/gj/F//nBfz/+QbyAwUCCQD3DQUL/gEFBwX0FQQFAPkCBfwGBu4N+QP8A/4G/AL9AQL78/sA9//7Afvz9/kD//32DhQBBQYD+PYC/wIC9gz8+gX/5gABAQcQ5/L35Prq/xXe9wT9DQ35DAcE8fgDAfj+8f//AQ0G9/4A/g/87vsF/iD6Bv3/HAIIDv4O8gLy5vn7/PcI/Qn9+fsCAwH99fX8GgH9AvENCwAT9f/yBRAF+/77CgD+Af7p/vwP9ejzGQz78Ov9",
+   "towns": {
+    "20933": 6
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 19517,
+   "name": "Zoeseul",
+   "h": 104,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 66894,
+   "ann": 1,
+   "place": "",
+   "k": 44196,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Zoeseul",
+   "beh": {
+    "f": 0.58,
+    "k": 0.63,
+    "l": 1.47,
+    "h": 0.24,
+    "g": 2.03,
+    "s": -0.52,
+    "ld": 0.31,
+    "m": -0.24,
+    "t": 0.84,
+    "atk": 0.54,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "shun",
+    "fierce",
+    "follow"
+   ],
+   "pop": 37,
+   "gen": 302,
+   "g": {
+    "h": 105,
+    "sp": 2.4,
+    "se": 75,
+    "sz": 3.13,
+    "so": 0.08,
+    "ag": 0.93,
+    "ge": 0.32,
+    "iq": 0.46,
+    "mu": 1.04,
+    "kt": 32,
+    "inv": 0.39,
+    "rt": 1.11,
+    "lf": 1.07
+   },
+   "br": "CwQC8/YPABX9Cv7x+ggI/gUH//HwDfoID/8R8wcCCgf1/P737gwDCwQEAgX99f73+gMD9wH4/QQF/AkCCBMCCegA/+8K+AoJDAb4AwXtA/b1ABUQ+QDzAgv39wX+9Qj0+efsDf8J7fv3Av/8/PgD/gwC/BQB/f37B/8ADuUj/P3+DfvmDwL2/AD/AwkE+PD9/gMD9gnuDPkN+wEb8QP7IBYH/hP49/v0+g76BPv5BAIG/A399PX4DwX46gsAAPsQ//YH9xv7C/b95wL+BwEH",
+   "towns": {
+    "34960": 37
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 19811,
+   "name": "Anruan",
+   "h": 92,
+   "origin": "branch",
+   "parent": 59,
+   "born": 69282,
+   "ann": 1,
+   "place": "the Singing Hollows",
+   "k": 8046,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.46,
+    "k": 1.68,
+    "l": 1.69,
+    "h": 2.29,
+    "g": 0.63,
+    "s": -0.55,
+    "ld": -0.73,
+    "m": -0.01,
+    "t": 0.95,
+    "atk": 0.01,
+    "shr": 0,
+    "warn": 0.1
+   },
+   "traits": [
+    "shun",
+    "hunter"
+   ],
+   "pop": 57,
+   "gen": 303,
+   "g": {
+    "h": 92,
+    "sp": 0.73,
+    "se": 53,
+    "sz": 3.74,
+    "so": 0.38,
+    "ag": 0.61,
+    "ge": 0.23,
+    "iq": 0.19,
+    "mu": 0.83,
+    "kt": 25,
+    "inv": 0.48,
+    "rt": 1.11,
+    "lf": 1
+   },
+   "br": "+/z/+e4EEQD2CAD+BQgQC/QIAAEA+wD77/8D/O7oBQT//wPt9gLuAAkDAPkCBhXu9/8DAf4AEgH9CAYEBvkCCv/8+QUFBw0SAQcK3OnuAf0D+Qj98PwH9v0H9/QFB+j/DgcA+ukD/gD7Bf7+AAH/Jvv++wT8A/8HAwLhBwUH8vMAAfEA+e76FPwWCwIF//0L/wD//Pfq9/oAC/f///4R+P8JA//86wcCGRH5Cwz4EQj2FPAA//wC/Oz6Bf8J7/wA/wYCCfr69/3x/BD8+QP4",
+   "towns": {
+    "25387": 57
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 20086,
+   "name": "Miko",
+   "h": 286,
+   "origin": "branch",
+   "parent": 117,
+   "born": 69282,
+   "ann": 1,
+   "place": "the Pale Reef",
+   "k": 13502,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.25,
+    "k": 0.72,
+    "l": 0.28,
+    "h": 1.52,
+    "g": 0.84,
+    "s": 0.17,
+    "ld": 0.23,
+    "m": 0.63,
+    "t": 1.28,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "sprint",
+    "bold",
+    "follow",
+    "restless"
+   ],
+   "pop": 10,
+   "gen": 302,
+   "g": {
+    "h": 285,
+    "sp": 1.04,
+    "se": 141,
+    "sz": 5.02,
+    "so": 0.48,
+    "ag": 0.9,
+    "ge": 0.94,
+    "iq": 0.74,
+    "mu": 1.27,
+    "kt": 27,
+    "inv": 0.44,
+    "rt": 1.05,
+    "lf": 1.02
+   },
+   "br": "/vDz/+3/DAQPCwD7CwIc+QEA6v3uCwEBAgz6+Pv0/+/2/A38AfkHAAP9/wQSCAUADQQL/Pjy/Qb3++z//P75+hALAP4DBw35/QMBGP7+Av8F/AP/Av0A/wQCCQQCAv38FBoLAAME7fLv/gMZCBEICQMG8gDw+f4A6vwJAgX6AQv2A/797gr9/gUMB/T/AQH7/wP5AQPz/QQK//oQ9AT9BegD+v4ECQIEBfcACP0G7/0B+v4EAfz8CwHv7wUBB/kCDAb1GP/8CAAYGPv2G/kF",
+   "towns": {
+    "176367": 10
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 20528,
+   "name": "Anmili",
+   "h": 182,
+   "origin": "branch",
+   "parent": 59,
+   "born": 71670,
+   "ann": 1,
+   "place": "the Singing Hollows",
+   "k": 7814,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.97,
+    "k": 0.54,
+    "l": 0.52,
+    "h": 0.95,
+    "g": 1.09,
+    "s": 0.6,
+    "ld": 0.01,
+    "m": -0.39,
+    "t": 0.96,
+    "atk": 0.05,
+    "shr": 0.01,
+    "warn": 0
+   },
+   "traits": [
+    "shadow",
+    "bold"
+   ],
+   "pop": 55,
+   "gen": 304,
+   "g": {
+    "h": 182,
+    "sp": 0.91,
+    "se": 146,
+    "sz": 5.94,
+    "so": 0.84,
+    "ag": 0.93,
+    "ge": 0.28,
+    "iq": 0.08,
+    "mu": 0.8,
+    "kt": 25,
+    "inv": 0.46,
+    "rt": 1.05,
+    "lf": 0.97
+   },
+   "br": "/wP4B//67fL7AQAEBfX4+/T9Af0M8A/t/fsL8AUG9hH8/fwK8hL8AwsI+P/qAxIFBAMFBPr9/vYO9voODQ39APb1Bg37DA0TBAUS6ev79/n9+/wA9Af9+/YH//T/EwUBEP8D+OT4AQIGAgL4//n+CPYA+OoE/AH8AgAAAwj4CwP6+gH68Abz/P79Dej/9wIDDAUH+gX4AP7/BAf9Bu748QYW7QQI//38AgABAQj66QYA6P/w/v3lAvz/A+8E+gAIEPn6//0ZAAQA/v32AgYI",
+   "towns": {
+    "31489": 55
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 26307,
+   "name": "Ossil",
+   "h": 155,
+   "origin": "branch",
+   "parent": 59,
+   "born": 93162,
+   "ann": 1,
+   "place": "the Singing Hollows",
+   "k": 1226,
+   "tech": [
+    "farm",
+    "road",
+    "wall"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.8,
+    "k": 1.52,
+    "l": 0.47,
+    "h": 1.42,
+    "g": 0.5,
+    "s": 0.41,
+    "ld": -0.11,
+    "m": -0.31,
+    "t": 1.23,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "sprint",
+    "shadow"
+   ],
+   "pop": 13,
+   "gen": 304,
+   "g": {
+    "h": 155,
+    "sp": 1.6,
+    "se": 143,
+    "sz": 3.28,
+    "so": 0.05,
+    "ag": 0.86,
+    "ge": 0.12,
+    "iq": 0.44,
+    "mu": 1.03,
+    "kt": 31,
+    "inv": 0.45,
+    "rt": 0.95,
+    "lf": 0.98
+   },
+   "br": "AfoE7vMJ9gECCwPwB+gVAQAA7Pb65wwF8v/7BAz6/wH1AAT3FQQEDQ0E9QEC9AH6/u/xDw8JDPkOBQXvEvcAAvkABgkCAgv7Av8E7wQB6/oNAPAE9gEC/fsDBAEBCgP2/wkG+vYC/REO8fnwAALsAf3/Bgf+9gEC/gn4B/rv6xsGAwT/AAP6CBMNE/f+/gP9GBP3DQQDAf3/EQsPAvztCP0U9QX2AAEIAPwD+xEBDv0C8+AB+v/9AvsGAgkE7Q78DP/5BfMB/fYCDfkM8e4I",
+   "towns": {
+    "36314": 13
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 28050,
+   "name": "Runydro",
+   "h": 189,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 97938,
+   "ann": 1,
+   "place": "",
+   "k": 37123,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Runydro",
+   "beh": {
+    "f": 1.68,
+    "k": 2.41,
+    "l": 0.4,
+    "h": 1.48,
+    "g": 1.29,
+    "s": 0.41,
+    "ld": -0.21,
+    "m": 0.5,
+    "t": 1.32,
+    "atk": 0.99,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "fierce",
+    "restless",
+    "sprint",
+    "swarm",
+    "shadow",
+    "bold"
+   ],
+   "pop": 15,
+   "gen": 304,
+   "g": {
+    "h": 189,
+    "sp": 1.13,
+    "se": 139,
+    "sz": 4.09,
+    "so": 0.31,
+    "ag": 0.98,
+    "ge": 0.84,
+    "iq": 0.5,
+    "mu": 1.07,
+    "kt": 29,
+    "inv": 0.35,
+    "rt": 0.99,
+    "lf": 1.02
+   },
+   "br": "Afb89gYFCQj26wMKAgACAfwBAwcE+wERAOb4EQwQ5xEMCvwG8AoB+fwLAgEAEwUGAfL8CvcB+/oMAwj++Pv8EfEFFP/s9fb++gEA/gAG8/X5AQEHCPsFBu4GBQoIABD99fsO/gkF9PAD+fX6++j7Bf3/CAzp9/PnB/P//v///QQJCOwDFfYBCgH4DAL9EwYCAfUAA/n2D/wL9gb/EPf87wYE9BD4A/kC9vX6Igb5+vgD/hIAA//9+Qn7CRsDBf0FAxHu+/0K/gD2Cf0IDfj9",
+   "towns": {
+    "79948": 15
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 33895,
+   "name": "Anka",
+   "h": 160,
+   "origin": "branch",
+   "parent": 88,
+   "born": 119430,
+   "ann": 1,
+   "place": "the Glass Reef",
+   "k": 47806,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.11,
+    "k": 1.36,
+    "l": 0.92,
+    "h": 1.01,
+    "g": 1.39,
+    "s": 0.48,
+    "ld": 0.45,
+    "m": 0.18,
+    "t": 0.73,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "follow",
+    "patient",
+    "shadow"
+   ],
+   "pop": 50,
+   "gen": 304,
+   "g": {
+    "h": 160,
+    "sp": 0.71,
+    "se": 146,
+    "sz": 3.32,
+    "so": 0.37,
+    "ag": 0.86,
+    "ge": 0.43,
+    "iq": 0.96,
+    "mu": 1.11,
+    "kt": 25,
+    "inv": 0.41,
+    "rt": 0.92,
+    "lf": 0.98
+   },
+   "br": "7xrn8g379AP0CAAN+hwHEPwDD/cF7f34Cgv64vX4/AQKAwb4/vn3At75/Pv7+f8BAvkK/f//+wMMAgj7+f/98vr7CA4KF+j8Dv76+P0CAvwBCf4G9vwD/gPi9goXAPwJBvoBGPHy+QgB7/IC9/7+DAUH8/bzCAX0CBIGCAUiAv8H+wUZ9AT5APoGBf0A9wr9+AAADPb5/gH8CBb5Bgv9DAIF+QsADPkJAPYDCAD5/fcC9///CwQEAukHGAQJ/Qb84QMK+vUMBPb++/MAD/76",
+   "towns": {
+    "38470": 50
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 51011,
+   "name": "Lunka",
+   "h": 152,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 171966,
+   "ann": 1,
+   "place": "",
+   "k": 18483,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Lunka",
+   "beh": {
+    "f": 0.58,
+    "k": 0.11,
+    "l": 1.71,
+    "h": 1.01,
+    "g": 0.04,
+    "s": 0.69,
+    "ld": -0.2,
+    "m": 0.33,
+    "t": 0.98,
+    "atk": 0.58,
+    "shr": 0.01,
+    "warn": 0.21
+   },
+   "traits": [
+    "fierce",
+    "shadow",
+    "restless",
+    "loner"
+   ],
+   "pop": 45,
+   "gen": 275,
+   "g": {
+    "h": 152,
+    "sp": 0.64,
+    "se": 41,
+    "sz": 3.01,
+    "so": 0.24,
+    "ag": 0.12,
+    "ge": 0.21,
+    "iq": 0.05,
+    "mu": 1.12,
+    "kt": 30,
+    "inv": 0.45,
+    "rt": 1,
+    "lf": 0.97
+   },
+   "br": "APkA+wUd8vkO/P8G/RH7BvYP8AgA/AQD9QP69+8E+ewH6+j8AAMB+gwL+wHs+f0E/PYCBQMQA/P+8wcB+P4F8hID/vn8/fkF+fD57/oN7v7+9wTz/RH5/v0ACPYD/gf/A/MQ/wr4/u8C8/769/gGA+sA+AYIFg3nCPP28+f7+wH8/vULBgkF/AID/BMEAg8I+fUFAQH/BxfyDwYBAwAA+/QHBgn//vT0DAD/FwIFARTx9v79BegFBfP/7fsKBAb4CugG/gAD9wcBEAH3+wj9",
+   "towns": {
+    "154086": 45
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 56881,
+   "name": "Femi",
+   "h": 92,
+   "origin": "branch",
+   "parent": 59,
+   "born": 191070,
+   "ann": 1,
+   "place": "the Singing Hollows",
+   "k": 934,
+   "tech": [
+    "farm",
+    "road",
+    "wall"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.47,
+    "k": 1.16,
+    "l": 1.21,
+    "h": 1.66,
+    "g": 1.58,
+    "s": -0.22,
+    "ld": -0.48,
+    "m": -0.49,
+    "t": 0.9,
+    "atk": 0.99,
+    "shr": 0.01,
+    "warn": 0.1
+   },
+   "traits": [
+    "fierce"
+   ],
+   "pop": 79,
+   "gen": 303,
+   "g": {
+    "h": 92,
+    "sp": 1.64,
+    "se": 42,
+    "sz": 5.53,
+    "so": 0.32,
+    "ag": 0.28,
+    "ge": 0.95,
+    "iq": 0.09,
+    "mu": 1.14,
+    "kt": 25,
+    "inv": 0.46,
+    "rt": 0.91,
+    "lf": 1.01
+   },
+   "br": "B+//+vYDBv4Q+AblCvUAA//tEvbaBAYD/AYANgPpCxLx+fz6AwALCw/1AuL9GPwJBvoLBxYI7QEDAwoK/AEC+QIBAv4FCQsO+v3z7f/9/fEP/QIW/BEC9xj9AvsAEPgn//8h/QEEEALrBPgC9hASAQHsBvoN/fwC8gj8+Pr7/wAI9PEA/fb1CQgB/PwY9AT+BAn2CPIC9/7sCf0JGgDk/vYI/xEM/gQPAwL7Exf7Evr6/vv5+PoFEvwEB/YO9QT6EP7+AwHx+/Ac/AP8+wz6",
+   "towns": {
+    "122380": 79
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 60702,
+   "name": "Mizo",
+   "h": 133,
+   "origin": "branch",
+   "parent": 59,
+   "born": 203010,
+   "ann": 1,
+   "place": "the Singing Hollows",
+   "k": 641,
+   "tech": [
+    "farm",
+    "road",
+    "wall"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.36,
+    "k": 1.9,
+    "l": 1.17,
+    "h": 2.07,
+    "g": 2.13,
+    "s": -0.25,
+    "ld": 0.11,
+    "m": -0.07,
+    "t": 1.26,
+    "atk": 0.01,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "sprint",
+    "hunter",
+    "homebody"
+   ],
+   "pop": 4,
+   "gen": 306,
+   "g": {
+    "h": 134,
+    "sp": 2.52,
+    "se": 160,
+    "sz": 6.98,
+    "so": 0.9,
+    "ag": 0.87,
+    "ge": 0.43,
+    "iq": 0.06,
+    "mu": 0.97,
+    "kt": 25,
+    "inv": 0.49,
+    "rt": 0.98,
+    "lf": 1.07
+   },
+   "br": "AAD88AUH+v4J9f/xCQIAAQf5+wL7/fkJ5QH5B/3Z9wfx+wv6+/sF/AH/CP0D//8J+hD6Bv0IAwcJCAIH/vgI8fMC/wUBAgv/4wD/7P3zCwsF9wT3/gn9+wjxBQbvBvv+A/f97vcD++YBAvftAP8HDBDxCPgF8wUI/BH67PUE//8FCv8CAfwFAwL9Cfz8+Oz3Gvn1CP4R+/YqCQMA/vzu8f7/Cf4FCPoK/wf/CPsF/v8C+//n8vkE9AX94f0GBw4C9QH7FQwGDQT4Cf8EAPIA",
+   "towns": {
+    "139508": 4
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 82160,
+   "name": "Fefeos",
+   "h": 279,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 269874,
+   "ann": 1,
+   "place": "",
+   "k": 2931,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "Fefeos",
+   "beh": {
+    "f": 0.49,
+    "k": 0.84,
+    "l": 0.23,
+    "h": 2.25,
+    "g": 1.7,
+    "s": 0.64,
+    "ld": -0.39,
+    "m": 0.2,
+    "t": 0.73,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "shadow",
+    "patient",
+    "bold",
+    "hunter"
+   ],
+   "pop": 22,
+   "gen": 303,
+   "g": {
+    "h": 279,
+    "sp": 1.48,
+    "se": 76,
+    "sz": 3.53,
+    "so": 0.12,
+    "ag": 0.93,
+    "ge": 0.1,
+    "iq": 0.36,
+    "mu": 0.98,
+    "kt": 26,
+    "inv": 0.4,
+    "rt": 0.92,
+    "lf": 1.01
+   },
+   "br": "5PoC+AIFB/r2/g36BhEiCPcLA/oRDgL4APwD/Ajt+/0D8P39AvAH+gb59voL+/v7/xgDCwH8AAX9AA4GAwPxBP8G+/78/PX9/foDB/f6/gXrB/YR+wMHBw3z8/YDFvYM7u7mGP/2/AcH5gH6BP4GBAANBQUBGPoC6vIDBv8BBAEACAj29P///BEBBfr6+v8C+v8DBv8ICxn8Ae0B+f7b/vj5+Af38gUD+ggE/+kKAPQNAP4U8f4CDQj8AggICQ3n9QD59QAZ/xP86ff7AQH9",
+   "towns": {},
+   "roam": 22,
+   "cx": 1339,
+   "cy": 299
+  },
+  {
+   "id": 82223,
+   "name": "Zoir",
+   "h": 65,
+   "origin": "branch",
+   "parent": 30,
+   "born": 272262,
+   "ann": 1,
+   "place": "the Lantern Narrows",
+   "k": 56195,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.16,
+    "k": -0.02,
+    "l": 1.42,
+    "h": 0.91,
+    "g": 0.24,
+    "s": -0.68,
+    "ld": 0.05,
+    "m": -0.61,
+    "t": 0.75,
+    "atk": 0.32,
+    "shr": 0,
+    "warn": -0.04
+   },
+   "traits": [
+    "shun",
+    "patient",
+    "loner"
+   ],
+   "pop": 28,
+   "gen": 302,
+   "g": {
+    "h": 66,
+    "sp": 1.39,
+    "se": 162,
+    "sz": 4.32,
+    "so": 0.69,
+    "ag": 0.13,
+    "ge": 0.69,
+    "iq": 0.73,
+    "mu": 1.05,
+    "kt": 28,
+    "inv": 0.44,
+    "rt": 1.07,
+    "lf": 1.02
+   },
+   "br": "/AgHBQkHAfcEAfUEBQYIBP0IBAD/+/oHBgYD/gD+ABMA7v0B/Qj3/vb5AQIL//0G/+UDBAkABOsGAQX4AAME/v0BAf3+AQsA/gcC/Qf+BwQN/PwR/P75APoBCfv87v4I+g0I7f/4A/L89wgNDwQD9wUC+gMDAwAM/wP1C/cM+vzy/v4BAwkHAvQE6/r7/vIE9Az8Hwz8/AP98gkLA/0g9wcDAwsCAv8BBwoM9gT9BRT8AfkMCBQBBQQBFAX3Dg4CFeT7/Pjo/vj/7xEDBQEE",
+   "towns": {
+    "116815": 28
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 123982,
+   "name": "Imre",
+   "h": 29,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 398826,
+   "ann": 1,
+   "place": "",
+   "k": 17139,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Imre",
+   "beh": {
+    "f": 0.79,
+    "k": 1.39,
+    "l": 0.18,
+    "h": 1.72,
+    "g": 1.29,
+    "s": -0.05,
+    "ld": 0.13,
+    "m": 0.16,
+    "t": 0.94,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.04
+   },
+   "traits": [
+    "bold"
+   ],
+   "pop": 19,
+   "gen": 229,
+   "g": {
+    "h": 29,
+    "sp": 1.45,
+    "se": 138,
+    "sz": 2.23,
+    "so": 0.47,
+    "ag": 0.39,
+    "ge": 0.56,
+    "iq": 0.67,
+    "mu": 1.03,
+    "kt": 27,
+    "inv": 0.4,
+    "rt": 1.02,
+    "lf": 0.97
+   },
+   "br": "FAYC9PYOBPr9+vwL/v8ABwLrBAHqBA79AvgBAgUU/u79FPv2Cgn7//fv/A379vMLBwH+7QD2/Af0FQL6+wEEA/r2E+r/AAX//QIK/gj8/P0C+gQEBP0QBPgFAgb8A/j7/vUCAP3//grmBAv1BwQK+QAK9/EGBvcG9wIBCAIQ++8GAwUD9/0EAAD9BPr9EPgABxD9CgL0AwcFBAEW//MBBgr1AO358vz97AAB9wIAAwvwCQT9BADqAPf8/wUG+QH0+vkCBv79AAD//e4BDQL8",
+   "towns": {
+    "193093": 19
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 153265,
+   "name": "Imthator",
+   "h": 295,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 484794,
+   "ann": 1,
+   "place": "",
+   "k": 19642,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Imthator",
+   "beh": {
+    "f": 1.44,
+    "k": 0.27,
+    "l": 0.88,
+    "h": 0.73,
+    "g": 0.64,
+    "s": 0.3,
+    "ld": 0.3,
+    "m": 0.41,
+    "t": 1.11,
+    "atk": 0.28,
+    "shr": 0,
+    "warn": 0.14
+   },
+   "traits": [
+    "loner",
+    "restless",
+    "follow"
+   ],
+   "pop": 26,
+   "gen": 303,
+   "g": {
+    "h": 294,
+    "sp": 1.43,
+    "se": 110,
+    "sz": 2.29,
+    "so": 0.18,
+    "ag": 0.66,
+    "ge": 0.5,
+    "iq": 0.78,
+    "mu": 1.65,
+    "kt": 22,
+    "inv": 0.38,
+    "rt": 1.1,
+    "lf": 1.01
+   },
+   "br": "5wLrAAgZB/wD7QMe9Pn43ggR/P///PPs//X9/fwBAwP8BOwL8woG9ALw//kcCgYC5wT3EPwHBfX2Bw7//vsECPkE+AQHAAH19xMC9AUMBfz7B/YQCwD2DPf/Avz/AAb4+v0GDvgMBA4L/P7yBv8E9xf77AAIAfcF+gAD+wIA/+wCAgT39/7wEwYL9PH/B/wNAQvz+vT9BAL7/PsC/gEA/QkD/f78+P0bBgsADQcW8wD6Dfn5+PwFDvv8CxP/9Qj7+v8DB/0H/QwBAAj2AvUB",
+   "towns": {},
+   "roam": 26,
+   "cx": 595,
+   "cy": 1429
+  },
+  {
+   "id": 177160,
+   "name": "Feka",
+   "h": 166,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 558822,
+   "ann": 1,
+   "place": "",
+   "k": 27466,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Feka",
+   "beh": {
+    "f": 0.37,
+    "k": 1.33,
+    "l": 0.86,
+    "h": 1.09,
+    "g": 0.67,
+    "s": -0.09,
+    "ld": -0.44,
+    "m": 0.13,
+    "t": 0.86,
+    "atk": 0.62,
+    "shr": 0.01,
+    "warn": 0.02
+   },
+   "traits": [
+    "fierce"
+   ],
+   "pop": 29,
+   "gen": 301,
+   "g": {
+    "h": 166,
+    "sp": 0.72,
+    "se": 42,
+    "sz": 5.7,
+    "so": 0.92,
+    "ag": 0.31,
+    "ge": 0.35,
+    "iq": 0.41,
+    "mu": 1.31,
+    "kt": 22,
+    "inv": 0.39,
+    "rt": 0.89,
+    "lf": 0.92
+   },
+   "br": "A/DlBv0IAAUFEQX7AADl/f7tAgb0FAv4Dg/++wr+COAE+wEECAr8/wkAEecQBAEO6fASAP4F+/8F/vf1/eYA+BL8//39AwPuBggD/ggHCAIHA///D/L5AhABBwD6/gUIBgMMAP0E7QYB8voIBPn56xP89fD5//8G9AH3+AAH/QcJ9AgDBQMI8PcVBAP9AQMGAP/y8gsJ/wj79vADFP4C9fb4BQMDAP4HBgH6BAUDEgT6AwL9Evr9/fgG/+f49gD//wQAAfYC7gv++hAHBw3+",
+   "towns": {
+    "224376": 21
+   },
+   "roam": 8,
+   "cx": 1253,
+   "cy": 740
+  },
+  {
+   "id": 189376,
+   "name": "Sako",
+   "h": 98,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 597030,
+   "ann": 1,
+   "place": "",
+   "k": 5362,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Sako",
+   "beh": {
+    "f": 1.21,
+    "k": 0.63,
+    "l": 1.33,
+    "h": 0.29,
+    "g": 0.21,
+    "s": -0.12,
+    "ld": -0.09,
+    "m": 0.02,
+    "t": 0.87,
+    "atk": 0.12,
+    "shr": 0,
+    "warn": 0.04
+   },
+   "traits": [],
+   "pop": 28,
+   "gen": 229,
+   "g": {
+    "h": 98,
+    "sp": 0.56,
+    "se": 106,
+    "sz": 2.53,
+    "so": 0.56,
+    "ag": 0.23,
+    "ge": 0.91,
+    "iq": 0.3,
+    "mu": 1.08,
+    "kt": 23,
+    "inv": 0.45,
+    "rt": 1.02,
+    "lf": 1.05
+   },
+   "br": "GfoHEwH9BvoB+/kKBAP8AQD8AAgBDvH7/QD6/QX1/P4BEf4BAPgIAv4H8f8I//T7BQUV+fsACAT3BQL2A/n+/v8CBBkGCv4E+/b27QDt/wEI9PYMAvsA/wYABAfw4f/5/vz7CP0HCAUBAvr6+/4O8wEBAvkD9AH4Bvv9+vcCC/sB7AADCikBBwcABwH+/g4QBgH/+hII+AD/+/3/+/n9//IG/Qn/AgL89f/5B//8BvwD/RgIB///8/IEEwoCAPAG//kD+u//+/r9DQP9/Pn9",
+   "towns": {
+    "224374": 27
+   },
+   "roam": 1,
+   "cx": 1217,
+   "cy": 106
+  },
+  {
+   "id": 201474,
+   "name": "Aros",
+   "h": 278,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 635238,
+   "ann": 1,
+   "place": "",
+   "k": 17834,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Aros",
+   "beh": {
+    "f": 2.2,
+    "k": 0.82,
+    "l": 0.93,
+    "h": 0.72,
+    "g": 1.81,
+    "s": 0.39,
+    "ld": -0.34,
+    "m": 0.21,
+    "t": 0.84,
+    "atk": 0.01,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "shadow",
+    "patient",
+    "forager"
+   ],
+   "pop": 35,
+   "gen": 306,
+   "g": {
+    "h": 267,
+    "sp": 0.82,
+    "se": 41,
+    "sz": 3.49,
+    "so": 0.92,
+    "ag": 0.7,
+    "ge": 0.94,
+    "iq": 0.14,
+    "mu": 1.06,
+    "kt": 25,
+    "inv": 0.4,
+    "rt": 1.07,
+    "lf": 0.9
+   },
+   "br": "/PoN7PAJ+wYHCvwICQP3AgH/9QH79g4ZA/r16gTpBQQF+PYTD/IC+PgB+QLx+gfrC/L98gTwCQ797wH59wH9CAAHAPbu6/wL+REE/P37AQYEDPX8CAwACgD6Ffb89vwGB+8G/wkBAP/+AfAG/BYMGfAC/AAEAAb1CQv0AgUD/hbz6QYBAP4F/AkCAQAD+/r2AwsKAAUG/Pn9CvwD6fkADBEC/vQDCP0G6QMBAQkAAgoQ8QL5CBgWCPwA7w3/BgAGJv77/AoG9Qn86gHrAQXz",
+   "towns": {},
+   "roam": 35,
+   "cx": 377,
+   "cy": 1308
+  },
+  {
+   "id": 203701,
+   "name": "Ostha",
+   "h": 168,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 642402,
+   "ann": 1,
+   "place": "",
+   "k": 16128,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Ostha",
+   "beh": {
+    "f": 0.99,
+    "k": 0.99,
+    "l": 0.82,
+    "h": 2.09,
+    "g": 1.61,
+    "s": 0.11,
+    "ld": -0.71,
+    "m": -0.49,
+    "t": 0.91,
+    "atk": 0.01,
+    "shr": 0,
+    "warn": 0.04
+   },
+   "traits": [
+    "hunter"
+   ],
+   "pop": 44,
+   "gen": 303,
+   "g": {
+    "h": 169,
+    "sp": 0.97,
+    "se": 34,
+    "sz": 2.89,
+    "so": 0.46,
+    "ag": 0.23,
+    "ge": 0.33,
+    "iq": 0.28,
+    "mu": 1.16,
+    "kt": 24,
+    "inv": 0.46,
+    "rt": 1.02,
+    "lf": 0.93
+   },
+   "br": "CgwE8+0J+P4BAg33Dvz7BPEK6RgF9gIHDu359wL5DP0D5QIQDwcRBPkWEwQN7Abn/Qr9AAMGCgX0+f/0AADw+wcIB/8FBRDz+v0HB/rx/wr8Evj68g0EGu769vAQ//8GDAAC/Qn4Ag0CBAgF9P/49vD79RL+9+4G/fPyBQ38AA3/BAD0AAsIAwf5B/oF/uT0DAIF/wkBAggG8/kFAewI+AAQDv8L5wMBAg4BAvgHCQDs9QL8+Qj1EAP4/Pv5BfQIAvX9CwwA7fkB/fgIBwcD",
+   "towns": {},
+   "roam": 44,
+   "cx": 781,
+   "cy": 1312
+  },
+  {
+   "id": 205241,
+   "name": "Torqua",
+   "h": 110,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 647178,
+   "ann": 1,
+   "place": "",
+   "k": 8004,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Torqua",
+   "beh": {
+    "f": 1.62,
+    "k": 0.8,
+    "l": 0.39,
+    "h": 0.73,
+    "g": 0.98,
+    "s": 0.78,
+    "ld": -0.52,
+    "m": -0.23,
+    "t": 0.86,
+    "atk": 0.01,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "shadow",
+    "bold"
+   ],
+   "pop": 3,
+   "gen": 299,
+   "g": {
+    "h": 110,
+    "sp": 2.2,
+    "se": 90,
+    "sz": 2.45,
+    "so": 0.8,
+    "ag": 0.51,
+    "ge": 0.52,
+    "iq": 0.47,
+    "mu": 1.14,
+    "kt": 29,
+    "inv": 0.4,
+    "rt": 1.14,
+    "lf": 1.08
+   },
+   "br": "D/77FPsC9BEDAP0D9OP5E/ju/hUE+A0DHgb66xX4HvAC9QADCvz++/T8+RIO9/f5Af/0AAP+/v8DA/P+6/n9EOP/7AP6BhsJ7xQZB/4G+PkJDA/99AIED/EWAvgD9AEP+vgEEwYGEBfiBtwO/AYF9gD//gn3AQzq/wD6/hXy/QcKCQH1AQYC+vUOAgX3+uMVBvf5/f4B+v8DBQH89P0A+fsJB/rx/gAD4A/xBAYE+wEPAgv+/ADuBfoM+f79/vAGCPb6/hYP7vfwAf8E//4D",
+   "towns": {
+    "218556": 3
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 211200,
+   "name": "Liqua",
+   "h": 36,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 666282,
+   "ann": 1,
+   "place": "",
+   "k": 36816,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Liqua",
+   "beh": {
+    "f": 1.59,
+    "k": 0.89,
+    "l": 1.11,
+    "h": 0.46,
+    "g": 0.53,
+    "s": -0.36,
+    "ld": 0.55,
+    "m": -0.19,
+    "t": 0.97,
+    "atk": 0.99,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "fierce",
+    "shun",
+    "follow"
+   ],
+   "pop": 1,
+   "gen": 300,
+   "g": {
+    "h": 36,
+    "sp": 1.82,
+    "se": 125,
+    "sz": 2.74,
+    "so": 0.01,
+    "ag": 0.68,
+    "ge": 0.69,
+    "iq": 1,
+    "mu": 1.61,
+    "kt": 25,
+    "inv": 0.44,
+    "rt": 1.07,
+    "lf": 1.01
+   },
+   "br": "BPz9/wEGHAb8BhAiBvr76/nq5gPuBP/5+u/u9/77CQIf8BQFAgkBAQD5DPAFBAYFAvb38/z5B+z8+vf6BQEI9/wJBQjzCff09x8L+wH2A/cE3vkFAgcG9f/+9/wGCf0CDQT3Av8ABQr9/v7tC/0ECQYA6QDx2wYI/hX68/PyAvUD9xD99wYNCQ8F+QEOEP73CA3x7wP18g/+9QT6AvUC9AcM+fcMA/3+9P0I+AIABA3uHwP9APz/APwG/fn/DP8UDAIH8w39/PoFBQj6AQz7",
+   "towns": {},
+   "roam": 1,
+   "cx": 767,
+   "cy": 825
+  },
+  {
+   "id": 227246,
+   "name": "Rumitor",
+   "h": 196,
    "origin": "spark",
    "parent": 0,
-   "born": 1000,
+   "born": 718655,
    "ann": 0,
-   "place": "the Singing Hollows",
+   "place": "the Glass Reef",
    "k": 0,
    "tech": [],
    "src": "",
-   "pop": 6,
+   "beh": {
+    "f": 0.97,
+    "k": 0.83,
+    "l": 0.88,
+    "h": 0.97,
+    "g": 1.27,
+    "s": 0.01,
+    "ld": 0.01,
+    "m": 0.09,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 1,
    "gen": 1,
    "g": {
-    "h": 218,
-    "sp": 1.4,
-    "se": 93,
-    "sz": 4.5,
-    "so": 0.58,
-    "ag": 0.42,
-    "ge": 0.9,
-    "iq": 0.09
+    "h": 197,
+    "sp": 1.45,
+    "se": 133,
+    "sz": 3.44,
+    "so": 0.37,
+    "ag": 0.69,
+    "ge": 0.98,
+    "iq": 0.04,
+    "mu": 0.98,
+    "kt": 27,
+    "inv": 0.4,
+    "rt": 1.04,
+    "lf": 1.02
    },
+   "br": "/gQEAQAC//4ABAAD+wD9/AD8BgL+BPr6AP4EAP79/gAA/QECAQH+/gD7AAL7/wABAv///wEC/vwG+gD9AP4ABv/8/fwAAv8GAP8B/gAE/AEFBAEE+gUB/wP4AAUA/wH6AAMBAv7//AEBAQMFBgP//AAEAf4A/gP/AwH//QQEAQD+BAICBf//AgH9/gH7/wUE/gMC+wD+//8AAgACAv8ABAH//gEA/vv/AgMBAP8C/vwA/PkE/gL6+wADBgIBAP0A//39/wYCAgMD/gT8Bf3+",
    "towns": {},
-   "roam": 6,
-   "cx": 1240,
-   "cy": 962
+   "roam": 1,
+   "cx": 401,
+   "cy": 1269
   },
   {
-   "id": 922,
-   "name": "Torthaul",
-   "h": 61,
+   "id": 227256,
+   "name": "Torrezo",
+   "h": 286,
    "origin": "spark",
    "parent": 0,
-   "born": 2418,
+   "born": 718655,
+   "ann": 0,
+   "place": "the Glass Reef",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.02,
+    "k": 0.95,
+    "l": 1.05,
+    "h": 1.01,
+    "g": 1.04,
+    "s": -0.01,
+    "ld": 0.04,
+    "m": 0.03,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 286,
+    "sp": 1.02,
+    "se": 61,
+    "sz": 4.08,
+    "so": 0.73,
+    "ag": 0.66,
+    "ge": 0.56,
+    "iq": 0.49,
+    "mu": 1,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AAEDAf0C/wD+Av8BAP8C/gICAQD/Af4C//8BAQD+AQAAAQECAQIA/v4C/gD+AQL//wEBAv8A//4BAgADAf0CAP8AAgL/AAIBAP0AAQD///7/Af8CAQH/AgED/f7/AgABAQEBAAP//gIEAAD9/gEA/wECAv4A//4AAv8AAP4BAgEBAgD+AAH+Af8BAQEA/v4B/gT/AgABAP0AAgECAf4D/wAAAQAAAAH+Af/+AAAA//0BAP4AAQAA//4CAwH/AgL9AP8BAAEAAgEBAP4C//8B",
+   "towns": {},
+   "roam": 5,
+   "cx": 1119,
+   "cy": 1156
+  },
+  {
+   "id": 227261,
+   "name": "Kolun",
+   "h": 176,
+   "origin": "spark",
+   "parent": 0,
+   "born": 718655,
+   "ann": 0,
+   "place": "the Glass Reef",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.99,
+    "k": 1.15,
+    "l": 1.18,
+    "h": 1.15,
+    "g": 1.06,
+    "s": -0.05,
+    "ld": -0.02,
+    "m": -0.07,
+    "t": 0.96,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.12
+   },
+   "traits": [],
+   "pop": 2,
+   "gen": 0,
+   "g": {
+    "h": 176,
+    "sp": 1.96,
+    "se": 96,
+    "sz": 3.05,
+    "so": 0.8,
+    "ag": 0.56,
+    "ge": 0.96,
+    "iq": 0.28,
+    "mu": 0.98,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1.01
+   },
+   "br": "BAH+AwD//v8A/v7+/gAB/gD/AAAA/wIB/v8C/AD//wEBAAEDAAAAAf79AP///wEB/wMBAf/9///+Af0BAf0CAP0A/wIBAgH+AAL+AgACAQMC/gAEA/8C/gP///8AAgH/AAMBAf3+/wL8/gIBAf///gL//QP+AgIBAQEDAQD+AP4C/wIA/wEB/AL+BP8C/v7+AQEC/wD/AAAD/QEB/wH///wAAP/9/AP+/wEA/wAB//0AAf7/AvsBAP0BAAEBAAAEAAIEAwH9AP7//f/9//4A",
+   "towns": {},
+   "roam": 2,
+   "cx": 819,
+   "cy": 780
+  },
+  {
+   "id": 227428,
+   "name": "Katha",
+   "h": 215,
+   "origin": "spark",
+   "parent": 0,
+   "born": 718762,
+   "ann": 0,
+   "place": "the Lantern Narrows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.89,
+    "k": 0.96,
+    "l": 1.16,
+    "h": 1,
+    "g": 0.98,
+    "s": -0.01,
+    "ld": -0.07,
+    "m": -0.05,
+    "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 215,
+    "sp": 1.56,
+    "se": 63,
+    "sz": 3.48,
+    "so": 0.62,
+    "ag": 0.88,
+    "ge": 0.08,
+    "iq": 0.48,
+    "mu": 0.99,
+    "kt": 27,
+    "inv": 0.42,
+    "rt": 0.99,
+    "lf": 1
+   },
+   "br": "AP7+AQAAAAD+AP8D/gECAAAA/wIBAQD+AQT/AP/+AAAB/v/9/wEAAP3/AgD/AfwCAAIBAAL+AQL//wP/AP8A/wH9AP4AAP4B/gEBAgMA/f7//wED/wABAQECAP8A////AAX//v///QD//wEB////AQAAAgAA/gD/AQH/AAH/AP8B//7+AgEBAP8AAgMDAf77//8C///+/wABAQIAAQACAQH/AQAA/wECAgD+/f8D/v8B/wL/AQECAv8AAQD+AgH//wADAAAA/v/9/wEAAQAB",
+   "towns": {},
+   "roam": 5,
+   "cx": 1716,
+   "cy": 190
+  },
+  {
+   "id": 227669,
+   "name": "Lunny",
+   "h": 152,
+   "origin": "spark",
+   "parent": 0,
+   "born": 719081,
+   "ann": 0,
+   "place": "the Glass Reef",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.01,
+    "k": 0.95,
+    "l": 0.87,
+    "h": 1.05,
+    "g": 0.99,
+    "s": 0.02,
+    "ld": 0.06,
+    "m": 0.05,
+    "t": 1.03,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.05
+   },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 152,
+    "sp": 1.21,
+    "se": 77,
+    "sz": 5.36,
+    "so": 0.49,
+    "ag": 0.41,
+    "ge": 0.53,
+    "iq": 0.35,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "/gD/AQQAA/4A/gH/AwD+//79Af///gAAAQD+/wEB/gMCAP4AAQMC/wIA////AwIAAgIB/wEBAv3+AP4AAAAA/wAB/gUCAAD/Av4B/wEC/wEAAAIA//4A/gEBAAD/AP8BAP8CAQIA/gEAAQMB///+AgD///4CAQEA//8BAP//AQIB/v4BAf0C/wD/AgIA/QIBAgMB//3+//4CAQECAQABAQL/////AQEAAgEAAAAAAf4B/QD+Af8D/v8C/wD/AgIBAP/+Af4AAgEAAwAA/QD/",
+   "towns": {},
+   "roam": 5,
+   "cx": 821,
+   "cy": 1105
+  },
+  {
+   "id": 227695,
+   "name": "Zoimli",
+   "h": 181,
+   "origin": "branch",
+   "parent": 51011,
+   "born": 719126,
+   "ann": 0,
+   "place": "the Lantern Narrows",
+   "k": 14775,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.36,
+    "k": -0.22,
+    "l": 1.34,
+    "h": 1.16,
+    "g": 0.18,
+    "s": 0.47,
+    "ld": -0.38,
+    "m": 0.62,
+    "t": 0.7,
+    "atk": 0.06,
+    "shr": 0,
+    "warn": 0.02
+   },
+   "traits": [
+    "shadow",
+    "restless",
+    "loner",
+    "patient"
+   ],
+   "pop": 3,
+   "gen": 275,
+   "g": {
+    "h": 181,
+    "sp": 0.59,
+    "se": 49,
+    "sz": 2.88,
+    "so": 0.25,
+    "ag": 0.22,
+    "ge": 0.08,
+    "iq": 0.13,
+    "mu": 0.99,
+    "kt": 29,
+    "inv": 0.42,
+    "rt": 0.97,
+    "lf": 0.95
+   },
+   "br": "/wMB+AAY8fcQ/gIH/AL6B/MC7woAAgL/9v/7+u4H+O8I7+j+AQMB8gcL//77+f4JAvQDBAQNAfP+8gH/8PwI7RcFAPr9/fwJ9fT89/sN8Pz8+ALy/hP6AQL/CfoBCQf+AvEQ/Q34DO/+7/r79/cKBOr9+gQGERDpDvTz9Or6+QT8A/L8Af8IAQED+hIGCRAQAugDABP+BhfwDwQGBvz9+/AGDgr/9AP1DgMFEgIGABPy+//7/uoFBPoAzvoFA/77COn6/wP29ggAAgP8+wv2",
+   "towns": {},
+   "roam": 3,
+   "cx": 1825,
+   "cy": 317
+  },
+  {
+   "id": 227799,
+   "name": "Irir",
+   "h": 240,
+   "origin": "spark",
+   "parent": 0,
+   "born": 719324,
    "ann": 0,
    "place": "the Pale Reef",
    "k": 0,
    "tech": [],
    "src": "",
-   "pop": 4,
-   "gen": 0,
-   "g": {
-    "h": 61,
-    "sp": 1.99,
-    "se": 97,
-    "sz": 4.88,
-    "so": 0.48,
-    "ag": 0.39,
-    "ge": 0.11,
-    "iq": 0.17
+   "beh": {
+    "f": 1.15,
+    "k": 0.95,
+    "l": 0.93,
+    "h": 0.92,
+    "g": 1,
+    "s": -0.06,
+    "ld": 0,
+    "m": -0.04,
+    "t": 1.02,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
    },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 240,
+    "sp": 1.66,
+    "se": 65,
+    "sz": 3.73,
+    "so": 0.85,
+    "ag": 0.92,
+    "ge": 0.59,
+    "iq": 0.53,
+    "mu": 1.03,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 0.99,
+    "lf": 1
+   },
+   "br": "AP8AAQH//wH/AQACAf8AAwD/Av8D//4B/wL+AQD/AgL+AQAAAAEA/wADAP///QD+AAACAP7/Af/+AAH//gAAAwABAv4B/QECAgL/Av3/AP4AAf8A/gH///7//v8DAQIAAf8BAf4AAP0AAv7+Av4BAP///gH/AAD//QH+/wAA/f4BAAAAAgIAAQAA/gEA/gICAf8B///+/wEBAv4B/wH+AQEB/QECAQAAAwIAAwEA//7//v4ABP//AP7+AAD+//4AAwD////+////AgAAAQEA",
+   "towns": {},
+   "roam": 5,
+   "cx": 385,
+   "cy": 1726
+  },
+  {
+   "id": 228055,
+   "name": "Osdrove",
+   "h": 258,
+   "origin": "spark",
+   "parent": 0,
+   "born": 719782,
+   "ann": 0,
+   "place": "the Pale Reef",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.92,
+    "k": 0.93,
+    "l": 0.91,
+    "h": 0.86,
+    "g": 0.99,
+    "s": -0.02,
+    "ld": -0.08,
+    "m": -0.03,
+    "t": 0.98,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.08
+   },
+   "traits": [],
+   "pop": 4,
+   "gen": 1,
+   "g": {
+    "h": 258,
+    "sp": 0.91,
+    "se": 140,
+    "sz": 3.25,
+    "so": 0.22,
+    "ag": 0.61,
+    "ge": 0.18,
+    "iq": 0.1,
+    "mu": 1.01,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 0.99,
+    "lf": 1
+   },
+   "br": "AQL//gD/AAH///8EAQMC/QAAAf4A/v4BAwEB//8AAQD+AQD/AQD/AQH/Av4A/v8A/gED/wD+AP4A/wEB/wD+Af4BAAIC//8C/wAB/wEEAf8AAP8BAgL9/v4BAf8AAv7+AQH+Av4AAwL9/gD9AQADAAEBAAACAAAD/QH/AAH/AgP/AAMAAP8BAv8BAf4AAgAAAf///v8C/P///v8BAQEB//4AAQL/Af8DAQECAQEBAQAB/v8AAgAC//39/v///wD+/f7//QD//v/+/vwC/gD+",
    "towns": {},
    "roam": 4,
-   "cx": 560,
-   "cy": 1561
+   "cx": 669,
+   "cy": 1464
+  },
+  {
+   "id": 228149,
+   "name": "Lianvel",
+   "h": 270,
+   "origin": "branch",
+   "parent": 153265,
+   "born": 719992,
+   "ann": 0,
+   "place": "the Pale Reef",
+   "k": 15714,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.43,
+    "k": 0.36,
+    "l": 0.93,
+    "h": 0.71,
+    "g": 0.63,
+    "s": 0.27,
+    "ld": 0.35,
+    "m": 0.41,
+    "t": 1.11,
+    "atk": 0.27,
+    "shr": 0,
+    "warn": 0.06
+   },
+   "traits": [
+    "loner",
+    "restless",
+    "follow"
+   ],
+   "pop": 2,
+   "gen": 303,
+   "g": {
+    "h": 270,
+    "sp": 1.81,
+    "se": 120,
+    "sz": 2.43,
+    "so": 0.09,
+    "ag": 0.67,
+    "ge": 0.5,
+    "iq": 0.92,
+    "mu": 1.76,
+    "kt": 21,
+    "inv": 0.36,
+    "rt": 1.1,
+    "lf": 1
+   },
+   "br": "5gPuAwwbBP8D7gMj+/r33wQP/gEAAPLr9vL8/f4CAwn5AvAL8gsJ9APsAfgZCAMB5gX8E/sGAvL1AwsB//sGBvwE9QYHAgL5+g4E8wcYC/z6CPcTCvj4CfYCC/z7Agj6/AECEPYHAg8F+//yBAIG8hX58wIJ/PwF/PwH+gEB/eYDAgX29AL1EgQL7/D6AvsOAQ3x+/P/AQH5+fwC+v/89wcG/QH89/odAwkBDAkT9QD9D/n7APsCBv7/CB0B8gj8+P0CDf4G/wz/BAv5BPUA",
+   "towns": {},
+   "roam": 2,
+   "cx": 709,
+   "cy": 1602
+  },
+  {
+   "id": 228416,
+   "name": "Kodroar",
+   "h": 104,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 720655,
+   "ann": 1,
+   "place": "",
+   "k": 26895,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Kodroar",
+   "beh": {
+    "f": 0.48,
+    "k": 1.14,
+    "l": 1.42,
+    "h": 0.44,
+    "g": 0.7,
+    "s": -0.13,
+    "ld": -0.16,
+    "m": 0.1,
+    "t": 0.88,
+    "atk": 0.99,
+    "shr": 0,
+    "warn": 0.05
+   },
+   "traits": [
+    "fierce"
+   ],
+   "pop": 8,
+   "gen": 298,
+   "g": {
+    "h": 101,
+    "sp": 0.9,
+    "se": 32,
+    "sz": 2.31,
+    "so": 0.73,
+    "ag": 0.51,
+    "ge": 0.58,
+    "iq": 0.59,
+    "mu": 0.71,
+    "kt": 26,
+    "inv": 0.45,
+    "rt": 0.98,
+    "lf": 1.03
+   },
+   "br": "+/cCEgL/+RAFBv4A/vgB6/wEAQL69wcBAwb+AgLz//bw9/wD9AAACP8M9Qj+Au0E8w0GAgv+FQf0/PbyCQMG/wkG+AL9/gYD9gH7BwEF/+sPAvwFAQwD/gUU/wgE9f79+/8O/vf9AQQfBiPq9xH+Cf/3+vQOAvL2/PnyGvsIAPsE9vsFAwILDggIAe4C+wH4+e8BBAMUAfoIAgsg/AwF6RH9APwCDvv/Efn5C/fp/AAG9Pz/BPz48//2Bv3sB/Yk8AEF+vz4+/vt/BcE/hT2",
+   "towns": {},
+   "roam": 8,
+   "cx": 1541,
+   "cy": 65
   }
  ],
  "sets": [
@@ -281,21 +2176,24 @@
    "ln": 30,
    "h": 93,
    "name": "Velzois",
-   "creed": "the Ember Way",
-   "store": 165,
-   "level": 2,
+   "creed": "the Silent Ember Way",
+   "store": 0,
+   "level": 5,
    "born": 1000,
-   "cit": 131,
+   "cit": 44,
    "empty": 0,
-   "r": 145,
-   "routes": [],
-   "enemy": 471,
-   "raided": 35,
+   "r": 285,
+   "routes": [
+    122380,
+    116815
+   ],
+   "enemy": 0,
+   "raided": 762530,
    "bel": 0,
    "wor": 0,
-   "truce": 0,
+   "truce": 718655,
    "souls": 0,
-   "reborn": 0
+   "reborn": 169
   },
   {
    "id": 470,
@@ -304,23 +2202,25 @@
    "ln": 117,
    "h": 316,
    "name": "Saen",
-   "creed": "the Open Hand",
-   "store": 157,
-   "level": 2,
+   "creed": "the Wandering Bright Count",
+   "store": 0,
+   "level": 5,
    "born": 1000,
-   "cit": 93,
+   "cit": 9,
    "empty": 0,
-   "r": 145,
+   "r": 285,
    "routes": [
-    741
+    10529,
+    38470,
+    176367
    ],
-   "enemy": 0,
-   "raided": 0,
+   "enemy": 79948,
+   "raided": 132794,
    "bel": 0,
    "wor": 0,
-   "truce": 0,
-   "souls": 0,
-   "reborn": 0
+   "truce": 673446,
+   "souls": 1,
+   "reborn": 44
   },
   {
    "id": 471,
@@ -329,15 +2229,414 @@
    "ln": 59,
    "h": 161,
    "name": "Ulveis",
-   "creed": "the Open Hand",
-   "store": 170,
-   "level": 2,
+   "creed": "the Second Open Hand",
+   "store": 629,
+   "level": 5,
    "born": 1000,
-   "cit": 96,
+   "cit": 90,
    "empty": 0,
-   "r": 145,
-   "routes": [],
+   "r": 285,
+   "routes": [
+    38470,
+    25387,
+    139508
+   ],
+   "enemy": 0,
+   "raided": 461739,
+   "bel": 0,
+   "wor": 0,
+   "truce": 716430,
+   "souls": 0,
+   "reborn": 44
+  },
+  {
+   "id": 10529,
+   "x": 241,
+   "y": 1561,
+   "ln": 1,
+   "h": 24,
+   "name": "Entor",
+   "creed": "the Reformed Bright Count",
+   "store": 10,
+   "level": 5,
+   "born": 35850,
+   "cit": 16,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    470,
+    34960,
+    79948
+   ],
+   "enemy": 0,
+   "raided": 20193,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 1,
+   "reborn": 38
+  },
+  {
+   "id": 20933,
+   "x": 1753,
+   "y": 197,
+   "ln": 16814,
+   "h": 11,
+   "name": "Veimar",
+   "creed": "the Deep Open Hand",
+   "store": 2,
+   "level": 5,
+   "born": 71670,
+   "cit": 9,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    25387,
+    122380,
+    139508
+   ],
+   "enemy": 0,
+   "raided": 10766,
+   "bel": 0,
+   "wor": 0,
+   "truce": 661506,
+   "souls": 1,
+   "reborn": 36
+  },
+  {
+   "id": 25387,
+   "x": 1538,
+   "y": 842,
+   "ln": 19811,
+   "h": 167,
+   "name": "Kaosa",
+   "creed": "the Second Open Hand",
+   "store": 4334,
+   "level": 5,
+   "born": 88386,
+   "cit": 57,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    20933,
+    471,
+    224374
+   ],
    "enemy": 469,
+   "raided": 25593,
+   "bel": 0,
+   "wor": 0,
+   "truce": 716430,
+   "souls": 0,
+   "reborn": 26
+  },
+  {
+   "id": 31489,
+   "x": 975,
+   "y": 714,
+   "ln": 20528,
+   "h": 162,
+   "name": "Ulruum",
+   "creed": "the Wandering First Light",
+   "store": 1893,
+   "level": 5,
+   "born": 109878,
+   "cit": 55,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    116815,
+    224374
+   ],
+   "enemy": 469,
+   "raided": 97876,
+   "bel": 0,
+   "wor": 0,
+   "truce": 711654,
+   "souls": 1,
+   "reborn": 65
+  },
+  {
+   "id": 34960,
+   "x": 264,
+   "y": 1262,
+   "ln": 19517,
+   "h": 142,
+   "name": "Kathais",
+   "creed": "the Reformed Bright Count",
+   "store": 13,
+   "level": 5,
+   "born": 121818,
+   "cit": 34,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    10529,
+    79948,
+    176367
+   ],
+   "enemy": 470,
+   "raided": 38392,
+   "bel": 0,
+   "wor": 0,
+   "truce": 714042,
+   "souls": 0,
+   "reborn": 34
+  },
+  {
+   "id": 36314,
+   "x": 1482,
+   "y": 1234,
+   "ln": 26307,
+   "h": 97,
+   "name": "Envelis",
+   "creed": "the True Long Quiet",
+   "store": 1059,
+   "level": 5,
+   "born": 126594,
+   "cit": 13,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    38470,
+    122380,
+    224374
+   ],
+   "enemy": 139508,
+   "raided": 26551,
+   "bel": 0,
+   "wor": 0,
+   "truce": 716430,
+   "souls": 1,
+   "reborn": 27
+  },
+  {
+   "id": 38470,
+   "x": 862,
+   "y": 1312,
+   "ln": 33895,
+   "h": 197,
+   "name": "Lunkaa",
+   "creed": "the Reformed Bright Count",
+   "store": 9,
+   "level": 5,
+   "born": 133758,
+   "cit": 50,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    470,
+    36314,
+    471
+   ],
+   "enemy": 0,
+   "raided": 5116,
+   "bel": 0,
+   "wor": 0,
+   "truce": 718655,
+   "souls": 1,
+   "reborn": 35
+  },
+  {
+   "id": 79948,
+   "x": 589,
+   "y": 1021,
+   "ln": 28050,
+   "h": 250,
+   "name": "Irsil",
+   "creed": "the Reformed Bright Count",
+   "store": 0,
+   "level": 5,
+   "born": 262710,
+   "cit": 15,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    34960,
+    10529,
+    176367
+   ],
+   "enemy": 0,
+   "raided": 1243,
+   "bel": 0,
+   "wor": 0,
+   "truce": 718655,
+   "souls": 1,
+   "reborn": 28
+  },
+  {
+   "id": 116815,
+   "x": 1091,
+   "y": 95,
+   "ln": 82223,
+   "h": 83,
+   "name": "Ensilum",
+   "creed": "the Silent Ember Way",
+   "store": 1192,
+   "level": 5,
+   "born": 377334,
+   "cit": 28,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    469,
+    31489,
+    154086
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 501510,
+   "souls": 0,
+   "reborn": 28
+  },
+  {
+   "id": 122380,
+   "x": 1289,
+   "y": 543,
+   "ln": 56881,
+   "h": 173,
+   "name": "Torirum",
+   "creed": "the True Long Quiet",
+   "store": 342,
+   "level": 5,
+   "born": 394050,
+   "cit": 77,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    20933,
+    36314,
+    469
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 1,
+   "reborn": 54
+  },
+  {
+   "id": 139508,
+   "x": 1883,
+   "y": 931,
+   "ln": 60702,
+   "h": 143,
+   "name": "Fezoum",
+   "creed": "the Second Open Hand",
+   "store": 10,
+   "level": 5,
+   "born": 444198,
+   "cit": 3,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    20933,
+    154086,
+    471
+   ],
+   "enemy": 0,
+   "raided": 6,
+   "bel": 0,
+   "wor": 0,
+   "truce": 718655,
+   "souls": 0,
+   "reborn": 44
+  },
+  {
+   "id": 154086,
+   "x": 1676,
+   "y": 553,
+   "ln": 51011,
+   "h": 203,
+   "name": "Arenis",
+   "creed": "the Reformed Ember Way",
+   "store": 1398,
+   "level": 5,
+   "born": 487182,
+   "cit": 46,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    139508,
+    116815
+   ],
+   "enemy": 0,
+   "raided": 1531,
+   "bel": 0,
+   "wor": 0,
+   "truce": 546882,
+   "souls": 0,
+   "reborn": 25
+  },
+  {
+   "id": 176367,
+   "x": 213,
+   "y": 868,
+   "ln": 20086,
+   "h": 271,
+   "name": "Rufe",
+   "creed": "the Reformed Bright Count",
+   "store": 1087,
+   "level": 5,
+   "born": 556434,
+   "cit": 9,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    79948,
+    470,
+    34960
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 718655,
+   "souls": 0,
+   "reborn": 57
+  },
+  {
+   "id": 193093,
+   "x": 410,
+   "y": 1809,
+   "ln": 123982,
+   "h": 331,
+   "name": "Imenum",
+   "creed": "the Silent Long Quiet",
+   "store": 507,
+   "level": 4,
+   "born": 608970,
+   "cit": 19,
+   "empty": 0,
+   "r": 250,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 1,
+   "reborn": 6
+  },
+  {
+   "id": 218556,
+   "x": 2083,
+   "y": 429,
+   "ln": 205241,
+   "h": 154,
+   "name": "Silveis",
+   "creed": "the Return",
+   "store": 5,
+   "level": 2,
+   "born": 690162,
+   "cit": 3,
+   "empty": 0,
+   "r": 180,
+   "routes": [],
+   "enemy": 154086,
    "raided": 0,
    "bel": 0,
    "wor": 0,
@@ -346,112 +2645,633 @@
    "reborn": 0
   },
   {
-   "id": 741,
-   "x": 873,
-   "y": 1031,
-   "ln": 88,
-   "h": 220,
-   "name": "Esetorar",
-   "creed": "the Bright Count",
-   "store": 0,
-   "level": 1,
-   "born": 2000,
-   "cit": 100,
+   "id": 224374,
+   "x": 1156,
+   "y": 1153,
+   "ln": 189376,
+   "h": 106,
+   "name": "Thaliar",
+   "creed": "the True Long Quiet",
+   "store": 749,
+   "level": 3,
+   "born": 709266,
+   "cit": 27,
    "empty": 0,
-   "r": 145,
+   "r": 215,
    "routes": [
-    470
+    25387,
+    31489,
+    36314
    ],
-   "enemy": 471,
+   "enemy": 0,
    "raided": 0,
    "bel": 0,
    "wor": 0,
    "truce": 0,
-   "souls": 0,
-   "reborn": 0
+   "souls": 1,
+   "reborn": 16
+  },
+  {
+   "id": 224376,
+   "x": 620,
+   "y": 733,
+   "ln": 177160,
+   "h": 172,
+   "name": "Zokaa",
+   "creed": "the Ember Way",
+   "store": 937,
+   "level": 4,
+   "born": 709266,
+   "cit": 21,
+   "empty": 0,
+   "r": 250,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 1,
+   "reborn": 7
   }
  ],
  "routes": [
   [
    470,
-   741
+   10529
+  ],
+  [
+   20933,
+   25387
+  ],
+  [
+   470,
+   38470
+  ],
+  [
+   36314,
+   38470
+  ],
+  [
+   471,
+   38470
+  ],
+  [
+   471,
+   25387
+  ],
+  [
+   10529,
+   34960
+  ],
+  [
+   20933,
+   122380
+  ],
+  [
+   36314,
+   122380
+  ],
+  [
+   34960,
+   79948
+  ],
+  [
+   469,
+   122380
+  ],
+  [
+   20933,
+   139508
+  ],
+  [
+   10529,
+   79948
+  ],
+  [
+   139508,
+   154086
+  ],
+  [
+   469,
+   116815
+  ],
+  [
+   31489,
+   116815
+  ],
+  [
+   79948,
+   176367
+  ],
+  [
+   471,
+   139508
+  ],
+  [
+   470,
+   176367
+  ],
+  [
+   34960,
+   176367
+  ],
+  [
+   25387,
+   224374
+  ],
+  [
+   31489,
+   224374
+  ],
+  [
+   36314,
+   224374
+  ],
+  [
+   116815,
+   154086
   ]
  ],
  "chron": [
   {
-   "y": 25,
-   "t": "Raiders from Esetorar began striking Ulveis.",
+   "y": 7207,
+   "t": "Colonists of the Kodroar line arrived from the Endless Expanse.",
    "you": 0
   },
   {
-   "y": 25,
-   "t": "Saen and Esetorar opened a trade route.",
+   "y": 7207,
+   "t": "Colonists of the Aros line arrived from the Endless Bloom.",
    "you": 0
   },
   {
-   "y": 25,
-   "t": "Raiders from Velzois began striking Ulveis.",
+   "y": 7207,
+   "t": "A schism split Saen. Its people left the Reformed Bright Count for a new faith: the Wandering Bright Count.",
    "you": 0
   },
   {
-   "y": 25,
-   "t": "Ulveis grew into a village.",
+   "y": 7206,
+   "t": "Kaliar was abandoned. Its ruins remain.",
    "you": 0
   },
   {
-   "y": 25,
-   "t": "Saen grew into a village.",
+   "y": 7206,
+   "t": "The spirit well at Torirum has brought back 50 souls.",
    "you": 0
   },
   {
-   "y": 25,
-   "t": "Velzois grew into a village.",
+   "y": 7204,
+   "t": "The Ostha line became relentless hunters.",
    "you": 0
   },
   {
-   "y": 21,
-   "t": "Raiders from Ulveis began striking Velzois.",
+   "y": 7203,
+   "t": "The Silent Ember Way reached Arenis, but changed on the way. A new faith was born there: the Reformed Ember Way.",
    "you": 0
   },
   {
-   "y": 21,
-   "t": "The Thavel line founded Esetorar in the Glass Reef, keeping the Bright Count.",
+   "y": 7203,
+   "t": "The Lire line developed a warning call: they cry out when danger is near. Nobody taught them this.",
    "you": 0
   },
   {
-   "y": 11,
-   "t": "The Irarfe line founded Ulveis in the Singing Hollows, keeping the Open Hand.",
+   "y": 7203,
+   "t": "Ensilum and Arenis opened a road.",
    "you": 0
   },
   {
-   "y": 11,
-   "t": "The Nyan line founded Saen in the Pale Reef, keeping the Open Hand.",
+   "y": 7203,
+   "t": "The Lire line began keeping away from their own kind.",
    "you": 0
   },
   {
-   "y": 11,
-   "t": "The Lire line founded Velzois in the Lantern Narrows, keeping the Ember Way.",
+   "y": 7202,
+   "t": "The spirit well at Rufe has brought back 50 souls.",
    "you": 0
   },
   {
-   "y": 1,
-   "t": "Old songs say a relic lies hidden somewhere in the Ember Reach.",
+   "y": 7200,
+   "t": "The Imthator line began following whichever of them calls loudest. The first leaders have appeared. Nobody taught them this.",
    "you": 0
   },
   {
-   "y": 1,
-   "t": "5 founding lines drift through the Ember Reach: the Kokoos, Lire, Irarfe, Thavel and Nyan.",
+   "y": 7200,
+   "t": "The Imthator line became restless wanderers who never stop moving.",
+   "you": 0
+  },
+  {
+   "y": 7200,
+   "t": "The Zoeseul line began following whichever of them calls loudest. The first leaders have appeared. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7199,
+   "t": "Eseka was abandoned. Its ruins remain.",
+   "you": 0
+  },
+  {
+   "y": 7199,
+   "t": "The Silent Ember Way spread from Velzois to Ensilum.",
+   "you": 0
+  },
+  {
+   "y": 7199,
+   "t": "Raiders from Silveis began striking Arenis.",
+   "you": 0
+  },
+  {
+   "y": 7199,
+   "t": "The Feka line developed a warning call: they cry out when danger is near. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7198,
+   "t": "The Second Open Hand spread from Ulveis to Fezoum.",
+   "you": 0
+  },
+  {
+   "y": 7198,
+   "t": "Raiders from Saen began striking Irsil.",
+   "you": 0
+  },
+  {
+   "y": 7198,
+   "t": "The spirit well at Ulruum has brought back 50 souls.",
+   "you": 0
+  },
+  {
+   "y": 7197,
+   "t": "The Feka line developed a warning call: they cry out when danger is near. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7196,
+   "t": "The Runydro line grew bold. They no longer run from danger.",
+   "you": 0
+  },
+  {
+   "y": 7196,
+   "t": "The Ossil line began shadowing strangers wherever they go. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7195,
+   "t": "Raiders from Eseka began striking Kathais.",
+   "you": 0
+  },
+  {
+   "y": 7193,
+   "t": "The spirit well at Velzois has brought back 50 souls.",
+   "you": 0
+  },
+  {
+   "y": 7192,
+   "t": "Raiders from Envelis began striking Fezoum.",
+   "you": 0
+  },
+  {
+   "y": 7192,
+   "t": "The Eseli line died out after 194 years.",
+   "you": 0
+  },
+  {
+   "y": 7190,
+   "t": "Raiders from Kaosa began striking Velzois.",
+   "you": 0
+  },
+  {
+   "y": 7189,
+   "t": "The Nyan line became skittish, fleeing at the first sign of danger.",
+   "you": 0
+  },
+  {
+   "y": 7189,
+   "t": "The Zoeseul line began attacking strangers on sight. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7188,
+   "t": "The True Long Quiet spread from Envelis to Torirum.",
+   "you": 0
+  },
+  {
+   "y": 7188,
+   "t": "The Anka line began shadowing strangers wherever they go. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7188,
+   "t": "Zokaa opened a gate to the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 7188,
+   "t": "The Silent Ember Way reached Ensilum, but changed on the way. A new faith was born there: the Deep Ember Way.",
+   "you": 0
+  },
+  {
+   "y": 7188,
+   "t": "The Miko line began following whichever of them calls loudest. The first leaders have appeared. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Zokaa grew into a city.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Kokoos line began attacking strangers on sight. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Rufe made peace with Entor.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Fezoum made peace with Kaosa.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Irsil made peace with Saen.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Lunkaa made peace with Entor.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Velzois made peace with Ulveis.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Wandering Open Hand spread from Fezoum to Arenis.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The True Long Quiet spread from Envelis to Thaliar.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Reformed Bright Count spread from Kathais to Rufe.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Reformed Bright Count spread from Kathais to Irsil.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Wandering First Light spread from Ulruum to Thaliar.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Wandering First Light spread from Ulruum to Ensilum.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Raiders from Fezoum began striking Kaosa.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Deep Open Hand reached Fezoum, but changed on the way. A new faith was born there: the Wandering Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Deep Open Hand reached Torirum, but changed on the way. A new faith was born there: the Lesser Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Reformed Bright Count reached Irsil, but changed on the way. A new faith was born there: the Burning Bright Count.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Reformed Bright Count spread from Entor to Kathais.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Second Open Hand spread from Ulveis to Fezoum.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Reformed Bright Count reached Rufe, but changed on the way. A new faith was born there: the Lesser Bright Count.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Reformed Bright Count spread from Saen to Lunkaa.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Raiders from Kathais began striking Saen.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Reformed Bright Count spread from Saen to Entor.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Velfe line founded Eseka in the Glass Reef, keeping the Hollow Song.",
    "you": 0
   }
  ],
  "relic": {
   "x": 1114.3914407538064,
   "y": 122.0910395312956,
-  "found": ""
+  "found": "Kodro"
  },
  "flaws": [],
- "rifts": [],
- "ruins": [],
+ "rifts": [
+  {
+   "id": 11239,
+   "x": 1563,
+   "y": 216,
+   "to": "shallows",
+   "kind": "gate",
+   "sid": 469,
+   "life": 1000000000000
+  },
+  {
+   "id": 21547,
+   "x": 397,
+   "y": 1504,
+   "to": "shallows",
+   "kind": "gate",
+   "sid": 10529,
+   "life": 1000000000000
+  },
+  {
+   "id": 44551,
+   "x": 981,
+   "y": 1269,
+   "to": "drift",
+   "kind": "gate",
+   "sid": 38470,
+   "life": 1000000000000
+  },
+  {
+   "id": 54203,
+   "x": 667,
+   "y": 1413,
+   "to": "r6",
+   "kind": "gate",
+   "sid": 470,
+   "life": 1000000000000
+  },
+  {
+   "id": 83641,
+   "x": 708,
+   "y": 978,
+   "to": "r4",
+   "kind": "gate",
+   "sid": 79948,
+   "life": 1000000000000
+  },
+  {
+   "id": 119948,
+   "x": 1190,
+   "y": 60,
+   "to": "r6",
+   "kind": "gate",
+   "sid": 116815,
+   "life": 1000000000000
+  },
+  {
+   "id": 146865,
+   "x": 421,
+   "y": 1205,
+   "to": "r4",
+   "kind": "gate",
+   "sid": 34960,
+   "life": 1000000000000
+  },
+  {
+   "id": 158242,
+   "x": 1794,
+   "y": 510,
+   "to": "core",
+   "kind": "gate",
+   "sid": 154086,
+   "life": 1000000000000
+  },
+  {
+   "id": 195415,
+   "x": 370,
+   "y": 811,
+   "to": "core",
+   "kind": "gate",
+   "sid": 176367,
+   "life": 1000000000000
+  },
+  {
+   "id": 199920,
+   "x": 528,
+   "y": 1766,
+   "to": "r9",
+   "kind": "gate",
+   "sid": 193093,
+   "life": 1000000000000
+  },
+  {
+   "id": 201473,
+   "x": 1694,
+   "y": 785,
+   "to": "r4",
+   "kind": "gate",
+   "sid": 25387,
+   "life": 1000000000000
+  },
+  {
+   "id": 214898,
+   "x": 1398,
+   "y": 838,
+   "to": "core",
+   "kind": "gate",
+   "sid": 471,
+   "life": 1000000000000
+  },
+  {
+   "id": 214899,
+   "x": 1910,
+   "y": 140,
+   "to": "r4",
+   "kind": "gate",
+   "sid": 20933,
+   "life": 1000000000000
+  },
+  {
+   "id": 214900,
+   "x": 1132,
+   "y": 657,
+   "to": "r9",
+   "kind": "gate",
+   "sid": 31489,
+   "life": 1000000000000
+  },
+  {
+   "id": 223574,
+   "x": 620,
+   "y": 1002,
+   "to": "shallows",
+   "kind": "natural",
+   "sid": 0,
+   "life": 25210
+  },
+  {
+   "id": 226565,
+   "x": 1541,
+   "y": 60,
+   "to": "r8",
+   "kind": "natural",
+   "sid": 0,
+   "life": 16686
+  },
+  {
+   "id": 227339,
+   "x": 757,
+   "y": 683,
+   "to": "r9",
+   "kind": "gate",
+   "sid": 224376,
+   "life": 1000000000000
+  }
+ ],
+ "ruins": [
+  {
+   "x": 140,
+   "y": 565,
+   "name": "Eseka",
+   "level": 1,
+   "t": 719880
+  },
+  {
+   "x": 2319,
+   "y": 607,
+   "name": "Kaliar",
+   "level": 2,
+   "t": 720540
+  }
+ ],
  "crates": [],
  "anoms": []
 }

@@ -1,8 +1,8 @@
 {
  "v": 2,
- "savedAt": 1797365150575,
+ "savedAt": 1797377121193,
  "god": {
-  "faith": 139,
+  "faith": 999,
   "align": 0
  },
  "S": {
@@ -11,34 +11,659 @@
   "fert": 1,
   "order": 0.4
  },
- "unlocked": false,
- "relics": {},
+ "unlocked": true,
+ "relics": {
+  "shallows": 1,
+  "drift": 1,
+  "ember": 1,
+  "core": 1
+ },
  "cur": "shallows",
  "order": [
   "shallows",
   "drift",
-  "ember"
+  "ember",
+  "core",
+  "r4",
+  "r6",
+  "r8",
+  "r9",
+  "r10"
  ],
- "mt": 2418,
- "mnid": 1,
+ "mt": 720655,
+ "mnid": 11,
  "mchron": [
   {
-   "y": 1,
-   "t": "The System began. Three anchor realms hold life: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.",
+   "y": 7187,
+   "t": "Colonists of the Liko line crossed from the Quiet Mire into the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Kodroar line crossed from the Endless Expanse into the Ember Reach.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Kovel line crossed from the Endless Expanse into the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Kodroar line crossed from the Endless Expanse into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Fevel line crossed from the Endless Bloom into the Shattered Spiral.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Torqua line crossed from the Endless Bloom into the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Imeseum in the Quiet Fold opened a gate to the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Liqua line crossed from the Quiet Fold into the Drift.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Enkave line crossed from the Core into the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Lunvear in the Core opened a gate to the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "The Enansil line of the Core learned riftcraft. They know how to walk between realms.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Zokaa in the Ember Reach opened a gate to the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "For the first time anywhere in the multiverse, beings warned each other of danger: the Anul line of the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "For the first time anywhere in the multiverse, beings shadowed strangers: the Zoeseul line of the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "For the first time anywhere in the multiverse, beings fed their hungry kin: the Kokoos line of the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "For the first time anywhere in the multiverse, beings followed leaders: the Thafefe line of the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "For the first time anywhere in the multiverse, beings attacked strangers on sight: the Kairtha line of the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Liko line crossed from the Quiet Mire into the Drift.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Thafefe line crossed from the Endless Expanse into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 7187,
+   "t": "Colonists of the Feka line crossed from the Ember Reach into the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 7141,
+   "t": "Colonists of the Imir line crossed from the Endless Bloom into the Core.",
+   "you": 0
+  },
+  {
+   "y": 7141,
+   "t": "The laws of the Core shifted: now things move fast.",
+   "you": 0
+  },
+  {
+   "y": 7117,
+   "t": "Silkoum in the Endless Expanse opened a gate to the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 7117,
+   "t": "Irrear in the Endless Bloom opened a gate to the Shattered Spiral.",
+   "you": 0
+  },
+  {
+   "y": 7117,
+   "t": "Artorum in the Drift opened a gate to the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 7117,
+   "t": "Colonists of the Anul line crossed from the Shallows into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 7093,
+   "t": "Nysil in the Core opened a gate to the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 7069,
+   "t": "Colonists of the Kairtha line crossed from the Drift into the Ember Reach.",
+   "you": 0
+  },
+  {
+   "y": 7069,
+   "t": "Drolun crossed from the Drift into the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 7045,
+   "t": "Aran in the Quiet Mire opened a gate to the Ember Reach.",
+   "you": 0
+  },
+  {
+   "y": 7045,
+   "t": "Colonists of the Fefeos line crossed from the Ember Reach into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 7045,
+   "t": "Colonists of the Ruthaul line crossed from the Shallows into the Drift.",
+   "you": 0
+  },
+  {
+   "y": 7045,
+   "t": "The laws of the Shattered Spiral shifted: now almost nobody hunts.",
+   "you": 0
+  },
+  {
+   "y": 7022,
+   "t": "Siltorum in the Quiet Mire opened a gate to the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 7022,
+   "t": "Colonists of the Vearir line crossed from the Endless Bloom into the Shattered Spiral.",
+   "you": 0
+  },
+  {
+   "y": 6998,
+   "t": "Colonists of the Rusil line crossed from the Endless Expanse into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6998,
+   "t": "Colonists of the Drosa line crossed from the Drift into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6998,
+   "t": "The laws of the Ember Reach shifted: now almost nobody hunts.",
+   "you": 0
+  },
+  {
+   "y": 6974,
+   "t": "Colonists of the Imir line crossed from the Endless Bloom into the Core.",
+   "you": 0
+  },
+  {
+   "y": 6974,
+   "t": "Colonists of the Ansil line crossed from the Core into the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6974,
+   "t": "Colonists of the Arartha line crossed from the Shallows into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6950,
+   "t": "Osqua in the Endless Bloom opened a gate to the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6950,
+   "t": "Nyanum in the Quiet Fold opened a gate to the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6926,
+   "t": "Karea in the Quiet Mire opened a gate to the Drift.",
+   "you": 0
+  },
+  {
+   "y": 6926,
+   "t": "Colonists of the Osli line crossed from the Endless Expanse into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6926,
+   "t": "Colonists of the Sako line crossed from the Ember Reach into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6926,
+   "t": "Colonists of the Anul line crossed from the Shallows into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6902,
+   "t": "Colonists of the Kairtha line crossed from the Core into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6902,
+   "t": "Colonists of the Irarfe line crossed from the Ember Reach into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6902,
+   "t": "Colonists of the Lunfe line crossed from the Drift into the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6878,
+   "t": "Irka in the Shattered Spiral opened a gate to the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 6878,
+   "t": "Colonists of the Ruthaqua line crossed from the Endless Bloom into the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6878,
+   "t": "Colonists of the Anruan line crossed from the Ember Reach into the Core.",
+   "you": 0
+  },
+  {
+   "y": 6854,
+   "t": "Colonists of the Livelre line crossed from the Quiet Fold into the Core.",
+   "you": 0
+  },
+  {
+   "y": 6854,
+   "t": "Colonists of the Ulfe line crossed from the Drift into the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 6854,
+   "t": "Liar crossed from the Drift into the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 6854,
+   "t": "The laws of the Quiet Fold shifted: now things move fast.",
+   "you": 0
+  },
+  {
+   "y": 6830,
+   "t": "Fevel in the Quiet Mire opened a gate to the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 6830,
+   "t": "Colonists of the Thare line crossed from the Quiet Fold into the Endless Expanse.",
+   "you": 0
+  },
+  {
+   "y": 6830,
+   "t": "Irtorum in the Shallows opened a gate to the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6830,
+   "t": "Colonists of the Anul line crossed from the Shallows into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6807,
+   "t": "Colonists of the Irarfe line crossed from the Ember Reach into the Core.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Mienis in the Quiet Mire opened a gate to the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Rufea in the Quiet Mire opened a gate to the Drift.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Ruimar in the Endless Expanse opened a gate to the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Colonists of the Sako line crossed from the Endless Expanse into the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Ensilum in the Endless Bloom opened a gate to the Drift.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Kator in the Endless Bloom opened a gate to the Core.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Sakoum in the Endless Bloom opened a gate to the Drift.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Irtor in the Endless Bloom opened a gate to the Shattered Spiral.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Colonists of the Aros line crossed from the Endless Bloom into the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Anveis in the Quiet Fold opened a gate to the Core.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Eseli in the Quiet Fold opened a gate to the Drift.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Colonists of the Imir line crossed from the Quiet Fold into the Drift.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Zoese in the Core opened a gate to the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Irar in the Core opened a gate to the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Ulruum in the Ember Reach opened a gate to the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Veimar in the Ember Reach opened a gate to the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Ulveis in the Ember Reach opened a gate to the Core.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Ulan in the Drift opened a gate to the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Oszoa in the Drift opened a gate to the Ember Reach.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Ruko in the Drift opened a gate to the Core.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "The Anul line folded a new reality into being: The Shattered Spiral.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "Lunthaa in the Shallows opened a gate to the Drift.",
+   "you": 0
+  },
+  {
+   "y": 6783,
+   "t": "The Endless Fold collapsed after 6,089 years. 1,127 beings were lost, and 80 who knew the way out escaped.",
+   "you": 0
+  },
+  {
+   "y": 6759,
+   "t": "Colonists of the Imthator line crossed from the Ember Reach into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6759,
+   "t": "The laws of the Endless Fold shifted: food now grows back more slowly.",
+   "you": 0
+  },
+  {
+   "y": 6735,
+   "t": "Colonists of the Torqua line crossed from the Endless Bloom into the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 6735,
+   "t": "Colonists of the Anruan line crossed from the Ember Reach into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6735,
+   "t": "The laws of the Core shifted: it is no longer true that food grows back quickly.",
+   "you": 0
+  },
+  {
+   "y": 6735,
+   "t": "The laws of the Ember Reach shifted: it is no longer true that things move fast.",
+   "you": 0
+  },
+  {
+   "y": 6711,
+   "t": "Venya in the Endless Bloom opened a gate to the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6711,
+   "t": "The Anruan line of the Ember Reach learned worldmaking. They can fold new realities into being.",
+   "you": 0
+  },
+  {
+   "y": 6711,
+   "t": "The laws of the Endless Fold shifted: food now grows back more slowly.",
+   "you": 0
+  },
+  {
+   "y": 6687,
+   "t": "Kazo crossed from the Endless Expanse into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6687,
+   "t": "Colonists of the Anulru line crossed from the Quiet Fold into the Quiet Mire.",
+   "you": 0
+  },
+  {
+   "y": 6663,
+   "t": "Colonists of the Kovel line crossed from the Endless Expanse into the Endless Bloom.",
+   "you": 0
+  },
+  {
+   "y": 6663,
+   "t": "Colonists of the Fevel line crossed from the Endless Bloom into the Endless Fold.",
+   "you": 0
+  },
+  {
+   "y": 6663,
+   "t": "Colonists of the Lunka line crossed from the Endless Fold into the Quiet Fold.",
+   "you": 0
+  },
+  {
+   "y": 6663,
+   "t": "Milia in the Quiet Fold opened a gate to the Core.",
    "you": 0
   }
  ],
+ "firsts": [
+  "fierce",
+  "follow",
+  "kind",
+  "shadow",
+  "warn"
+ ],
+ "kp": [
+  {
+   "sp": 0.99,
+   "reach": 0.92,
+   "pers": 0.84,
+   "pack": 1.1,
+   "fit": 1.45
+  },
+  {
+   "sp": 0.88,
+   "reach": 0.94,
+   "pers": 0.84,
+   "pack": 0.93,
+   "fit": 1.45
+  },
+  {
+   "sp": 0.95,
+   "reach": 1.2,
+   "pers": 1.16,
+   "pack": 1.19,
+   "fit": 1.45
+  },
+  {
+   "sp": 0.8,
+   "reach": 1.15,
+   "pers": 0.87,
+   "pack": 0.99,
+   "fit": 1.45
+  },
+  {
+   "sp": 1,
+   "reach": 0.84,
+   "pers": 0.93,
+   "pack": 0.93,
+   "fit": 1.45
+  },
+  {
+   "sp": 0.96,
+   "reach": 1.18,
+   "pers": 1.12,
+   "pack": 1.12,
+   "fit": 1.37
+  },
+  {
+   "sp": 1.18,
+   "reach": 1.1,
+   "pers": 0.94,
+   "pack": 1.09,
+   "fit": 1.45
+  },
+  {
+   "sp": 0.86,
+   "reach": 1.17,
+   "pers": 0.89,
+   "pack": 0.97,
+   "fit": 1
+  },
+  {
+   "sp": 1.02,
+   "reach": 1.12,
+   "pers": 0.96,
+   "pack": 1.2,
+   "fit": 1.45
+  },
+  {
+   "sp": 0.89,
+   "reach": 1.12,
+   "pers": 0.89,
+   "pack": 0.98,
+   "fit": 1.45
+  },
+  {
+   "sp": 1,
+   "reach": 1.17,
+   "pers": 1.17,
+   "pack": 0.96,
+   "fit": 1.45
+  },
+  {
+   "sp": 0.88,
+   "reach": 1.03,
+   "pers": 0.86,
+   "pack": 0.9,
+   "fit": 1.45
+  }
+ ],
+ "kgen": 318,
+ "kbase": {
+  "sp": 0.9721985194781997,
+  "reach": 1.0436056975304013,
+  "pers": 0.9906684619475289,
+  "pack": 1.0594538185705575
+ },
  "files": {
   "shallows": "the-shallows.json",
   "drift": "the-drift.json",
-  "ember": "the-ember-reach.json"
+  "ember": "the-ember-reach.json",
+  "core": "the-core.json",
+  "r4": "the-quiet-fold.json",
+  "r6": "the-endless-bloom.json",
+  "r8": "the-endless-expanse.json",
+  "r9": "the-quiet-mire.json",
+  "r10": "the-shattered-spiral.json"
  },
- "record": 2,
+ "record": 3,
  "notes": {
-  "years": 24,
-  "real": "1 minute",
+  "years": 7182,
+  "real": "3 hours, 20 minutes",
   "items": [
-   "3 realms are alive now, home to 2,445 beings in 14 settlements."
+   "10 new realms formed: The Lumen Veil, The Endless Expanse, The Quiet Mire, The Shattered Spiral and others.",
+   "5 realms collapsed: The Tidal Reach, The Lumen Veil, The Ashen Maze, The Endless Fold and others.",
+   "Worldmaking: Kairtha made The Endless Expanse.",
+   "Worldmaking: Anul made The Shattered Spiral.",
+   "The Ulliru line of the Shattered Spiral began attacking strangers on sight.",
+   "The Anul line of the Shattered Spiral began keeping away from their own kind.",
+   "The Anul line of the Shattered Spiral developed a warning call: they cry out when danger is near.",
+   "The Anmili line of the Ember Reach learned worldmaking.",
+   "The Fedro line of the Endless Fold learned worldmaking.",
+   "The Anruan line of the Ember Reach learned worldmaking.",
+   "The Enansil line of the Core learned riftcraft.",
+   "132 great cities stand across the multiverse now.",
+   "1,152 lines died out.",
+   "9 realms are alive now, home to 7,463 beings in 178 settlements."
   ]
  }
 }
