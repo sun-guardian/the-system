@@ -1,0 +1,234 @@
+{
+ "v": 3,
+ "spec": {
+  "id": "ember",
+  "kind": "anchor",
+  "name": "The Ember Reach",
+  "blurb": "A few bright oases in a starving dark. Every meal is contested.",
+  "blobs": 4,
+  "regrow": 0.005,
+  "start": 5,
+  "hostile": 1,
+  "quirks": [],
+  "tint": [
+   10
+  ]
+ },
+ "t": 0,
+ "nid": 146,
+ "cycle": 1,
+ "stab": 1,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 0,
+ "nl": 0,
+ "blobs": [
+  {
+   "x": 544,
+   "y": 1459,
+   "r": 289,
+   "s": 1.03,
+   "a": 3.51,
+   "v": 0,
+   "name": "Pale Reef"
+  },
+  {
+   "x": 1442,
+   "y": 221,
+   "r": 263,
+   "s": 0.8,
+   "a": 4.43,
+   "v": 0,
+   "name": "Lantern Narrows"
+  },
+  {
+   "x": 1296,
+   "y": 930,
+   "r": 254,
+   "s": 0.78,
+   "a": 0.19,
+   "v": 0,
+   "name": "Singing Hollows"
+  },
+  {
+   "x": 925,
+   "y": 1000,
+   "r": 339,
+   "s": 0.56,
+   "a": 4.97,
+   "v": 0,
+   "name": "Glass Reef"
+  }
+ ],
+ "lines": [
+  {
+   "id": 1,
+   "name": "Kokoos",
+   "h": 11,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 11,
+    "sp": 1.64,
+    "se": 102,
+    "sz": 4.94,
+    "so": 0.57,
+    "ag": 0.42,
+    "ge": 0.62,
+    "iq": 0.32
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 549,
+   "cy": 1443
+  },
+  {
+   "id": 30,
+   "name": "Lire",
+   "h": 93,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 93,
+    "sp": 1.38,
+    "se": 102,
+    "sz": 3.54,
+    "so": 0.56,
+    "ag": 0.99,
+    "ge": 0.38,
+    "iq": 0.52
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 1438,
+   "cy": 213
+  },
+  {
+   "id": 59,
+   "name": "Irarfe",
+   "h": 161,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 161,
+    "sp": 1.36,
+    "se": 97,
+    "sz": 5.03,
+    "so": 0.27,
+    "ag": 0.99,
+    "ge": 0.1,
+    "iq": 0.04
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 1288,
+   "cy": 929
+  },
+  {
+   "id": 88,
+   "name": "Thavel",
+   "h": 220,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 220,
+    "sp": 1.46,
+    "se": 118,
+    "sz": 3.63,
+    "so": 0.28,
+    "ag": 0.94,
+    "ge": 0.6,
+    "iq": 0.25
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 951,
+   "cy": 1020
+  },
+  {
+   "id": 117,
+   "name": "Nyan",
+   "h": 317,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 316,
+    "sp": 1.56,
+    "se": 115,
+    "sz": 4.6,
+    "so": 0.14,
+    "ag": 0.66,
+    "ge": 0.95,
+    "iq": 0.01
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 538,
+   "cy": 1458
+  }
+ ],
+ "sets": [],
+ "routes": [],
+ "chron": [
+  {
+   "y": 1,
+   "t": "Old songs say a relic lies hidden somewhere in the Ember Reach.",
+   "you": 0
+  },
+  {
+   "y": 1,
+   "t": "5 founding lines drift through the Ember Reach: the Kokoos, Lire, Irarfe, Thavel and Nyan.",
+   "you": 0
+  }
+ ],
+ "relic": {
+  "x": 1114.3914407538064,
+  "y": 122.0910395312956,
+  "found": ""
+ },
+ "flaws": [],
+ "rifts": [],
+ "ruins": [],
+ "crates": [],
+ "anoms": []
+}

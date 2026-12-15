@@ -1,0 +1,253 @@
+{
+ "v": 3,
+ "spec": {
+  "id": "drift",
+  "kind": "anchor",
+  "name": "The Drift",
+  "blurb": "Food rides slow currents. Whoever settles here has to keep up.",
+  "blobs": 6,
+  "regrow": 0.0065,
+  "start": 5,
+  "quirks": [
+   "tidal"
+  ],
+  "tint": [
+   205
+  ]
+ },
+ "t": 0,
+ "nid": 146,
+ "cycle": 1,
+ "stab": 1,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 0,
+ "nl": 0,
+ "blobs": [
+  {
+   "x": 720,
+   "y": 1530,
+   "r": 371,
+   "s": 0.69,
+   "a": 4.89,
+   "v": 0.59,
+   "name": "Copper Deep"
+  },
+  {
+   "x": 318,
+   "y": 1341,
+   "r": 203,
+   "s": 0.78,
+   "a": 2.05,
+   "v": 0.48,
+   "name": "Broken Gardens"
+  },
+  {
+   "x": 2241,
+   "y": 263,
+   "r": 172,
+   "s": 0.82,
+   "a": 5.3,
+   "v": 0.68,
+   "name": "Lantern Basin"
+  },
+  {
+   "x": 1573,
+   "y": 622,
+   "r": 235,
+   "s": 1.03,
+   "a": 1.51,
+   "v": 0.54,
+   "name": "Hollow Narrows"
+  },
+  {
+   "x": 1947,
+   "y": 864,
+   "r": 350,
+   "s": 0.66,
+   "a": 4.72,
+   "v": 0.7,
+   "name": "Pale Fields"
+  },
+  {
+   "x": 2725,
+   "y": 757,
+   "r": 225,
+   "s": 0.73,
+   "a": 4.04,
+   "v": 0.37,
+   "name": "Glass Shoals"
+  }
+ ],
+ "lines": [
+  {
+   "id": 1,
+   "name": "Drosa",
+   "h": 20,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 21,
+    "sp": 1.93,
+    "se": 102,
+    "sz": 2.98,
+    "so": 0.04,
+    "ag": 0.79,
+    "ge": 0.5,
+    "iq": 0.07
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 715,
+   "cy": 1519
+  },
+  {
+   "id": 30,
+   "name": "Kairtha",
+   "h": 80,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 80,
+    "sp": 0.96,
+    "se": 70,
+    "sz": 3.07,
+    "so": 0.85,
+    "ag": 0.26,
+    "ge": 0.95,
+    "iq": 0.4
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 326,
+   "cy": 1345
+  },
+  {
+   "id": 59,
+   "name": "Silqua",
+   "h": 156,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 156,
+    "sp": 0.96,
+    "se": 81,
+    "sz": 3.85,
+    "so": 0.43,
+    "ag": 0.15,
+    "ge": 0.66,
+    "iq": 0.29
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 2246,
+   "cy": 263
+  },
+  {
+   "id": 88,
+   "name": "Runydro",
+   "h": 233,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 233,
+    "sp": 1.63,
+    "se": 126,
+    "sz": 3.37,
+    "so": 0.39,
+    "ag": 0.49,
+    "ge": 0.27,
+    "iq": 0.38
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 1582,
+   "cy": 643
+  },
+  {
+   "id": 117,
+   "name": "Vellun",
+   "h": 302,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 302,
+    "sp": 1.41,
+    "se": 133,
+    "sz": 4.42,
+    "so": 0.19,
+    "ag": 0.74,
+    "ge": 0.76,
+    "iq": 0.54
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 1932,
+   "cy": 845
+  }
+ ],
+ "sets": [],
+ "routes": [],
+ "chron": [
+  {
+   "y": 1,
+   "t": "Old songs say a relic lies hidden somewhere in the Drift.",
+   "you": 0
+  },
+  {
+   "y": 1,
+   "t": "5 founding lines drift through the Drift: the Drosa, Kairtha, Silqua, Runydro and Vellun.",
+   "you": 0
+  }
+ ],
+ "relic": {
+  "x": 1760.6126476008867,
+  "y": 862.8061207901139,
+  "found": ""
+ },
+ "flaws": [],
+ "rifts": [],
+ "ruins": [],
+ "crates": [],
+ "anoms": []
+}

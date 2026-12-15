@@ -1,0 +1,278 @@
+{
+ "v": 3,
+ "spec": {
+  "id": "shallows",
+  "kind": "anchor",
+  "name": "The Shallows",
+  "blurb": "Warm, rich water. Life comes easily here, and towns rise fast.",
+  "blobs": 9,
+  "regrow": 0.006,
+  "start": 5,
+  "quirks": [],
+  "tint": [
+   176
+  ]
+ },
+ "t": 0,
+ "nid": 146,
+ "cycle": 1,
+ "stab": 1,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 0,
+ "nl": 0,
+ "blobs": [
+  {
+   "x": 893,
+   "y": 1156,
+   "r": 182,
+   "s": 0.85,
+   "a": 3.18,
+   "v": 0,
+   "name": "Hollow Fields"
+  },
+  {
+   "x": 1086,
+   "y": 207,
+   "r": 276,
+   "s": 0.91,
+   "a": 6.27,
+   "v": 0,
+   "name": "Salt Shoals"
+  },
+  {
+   "x": 1007,
+   "y": 1386,
+   "r": 333,
+   "s": 0.56,
+   "a": 0.58,
+   "v": 0,
+   "name": "Bright Shelf"
+  },
+  {
+   "x": 2108,
+   "y": 279,
+   "r": 155,
+   "s": 0.73,
+   "a": 3.44,
+   "v": 0,
+   "name": "Broken Gardens"
+  },
+  {
+   "x": 2058,
+   "y": 1592,
+   "r": 345,
+   "s": 0.89,
+   "a": 5.01,
+   "v": 0,
+   "name": "Sunken Deep"
+  },
+  {
+   "x": 1665,
+   "y": 491,
+   "r": 320,
+   "s": 0.56,
+   "a": 5.41,
+   "v": 0,
+   "name": "Copper Gardens"
+  },
+  {
+   "x": 896,
+   "y": 1163,
+   "r": 344,
+   "s": 0.98,
+   "a": 2.75,
+   "v": 0,
+   "name": "Glass Hollows"
+  },
+  {
+   "x": 1189,
+   "y": 430,
+   "r": 229,
+   "s": 1.01,
+   "a": 3.21,
+   "v": 0,
+   "name": "Broken Reef"
+  },
+  {
+   "x": 771,
+   "y": 516,
+   "r": 230,
+   "s": 0.84,
+   "a": 1.02,
+   "v": 0,
+   "name": "Hollow Deep"
+  }
+ ],
+ "lines": [
+  {
+   "id": 1,
+   "name": "Rean",
+   "h": 14,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 14,
+    "sp": 1.91,
+    "se": 77,
+    "sz": 4.5,
+    "so": 0.22,
+    "ag": 0.72,
+    "ge": 0.63,
+    "iq": 0.48
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 903,
+   "cy": 1168
+  },
+  {
+   "id": 30,
+   "name": "Anul",
+   "h": 99,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 99,
+    "sp": 1.08,
+    "se": 92,
+    "sz": 4.21,
+    "so": 0.82,
+    "ag": 0.42,
+    "ge": 0.04,
+    "iq": 0.25
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 1094,
+   "cy": 188
+  },
+  {
+   "id": 59,
+   "name": "Zoeseul",
+   "h": 147,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 147,
+    "sp": 1.97,
+    "se": 72,
+    "sz": 5.17,
+    "so": 0.37,
+    "ag": 0.39,
+    "ge": 0.13,
+    "iq": 0.43
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 1001,
+   "cy": 1417
+  },
+  {
+   "id": 88,
+   "name": "Fefeos",
+   "h": 226,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 226,
+    "sp": 1.87,
+    "se": 91,
+    "sz": 3.65,
+    "so": 0.64,
+    "ag": 0.65,
+    "ge": 0.33,
+    "iq": 0.09
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 2104,
+   "cy": 283
+  },
+  {
+   "id": 117,
+   "name": "Feanul",
+   "h": 303,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 28,
+   "gen": 0,
+   "g": {
+    "h": 303,
+    "sp": 1.74,
+    "se": 101,
+    "sz": 2.99,
+    "so": 0.55,
+    "ag": 0.03,
+    "ge": 0.61,
+    "iq": 0.01
+   },
+   "towns": {},
+   "roam": 28,
+   "cx": 2045,
+   "cy": 1601
+  }
+ ],
+ "sets": [],
+ "routes": [],
+ "chron": [
+  {
+   "y": 1,
+   "t": "Old songs say a relic lies hidden somewhere in the Shallows.",
+   "you": 0
+  },
+  {
+   "y": 1,
+   "t": "5 founding lines drift through the Shallows: the Rean, Anul, Zoeseul, Fefeos and Feanul.",
+   "you": 0
+  }
+ ],
+ "relic": {
+  "x": 1411.0560226521418,
+  "y": 821.1410385757126,
+  "found": ""
+ },
+ "flaws": [],
+ "rifts": [],
+ "ruins": [],
+ "crates": [],
+ "anoms": []
+}

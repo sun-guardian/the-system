@@ -1,0 +1,44 @@
+{
+ "v": 2,
+ "savedAt": 1797365110268,
+ "god": {
+  "faith": 100,
+  "align": 0
+ },
+ "S": {
+  "emerge": 0.35,
+  "chaos": 0.35,
+  "fert": 1,
+  "order": 0.4
+ },
+ "unlocked": false,
+ "relics": {},
+ "cur": "shallows",
+ "order": [
+  "shallows",
+  "drift",
+  "ember"
+ ],
+ "mt": 0,
+ "mnid": 1,
+ "mchron": [
+  {
+   "y": 1,
+   "t": "The System began. Three anchor realms hold life: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.",
+   "you": 0
+  }
+ ],
+ "files": {
+  "shallows": "the-shallows.json",
+  "drift": "the-drift.json",
+  "ember": "the-ember-reach.json"
+ },
+ "record": 1,
+ "notes": {
+  "years": 0,
+  "real": "",
+  "items": [
+   "3 realms are alive now, home to 420 beings in 0 settlements."
+  ]
+ }
+}
