@@ -109,7 +109,9 @@ h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
   <div class="sl"><label for="ch">Chaos</label><input id="ch" type="range" min="0" max="100" value="35"><span class="s">At zero, every child is a perfect copy and the world stops changing. Turn it up and new lines branch off all the time.</span></div>
   <div class="sl"><label for="or">Order</label><input id="or" type="range" min="0" max="100" value="40"><span class="s">How hard the System polices itself. High order sends Keepers after anomalies and flaws fast. At zero nothing is policed, and flaws spread.</span></div>
   <div class="sl"><label for="ab">Abundance</label><input id="ab" type="range" min="40" max="160" value="100"><span class="s">How fast nutrients grow back.</span></div>
-  <p class="s"><b>How beings think.</b> Each remembers where it last found food and goes back when hungry, avoids places where it was attacked, and tells its kin about good feeding grounds. Smarter lines learn faster. Towns pool what their citizens know into research: farming, roads, walls, medicine, archives, then riftcraft, which teaches a line to walk between realms, and finally worldmaking.</p>
+  <p class="s"><b>How beings think.</b> Every being has a small mind of its own: a tiny neural network it inherits from its parent, copied with small mistakes. Nobody writes their behaviour. Minds that keep their owners fed and alive get passed on, and the rest die out, so lines slowly invent their own habits: warning calls, feeding hungry kin, following leaders, attacking strangers, wandering, hiding. When a habit takes hold the chronicle records it, and the first time anything is done anywhere the whole multiverse hears of it. Faint white rings are beings calling out to their kin. They also remember where they last found food, avoid places where they were attacked, and tell their kin about good feeding grounds.</p>
+  <p class="s"><b>Everything evolves.</b> Beings inherit their body, their mind, how fast they mutate, how much they give each child, when they breed, how long they live and who they count as kin. New realms inherit the laws of the realm they bloomed from, and every realm's laws drift over time. Faiths change as they spread and split into sects. <span id="kev"></span></p>
+  <p class="s"><b>Knowledge.</b> Smarter lines learn faster. Towns pool what their citizens know into research: farming, roads, walls, medicine, archives, then riftcraft, which teaches a line to walk between realms, and finally worldmaking.</p>
   <p class="s"><b>The multiverse.</b> Pocket realities and dimensions bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses. Rifts link realms. Anyone who knows riftcraft, and any anomaly, can step through. When a realm comes apart, those who know the way escape and everyone else is lost.</p>
   <p class="s"><b>Field guide.</b> Squares around a town are houses, pale plots are farms, a ring is a wall, a white spire is an archive. Glowing ovals are rifts, and the ones beside towns are gates. Grey squares are ruins. Pointed beings are predators. Gold dots are trade goods. Dashed rings mark anomalies. White diamonds are Keepers. Shimmering rings are flaws. Red beings carry corruption. Pale motes are spirits drifting to a town's spirit well. Gold boxes fell from above. Tan lines are roads, gold dashes trade routes, red dashes raids.</p>
   <p class="s"><b>Being a god.</b> Miracles cost faith: Spark 40, Heal 15, Smite 25, Rain a little while you pour. Faith comes from towns that believe in you. Kindness makes them love you, cruelty makes them fear you, and both count.</p>
@@ -183,7 +185,9 @@ const E=SystemEngine({
   nofaith:()=>{$('hint').textContent='Not enough faith. Towns that believe in you slowly grow it.';hintT=120},
   fx:f=>fxs.push(f)
 });
-const {W,H,CS,FW,FH,MAXB,TPS,EPOCH,rnd,clamp,gauss,pick,LVN,ROLE,TN,knows,S,god,COST,RAD,worlds,M,relics,col,rep,year,myear,rname,live,fmt,cap1,log,mlog,placeOf,makeWorld,near,buildGrid,spark,sanctify,nudge,pay,miracle}=E;
+const {W,H,CS,FW,FH,MAXB,TPS,EPOCH,rnd,clamp,gauss,pick,LVN,ROLE,TN,knows,S,god,COST,RAD,worlds,M,relics,col,rep,year,myear,rname,live,fmt,cap1,log,mlog,placeOf,makeWorld,near,buildGrid,spark,sanctify,nudge,pay,miracle,TRAITS,kmean}=E;
+const TR=Object.fromEntries(TRAITS.map(t=>[t.id,t]));
+const traitText=L=>L&&L.traits&&L.traits.length?L.traits.map(t=>TR[t]?TR[t].label:t).join(', '):'';
 const cam={x:W/2,y:H/2,z:.4};let fitZ=.4;
 const P={sx:0,sy:0,wx:0,wy:0,steer:false,feed:false,hover:false,hsx:0,hsy:0,hx:0,hy:0,pwx:0,pwy:0};const keys=E.input.keys;
 
@@ -250,6 +254,9 @@ function render(){
   ctx.fillStyle='#ffd27a';ctx.beginPath();
   for(const b of w.beings){if(b.cargo<=0)continue;const v=Math.hypot(b.vx,b.vy)||1,x=b.x-b.vx/v*b.g.sz*1.8,y=b.y-b.vy/v*b.g.sz*1.8;ctx.moveTo(x+2.2,y);ctx.arc(x,y,2.2,0,6.283)}
   ctx.fill();
+  ctx.lineWidth=1*iz;ctx.strokeStyle='rgba(255,255,255,.16)';ctx.beginPath();
+  for(const b of w.beings){if(!(b.sig>.6))continue;const r=b.g.sz*3+(REDUCE?4:((now/40+b.id*7)%14))*iz;ctx.moveTo(b.x+r,b.y);ctx.arc(b.x,b.y,r,0,6.283)}
+  ctx.stroke();
   ctx.lineWidth=1.2*iz;ctx.setLineDash([2*iz,3*iz]);
   for(const b of w.beings){if(!b.anom)continue;ctx.strokeStyle=b.awake?'#ffffff':'rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(b.x,b.y,b.g.sz*2.2+3*iz,0,6.283);ctx.stroke()}
   ctx.setLineDash([]);
@@ -401,11 +408,13 @@ const tr=(n,id,v,c)=>`<div class="tr"><span>${n}</span><i><b ${id?`id="${id}"`:'
 function buildCard(){
   const c=$('card');if(!sel){c.hidden=true;return}
   c.hidden=false;const o=sel.o;
+  // keep the card clear of the realm buttons, which wrap onto more rows as realms multiply
+  c.style.maxHeight=Math.max(180,innerHeight-$('realms').getBoundingClientRect().bottom-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||96)-12)+'px';
   if(sel.t==='b'){
     const g=o.g,h=col(g.h);
-    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${h}"></span><span id="cn"></span></h3><p class="s" id="cm"></p>${tr('Energy','ce',0,'var(--gold)')}${tr('Speed','',(g.sp-.5)/2.1,h)}${tr('Senses','',(g.se-30)/140,h)}${tr('Size','',(g.sz-2)/5,h)}${tr('Kinship','',g.so,h)}${tr('Intellect','',g.iq||0,'#c9e3ff')}${tr('Aggression','',g.ag,'var(--acc)')}${tr('Generosity','',g.ge,h)}<p class="s" id="ck" style="margin-top:8px"></p><p class="s" id="ca"></p><div class="btns" id="cb"><button data-a="follow" id="cf"></button><button data-a="poss" id="cp" class="pri"></button></div>`;
+    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${h}"></span><span id="cn"></span></h3><p class="s" id="cm"></p>${tr('Energy','ce',0,'var(--gold)')}${tr('Speed','',(g.sp-.5)/2.1,h)}${tr('Senses','',(g.se-30)/140,h)}${tr('Size','',(g.sz-2)/5,h)}${tr('Kinship','',g.so,h)}${tr('Intellect','',g.iq||0,'#c9e3ff')}${tr('Aggression','',g.ag,'var(--acc)')}${tr('Generosity','',g.ge,h)}<p class="s" id="ck" style="margin-top:8px"></p><p class="s" id="cev"></p><p class="s" id="cg"></p><p class="s" id="ca"></p><div class="btns" id="cb"><button data-a="follow" id="cf"></button><button data-a="poss" id="cp" class="pri"></button></div>`;
   }else{
-    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${col(o.h)}"></span><span id="cn"></span></h3><p class="s" id="cm"></p><p id="cs"></p><p id="cbld"></p><p id="cr"></p><p id="cw" style="color:var(--acc)"></p>`;
+    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${col(o.h)}"></span><span id="cn"></span></h3><p class="s" id="cm"></p><p id="cs"></p><p class="s" id="cev"></p><p id="cbld"></p><p id="cr"></p><p id="cw" style="color:var(--acc)"></p>`;
   }
   updateCard();
 }
@@ -417,6 +426,8 @@ function updateCard(){
     $('cm').textContent=o.gone?`${o.name} is gone: ${o.gone}.`:`${o.cor?'Corrupted. ':''}${o.anom?(o.awake?'An awake anomaly. ':'An anomaly. '):''}Generation ${o.gen+1} of the ${L?L.name:'lost'} line · ${s?`${ROLE[o.role]||'a citizen'} of ${s.name}`:'a wanderer'}${o.goal==='raid'?', out raiding':o.goal==='trade'?', carrying trade goods':o.goal==='rift'?', heading for a rift':''}`;
     $('ce').style.width=Math.round(clamp(o.e/(rep(o.g)*1.5),0,1)*100)+'%';
     $('ck').textContent=L&&L.tech.length?`Its line knows ${L.tech.map(t=>TN[t]).join(', ')}.`:'Its line has not learned anything yet.';
+    const tt=traitText(L);$('cev').textContent=tt?`Its line has evolved to: ${tt}.`:'No new behaviour has taken hold in its line yet. Its mind still changes a little with every child.';
+    const gg=o.g;$('cg').textContent=`Inherited strategy: gives ${Math.round((gg.inv||.42)*100)}% of its energy to each child, breeds at ${Math.round((gg.rt||1)*100)}% of the usual threshold, lives ${(gg.lf||1).toFixed(2)}× as long, mutates ${(gg.mu||1).toFixed(2)}× as fast.`;
     $('ca').textContent=`${Math.floor(o.age/100)} years old · ${o.kids} ${o.kids===1?'child':'children'} · ${o.kills} ${o.kills===1?'kill':'kills'}`;
     $('cb').hidden=!!o.gone;
     $('cf').textContent=follow?'Stop following':'Follow';$('cf').setAttribute('aria-pressed',follow);
@@ -425,6 +436,7 @@ function updateCard(){
     const L=w.lines[o.ln],sm=new Map(w.sets.map(s=>[s.id,s]));
     $('cn').textContent=o.name;
     $('cm').textContent=o.gone?`${o.name} was abandoned.`:`A ${LVN[o.level]} of the ${L?L.name:'vanished'} line, keeping ${o.creed}. Founded in year ${Math.floor(o.born/100)+1}.`;
+    {const tt=traitText(L);$('cev').textContent=tt?`Its people have evolved to: ${tt}.`:''}
     $('cs').textContent=`${o.cit} citizens · ${Math.round(o.store)} in store · ${Math.round((o.bel||0)*100)}% believe in you${o.level>=3?` · ${o.reborn||0} reborn at its spirit well`:''}`;
     const gt=w.rifts.find(r=>r.kind==='gate'&&r.sid===o.id),bl=[];
     if(knows(L,'farm'))bl.push('farms');if(knows(L,'road'))bl.push('roads');if(knows(L,'wall')&&o.level>=2)bl.push('walls');if(knows(L,'arch')&&o.level>=3)bl.push('an archive');if(o.level>=3)bl.push('a spirit well');if(gt&&worlds[gt.to])bl.push(`a gate to ${worlds[gt.to].spec.name}`);
@@ -441,6 +453,7 @@ function status(){
   $('god').innerHTML=`Faith ${Math.floor(god.faith)}<b title="Cruel to kind"><i style="left:calc(${((a+1)/2*100).toFixed(1)}% - 2px)"></i></b>${title}`;
   if(hintT>0&&(hintT-=10)<=0)$('hint').textContent=HINTS[tool];
   $('save').textContent=recordNote();
+  if(!$('laws').hidden){const k=kmean(),g=M.kgen||1;$('kev').textContent=`Even the Keepers evolve: a Keeper that catches its quarry breeds the next generation of Keepers. They are on generation ${fmt(g)}, at ${Math.round(k.sp*100)}% of their first speed, ${Math.round(k.reach*100)}% of their reach and ${Math.round(k.pers*100)}% of their patience.`}
   if(view==='map'){const L=live();$('st').textContent=`Multiverse year ${fmt(myear())} · ${L.length} realms · ${fmt(L.reduce((t,o)=>t+o.beings.length,0))} beings · ${fmt(L.reduce((t,o)=>t+o.sets.length,0))} towns · ${mapEdges().length} links`;$('latest').textContent=latest;return}
   const st=w.spec.kind==='anchor'?'':w.dying?' · collapsing':` · stability ${Math.max(0,Math.round(w.stab*100))}%`;
   $('st').textContent=`${w.cycle>1?`Cycle ${w.cycle} · `:''}Year ${fmt(year(w))} · ${fmt(w.beings.length)} beings · ${w.nl} lines · ${w.sets.length} settlements · ${w.routes.length} routes${st}${run?'':' · view paused'}`;

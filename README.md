@@ -9,7 +9,7 @@ Every three hours, GitHub advances the System to the present: beings evolve, fou
 ## How it lives
 
 1. A scheduled workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs) every three hours, and can also be run by hand from the Actions tab.
-2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back.
+2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time. The last 20 years of every tick are simulated being by being, so minds are born, compete and are selected in every record.
 3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples learned riftcraft or made realities of their own, how many beings are alive.
 
 The page loads the latest record and forecasts forward from it to the present, so it always shows "now". The forecast is the page's own imagining. The next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
@@ -24,14 +24,24 @@ The page loads the latest record and forecasts forward from it to the present, s
 | `multiverse.json` | The multiverse's clock, its settings, its realm list and recent chronicle |
 | `realms/*.json` | One file per living realm: its laws, places, peoples, towns, rifts, ruins and history |
 
-Realm files store each people as a population with its average genes and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway.
+Realm files store each people as a population with its average genes, its average mind and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway.
 
 ## What's in it
 
 **Life and evolution**
-- Each being has genes for speed, senses, size, kinship, aggression, generosity and intellect, and children inherit them with mutations.
-- Lines branch into new species when their colours drift far enough apart, and life also sparks spontaneously in rich water.
-- Beings remember where they found food, avoid places where they were attacked, and tell their kin about good feeding grounds.
+
+Everything in the System evolves, including the things that police it.
+
+- **Bodies.** Each being has genes for speed, senses, size, kinship, aggression, generosity and intellect, and children inherit them with mutations.
+- **Minds.** Each being thinks with a small neural network (16 inputs, 6 hidden neurons and 15 outputs, two of which loop back as short-term memory) inherited from its parent with small mistakes. Nobody writes their behaviour. Minds that keep their owners fed and alive get passed on, so lines invent their own habits: warning calls, feeding hungry kin, following leaders, attacking or shadowing strangers, wandering, sprinting, hiding. The chronicle records each habit as it takes hold, and the multiverse hears of each one the first time it happens anywhere. Beings call out to their kin with a signal whose meaning evolves too; on the page these calls are faint white rings.
+- **Strategies.** How fast a line mutates, how much energy it gives each child, how full it must be before breeding, how long it lives (long life costs energy) and who it counts as kin are all inherited and selected.
+- **Species.** Lines branch into new species when their colours drift far enough apart, and life also sparks spontaneously in rich water.
+- **Realms.** A new realm inherits the laws of the realm it bloomed from, with variations. Its description names its parent. Every realm's laws drift over time: how fast food grows back, how readily life sparks, which quirks of physics hold, even the colour of its light.
+- **Faiths.** Creeds change as they spread from town to town and split into sects.
+- **Keepers.** The Keepers are a population too. A Keeper that catches its quarry breeds the next generation, and ones that fail lose ground, so their speed, reach, patience and pack size evolve against the anomalies they hunt. The chronicle announces when a generation of Keepers has changed.
+- Beings also remember where they found food, avoid places where they were attacked, and tell their kin about good feeding grounds.
+
+Selection happens where beings are simulated one by one: in the page while you watch, and in the last 20 years of every tick. During fast unseen time, minds and strategies only drift, so the forecast can't invent a winner.
 
 **Civilization**
 - Kin who gather found settlements, where citizens take roles as builders, gatherers, traders or wardens.

@@ -46,7 +46,9 @@ if (meta) {
   }
   E.restoreAll(meta, realms, true);
   elapsed = Math.max(0, now - (meta.savedAt || now));
-  A = E.advance(Math.round(elapsed / 1000 * E.TPS));
+  // Most of the gap is played out as unseen time; the last ~33 seconds (20 years) are stepped
+  // being by being, so minds are born, compete and are selected in every tick.
+  A = E.advance(Math.round(elapsed / 1000 * E.TPS), 300, 2000);
 } else {
   E.fresh();
   began = true;
