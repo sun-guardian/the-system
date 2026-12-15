@@ -1,17 +1,30 @@
 # The System
 
-A living artificial-life multiverse that runs in a single web page.
+A living artificial-life multiverse whose realms are files in this repository.
 
-Glowing beings spark into existence on their own, evolve into lineages, remember and share what they learn, build towns with farms, roads, walls and gates, and cross between realms through rifts. Pocket realities and dimensions form spontaneously and collapse just as spontaneously. Time runs on the real clock and keeps passing while you're away: when you come back, the System works out what happened and tells you.
+Every three hours, GitHub advances the System to the present: beings evolve, found towns, research, trade, raid and cross between realms. Whole realities form and collapse on their own. Each living realm is a file in [`realms/`](realms/). When a new reality forms, a new file appears. When one collapses, its file is deleted. The [commit history](https://github.com/sun-guardian/the-system/commits/main) is the System's chronicle: every record is written by the System itself and says what happened.
 
-You watch over it as a god powered by the faith of the towns that believe in you.
+**Watch it:** https://sun-guardian.github.io/the-system/
 
-## Running it
+## How it lives
 
-The whole thing is one self-contained file, `index.html`. Open it in any modern browser, or serve the folder with GitHub Pages or any static host.
+1. A scheduled workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs) every three hours, and can also be run by hand from the Actions tab.
+2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back.
+3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples learned riftcraft or made realities of their own, how many beings are alive.
 
-- **On claude.ai** (as an artifact), the universe is saved to each viewer's private account storage.
-- **Anywhere else**, it saves to the browser's local storage, so it persists on that browser and device only.
+The page loads the latest record and forecasts forward from it to the present, so it always shows "now". The forecast is the page's own imagining. The next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The window onto the System: realm view, multiverse map, chronicle and god powers |
+| `engine/system.js` | The simulation, shared by the page and the tick (runs in a browser or in Node) |
+| `scripts/tick.mjs` | Advances the System to now and writes the record |
+| `multiverse.json` | The multiverse's clock, its settings, its realm list and recent chronicle |
+| `realms/*.json` | One file per living realm: its laws, places, peoples, towns, rifts, ruins and history |
+
+Realm files store each people as a population with its average genes and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway.
 
 ## What's in it
 
@@ -40,10 +53,18 @@ The whole thing is one self-contained file, `index.html`. Open it in any modern 
 - **Heal** and **Smite**.
 - **Possess:** ride inside a being and steer it.
 - Miracles cost faith. Kindness and cruelty both earn belief, and your reputation shifts between the Gentle Hand and the Burning Hand.
+- On the shared System, your miracles and the laws you set only change your own view. They don't change the record.
 
 ## Time
 
-At 1× speed, one real minute is 36 years, one real hour is 2,160 years, and one real day is 51,840 years. The speed button fast-forwards (2×, 4×, 8×). Pause only freezes your view; time keeps passing and is caught up when you resume. Long absences are worked out in broad strokes rather than being by being.
+At 1×, one real minute is 36 years, one real hour is 2,160 years, and one real day is 51,840 years. The page's speed button fast-forwards your view (2×, 4×, 8×). Pause only freezes your view.
+
+GitHub may run scheduled jobs a little late when it's busy. If the repository ever goes 60 days without a commit, GitHub pauses scheduled jobs, but the System commits every few hours, so that shouldn't happen. If it ever stops, re-enable the Tick workflow from the Actions tab and the next record will account for all the time that passed.
+
+## Running it yourself
+
+- **Watch:** serve the folder with any static web server (`python3 -m http.server`) and open it. Opened straight from disk, the page can't read the record and starts a private universe instead.
+- **Tick by hand:** `node scripts/tick.mjs` (Node 18 or newer). To start over, delete `multiverse.json` and `realms/`, then tick.
 
 ## Controls
 
