@@ -14,14 +14,14 @@
    10
   ]
  },
- "t": 0,
- "nid": 146,
+ "t": 2418,
+ "nid": 927,
  "cycle": 1,
  "stab": 1,
  "dying": 0,
  "owed": 0,
  "outbreak": 0,
- "nl": 0,
+ "nl": 5,
  "blobs": [
   {
    "x": 544,
@@ -64,7 +64,7 @@
   {
    "id": 1,
    "name": "Kokoos",
-   "h": 11,
+   "h": 12,
    "origin": "founding",
    "parent": 0,
    "born": 0,
@@ -73,80 +73,84 @@
    "k": 0,
    "tech": [],
    "src": "",
-   "pop": 28,
-   "gen": 0,
+   "pop": 122,
+   "gen": 3,
    "g": {
-    "h": 11,
+    "h": 12,
     "sp": 1.64,
-    "se": 102,
-    "sz": 4.94,
+    "se": 103,
+    "sz": 4.88,
     "so": 0.57,
     "ag": 0.42,
     "ge": 0.62,
-    "iq": 0.32
+    "iq": 0.33
    },
    "towns": {},
-   "roam": 28,
-   "cx": 549,
-   "cy": 1443
+   "roam": 122,
+   "cx": 526,
+   "cy": 1454
   },
   {
    "id": 30,
    "name": "Lire",
-   "h": 93,
+   "h": 94,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 0,
+   "k": 29,
    "tech": [],
    "src": "",
-   "pop": 28,
-   "gen": 0,
+   "pop": 149,
+   "gen": 3,
    "g": {
-    "h": 93,
+    "h": 94,
     "sp": 1.38,
-    "se": 102,
-    "sz": 3.54,
+    "se": 103,
+    "sz": 3.49,
     "so": 0.56,
-    "ag": 0.99,
+    "ag": 0.98,
     "ge": 0.38,
-    "iq": 0.52
+    "iq": 0.51
    },
-   "towns": {},
-   "roam": 28,
-   "cx": 1438,
-   "cy": 213
+   "towns": {
+    "469": 131
+   },
+   "roam": 18,
+   "cx": 1436,
+   "cy": 100
   },
   {
    "id": 59,
    "name": "Irarfe",
-   "h": 161,
+   "h": 160,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 0,
+   "k": 2,
    "tech": [],
    "src": "",
-   "pop": 28,
-   "gen": 0,
+   "pop": 119,
+   "gen": 3,
    "g": {
-    "h": 161,
+    "h": 160,
     "sp": 1.36,
-    "se": 97,
+    "se": 94,
     "sz": 5.03,
     "so": 0.27,
-    "ag": 0.99,
+    "ag": 0.98,
     "ge": 0.1,
     "iq": 0.04
    },
-   "towns": {},
-   "roam": 28,
-   "cx": 1288,
-   "cy": 929
+   "towns": {
+    "471": 96
+   },
+   "roam": 23,
+   "cx": 1277,
+   "cy": 1067
   },
   {
    "id": 88,
@@ -157,59 +161,278 @@
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 0,
+   "k": 3,
    "tech": [],
    "src": "",
-   "pop": 28,
-   "gen": 0,
+   "pop": 122,
+   "gen": 3,
    "g": {
     "h": 220,
-    "sp": 1.46,
-    "se": 118,
-    "sz": 3.63,
+    "sp": 1.44,
+    "se": 119,
+    "sz": 3.62,
     "so": 0.28,
     "ag": 0.94,
-    "ge": 0.6,
-    "iq": 0.25
+    "ge": 0.59,
+    "iq": 0.24
    },
-   "towns": {},
-   "roam": 28,
-   "cx": 951,
-   "cy": 1020
+   "towns": {
+    "741": 100
+   },
+   "roam": 22,
+   "cx": 1024,
+   "cy": 1003
   },
   {
    "id": 117,
    "name": "Nyan",
-   "h": 317,
+   "h": 315,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 0,
+   "k": 1,
    "tech": [],
    "src": "",
-   "pop": 28,
-   "gen": 0,
+   "pop": 102,
+   "gen": 3,
    "g": {
-    "h": 316,
+    "h": 315,
     "sp": 1.56,
-    "se": 115,
+    "se": 116,
     "sz": 4.6,
     "so": 0.14,
     "ag": 0.66,
-    "ge": 0.95,
-    "iq": 0.01
+    "ge": 0.94,
+    "iq": 0.02
+   },
+   "towns": {
+    "470": 93
+   },
+   "roam": 9,
+   "cx": 629,
+   "cy": 1378
+  },
+  {
+   "id": 459,
+   "name": "Karuim",
+   "h": 218,
+   "origin": "spark",
+   "parent": 0,
+   "born": 1000,
+   "ann": 0,
+   "place": "the Singing Hollows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 6,
+   "gen": 1,
+   "g": {
+    "h": 218,
+    "sp": 1.4,
+    "se": 93,
+    "sz": 4.5,
+    "so": 0.58,
+    "ag": 0.42,
+    "ge": 0.9,
+    "iq": 0.09
    },
    "towns": {},
-   "roam": 28,
-   "cx": 538,
-   "cy": 1458
+   "roam": 6,
+   "cx": 1240,
+   "cy": 962
+  },
+  {
+   "id": 922,
+   "name": "Torthaul",
+   "h": 61,
+   "origin": "spark",
+   "parent": 0,
+   "born": 2418,
+   "ann": 0,
+   "place": "the Pale Reef",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "pop": 4,
+   "gen": 0,
+   "g": {
+    "h": 61,
+    "sp": 1.99,
+    "se": 97,
+    "sz": 4.88,
+    "so": 0.48,
+    "ag": 0.39,
+    "ge": 0.11,
+    "iq": 0.17
+   },
+   "towns": {},
+   "roam": 4,
+   "cx": 560,
+   "cy": 1561
   }
  ],
- "sets": [],
- "routes": [],
+ "sets": [
+  {
+   "id": 469,
+   "x": 1406,
+   "y": 273,
+   "ln": 30,
+   "h": 93,
+   "name": "Velzois",
+   "creed": "the Ember Way",
+   "store": 165,
+   "level": 2,
+   "born": 1000,
+   "cit": 131,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 471,
+   "raided": 35,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 470,
+   "x": 510,
+   "y": 1470,
+   "ln": 117,
+   "h": 316,
+   "name": "Saen",
+   "creed": "the Open Hand",
+   "store": 157,
+   "level": 2,
+   "born": 1000,
+   "cit": 93,
+   "empty": 0,
+   "r": 145,
+   "routes": [
+    741
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 471,
+   "x": 1241,
+   "y": 895,
+   "ln": 59,
+   "h": 161,
+   "name": "Ulveis",
+   "creed": "the Open Hand",
+   "store": 170,
+   "level": 2,
+   "born": 1000,
+   "cit": 96,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 469,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 741,
+   "x": 873,
+   "y": 1031,
+   "ln": 88,
+   "h": 220,
+   "name": "Esetorar",
+   "creed": "the Bright Count",
+   "store": 0,
+   "level": 1,
+   "born": 2000,
+   "cit": 100,
+   "empty": 0,
+   "r": 145,
+   "routes": [
+    470
+   ],
+   "enemy": 471,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  }
+ ],
+ "routes": [
+  [
+   470,
+   741
+  ]
+ ],
  "chron": [
+  {
+   "y": 25,
+   "t": "Raiders from Esetorar began striking Ulveis.",
+   "you": 0
+  },
+  {
+   "y": 25,
+   "t": "Saen and Esetorar opened a trade route.",
+   "you": 0
+  },
+  {
+   "y": 25,
+   "t": "Raiders from Velzois began striking Ulveis.",
+   "you": 0
+  },
+  {
+   "y": 25,
+   "t": "Ulveis grew into a village.",
+   "you": 0
+  },
+  {
+   "y": 25,
+   "t": "Saen grew into a village.",
+   "you": 0
+  },
+  {
+   "y": 25,
+   "t": "Velzois grew into a village.",
+   "you": 0
+  },
+  {
+   "y": 21,
+   "t": "Raiders from Ulveis began striking Velzois.",
+   "you": 0
+  },
+  {
+   "y": 21,
+   "t": "The Thavel line founded Esetorar in the Glass Reef, keeping the Bright Count.",
+   "you": 0
+  },
+  {
+   "y": 11,
+   "t": "The Irarfe line founded Ulveis in the Singing Hollows, keeping the Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 11,
+   "t": "The Nyan line founded Saen in the Pale Reef, keeping the Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 11,
+   "t": "The Lire line founded Velzois in the Lantern Narrows, keeping the Ember Way.",
+   "you": 0
+  },
   {
    "y": 1,
    "t": "Old songs say a relic lies hidden somewhere in the Ember Reach.",

@@ -1,8 +1,8 @@
 {
  "v": 2,
- "savedAt": 1797365110268,
+ "savedAt": 1797365150575,
  "god": {
-  "faith": 100,
+  "faith": 139,
   "align": 0
  },
  "S": {
@@ -19,7 +19,7 @@
   "drift",
   "ember"
  ],
- "mt": 0,
+ "mt": 2418,
  "mnid": 1,
  "mchron": [
   {
@@ -33,12 +33,12 @@
   "drift": "the-drift.json",
   "ember": "the-ember-reach.json"
  },
- "record": 1,
+ "record": 2,
  "notes": {
-  "years": 0,
-  "real": "",
+  "years": 24,
+  "real": "1 minute",
   "items": [
-   "3 realms are alive now, home to 420 beings in 0 settlements."
+   "3 realms are alive now, home to 2,445 beings in 14 settlements."
   ]
  }
 }
