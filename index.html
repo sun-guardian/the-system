@@ -95,6 +95,8 @@ h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
 .sl label{display:block;font-size:15px}
 .sl input{width:100%;accent-color:var(--acc);font-size:16px;min-height:32px}
 .sl .s{display:block;margin:0}
+#laws .dir{margin:0 0 8px;padding-left:20px;font-size:14px}
+#laws .dir li{margin:0 0 2px}
 #reset{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent}
 #save{color:var(--ink)}
 #mini{position:fixed;right:16px;bottom:16px;width:180px;height:120px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:var(--bg)}
@@ -110,10 +112,11 @@ h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
   <div class="sl"><label for="or">Order</label><input id="or" type="range" min="0" max="100" value="40"><span class="s">How hard the System polices itself. High order sends Keepers after anomalies and flaws fast. At zero nothing is policed, and flaws spread.</span></div>
   <div class="sl"><label for="ab">Abundance</label><input id="ab" type="range" min="40" max="160" value="100"><span class="s">How fast nutrients grow back.</span></div>
   <p class="s"><b>How beings think.</b> Every being has a small mind of its own: a tiny neural network it inherits from its parent, copied with small mistakes. Nobody writes their behaviour. Minds that keep their owners fed and alive get passed on, and the rest die out, so lines slowly invent their own habits: warning calls, feeding hungry kin, following leaders, attacking strangers, wandering, hiding. When a habit takes hold the chronicle records it, and the first time anything is done anywhere the whole multiverse hears of it. Faint white rings are beings calling out to their kin. They also remember where they last found food, avoid places where they were attacked, and tell their kin about good feeding grounds.</p>
-  <p class="s"><b>Everything evolves.</b> Beings inherit their body, their mind, how fast they mutate, how much they give each child, when they breed, how long they live and who they count as kin. New realms inherit the laws of the realm they bloomed from, and every realm's laws drift over time. Faiths change as they spread and split into sects. <span id="kev"></span></p>
+  <p class="s"><b>Every living thing evolves.</b> Beings inherit their body, their mind, how fast they mutate, how much they give each child, when they breed, how long they live and who they count as kin. New realms inherit the laws of the realm they bloomed from, and every realm's laws drift over time. Faiths change as they spread and split into sects.</p>
+  <div class="s" id="kev"></div>
   <p class="s"><b>Knowledge.</b> Smarter lines learn faster. Towns pool what their citizens know into research: farming, roads, walls, medicine, archives, then riftcraft, which teaches a line to walk between realms, and finally worldmaking.</p>
   <p class="s"><b>The multiverse.</b> Pocket realities and dimensions bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses. Rifts link realms. Anyone who knows riftcraft, and any anomaly, can step through. When a realm comes apart, those who know the way escape and everyone else is lost.</p>
-  <p class="s"><b>Field guide.</b> Squares around a town are houses, pale plots are farms, a ring is a wall, a white spire is an archive. Glowing ovals are rifts, and the ones beside towns are gates. Grey squares are ruins. Pointed beings are predators. Gold dots are trade goods. Dashed rings mark anomalies. White diamonds are Keepers. Shimmering rings are flaws. Red beings carry corruption. Pale motes are spirits drifting to a town's spirit well. Gold boxes fell from above. Tan lines are roads, gold dashes trade routes, red dashes raids.</p>
+  <p class="s"><b>Field guide.</b> Squares around a town are houses, pale plots are farms, a ring is a wall, a white spire is an archive. Glowing ovals are rifts, and the ones beside towns are gates. Grey squares are ruins. Pointed beings are predators. Gold dots are trade goods. Dashed rings mark anomalies. White diamonds are Keepers, and the small number beside one is its version. A pale beam rising is a Keeper returning to the source. Shimmering rings are flaws. Red beings carry corruption. Pale motes are spirits drifting to a town's spirit well. Gold boxes fell from above. Tan lines are roads, gold dashes trade routes, red dashes raids.</p>
   <p class="s"><b>Being a god.</b> Miracles cost faith: Spark 40, Heal 15, Smite 25, Rain a little while you pour. Faith comes from towns that believe in you. Kindness makes them love you, cruelty makes them fear you, and both count.</p>
   <button id="reset">Start this realm's next cycle</button>
 </div>
@@ -185,7 +188,7 @@ const E=SystemEngine({
   nofaith:()=>{$('hint').textContent='Not enough faith. Towns that believe in you slowly grow it.';hintT=120},
   fx:f=>fxs.push(f)
 });
-const {W,H,CS,FW,FH,MAXB,TPS,EPOCH,rnd,clamp,gauss,pick,LVN,ROLE,TN,knows,S,god,COST,RAD,worlds,M,relics,col,rep,year,myear,rname,live,fmt,cap1,log,mlog,placeOf,makeWorld,near,buildGrid,spark,sanctify,nudge,pay,miracle,TRAITS,kmean}=E;
+const {W,H,CS,FW,FH,MAXB,TPS,EPOCH,rnd,clamp,gauss,pick,LVN,ROLE,TN,knows,S,god,COST,RAD,worlds,M,relics,col,rep,year,myear,rname,live,fmt,cap1,log,mlog,placeOf,makeWorld,near,buildGrid,spark,sanctify,nudge,pay,miracle,TRAITS,kver,kname,KCAPS,KP,DIRECTIVES}=E;
 const TR=Object.fromEntries(TRAITS.map(t=>[t.id,t]));
 const traitText=L=>L&&L.traits&&L.traits.length?L.traits.map(t=>TR[t]?TR[t].label:t).join(', '):'';
 const cam={x:W/2,y:H/2,z:.4};let fitZ=.4;
@@ -260,7 +263,13 @@ function render(){
   ctx.lineWidth=1.2*iz;ctx.setLineDash([2*iz,3*iz]);
   for(const b of w.beings){if(!b.anom)continue;ctx.strokeStyle=b.awake?'#ffffff':'rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(b.x,b.y,b.g.sz*2.2+3*iz,0,6.283);ctx.stroke()}
   ctx.setLineDash([]);
-  for(const k of w.keepers){const s=Math.max(7,10*iz);ctx.save();ctx.translate(k.x,k.y);ctx.rotate(Math.atan2(k.vy,k.vx));ctx.globalAlpha=k.life<120?k.life/120:1;ctx.fillStyle='#f6faf8';ctx.strokeStyle='rgba(4,20,22,.95)';ctx.lineWidth=1.4*iz;ctx.beginPath();ctx.moveTo(s*1.7,0);ctx.lineTo(0,s*.7);ctx.lineTo(-s,0);ctx.lineTo(0,-s*.7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+  for(const k of w.keepers){
+    const s=Math.max(7,10*iz),a=k.ret?k.ret/60:k.inb?1-k.inb/40:1;
+    if(k.ret){const h=(60-k.ret)*7,g=ctx.createLinearGradient(k.x,k.y,k.x,k.y-h);g.addColorStop(0,`rgba(240,250,255,${.55*a})`);g.addColorStop(1,'rgba(240,250,255,0)');ctx.fillStyle=g;ctx.fillRect(k.x-2.5*iz,k.y-h,5*iz,h)}
+    ctx.save();ctx.translate(k.x,k.y-(k.ret?(60-k.ret)*.6:0));ctx.rotate(Math.atan2(k.vy,k.vx));ctx.globalAlpha=a;ctx.fillStyle='#f6faf8';ctx.strokeStyle='rgba(4,20,22,.95)';ctx.lineWidth=1.4*iz;ctx.beginPath();ctx.moveTo(s*1.7,0);ctx.lineTo(0,s*.7);ctx.lineTo(-s,0);ctx.lineTo(0,-s*.7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    if(cam.z>1.1&&k.v&&!k.ret){ctx.globalAlpha=.8*a;ctx.fillStyle='#f6faf8';ctx.font=`600 ${11*iz}px Figtree,system-ui,sans-serif`;ctx.fillText(k.v,k.x+s*1.2,k.y-s*1.1)}
+  }
+  ctx.globalAlpha=1;
   for(const c of w.crates){const s=Math.max(6,8*iz);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(REDUCE?0:now/900);ctx.fillStyle='#ffd27a';ctx.strokeStyle='rgba(4,20,22,.95)';ctx.lineWidth=1.5*iz;ctx.fillRect(-s,-s,s*2,s*2);ctx.strokeRect(-s,-s,s*2,s*2);ctx.restore()}
   if(P.hover&&RAD[tool]){ctx.strokeStyle=tool==='smite'?'rgba(235,225,255,.8)':tool==='heal'?'rgba(255,210,122,.85)':tool==='rain'?'rgba(143,227,192,.85)':'rgba(255,255,255,.7)';ctx.lineWidth=1.5*iz;ctx.setLineDash([5*iz,5*iz]);ctx.beginPath();ctx.arc(P.hx,P.hy,RAD[tool],0,6.283);ctx.stroke();ctx.setLineDash([])}
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i],p=f.t/30;ctx.strokeStyle=`rgba(${f.c},${(1-p).toFixed(2)})`;ctx.lineWidth=3*iz;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.3+.7*p),0,6.283);ctx.stroke();if(++f.t>30)fxs.splice(i,1)}
@@ -447,13 +456,22 @@ function updateCard(){
     $('cw').textContent=[at?`Raiding ${at.name}.`:'',by.length?`Raided by ${by.join(', ')}.`:''].join(' ').trim();
   }
 }
+function lawsKeepers(){
+  const v=kver(),sig=kname(v)+'|'+(M.kh||[]).length;if(lawsKeepers.sig===sig)return;lawsKeepers.sig=sig;
+  const pc=x=>Math.round(x*100)+'%',caps=v.caps.map(c=>KCAPS.find(k=>k.id===c)).filter(Boolean),hist=(M.kh||[]).slice(0,4);
+  $('kev').innerHTML=`<p class="s"><b>Keepers.</b> Keepers are the System's own programs, not living things. They don't eat, breed or die, and they follow their directives exactly:</p>`+
+    `<ol class="dir">${DIRECTIVES.map(d=>`<li>${d}.</li>`).join('')}</ol>`+
+    `<p class="s">The System keeps a record of how every task ends. When too many go wrong, it writes a new version aimed at what failed, recalls every Keeper in service to its source for reintegration, and sends out the new version in their place.</p>`+
+    `<p class="s"><b>In service: Keeper ${kname(v)}</b>, since multiverse year ${fmt(Math.floor(v.since/100)+1)}. ${caps.length?`Capabilities: ${caps.map(c=>c.name).join(', ')}.`:'No added capabilities yet.'} ${cap1(KP.sp[0])} ${pc(v.sp)}, ${KP.reach[0]} ${pc(v.reach)}, ${KP.lim[0]} ${fmt(Math.round(18*v.lim))} years, ${KP.pack[0]} ${pc(v.pack)}.</p>`+
+    (hist.length?`<p class="s">Release notes:</p><ul class="dir">${hist.map(h=>`<li>Keeper ${h.v} (year ${fmt(h.y+1)}): ${h.note}.</li>`).join('')}</ul>`:'');
+}
 function status(){
   const w=cur;if(!w)return;
   const a=god.align,title=a>.35?'They call you the Gentle Hand':a<-.35?'They call you the Burning Hand':'Nobody here knows what you are yet';
   $('god').innerHTML=`Faith ${Math.floor(god.faith)}<b title="Cruel to kind"><i style="left:calc(${((a+1)/2*100).toFixed(1)}% - 2px)"></i></b>${title}`;
   if(hintT>0&&(hintT-=10)<=0)$('hint').textContent=HINTS[tool];
   $('save').textContent=recordNote();
-  if(!$('laws').hidden){const k=kmean(),g=M.kgen||1;$('kev').textContent=`Even the Keepers evolve: a Keeper that catches its quarry breeds the next generation of Keepers. They are on generation ${fmt(g)}, at ${Math.round(k.sp*100)}% of their first speed, ${Math.round(k.reach*100)}% of their reach and ${Math.round(k.pers*100)}% of their patience.`}
+  if(!$('laws').hidden)lawsKeepers();
   if(view==='map'){const L=live();$('st').textContent=`Multiverse year ${fmt(myear())} · ${L.length} realms · ${fmt(L.reduce((t,o)=>t+o.beings.length,0))} beings · ${fmt(L.reduce((t,o)=>t+o.sets.length,0))} towns · ${mapEdges().length} links`;$('latest').textContent=latest;return}
   const st=w.spec.kind==='anchor'?'':w.dying?' · collapsing':` · stability ${Math.max(0,Math.round(w.stab*100))}%`;
   $('st').textContent=`${w.cycle>1?`Cycle ${w.cycle} · `:''}Year ${fmt(year(w))} · ${fmt(w.beings.length)} beings · ${w.nl} lines · ${w.sets.length} settlements · ${w.routes.length} routes${st}${run?'':' · view paused'}`;

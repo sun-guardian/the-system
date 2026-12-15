@@ -182,6 +182,7 @@ function driftLaws(w){
   if(r<.7)mlog(`The laws of ${rname(w)} shifted: ${what}.`);
 }
 function multiYear(years){
+  kcheck();
   for(const w of live()){
     if(w.spec.kind!=='anchor'){
       w.stab-=w.spec.decay*years;
@@ -312,8 +313,8 @@ function act(w,b,sm){
    if(st&&sdist<se*.5){a[10]++;if(O[10]>.3)a[11]++}
    if(tk&&b.e>rp*.7){a[12]++;if(shared)a[13]++}
    if(thr){a[14]+=O[12];a[15]++}else{a[16]+=O[12];a[17]++}}
-  for(const k of w.keepers){const dx=k.x-b.x,dy=k.y-b.y,d2=dx*dx+dy*dy,R2=b.anom?170:70;if(d2<R2*R2){const d=Math.sqrt(d2)||1,q=(b.anom?2.6:1.2)*(1-d/R2);ax-=dx/d*q;ay-=dy/d*q;boost=b.anom?1.3:1.15}}
-  if(b.anom&&!b.awake&&b.age>2500){b.awake=1;log(w,`${b.name} woke up. It can see the edges of ${rname(w)} now.`)}
+  for(const k of w.keepers){if(k.ret)continue;const dx=k.x-b.x,dy=k.y-b.y,d2=dx*dx+dy*dy,R2=b.anom?170:70;if(d2<R2*R2){const d=Math.sqrt(d2)||1,q=(b.anom?2.6:1.2)*(1-d/R2);ax-=dx/d*q;ay-=dy/d*q;boost=b.anom?1.3:1.15}}
+  if(b.anom&&!b.awake&&b.age>2500){b.awake=1;kinc('late');log(w,`${b.name} woke up. It can see the edges of ${rname(w)} now.`)}
   if(b.goal==='rift'){
     const r=w.rifts.find(x=>x.id===b.rift);
     if(!r||!worlds[r.to]){b.goal=0}else{const dx=r.x-b.x,dy=r.y-b.y,d=Math.hypot(dx,dy)||1;ax+=dx/d*2.4;ay+=dy/d*2.4;if(d<14)b.cross=r.to}
@@ -398,6 +399,10 @@ function travel(w,b,dest,quiet){
   const nb=mk(w2,x,y,b.g,L2.id,b.gen,Math.max(40,b.e));
   Object.assign(nb,{name:b.name,anom:b.anom||0,life:b.life,age:b.age,kids:b.kids,kills:b.kills,grp:b.grp||0,br:b.br});
   w2.beings.push(nb);
+  if(b.anom&&b.hunted&&S.order>0){
+    if(khas('riftchase')){nb.hunted=1;const n=Math.max(1,Math.round(S.order*5*kver().pack));for(let i=0;i<n;i++)w2.keepers.push(spawnKeeper({t:'b',id:nb.id},x+gauss()*30,y+gauss()*30));for(const k of w.keepers)if(!k.ret&&k.tg.t==='b'&&k.tg.id===b.id)k.ret=RET;log(w2,`Keepers came through the rift on the heels of ${nb.name}.`)}
+    else kinc('rift');
+  }
   HK.transit(w.id,w2.id,w.you===b.id?'you':b.grp?'col':b.anom?'anom':quiet?'esc':'mig');
   if(!quiet){
     if(b.grp){w.grpSeen=w.grpSeen||{};if(!w.grpSeen[b.grp]){w.grpSeen[b.grp]=1;log(w2,`Colonists of the ${L2.name} line arrived from ${rname(w)}.`);if(isNew)mlog(`Colonists of the ${L2.name} line crossed from ${rname(w)} into ${rname(w2)}.`)}}
@@ -427,46 +432,89 @@ function relicFound(w,f){
   HK.realms();
 }
 function relicCheck(w){const r=w.relic;if(!r||r.found||w.t%10)return;let f=null;near(r.x,r.y,26,n=>{if(!f&&!n.dead&&!n.gone)f=n});if(f)relicFound(w,f)}
-// The Keepers are a population too. Each carries a small genome; when one succeeds it breeds the
-// next generation of the pool, and when one fails its line loses ground. Their arms race is with
-// the anomalies and corruption they hunt, which are evolving to escape them.
-const KG=()=>({sp:.8+rnd()*.4,reach:.8+rnd()*.4,pers:.8+rnd()*.4,pack:.8+rnd()*.4,fit:1});
-const kmut=g=>({sp:clamp(g.sp*Math.exp(gauss()*.08),.4,2.5),reach:clamp(g.reach*Math.exp(gauss()*.08),.4,2.5),pers:clamp(g.pers*Math.exp(gauss()*.08),.4,3),pack:clamp(g.pack*Math.exp(gauss()*.08),.3,2.5),fit:1});
-function kpool(){if(!M.kp||!M.kp.length){M.kp=Array.from({length:12},KG);M.kgen=1;M.kbase=kmean()}return M.kp}
-function kmean(){const P=kpool(),m={sp:0,reach:0,pers:0,pack:0};for(const g of P)for(const k in m)m[k]+=g[k]/P.length;return m}
-function kpick(){const P=kpool();let a=pick(P),b=pick(P);return a.fit>=b.fit?a:b}
-function krecord(g,ok){
-  const P=kpool();g.fit=g.fit*.8+(ok?1.2:0)*.2+.05;
-  if(ok&&rnd()<.5){let wi=0;for(let i=1;i<P.length;i++)if(P[i].fit<P[wi].fit)wi=i;P[wi]=kmut(g);M.kgen=(M.kgen||1)+1;kannounce()}
+// ---------- Keepers ----------
+// Keepers are the System's own programs, not living things. They don't eat, breed or die, and they
+// carry out their directives exactly. The System keeps a record of how every task ends. When too
+// many go wrong, it writes a new version aimed at the commonest failure, recalls every Keeper in
+// service to its source for reintegration, and puts units of the new version in their place.
+const DIRECTIVES=['Delete every anomaly the System notices','Delete every being that carries corruption','Seal every flaw that grows too wide','Never touch a being that keeps the laws','When a task is done or its time runs out, return to the source'];
+const KFAIL={outrun:'their quarry kept outrunning them',timeout:'their quarry kept outlasting the pursuit limit',rift:'their quarry kept escaping through rifts',late:'anomalies kept waking before they were caught',flaw:'flaws kept doing damage before they were sealed'};
+const KCAPS=[
+  {id:'scan',fix:'late',name:'early detection',note:'anomalies are noticed in half the time'},
+  {id:'intercept',fix:'outrun',name:'pursuit prediction',note:'Keepers aim where their quarry is going, not where it is'},
+  {id:'riftchase',fix:'rift',name:'rift pursuit',note:'Keepers follow their quarry through rifts'},
+  {id:'flank',fix:'timeout',name:'encirclement',note:'squads close in from several sides at once'},
+  {id:'seal',fix:'flaw',name:'fast sealing',note:'flaws are sealed twice as fast'}
+];
+// Tunable settings with their floor and ceiling. A patch moves capacity between them within a fixed
+// budget: what the failures call for grows, and what they don't need gives way.
+const KP={sp:['pursuit speed',.6,2.2],reach:['reach',.6,2.2],lim:['pursuit limit',.6,3],pack:['squad size',.6,2.2]};
+const KFIX={outrun:'sp',timeout:'lim',rift:'pack',late:'pack',flaw:'reach'};
+const RET=60,KGAP=600000; // a returning Keeper takes a second to leave; releases come at most every 6,000 years (about 2¾ real hours)
+const K0=()=>({maj:1,min:0,sp:1,reach:1,lim:1,pack:1,caps:[],since:M.t});
+const kver=()=>M.kv||(M.kv=K0());
+const kname=v=>`${v.maj}.${v.min}`;
+const khas=c=>kver().caps.includes(c);
+function kinc(mode,n=1){const I=M.ki||(M.ki={ok:0});I[mode]=(I[mode]||0)+n}
+function kcheck(){
+  const v=kver(),I=M.ki||(M.ki={ok:0});
+  if(M.t-v.since<KGAP)return;
+  let fail=0,worst=null;for(const m in KFAIL){const c=I[m]||0;fail+=c;if(c>0&&(!worst||c>I[worst]))worst=m}
+  if(fail<25)return; // a maintainer, not an optimiser: it patches whatever keeps going wrong
+  const nv={...v,caps:[...v.caps],since:M.t},cap=KCAPS.find(c=>c.fix===worst&&!v.caps.includes(c.id));
+  let note;
+  if(cap){nv.caps.push(cap.id);nv.maj++;nv.min=0;note=`new capability, ${cap.name}: ${cap.note}`}
+  else{
+    const up=KFIX[worst];let dn=null,lo=Infinity;
+    for(const k in KP){if(k===up||nv[k]/1.15<KP[k][1])continue;const used=Object.keys(KFIX).filter(m=>KFIX[m]===k).reduce((a,m)=>a+(I[m]||0),0);if(used<lo){lo=used;dn=k}}
+    if(nv[up]*1.15>KP[up][2]||!dn){M.ki={ok:0};return} // nothing left to tune for this failure: the System lives with it
+    nv[up]=Math.round(nv[up]*115)/100;nv[dn]=Math.round(nv[dn]/1.15*100)/100;nv.min++;
+    note=`${KP[up][0]} up 15%, ${KP[dn][0]} down 13%`;
+  }
+  const old=kname(v);M.kv=nv;M.ki={ok:0};
+  (M.kh||(M.kh=[])).unshift({v:kname(nv),y:Math.floor(M.t/100),note,why:worst});if(M.kh.length>30)M.kh.length=30;
+  mlog(`The System released Keeper ${kname(nv)} because ${KFAIL[worst]}: ${note}. Every Keeper ${old} unit was recalled to the System's source for reintegration.`);
+  if(AW)(AW.keep||(AW.keep=[])).push(`The System released Keeper ${kname(nv)}: ${note}`);
+  for(const w of live()){
+    let n=0;
+    for(const k of [...w.keepers]){if(k.ret)continue;k.ret=RET;k.recall=1;n++;w.keepers.push({...k,ret:0,recall:0,inb:40,v:kname(nv)})}
+    if(n){log(w,`${n} Keeper ${old} ${n===1?'unit was':'units were'} recalled to the System's source. Keeper ${kname(nv)} took over their ${n===1?'task':'tasks'}.`);if(w===cur)HK.glitch(10)}
+  }
 }
-function kannounce(){
-  const m=kmean(),b=M.kbase||m,ch=[];
-  if(m.sp>b.sp*1.25)ch.push('faster');else if(m.sp<b.sp*.8)ch.push('slower');
-  if(m.reach>b.reach*1.25)ch.push('longer-reaching');
-  if(m.pers>b.pers*1.25)ch.push('more patient');else if(m.pers<b.pers*.8)ch.push('quicker to give up');
-  if(m.pack>b.pack*1.25)ch.push('sent in larger packs');else if(m.pack<b.pack*.8)ch.push('sent in smaller packs');
-  if(ch.length){mlog(`The Keepers have evolved. Generation ${fmt(M.kgen)} is ${ch.join(', ')} than the Keepers before them.`);M.kbase=m}
-}
-function spawnKeeper(tg){const e=rnd()*4|0,p=rnd(),g=kpick();return{x:e===0?0:e===1?W:p*W,y:e===2?0:e===3?H:p*H,vx:0,vy:0,tg,life:120,age:0,g}}
+function spawnKeeper(tg,x,y){const e=rnd()*4|0,p=rnd(),at=x!=null;return{x:at?x:e===0?0:e===1?W:p*W,y:at?y:e===2?0:e===3?H:p*H,vx:0,vy:0,tg,age:0,ret:0,inb:at?40:0,slot:clamp(gauss()*.8,-1.5,1.5),v:kname(kver())}}
 function keepersStep(w){
-  const n=Math.round(S.order*5*(kpick().pack||1));
-  if(n>0&&w.t%30===0){
-    for(const a of w.beings)if(a.anom&&!a.hunted&&a.age>150&&!a.dead){a.hunted=1;log(w,`The system noticed ${a.name}. Keepers are coming.`);for(let i=0;i<n;i++)w.keepers.push(spawnKeeper({t:'b',id:a.id}))}
+  const v=kver(),n=Math.round(S.order*5*v.pack),every=khas('scan')?15:30,notice=khas('scan')?75:150;
+  if(n>0&&w.t%every===0){
+    for(const a of w.beings)if(a.anom&&!a.hunted&&a.age>notice&&!a.dead&&!(a.hide>w.t)){a.hunted=1;log(w,`The System noticed ${a.name}. Keepers are coming.`);for(let i=0;i<n;i++)w.keepers.push(spawnKeeper({t:'b',id:a.id}))}
     for(const f of w.flaws)if(!f.hunted&&f.r>40){f.hunted=1;log(w,`Keepers were sent to seal the flaw in ${placeOf(w,f.x,f.y)}.`);for(let i=0;i<Math.max(1,n>>1);i++)w.keepers.push(spawnKeeper({t:'f',id:f.id}))}
   }
-  const sp0=2.2+S.order*2.2,cor=w.keepers.some(k=>k.tg.t==='c')?w.beings.filter(b=>b.cor):[];
+  const sp0=(2.2+S.order*2.2)*v.sp,rc=6*v.reach,lim=1800*v.lim,cor=w.keepers.some(k=>k.tg.t==='c'&&!k.ret)?w.beings.filter(b=>b.cor):[];
   for(let i=w.keepers.length-1;i>=0;i--){
-    const k=w.keepers[i];let T=null;
+    const k=w.keepers[i];
+    if(k.ret){k.vx*=.85;k.vy*=.85;k.x+=k.vx;k.y+=k.vy;if(--k.ret<=0)w.keepers.splice(i,1);continue}
+    if(k.inb)k.inb--;
+    let T=null;
     if(k.tg.t==='c'){let bd=1e12;for(const c of cor){if(c.dead)continue;const d=(c.x-k.x)**2+(c.y-k.y)**2;if(d<bd){bd=d;T=c}}}
-    else T=k.tg.t==='b'?w.beings.find(b=>b.id===k.tg.id&&!b.dead&&!b.cross):w.flaws.find(f=>f.id===k.tg.id);
-    if(!T){k.x+=k.vx;k.y+=k.vy;k.vx*=.97;k.vy*=.97;if(--k.life<=0)w.keepers.splice(i,1);continue}
-    const kg=k.g||(k.g=kpick());
-    if(++k.age>1800*kg.pers){w.keepers.splice(i,1);krecord(kg,0);if(k.tg.t==='b'&&!T.escaped){T.escaped=1;log(w,`The Keepers lost track of ${T.name}.`)}continue}
-    const dx=T.x-k.x,dy=T.y-k.y,d=Math.hypot(dx,dy)||1,sp=sp0*kg.sp,rc=6*kg.reach;
-    k.vx=k.vx*.8+dx/d*sp*.2;k.vy=k.vy*.8+dy/d*sp*.2;k.x+=k.vx;k.y+=k.vy;
-    if(k.tg.t==='c'){if(d<T.g.sz+rc){T.dead='deleted';if(rnd()<.2)krecord(kg,1)}}
-    else if(k.tg.t==='b'){if(d<T.g.sz+rc){T.dead='deleted';krecord(kg,1);log(w,`The Keepers deleted ${T.name}.`);if(w===cur)HK.glitch(12)}}
-    else if(d<T.r){T.r-=.3*kg.reach;if(T.r<8){w.flaws=w.flaws.filter(f=>f!==T);krecord(kg,1);log(w,`Keepers sealed the flaw in ${placeOf(w,T.x,T.y)}.`)}}
+    else T=k.tg.t==='b'?w.beings.find(b=>b.id===k.tg.id&&!b.dead&&!b.crossed):w.flaws.find(f=>f.id===k.tg.id);
+    if(!T){k.ret=RET;continue} // task done: back to the source
+    if(k.tg.t!=='c'&&++k.age>lim){
+      k.ret=RET;
+      if(T.lostAt==null||w.t-T.lostAt>RET){
+        T.lostAt=w.t;T.hunted=0;
+        if(k.tg.t==='b'){kinc(T.g.sp*1.3>sp0?'outrun':'timeout');T.hide=w.t+3000;log(w,`The Keepers' pursuit limit ran out. They lost track of ${T.name} and returned to the source.`)}
+        else{kinc('flaw');log(w,`The Keepers' time ran out before they could seal the flaw in ${placeOf(w,T.x,T.y)}. More will be sent.`)}
+      }
+      continue;
+    }
+    const dx=T.x-k.x,dy=T.y-k.y,d=Math.hypot(dx,dy)||1;
+    let tx=T.x,ty=T.y;
+    if(k.tg.t!=='f'&&khas('intercept')){const lead=Math.min(40,d/sp0);tx+=(T.vx||0)*lead;ty+=(T.vy||0)*lead}
+    if(k.tg.t==='b'&&khas('flank')&&d>50){tx-=dy/d*k.slot*d*.4;ty+=dx/d*k.slot*d*.4}
+    const ax=tx-k.x,ay=ty-k.y,ad=Math.hypot(ax,ay)||1;
+    k.vx=k.vx*.8+ax/ad*sp0*.2;k.vy=k.vy*.8+ay/ad*sp0*.2;k.x+=k.vx;k.y+=k.vy;
+    if(k.tg.t==='c'){if(d<T.g.sz+rc){T.dead='deleted';kinc('ok',.25)}}
+    else if(k.tg.t==='b'){if(d<T.g.sz+rc){T.dead='deleted';kinc('ok');log(w,`The Keepers deleted ${T.name}.`);if(w===cur)HK.glitch(12)}}
+    else if(d<T.r){T.r-=.3*v.reach*(khas('seal')?2:1);if(T.r<8){w.flaws=w.flaws.filter(f=>f!==T);kinc('ok');log(w,`Keepers sealed the flaw in ${placeOf(w,T.x,T.y)}.`)}}
   }
 }
 function flawsStep(w){
@@ -476,7 +524,7 @@ function flawsStep(w){
   }
   for(const f of [...w.flaws]){
     if(f.r<170)f.r+=.02*(1.2-S.order);
-    if(f.r>=150&&rnd()<.0004){w.flaws=w.flaws.filter(x=>x!==f);const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`);continue}
+    if(f.r>=150&&rnd()<.0004){w.flaws=w.flaws.filter(x=>x!==f);kinc('flaw');const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`);continue}
     if(w.t%10)continue;
     const rr=Math.ceil(f.r/CS),cx=f.x/CS|0,cy=f.y/CS|0;
     for(let y=Math.max(0,cy-rr);y<=Math.min(FH-1,cy+rr);y++)for(let x=Math.max(0,cx-rr);x<=Math.min(FW-1,cx+rr);x++){if(Math.hypot((x+.5)*CS-f.x,(y+.5)*CS-f.y)<f.r){const i=y*FW+x;if(w.food[i]<1.2)w.food[i]=1.2}}
@@ -493,7 +541,7 @@ function corruptStep(w){
   if(!cor.length){if(w.outbreak){w.outbreak=0;log(w,'The corruption burned itself out.');for(const s of w.sets)s.corHit=0}return}
   w.outbreak=1;
   for(const s of w.sets)if(!s.corHit&&s.cit&&cor.some(b=>(b.x-s.x)**2+(b.y-s.y)**2<s.r*s.r)){s.corHit=1;log(w,`The corruption reached ${s.name}.`)}
-  const n=Math.round(S.order*3);for(let i=w.keepers.filter(k=>k.tg.t==='c').length;i<n;i++)w.keepers.push(spawnKeeper({t:'c'}));
+  const n=Math.round(S.order*3*kver().pack);for(let i=w.keepers.filter(k=>k.tg.t==='c'&&!k.ret).length;i<n;i++)w.keepers.push(spawnKeeper({t:'c'}));
 }
 function spiritsStep(w){
   const wells=w.sets.filter(s=>s.level>=3);
@@ -720,17 +768,18 @@ function macroEpoch(w,ticks){
   }
   for(const f of [...w.flaws]){
     f.age=(f.age||0)+ticks;f.r=Math.min(170,f.r+.02*(1.2-S.order)*ticks);
-    if(S.order>0&&rnd()<Math.min(1,S.order*yrs/8)){w.flaws=w.flaws.filter(x=>x!==f);log(w,`Keepers sealed the flaw in ${placeOf(w,f.x,f.y)}.`);continue}
-    if(f.age>1500&&rnd()<Math.min(.8,.1*yrs)){let n=0;const loss=Math.round(w.beings.length*(.05+rnd()*.15));for(const b of w.beings){if(n>=loss)break;if(!b.anom&&w.you!==b.id&&rnd()<.5){b.dead='consumed';die(w,b);n++}}w.beings=w.beings.filter(b=>!b.dead);log(w,`Corruption leaked out of the flaw in ${placeOf(w,f.x,f.y)} and consumed ${n} beings before it burned out.`)}
-    if(f.r>=150&&rnd()<Math.min(.5,.04*yrs)){w.flaws=w.flaws.filter(x=>x!==f);const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`)}
+    if(S.order>0&&rnd()<Math.min(1,S.order*yrs/8*kver().reach*(khas('seal')?2:1))){w.flaws=w.flaws.filter(x=>x!==f);kinc('ok');log(w,`Keepers sealed the flaw in ${placeOf(w,f.x,f.y)}.`);continue}
+    if(f.age>1500&&rnd()<Math.min(.8,.1*yrs)){let n=0;const loss=Math.round(w.beings.length*(.05+rnd()*.15));for(const b of w.beings){if(n>=loss)break;if(!b.anom&&w.you!==b.id&&rnd()<.5){b.dead='consumed';die(w,b);n++}}w.beings=w.beings.filter(b=>!b.dead);kinc('flaw');log(w,`Corruption leaked out of the flaw in ${placeOf(w,f.x,f.y)} and consumed ${n} beings before it burned out.`)}
+    if(f.r>=150&&rnd()<Math.min(.5,.04*yrs)){w.flaws=w.flaws.filter(x=>x!==f);kinc('flaw');const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`)}
   }
   if(w.flaws.length<2&&w.blobs.length&&rnd()<pk(.00025*(.3+S.chaos),ticks)){const b=pick(w.blobs),f={id:w.nid++,x:clamp(b.x+gauss()*b.r,80,W-80),y:clamp(b.y+gauss()*b.r,80,H-80),r:30,hunted:0,age:0};w.flaws.push(f);log(w,`A flaw opened in ${placeOf(w,f.x,f.y)}. Things there stopped obeying the laws.`)}
   if(w.relic&&!w.relic.found&&w.beings.length&&rnd()<pk(.00003,ticks))relicFound(w,pick(w.beings));
   for(const b of [...w.beings]){
     if(!b.anom||b.dead)continue;
-    const km=kmean(),kp=Math.min(.9,S.order*.08*yrs*km.sp*km.reach*km.pack);
-    if(S.order>0&&b.age>150&&rnd()<kp){if(kpool().length)krecord(kpick(),1);b.dead='deleted';die(w,b);log(w,`The Keepers deleted ${b.name}.`);continue}
-    if(!b.awake&&b.age>2500){b.awake=1;log(w,`${b.name} woke up. It can see the edges of ${rname(w)} now.`)}
+    const v=kver(),kp=Math.min(.9,S.order*.08*yrs*v.sp*v.reach*v.pack*Math.sqrt(v.lim)*(khas('intercept')?1.25:1)*(khas('flank')?1.2:1));
+    if(S.order>0&&b.age>(khas('scan')?75:150)&&rnd()<kp){kinc('ok');b.dead='deleted';die(w,b);log(w,`The Keepers deleted ${b.name}.`);continue}
+    if(S.order>0&&b.age>150&&rnd()<Math.min(1,S.order*yrs*.04))kinc(b.g.sp*1.3>(2.2+S.order*2.2)*v.sp?'outrun':'timeout');
+    if(!b.awake&&b.age>2500){b.awake=1;kinc('late');log(w,`${b.name} woke up. It can see the edges of ${rname(w)} now.`)}
     if(b.awake&&rnd()<Math.min(.9,.3*yrs)){const r=nearestRift(w,b),o=live().filter(x=>x!==w);if(r||o.length)travel(w,b,r?r.to:pick(o).id)}
   }
   for(const id in w.lines){
@@ -803,14 +852,17 @@ function unpackRealm(d0){
   for(const id in w.lines){delete w.lines[id].br;delete w.lines[id].mb}
   calcBoost(w);return w;
 }
-function packMeta(){return{v:2,savedAt:Date.now(),god:{faith:Math.round(god.faith),align:R2(god.align)},S:{...S},unlocked:F.unlocked,relics:{...relics},cur:cur?cur.id:'shallows',order:[...M.order],mt:M.t,mnid:M.nid,mchron:M.chron.slice(0,100),firsts:[...(M.firsts||[])],kp:(M.kp||[]).map(g=>({sp:R2(g.sp),reach:R2(g.reach),pers:R2(g.pers),pack:R2(g.pack),fit:R2(g.fit)})),kgen:M.kgen||1,kbase:M.kbase||null}}
+function packMeta(){return{v:2,savedAt:Date.now(),god:{faith:Math.round(god.faith),align:R2(god.align)},S:{...S},unlocked:F.unlocked,relics:{...relics},cur:cur?cur.id:'shallows',order:[...M.order],mt:M.t,mnid:M.nid,mchron:M.chron.slice(0,100),firsts:[...(M.firsts||[])],kv:{...kver(),caps:[...kver().caps]},ki:Object.fromEntries(Object.entries(M.ki||{ok:0}).map(([k,v])=>[k,R2(v)])),kh:(M.kh||[]).map(h=>({...h}))}}
 
 
 /* ---------- state, compact realm files, time ---------- */
-function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...(m.mchron||[]));M.order.length=0;M.firsts=[...(m.firsts||[])];M.kp=(m.kp||[]).map(g=>({...g}));M.kgen=m.kgen||1;M.kbase=m.kbase?{...m.kbase}:null;lastYear=Math.floor(M.t/100)}
+function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...(m.mchron||[]));M.order.length=0;M.firsts=[...(m.firsts||[])];M.ki={ok:0,...(m.ki||{})};M.kh=(m.kh||[]).map(h=>({...h}));
+  if(m.kv)M.kv={...m.kv,caps:[...(m.kv.caps||[])]};
+  else{M.kv=K0();if(m.kp){M.kconv=1;M.kh.unshift({v:'1.0',y:Math.floor(M.t/100),note:'the System stopped breeding its Keepers and rewrote them as its own programs',why:''})}}
+  lastYear=Math.floor(M.t/100)}
 function clearWorlds(){for(const k in worlds)delete worlds[k]}
 function fresh(){
-  clearWorlds();M.t=0;M.nid=1;M.chron.length=0;M.order.length=0;M.firsts=[];M.kp=[];M.kgen=1;M.kbase=null;kpool();lastYear=0;for(const k in relics)delete relics[k];F.unlocked=false;
+  clearWorlds();M.t=0;M.nid=1;M.chron.length=0;M.order.length=0;M.firsts=[];M.kv=K0();M.ki={ok:0};M.kh=[];lastYear=0;for(const k in relics)delete relics[k];F.unlocked=false;
   for(const id of ['shallows','drift','ember']){worlds[id]=makeWorld(ANCHORS[id]);M.order.push(id)}
   mlog('The System began. Three anchor realms hold life: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.');
   cur=worlds.shallows;return cur;
@@ -870,7 +922,8 @@ function afterSteps(steps){
 }
 function settle(w){while(w.owed>=EPOCH){w.owed-=EPOCH;macroEpoch(w,EPOCH)}const o=w.owed;w.owed=0;return o}
 function* advanceIter(total,maxEpochs=300,exactTail=0){
-  AW={born:[],gone:[],tech:[],made:[],m:[],behav:[],ext:0,great:0};
+  AW={born:[],gone:[],tech:[],made:[],m:[],behav:[],keep:[],ext:0,great:0};
+  if(M.kconv){delete M.kconv;const t=`The System stopped breeding its Keepers and rewrote them as its own programs. Keeper 1.0 is in service, and every bred Keeper was recalled to the System's source for reintegration`;mlog(t+'.');AW.keep.push(t)}
   const et=Math.min(exactTail,total),mt=total-et,ep=Math.max(EPOCH,Math.ceil(mt/maxEpochs));let done=0;
   while(done<mt){const t=Math.min(ep,mt-done);M.t+=t;multiYear(t/100);for(const w of live())macroEpoch(w,t);done+=t;yield done}
   if(et){for(const w of live()){for(let i=0;i<et&&!w.gone;i++)stepWorld(w);yield done}M.t+=et;done+=et;multiYear(et/100);yield done}
@@ -884,6 +937,7 @@ function highlights(A){
   if(A.gone.length)items.push(`${A.gone.length===1?'A realm':A.gone.length+' realms'} collapsed: ${A.gone.slice(-4).join(', ')}${A.gone.length>4?' and others':''}.`);
   for(const m of A.made.slice(-2))items.push(`Worldmaking: ${m}.`);
   for(const b of (A.behav||[]).slice(-3))items.push(`${b}.`);
+  for(const k of (A.keep||[]).slice(-2))items.push(`${k}.`);
   const big=A.tech.filter(t=>/riftcraft|worldmaking/.test(t));for(const t of (big.length?big:A.tech).slice(-4))items.push(`${t}.`);
   const gc=L.reduce((a,w)=>a+w.sets.filter(s=>s.level===5).length,0);if(gc)items.push(`${gc} great ${gc===1?'city stands':'cities stand'} across the multiverse now.`);
   if(A.ext)items.push(`${fmt(A.ext)} ${A.ext===1?'line':'lines'} died out.`);
@@ -891,7 +945,7 @@ function highlights(A){
   return items;
 }
 
-return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,MAXGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,kmean,kpool,newBrain,mutBrain,NW,
+return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,MAXGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,kver,kname,khas,KCAPS,KP,DIRECTIVES,newBrain,mutBrain,NW,
   get cur(){return cur},setCur(w){cur=w},takeJump(){const j=jump;jump=null;return j}};
 };
 });

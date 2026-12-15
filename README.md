@@ -30,7 +30,7 @@ Realm files store each people as a population with its average genes, its averag
 
 **Life and evolution**
 
-Everything in the System evolves, including the things that police it.
+Every living thing in the System evolves, and so do its realms and faiths. The Keepers that police it aren't alive, so they don't evolve. They get upgraded.
 
 - **Bodies.** Each being has genes for speed, senses, size, kinship, aggression, generosity and intellect, and children inherit them with mutations.
 - **Minds.** Each being thinks with a small neural network (16 inputs, 6 hidden neurons and 15 outputs, two of which loop back as short-term memory) inherited from its parent with small mistakes. Nobody writes their behaviour. Minds that keep their owners fed and alive get passed on, so lines invent their own habits: warning calls, feeding hungry kin, following leaders, attacking or shadowing strangers, wandering, sprinting, hiding. The chronicle records each habit as it takes hold, and the multiverse hears of each one the first time it happens anywhere. Beings call out to their kin with a signal whose meaning evolves too; on the page these calls are faint white rings.
@@ -38,10 +38,26 @@ Everything in the System evolves, including the things that police it.
 - **Species.** Lines branch into new species when their colours drift far enough apart, and life also sparks spontaneously in rich water.
 - **Realms.** A new realm inherits the laws of the realm it bloomed from, with variations. Its description names its parent. Every realm's laws drift over time: how fast food grows back, how readily life sparks, which quirks of physics hold, even the colour of its light.
 - **Faiths.** Creeds change as they spread from town to town and split into sects.
-- **Keepers.** The Keepers are a population too. A Keeper that catches its quarry breeds the next generation, and ones that fail lose ground, so their speed, reach, patience and pack size evolve against the anomalies they hunt. The chronicle announces when a generation of Keepers has changed.
 - Beings also remember where they found food, avoid places where they were attacked, and tell their kin about good feeding grounds.
 
 Selection happens where beings are simulated one by one: in the page while you watch, and in the last 20 years of every tick. During fast unseen time, minds and strategies only drift, so the forecast can't invent a winner.
+
+**Keepers**
+
+Keepers are the System's own programs. They don't eat, breed or die, and they follow their directives exactly:
+
+1. Delete every anomaly the System notices.
+2. Delete every being that carries corruption.
+3. Seal every flaw that grows too wide.
+4. Never touch a being that keeps the laws.
+5. When a task is done or its time runs out, return to the source.
+
+The System keeps a record of how every task ends: caught, outrun, outlasted the pursuit limit, escaped through a rift, woke before it was caught, or a flaw that did damage before it was sealed. Once enough failures have built up (and at most every 6,000 years, about 2¾ real hours), the System writes a new Keeper version aimed at the commonest failure:
+
+- A **major version** adds a capability: early detection, pursuit prediction, rift pursuit, encirclement or fast sealing.
+- A **patch** retunes pursuit speed, reach, pursuit limit and squad size within a fixed budget, so whatever the failures call for grows and whatever they don't need gives way.
+
+Every Keeper in service is then recalled to the System's source for reintegration, and units of the new version take over their tasks where they stood. Release notes go into the multiverse chronicle and the commit history. On the page, each Keeper shows its version when you zoom in, and a Keeper leaving for the source rises as a pale beam. The Laws panel lists the directives, the version in service and recent release notes.
 
 **Civilization**
 - Kin who gather found settlements, where citizens take roles as builders, gatherers, traders or wardens.
