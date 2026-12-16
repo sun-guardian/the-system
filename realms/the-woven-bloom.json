@@ -1,0 +1,2304 @@
+{
+ "v": 3,
+ "FL": 26,
+ "spec": {
+  "id": "r100",
+  "kind": "dimension",
+  "name": "The Woven Bloom",
+  "blurb": "A dimension that unfolded on its own, descended from the Ember Reach. Here life burns through energy, and food grows back quickly, and things move fast, and everything sees poorly.",
+  "blobs": 4,
+  "regrow": 0.003695251316487303,
+  "start": 2,
+  "em": 0.6812724888332105,
+  "hostile": 1,
+  "quirks": [
+   "hungry",
+   "fertile",
+   "swift",
+   "gloomy"
+  ],
+  "tint": [
+   14
+  ],
+  "decay": 0.00024580216030942523,
+  "born": 3807637,
+  "gen": 2,
+  "bud": 1,
+  "room": 6.05,
+  "parent": "The Ember Reach",
+  "maker": "Thaul"
+ },
+ "t": 202680,
+ "nid": 44541,
+ "cycle": 1,
+ "stab": 0.23,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 0,
+ "nl": 22,
+ "blobs": [
+  {
+   "x": 2216,
+   "y": 1353,
+   "r": 238,
+   "s": 1.03,
+   "a": 5.22,
+   "v": 0,
+   "name": "Salt Shoals"
+  },
+  {
+   "x": 2668,
+   "y": 278,
+   "r": 360,
+   "s": 0.82,
+   "a": 5.16,
+   "v": 0,
+   "name": "Bright Shoals"
+  },
+  {
+   "x": 1064,
+   "y": 1692,
+   "r": 372,
+   "s": 0.95,
+   "a": 4.11,
+   "v": 0,
+   "name": "Lantern Terraces"
+  },
+  {
+   "x": 1228,
+   "y": 1600,
+   "r": 266,
+   "s": 0.61,
+   "a": 6.24,
+   "v": 0,
+   "name": "Sunken Shoals"
+  }
+ ],
+ "lines": [
+  {
+   "id": 1,
+   "name": "Ululen",
+   "h": 270,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 36470,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.92,
+    "k": 0.62,
+    "l": 0.79,
+    "h": 0.58,
+    "g": 1.25,
+    "s": -0.24,
+    "ld": -0.05,
+    "m": -0.17,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.01
+   },
+   "traits": [],
+   "pop": 83,
+   "gen": 58,
+   "g": {
+    "h": 270,
+    "sp": 0.83,
+    "se": 86,
+    "sz": 5.73,
+    "so": 0.1,
+    "ag": 0.74,
+    "ge": 0.24,
+    "iq": 0.45,
+    "mu": 1.08,
+    "kt": 26,
+    "inv": 0.4,
+    "rt": 1.01,
+    "lf": 0.98
+   },
+   "br": "BQQB+QMM+AP/AwD8BwQB/wIF/QIMCP8B/vkC+gH/DQIDAQIAAfwG+/7//gEB/QYDBgAI/gQG/wAD//z6/AMA/v38Av8GA/4AAgQG//7+B/8CA/7+/gIBAgH/+P8DAv//Bgf5B/z+/wAB+vz9AQARAAD+BgEB//39AQb8+gMFAPnzAvsCBP0C/ugA9QAZ/gUC//T+DAED/AT9AwAOAf0ABQT/AwAQ/gYBBP3++vD9BQ39/fUBBwPy+/4C/P0A//wCAfz9+Aj/A/kCAfj2+gYD",
+   "towns": {
+    "3049": 83
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 30,
+   "name": "Rulunsil",
+   "h": 202,
+   "origin": "founding",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 6810,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.23,
+    "k": 0.75,
+    "l": 0.8,
+    "h": 1.39,
+    "g": 1.23,
+    "s": -0.01,
+    "ld": -0.01,
+    "m": 0.01,
+    "t": 0.95,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.03
+   },
+   "traits": [],
+   "pop": 215,
+   "gen": 57,
+   "g": {
+    "h": 202,
+    "sp": 0.91,
+    "se": 88,
+    "sz": 3.72,
+    "so": 0.7,
+    "ag": 0.42,
+    "ge": 0.82,
+    "iq": 0.1,
+    "mu": 0.96,
+    "kt": 26,
+    "inv": 0.4,
+    "rt": 0.99,
+    "lf": 1
+   },
+   "br": "+Qf9/fz/AwMGAPUD/gP/APwCAfwCAfr9AQb/AwL4/v7//vz8/vr/AAMI//0D+wH+Avv9AAID+wD9/gACAf8G/QH+Avj+Bfv++wH2AAgHBQQB/AL7+v4H/v0C+gIGBAQC+P77//v5+QEAAgX/AAABEAYDAwb9BPv/Bv8C/gAC+/0O/PwA/wH+/AMBAf/8//0AAQH/APoD+/36AvkD/v/9//4C+QMA+gIECfsB/gQF+v39/AEA/QT7/gH9Bvz9/PsD/f38BAr+B//7AwH9CQQK",
+   "towns": {
+    "227": 215
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 60,
+   "name": "Thaul",
+   "h": 186,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 37186,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Thaul",
+   "beh": {
+    "f": 2.03,
+    "k": 1.84,
+    "l": 0.85,
+    "h": -0.28,
+    "g": 1.6,
+    "s": 0.24,
+    "ld": 0.25,
+    "m": 0.04,
+    "t": 0.93,
+    "atk": 0.01,
+    "shr": 0,
+    "warn": -0.03
+   },
+   "traits": [
+    "shadow",
+    "swarm"
+   ],
+   "pop": 155,
+   "gen": 441,
+   "g": {
+    "h": 186,
+    "sp": 0.72,
+    "se": 77,
+    "sz": 6.43,
+    "so": 0.71,
+    "ag": 0.65,
+    "ge": 0.49,
+    "iq": 0.39,
+    "mu": 2.38,
+    "kt": 35,
+    "inv": 0.33,
+    "rt": 1.06,
+    "lf": 1.05
+   },
+   "br": "+f8I+w4K/g34Fgzp8vcB6O4BCA329PwG7Pr18wn6CAod+gcF/vrw8/0CBwXt/fj2BAT//Ab0D/39CAPjAhAGAAf4GA8KD9zu/Qv7AwT5/wsB+QQR+fwW6xUB+/Xs9hDz+QHx+fz4BQ8OBhMP/gMGAxL7+QHzAw0N/PsD9wL3DvX2/wLuCwD8/QTy6vv9BA0ADO72/w4GA/EH5/3/EOb5Bfv2DPoG9wwECQbv9/78Be4C/en9A/7o/xD7Afn//wEIDw/84wQDBAoEAeYBDxH8",
+   "towns": {
+    "228": 155
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 7560,
+   "name": "Kako",
+   "h": 164,
+   "origin": "branch",
+   "parent": 60,
+   "born": 44040,
+   "ann": 1,
+   "place": "the Salt Shoals",
+   "k": 25315,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.16,
+    "k": 0.98,
+    "l": -0.28,
+    "h": -0.34,
+    "g": 1.34,
+    "s": 0.2,
+    "ld": 0.33,
+    "m": -0.3,
+    "t": 0.83,
+    "atk": 0,
+    "shr": 0.01,
+    "warn": 0
+   },
+   "traits": [
+    "bold",
+    "shadow",
+    "follow"
+   ],
+   "pop": 21,
+   "gen": 440,
+   "g": {
+    "h": 164,
+    "sp": 1.47,
+    "se": 122,
+    "sz": 5.29,
+    "so": 0.08,
+    "ag": 0.69,
+    "ge": 0.11,
+    "iq": 0.4,
+    "mu": 2.73,
+    "kt": 36,
+    "inv": 0.31,
+    "rt": 1.11,
+    "lf": 1.09
+   },
+   "br": "7vwJ/RUI/Rb1AArx9/sG6/ECCQz78v8M7Prp8gT6Cgke+AYJ7/rz8fgCBwXs/fj3/AMKAP7zAPoACgncCCAW+g33GA8HEt/sAQr9AAT4/wEA+v8W+PMU7hT6/fXo9RP3+f7w+PcBCQ0ODQ4MDAcDAhb2+gDzAwkO//gC9wP6Ffb3AAMEDQP6/wr76fz7Bw0CCOv2/Q8FAfIR3AUCEO/4BPT2De/+9QYKBwbt9wH8BuIEAOgdAv7v/w/6AgQC//8G/g/55wQI8AUEAusMDwv9",
+   "towns": {
+    "11969": 21
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 8890,
+   "name": "Velli",
+   "h": 296,
+   "origin": "branch",
+   "parent": 30,
+   "born": 51380,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 212,
+   "tech": [
+    "farm",
+    "road",
+    "wall"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.02,
+    "k": 0.74,
+    "l": 0.85,
+    "h": 0.27,
+    "g": 0.74,
+    "s": 0.11,
+    "ld": 0,
+    "m": 0.11,
+    "t": 0.96,
+    "atk": 0.15,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 9,
+   "gen": 56,
+   "g": {
+    "h": 296,
+    "sp": 1.01,
+    "se": 87,
+    "sz": 4.24,
+    "so": 0.64,
+    "ag": 0.53,
+    "ge": 0.84,
+    "iq": 0.08,
+    "mu": 1.22,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "BgD7//wA+AQA+QH3AwD9AQP5AQMCBP0A/wr6+vsABwMCBAMA//wjAQMD/f0AAAH/AAD9Bf/zBQP+A//7AAAGAAL9AAIEAP4A9gD7AAMABvsEAPv7APoOAgQE/wD+/v4FAAAAAwAEAgb9APsEA/4S9f4C//8C+v8EAfMBAAD+AwH9Bw/7+wT9AQEE+/4G/ukCAAD/AgT6CQP9/wH/AvgB/vr9Afz/9AQAAf0T/gQBBgDuBAEC/f8D//0IBAAAAQD/Afv77v4E/gP6/AT//gEC",
+   "towns": {},
+   "roam": 9,
+   "cx": 2591,
+   "cy": 692
+  },
+  {
+   "id": 10524,
+   "name": "Ulveese",
+   "h": 203,
+   "origin": "branch",
+   "parent": 30,
+   "born": 58720,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 1271,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.26,
+    "k": 0.74,
+    "l": 1.15,
+    "h": 1.11,
+    "g": 0.68,
+    "s": -0.09,
+    "ld": 0.12,
+    "m": 0.15,
+    "t": 0.95,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.01
+   },
+   "traits": [],
+   "pop": 21,
+   "gen": 55,
+   "g": {
+    "h": 203,
+    "sp": 0.68,
+    "se": 129,
+    "sz": 5.34,
+    "so": 0.89,
+    "ag": 0.15,
+    "ge": 0.65,
+    "iq": 0.48,
+    "mu": 0.97,
+    "kt": 24,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1.01
+   },
+   "br": "/f4E/wT/AAf//v8F/P0BAgb//QL//Pv9/Q8DAPkGBQb7AQb89/8ABvQFAQP8EAP+A+oBAQL+/gH+/PcDAv79AQUAAf0EBf8F/f36AQD9Af0FAQEDBAABAv77/P8A7vv8Bvf+BwIBAgD///8EAQD89QP1BQH/+P77Bf8A/gME/wD/BAP7/v79AfsDAAH9AAIE/wH///0FAgP9AP8EBAIDAgID/AT/Av0D/fsCBvwE//4EBP0CBAMAEPYJBAQDAP0ABvsDAfj9Agb7/AIC/wIE",
+   "towns": {
+    "24368": 21
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 11105,
+   "name": "Thaenese",
+   "h": 338,
+   "origin": "branch",
+   "parent": 1,
+   "born": 62390,
+   "ann": 1,
+   "place": "the Salt Shoals",
+   "k": 4897,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.17,
+    "k": 1.55,
+    "l": 0.63,
+    "h": 1.06,
+    "g": 1.5,
+    "s": 0,
+    "ld": -0.18,
+    "m": 0,
+    "t": 0.95,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 20,
+   "gen": 54,
+   "g": {
+    "h": 338,
+    "sp": 1.09,
+    "se": 147,
+    "sz": 3.87,
+    "so": 0.23,
+    "ag": 0.69,
+    "ge": 0.5,
+    "iq": 0.84,
+    "mu": 0.93,
+    "kt": 23,
+    "inv": 0.39,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "+f8F/ucB+AXwAAL/9gMC8QH8CQH4+wP+B/4BA/oAAv//C//++gEIAggABwH9BAP//gIA/gX7+/0BA/4AAQD3Av/+BP0AAP0ABQD//vgB/QAFAwf9AQUB+QD+Af4B/wMCBf4GBfz7BAUOAgAACA0ECAL7/wMHBgAABAP+/wD+/wMF//4AAf4ABAH9/hMEAvz6AAAD//7/+wYF9/wAAwDsBgYF/vT/AP3/AgQFB/4ABQX+AwP/AQIACf0A+vcBAQYAAwT2Agj+AP8E/QD4AAAB",
+   "towns": {},
+   "roam": 20,
+   "cx": 1952,
+   "cy": 1229
+  },
+  {
+   "id": 11913,
+   "name": "Osul",
+   "h": 215,
+   "origin": "branch",
+   "parent": 10524,
+   "born": 62390,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 479,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.26,
+    "k": 1.01,
+    "l": 0.86,
+    "h": 1.19,
+    "g": 0.63,
+    "s": 0.06,
+    "ld": 0.13,
+    "m": 0.06,
+    "t": 0.94,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.03
+   },
+   "traits": [],
+   "pop": 18,
+   "gen": 55,
+   "g": {
+    "h": 215,
+    "sp": 0.73,
+    "se": 127,
+    "sz": 3.23,
+    "so": 0.52,
+    "ag": 0.18,
+    "ge": 0.86,
+    "iq": 0.34,
+    "mu": 0.99,
+    "kt": 24,
+    "inv": 0.42,
+    "rt": 0.98,
+    "lf": 1
+   },
+   "br": "AQMT/QP//AH/AAP8Awfw/f/9/fwCAQH8/fsAFPsCBfv9AQn7//kCBvsEAAH2//sBAQXxA/z9AP79/v4E/gIBA/wCAwD/7QL+BQEBAQAF/vz6AgYAAf38AQL2BfoCA/wCAwIA+AP9+/8BAwYDAwACAv8BAQD+/QADDQEE/fz/BfwCAgwEAf78/gYDAAP8AQIKBf4BAP0JCAP/Bvz9+vgD+f8H+wT7APv9/AT+Aff8AAT+////BAQB/P0A/v/8A/8ABwH9A/cCAwIH+wEEA/0C",
+   "towns": {
+    "30381": 18
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 14457,
+   "name": "Esemi",
+   "h": 335,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 73400,
+   "ann": 1,
+   "place": "",
+   "k": 4060,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "Esemi",
+   "beh": {
+    "f": 0.82,
+    "k": 1.11,
+    "l": 1.18,
+    "h": 0.69,
+    "g": 1.08,
+    "s": 0.12,
+    "ld": -0.25,
+    "m": -0.14,
+    "t": 0.92,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 7,
+   "gen": 58,
+   "g": {
+    "h": 335,
+    "sp": 1.96,
+    "se": 93,
+    "sz": 3.94,
+    "so": 0.88,
+    "ag": 0.36,
+    "ge": 0.57,
+    "iq": 0.43,
+    "mu": 1.15,
+    "kt": 23,
+    "inv": 0.47,
+    "rt": 0.94,
+    "lf": 1
+   },
+   "br": "////Av8F/gEC/gD///8KAvwA+QH8AwMD/PT8AwH9A/39APv98QL+AAEAAAH7+P3+/f4D/vT/BvwE+AX8+wcC/wEE/wb9//sBAwL9/v39BAX///sDBf0A/gb+/wgCAgACCwEHAPwF/P3vAQMEAP/7CPsBAP78/PwB/QL/+wP8/wP7AgASBfsC/f/9AAEDAgQEAf4GAgP/BAADBvwJAf0C/f8ECAX1BP//CQgDAgAC/gP/+gIAAfj9A///AwH7/vz8/wQC+gMD+QEH+P8BBAD/",
+   "towns": {},
+   "roam": 7,
+   "cx": 2175,
+   "cy": 1174
+  },
+  {
+   "id": 15340,
+   "name": "Tordroim",
+   "h": 19,
+   "origin": "branch",
+   "parent": 1,
+   "born": 80740,
+   "ann": 1,
+   "place": "the Salt Shoals",
+   "k": 10113,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.27,
+    "k": 0.94,
+    "l": 0.83,
+    "h": 1.15,
+    "g": 1.06,
+    "s": 0.03,
+    "ld": 0.05,
+    "m": 0.09,
+    "t": 1.05,
+    "atk": 0.08,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 1,
+   "gen": 54,
+   "g": {
+    "h": 19,
+    "sp": 1.7,
+    "se": 108,
+    "sz": 3.94,
+    "so": 0.01,
+    "ag": 0.84,
+    "ge": 0.19,
+    "iq": 0.67,
+    "mu": 0.9,
+    "kt": 26,
+    "inv": 0.45,
+    "rt": 1.01,
+    "lf": 1.04
+   },
+   "br": "AwIE+AIEAP/9AAMA7gADAvoEAfP4AAIC9QEB+PsABAT9//sC/vgCAv79AwAABPwLAP4C/vgAC/0BAQIG/v8BBADyAQD9CAH9BAUC/v36APb/BfX8/gL8AgH9AgIDAAYCAPwD/v8AAwAABQH+/P8G/v7/+wYBAQIHA/78+//4Af8CBgEEBgD2Av37AQQCBgMABQAA//3/AAMB/P4C+AEE9QUB+QP/AwD+/gAABvgHAAEA//wH/wIEAv4AAPwCAgAGAQD9BgMA/QADAQL96wL/",
+   "towns": {},
+   "roam": 1,
+   "cx": 1925,
+   "cy": 1578
+  },
+  {
+   "id": 16187,
+   "name": "Oslunre",
+   "h": 11,
+   "origin": "branch",
+   "parent": 1,
+   "born": 84410,
+   "ann": 1,
+   "place": "the Salt Shoals",
+   "k": 14381,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.14,
+    "k": 0.88,
+    "l": 0.02,
+    "h": 1.3,
+    "g": 1.28,
+    "s": 0.06,
+    "ld": -0.01,
+    "m": -0.02,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "bold"
+   ],
+   "pop": 53,
+   "gen": 56,
+   "g": {
+    "h": 11,
+    "sp": 1.81,
+    "se": 123,
+    "sz": 3.33,
+    "so": 0.1,
+    "ag": 0.83,
+    "ge": 0.26,
+    "iq": 0.65,
+    "mu": 0.86,
+    "kt": 28,
+    "inv": 0.42,
+    "rt": 0.96,
+    "lf": 1.07
+   },
+   "br": "BQEHCPwABgL//wP8APwBA/8F/gX5AwIF+wQA9/wBAwP9//sF+/sD//38BQAD+f77/v4A/vsDA/4C+gL///cGA//0AAL8AwP+BPsF//78CfkBBvP7/QD8BAABAQP//gYEAP789wwBAP8CBwf/+wMJ/fv//gQCBfcFAvn7Afv4AwkDBgEMBgD2/wABAwcBBAEBBgH//f0D/gT+/PkCBAAABfwA/gb5AQD//wD/CfsEAP7++fsF/QMDBf0EA/gCBP8BBP7mBQUA/v0AAQL9+QT+",
+   "towns": {
+    "33669": 53
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 18182,
+   "name": "Ruirlun",
+   "h": 103,
+   "origin": "branch",
+   "parent": 60,
+   "born": 91750,
+   "ann": 1,
+   "place": "the Salt Shoals",
+   "k": 23205,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.91,
+    "k": 0.72,
+    "l": 0.13,
+    "h": -0.2,
+    "g": 1.39,
+    "s": 0.83,
+    "ld": 0.93,
+    "m": -0.36,
+    "t": 0.75,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.07
+   },
+   "traits": [
+    "follow",
+    "shadow",
+    "patient",
+    "bold"
+   ],
+   "pop": 14,
+   "gen": 440,
+   "g": {
+    "h": 103,
+    "sp": 1,
+    "se": 129,
+    "sz": 5.08,
+    "so": 0.19,
+    "ag": 0.37,
+    "ge": 0.29,
+    "iq": 0.01,
+    "mu": 2.07,
+    "kt": 32,
+    "inv": 0.29,
+    "rt": 1.08,
+    "lf": 1.09
+   },
+   "br": "9f4G/QkN/wr5Agj29/YC6PL0CQr6+PwQ6vr09wT3BwoQ/AoLAPrw8vwECAHt+/b7AgT5+QH3Cvv9CgbkAw4S/Av5GQ4LDtzt/QT1/gT78AsI+QMU+PcV8REB+/fp9wz58wPz+/z0BxEOBBMM+AHxARX5+QHr/wsW/fz09QP6DfL1/QcBDAj5/wbz7gT9BRABB+z3/w8H//Lz5gUFEOv4Bfj1Cvr/9QgABwjv+P7+Bu0FEen7Av/t/xP7AfkBAP8HEw/66AcHAwgCAecIEgb/",
+   "towns": {
+    "36071": 14
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 20320,
+   "name": "Anve",
+   "h": 199,
+   "origin": "branch",
+   "parent": 30,
+   "born": 102760,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 2510,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.86,
+    "k": 0.8,
+    "l": 1.07,
+    "h": 1.26,
+    "g": 0.9,
+    "s": -0.23,
+    "ld": 0.25,
+    "m": -0.1,
+    "t": 0.91,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 10,
+   "gen": 54,
+   "g": {
+    "h": 199,
+    "sp": 1.19,
+    "se": 77,
+    "sz": 3.33,
+    "so": 0.7,
+    "ag": 0.66,
+    "ge": 0.88,
+    "iq": 0.07,
+    "mu": 0.81,
+    "kt": 29,
+    "inv": 0.4,
+    "rt": 0.99,
+    "lf": 0.99
+   },
+   "br": "+QYA/wL8BQIFA/4D/v//AP8BAfwDAPn/DAQIAwEB/vgB///+Aff/AwQFAPsF+gIAA/z8CAMA+f8C/QEBEPwC+wH/A/r9B/oA/AH//gMAAwMFAQH0+v8C/wMA/AgHBQH/9wEAAPf8+f//AwICAAL9EAYAAwf5BPz9AgD8B/sE+fIJ+PwB/QEA/wH/Af/5/f4CAv//AgIG//z6AvQE/gT+/v0B/AEC/QIF//kB/RID+f79Agn7/wP9+wD+Av0A/vwE+v4BBQD7Bf78/gQBBAQL",
+   "towns": {},
+   "roam": 10,
+   "cx": 2594,
+   "cy": 188
+  },
+  {
+   "id": 21967,
+   "name": "Ardro",
+   "h": 170,
+   "origin": "branch",
+   "parent": 30,
+   "born": 110100,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 2673,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.27,
+    "k": 0.52,
+    "l": 0.99,
+    "h": 0.91,
+    "g": 0.82,
+    "s": -0.37,
+    "ld": 0.17,
+    "m": -0.05,
+    "t": 0.96,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.01
+   },
+   "traits": [
+    "shun"
+   ],
+   "pop": 24,
+   "gen": 54,
+   "g": {
+    "h": 170,
+    "sp": 0.71,
+    "se": 56,
+    "sz": 2.95,
+    "so": 0.6,
+    "ag": 0.24,
+    "ge": 0.85,
+    "iq": 0.08,
+    "mu": 0.87,
+    "kt": 28,
+    "inv": 0.41,
+    "rt": 1.01,
+    "lf": 1
+   },
+   "br": "+gX9/QH+BwIEAv8C+v/7Av4DAPsC//r3/wj9Bfb//vcBAP38/QD/AQMH//wC+gP/A/38/wAA+QH/+gMCC/4C+gX8BPoDCPv+/AD9/wABAAAH8wj09v0C/PIA/gQDAwP++P7vAf/++v//AgMAAAMLDwMDBAj7BPn/BQEAAQH8+/oO+f0BAP8B9gYQBf4A/P36AQEAAQMCAP35DPcE8wH+Af7/+wIA/AUFAPoC/wYF+QD/Ag///wT9+Q4AAgQD/vsCAfgB9wP+Bv/6AwMBBgYK",
+   "towns": {},
+   "roam": 24,
+   "cx": 2647,
+   "cy": 111
+  },
+  {
+   "id": 22827,
+   "name": "Nyveldro",
+   "h": 187,
+   "origin": "branch",
+   "parent": 30,
+   "born": 113770,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 3718,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.27,
+    "k": 0.89,
+    "l": 0.89,
+    "h": 1.22,
+    "g": 0.21,
+    "s": -0.08,
+    "ld": 0.13,
+    "m": -0.17,
+    "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.02
+   },
+   "traits": [],
+   "pop": 26,
+   "gen": 56,
+   "g": {
+    "h": 187,
+    "sp": 0.7,
+    "se": 109,
+    "sz": 4.02,
+    "so": 0.74,
+    "ag": 0.47,
+    "ge": 0.88,
+    "iq": 0.16,
+    "mu": 0.89,
+    "kt": 28,
+    "inv": 0.38,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "/BH6AAP9BgEG/wIA/v8A/voEAPsEAfv/Agf/BAQACvv+//z7/wEABAMGAPsC+wL+Avz7AAID+v/0/P8ABQEC9gL9BPz7BgH//AH/+gIJAAEB/gL3+v8C/vAC/QAIBQP/9v7+A/3++QADAQMEAAL/DwQBBQP+Bfv/BP0B/fME/f8M+/wCAP4AAgMA//v6+gACAAH+AQICBv0DD/MD7wMAAPwB+gII/AgD/vz/AAYD+QL+AgD//QL4/P8AA/8B/voDAv//BPL+BQD5AwL/BgIK",
+   "towns": {
+    "26129": 26
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 25446,
+   "name": "Quali",
+   "h": 157,
+   "origin": "branch",
+   "parent": 30,
+   "born": 124780,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 2972,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.95,
+    "k": 0.79,
+    "l": 0.76,
+    "h": 1.3,
+    "g": 1.69,
+    "s": -0.2,
+    "ld": -0.15,
+    "m": 0.23,
+    "t": 1.08,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 2,
+   "gen": 56,
+   "g": {
+    "h": 157,
+    "sp": 0.5,
+    "se": 48,
+    "sz": 3.52,
+    "so": 0.81,
+    "ag": 0.56,
+    "ge": 0.57,
+    "iq": 0.12,
+    "mu": 1.11,
+    "kt": 26,
+    "inv": 0.4,
+    "rt": 0.96,
+    "lf": 1.02
+   },
+   "br": "9gX8/PEAAgEI/+wGCP3+Af0D//sABfv+AQP/AQQL+v7+/Pz9APH/+PgF/gIE9wP/AQAG/gIC/Af8/AICAP4BAP8AAvsACPn9+QP8AwQPAgcD/P/9+P7+/AkC/AcGBQIFAv/6/Pz2+AQBAgT7AP8EDwT3BAT8Af38Bv8F+f0E9AIS/fsBAf7+/AABAAH7/f0N///9BAQC/v36Av0D/QH7AP4B+gEE/QAGEPD9/gQF//3+/gP6+gH5/wMBCQDx+/sA+v3/BBH8Bv76CQP/BQYJ",
+   "towns": {},
+   "roam": 2,
+   "cx": 2962,
+   "cy": 534
+  },
+  {
+   "id": 25642,
+   "name": "Vetha",
+   "h": 126,
+   "origin": "branch",
+   "parent": 60,
+   "born": 124780,
+   "ann": 1,
+   "place": "the Salt Shoals",
+   "k": 24352,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.46,
+    "k": 0.6,
+    "l": 0.31,
+    "h": 0.09,
+    "g": 1.61,
+    "s": 0.24,
+    "ld": 0.86,
+    "m": 0.22,
+    "t": 0.77,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.04
+   },
+   "traits": [
+    "follow",
+    "patient",
+    "bold"
+   ],
+   "pop": 12,
+   "gen": 440,
+   "g": {
+    "h": 126,
+    "sp": 1.38,
+    "se": 86,
+    "sz": 5.97,
+    "so": 0.23,
+    "ag": 0.41,
+    "ge": 0.5,
+    "iq": 0.44,
+    "mu": 2.73,
+    "kt": 35,
+    "inv": 0.32,
+    "rt": 1.11,
+    "lf": 1.05
+   },
+   "br": "9/8I/Q4O/Q75/gr06vcA6u8XBgn89/wL6/n18QL5Bgwe+AgH/vrx8/ABBQLqAff3AQH++AfxEf7+BgrjAwsP+gX4GQ4HEt7t/gj4Awb6/gYA9wAF9/0W7BQD+fbt9xT5+wLu/Pn3BQ4OBQ8N/AQHBxf39gHwBAsN+vsB+ff4D/f4/ALwDQP4/wXz9vr8AhABAOz3/g8KAu8I5wIAEe/zBvj5C/sG+goCCQbu9/37Bu4K/Or+A/3sAg/5BPkDCAAJDA398wYLBgcCBOYMFAf+",
+   "towns": {
+    "43952": 9
+   },
+   "roam": 3,
+   "cx": 2857,
+   "cy": 874
+  },
+  {
+   "id": 33031,
+   "name": "Droiran",
+   "h": 224,
+   "origin": "branch",
+   "parent": 30,
+   "born": 157810,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 3886,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.2,
+    "k": 0.72,
+    "l": 0.93,
+    "h": 1.25,
+    "g": 0.81,
+    "s": 0.01,
+    "ld": 0.29,
+    "m": -0.36,
+    "t": 0.88,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.04
+   },
+   "traits": [],
+   "pop": 2,
+   "gen": 55,
+   "g": {
+    "h": 224,
+    "sp": 1.15,
+    "se": 115,
+    "sz": 3.02,
+    "so": 0.59,
+    "ag": 0.32,
+    "ge": 0.93,
+    "iq": 0.01,
+    "mu": 1.09,
+    "kt": 27,
+    "inv": 0.37,
+    "rt": 0.95,
+    "lf": 0.99
+   },
+   "br": "+gkB/Qb/BAcGAv8B/gb///wBAf4DAPj9Agb/AAPsA/n9/P77AP/+BwMLAPwB+wL+Afv+AQAB+gEB/gAEA/4I+f/+BPv8BP4D/QHxAQwCBQID///3+gAD/+4D/QIHBAT99//9Av//+wABAgUD/Rf/EgYCBAX9BPr+B/7//QIA+/sN+vv//gMA/wP+/vz9/v32/fn8APMF/fz7BfQD+wL9A/8C/AMB+gsF//sCAAcD+f/9AQEB/wX5/AP+AgAB/v0DAv7/Bf7+CP78/wIBCAIM",
+   "towns": {},
+   "roam": 2,
+   "cx": 2265,
+   "cy": 366
+  },
+  {
+   "id": 34610,
+   "name": "Enanru",
+   "h": 224,
+   "origin": "branch",
+   "parent": 30,
+   "born": 165150,
+   "ann": 1,
+   "place": "the Bright Shoals",
+   "k": 4044,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.3,
+    "k": 0.7,
+    "l": 0.98,
+    "h": 1.28,
+    "g": 0.63,
+    "s": -0.04,
+    "ld": 0.34,
+    "m": -0.08,
+    "t": 0.86,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.02
+   },
+   "traits": [
+    "follow"
+   ],
+   "pop": 3,
+   "gen": 55,
+   "g": {
+    "h": 224,
+    "sp": 0.81,
+    "se": 118,
+    "sz": 2.99,
+    "so": 0.36,
+    "ag": 0.28,
+    "ge": 0.94,
+    "iq": 0.03,
+    "mu": 0.96,
+    "kt": 27,
+    "inv": 0.36,
+    "rt": 0.99,
+    "lf": 0.97
+   },
+   "br": "+QgA/QP+AwcGAQEA/Qb+/vwBAv35//n+Agf/AgPqAfj+/f38//7+BwMRAPwD+wL+BPr8AwEC+v8B/gEDA/8J+gH+Avv/BPwB/ADvAgwBA/8D/gH3+gACAvAC+wEEA/n/9/79A/38/AABBAYE/wEAEQYBBQX9BPj+BwD+/QMD+/wL+f3//wP//gP+AP39///3/gP7APIFAf/6BPUC/QP+AfwC/QIB+wQE/vsDAAgF+P/8AAIA/gP69wL9AP0B/vwEA/8ABf7+B//7/gEDBgQM",
+   "towns": {
+    "43794": 3
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 36928,
+   "name": "Siltha",
+   "h": 325,
+   "origin": "branch",
+   "parent": 1,
+   "born": 176160,
+   "ann": 1,
+   "place": "the Salt Shoals",
+   "k": 26087,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.88,
+    "k": 0.72,
+    "l": 0.93,
+    "h": 0.58,
+    "g": 1.4,
+    "s": -0.13,
+    "ld": 0.04,
+    "m": -0.19,
+    "t": 1.01,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 1,
+   "gen": 55,
+   "g": {
+    "h": 325,
+    "sp": 0.75,
+    "se": 124,
+    "sz": 5.64,
+    "so": 0,
+    "ag": 0.92,
+    "ge": 0.28,
+    "iq": 0.8,
+    "mu": 1.01,
+    "kt": 25,
+    "inv": 0.41,
+    "rt": 0.97,
+    "lf": 0.96
+   },
+   "br": "BgMB+goC+QP9AwL9BwMD/QIB/QIMCP7t/gb/+gEACgMAAAEFAusFA/3//f8E/wgDAv8L/AIFAQAC/f76/gH+/vz+BP4FAvz+AQUHAP79BgECA/z+/gL/AgIA+f8DAf7/BwT6B/v+/f8D+/v9AAEKAAH+Cf8CAP38/wf9+QUD//jwAfwEBv4B//7/9wEa/AUE//YGDQIF/QT98gIEAf8FBQUBAgIOAAcABQH//f3/BQ78/PcCCQLx+/8B/PwCAP0AAf389wgAA/cBA/jz/AMB",
+   "towns": {},
+   "roam": 1,
+   "cx": 2294,
+   "cy": 1554
+  },
+  {
+   "id": 42102,
+   "name": "Ulliru",
+   "h": 308,
+   "origin": "branch",
+   "parent": 1,
+   "born": 198180,
+   "ann": 0,
+   "place": "the Salt Shoals",
+   "k": 28385,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.87,
+    "k": 0.48,
+    "l": 1.06,
+    "h": 0.59,
+    "g": 1.52,
+    "s": -0.28,
+    "ld": -0.12,
+    "m": -0.18,
+    "t": 0.97,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 1,
+   "gen": 55,
+   "g": {
+    "h": 308,
+    "sp": 0.76,
+    "se": 111,
+    "sz": 6.06,
+    "so": 0.04,
+    "ag": 1,
+    "ge": 0.28,
+    "iq": 0.52,
+    "mu": 1.04,
+    "kt": 25,
+    "inv": 0.41,
+    "rt": 1.02,
+    "lf": 0.98
+   },
+   "br": "BAMC+QML9wT/BP78BwQD/wIE/gEMCwAA//kB/AL+DAMCAQEBAPwHAfwE/gEC/gYCBQAH/QMGAP4E/vr4/QL//v38Av0GAv7+AQMF/P39Bv8CBf39/wH//wP9+v4DAgD+Bgf5B/sGAAQD+vz9AQERAAL8BgEC//37AAf9+QMFAfjzA/wDBf4B/un99f8U/AYC/vT8CgMD+wb8AwAOAf8BBQT/BAIP/QUABAP/+u/+BQ3+/fUDBgzy+v8C+/4A//0BAPv99ggABPkCAvj3/AMD",
+   "towns": {},
+   "roam": 1,
+   "cx": 2259,
+   "cy": 1666
+  },
+  {
+   "id": 43015,
+   "name": "Artorese",
+   "h": 305,
+   "origin": "branch",
+   "parent": 1,
+   "born": 201555,
+   "ann": 0,
+   "place": "the Salt Shoals",
+   "k": 28738,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.84,
+    "k": 0.57,
+    "l": 0.98,
+    "h": 0.61,
+    "g": 1.59,
+    "s": -0.21,
+    "ld": -0.07,
+    "m": -0.18,
+    "t": 0.98,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 2,
+   "gen": 55,
+   "g": {
+    "h": 305,
+    "sp": 0.75,
+    "se": 106,
+    "sz": 6.16,
+    "so": 0,
+    "ag": 1,
+    "ge": 0.27,
+    "iq": 0.53,
+    "mu": 1.03,
+    "kt": 25,
+    "inv": 0.4,
+    "rt": 1.02,
+    "lf": 0.97
+   },
+   "br": "BAMC+AQM9wT/BP/8BwMD/wEE/gEMCgAAAPgB+wL+DAICAQAB//wHAf0D/gEC/gYCBgAH/QMG//4E/vr4/QP+/vz8Av0GAv3+AgMF/P38Bv8DBP39/gL//gP++f8DAQH9Bgf5B/sFAAQD+/39AQER/wL9BgAD/v78ABD9+gMEAfjzAvwDBf0C/ur99f8V/AcB/vT8CgMD/Ab7A/8NAf4CBQT/BQEP/gYAAgP/+u/+BQ3+/PUDBgzy+v8C+/0A//wBAPz+9gkABPkDAvj3/AMD",
+   "towns": {},
+   "roam": 2,
+   "cx": 2354,
+   "cy": 1729
+  },
+  {
+   "id": 43779,
+   "name": "Osos",
+   "h": 45,
+   "origin": "spark",
+   "parent": 0,
+   "born": 201555,
+   "ann": 0,
+   "place": "the Bright Shoals",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.07,
+    "k": 1.13,
+    "l": 1.1,
+    "h": 0.88,
+    "g": 1.07,
+    "s": -0.05,
+    "ld": 0.04,
+    "m": -0.04,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 4,
+   "gen": 0,
+   "g": {
+    "h": 45,
+    "sp": 1.92,
+    "se": 68,
+    "sz": 3.37,
+    "so": 0.67,
+    "ag": 0.51,
+    "ge": 0.51,
+    "iq": 0.46,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AQD/AQEA//4B//7///4CAAABAf4B/gAAAAL/Af8D//0BAAAAAgAB/gH/AgEAAAABAf8BAAP+Af7/AwAB/gL/AP/+/wD+/wEAAP0A/wIAAQABAP8BAAIBAP7+Av//AgH+//8B/f8AAAAB/wIA/wH//QH9//4AAQEA/gAC/v7+AAAB/gD+AQMAAQH//wACAf//AQACAAEAAf8AAAL/AAEAAAEB/wP/Af3//v4AAP/9//8CAv8BAf0BAQD//v0BAAABAQMD/gH/Af8CAP7/AAH+",
+   "towns": {},
+   "roam": 4,
+   "cx": 2939,
+   "cy": 95
+  },
+  {
+   "id": 43784,
+   "name": "Toren",
+   "h": 45,
+   "origin": "spark",
+   "parent": 0,
+   "born": 201555,
+   "ann": 1,
+   "place": "the Lantern Terraces",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.97,
+    "k": 0.98,
+    "l": 0.93,
+    "h": 0.98,
+    "g": 0.91,
+    "s": -0.08,
+    "ld": -0.05,
+    "m": 0,
+    "t": 1.01,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 10,
+   "gen": 2,
+   "g": {
+    "h": 45,
+    "sp": 1.07,
+    "se": 103,
+    "sz": 4.46,
+    "so": 0.86,
+    "ag": 0.96,
+    "ge": 0.47,
+    "iq": 0.22,
+    "mu": 0.97,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1.01
+   },
+   "br": "AQIAAP8CAAEB/gECAAD//gEBAv4C/QL//wH/AAAC/wEA//8AAf0CAP8BAAD//v//AAH///8C/f4A/v4AAQME/wIBAv79/P4DAf7/Af4BAQL+//8E/wAB//4A/QP/AP8CAAMDAQAAAf7//v8B/P0A/wIBAP4ABAL+//4C//4AAgABAQIB//8BAP7//v8A/wL//vwDAgD9/wEBAgIBAQH/AgECAAIC/v0BAQACAP8B//3/AP//AwACAP/+AAP/Af////////7+/wECAAAAAP7+",
+   "towns": {},
+   "roam": 10,
+   "cx": 1109,
+   "cy": 1740
+  },
+  {
+   "id": 44140,
+   "name": "Irruve",
+   "h": 117,
+   "origin": "spark",
+   "parent": 0,
+   "born": 201799,
+   "ann": 1,
+   "place": "the Lantern Terraces",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.99,
+    "k": 1.12,
+    "l": 1.06,
+    "h": 0.96,
+    "g": 0.91,
+    "s": 0.03,
+    "ld": 0.01,
+    "m": 0.04,
+    "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 13,
+   "gen": 3,
+   "g": {
+    "h": 117,
+    "sp": 1.43,
+    "se": 81,
+    "sz": 4.62,
+    "so": 0.09,
+    "ag": 0.67,
+    "ge": 0.35,
+    "iq": 0.13,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.41,
+    "rt": 1,
+    "lf": 0.99
+   },
+   "br": "AwAC/f8CAwAC/wIBAwD/Af//A/8B/wL7BAABAP8EAAAB//8AAP39/gH//wEA+/wBAvwCAAEB/v8AAQEEAQAC/f//AAADAgABAwD9AP//AP7//wD9AQEAAgAA/AEAAgADAP4A/wEAAgEC/f8BAAEAAgD//v7+/v/+/wMAAAL+AwL///4AAf//AQD/AP8BA/7//wL/AP8AAQD+AgH/AQABAQD/AAP+Af4BAf4BAgAAAP8CBAEDAAL/AAMBBAL8/wAA/gEBAf8BAAH//wH+AvwC",
+   "towns": {},
+   "roam": 13,
+   "cx": 1178,
+   "cy": 1652
+  },
+  {
+   "id": 44407,
+   "name": "Osul",
+   "h": 189,
+   "origin": "spark",
+   "parent": 0,
+   "born": 202312,
+   "ann": 0,
+   "place": "the Salt Shoals",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.93,
+    "k": 1,
+    "l": 0.92,
+    "h": 0.94,
+    "g": 0.96,
+    "s": -0.08,
+    "ld": -0.04,
+    "m": -0.03,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 4,
+   "gen": 0,
+   "g": {
+    "h": 189,
+    "sp": 1.54,
+    "se": 122,
+    "sz": 5.29,
+    "so": 0.75,
+    "ag": 0.68,
+    "ge": 0.48,
+    "iq": 0.5,
+    "mu": 1,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AQEB/wD9AQH+/v/+AP8AAgD+AQABAQL/AP8BAAAAAQEAAQEDAP//AAACAP8DAAIAAQL/AAIBAAAAA/8BAAAAAf/+AAMDAAH/Af8B/gD//gEBAQAC/wAAA//+/wAD/wIAAf///wP+/gIC/f7//v4AAP//Af////0BAf8CAv8B/wD+AAEBAwAAAAIA////AgAB/gD+AAMBAQEB//4CAAAA/wH/Af4AAf////8A/v4CAf3///8B/wEBAQD//wH/AAAA/wD+/wD+////AAIAAAIC",
+   "towns": {},
+   "roam": 4,
+   "cx": 2142,
+   "cy": 1191
+  }
+ ],
+ "sets": [
+  {
+   "id": 227,
+   "x": 2569,
+   "y": 381,
+   "ln": 30,
+   "h": 206,
+   "name": "Ruzois",
+   "creed": "the Second Spiral",
+   "store": 0,
+   "level": 5,
+   "born": 3670,
+   "cit": 215,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    24368,
+    26129,
+    30381
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 1,
+   "reborn": 184
+  },
+  {
+   "id": 228,
+   "x": 2238,
+   "y": 1373,
+   "ln": 60,
+   "h": 137,
+   "name": "Nylunar",
+   "creed": "the Reformed First Light",
+   "store": 0,
+   "level": 5,
+   "born": 3670,
+   "cit": 155,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    3049,
+    43952
+   ],
+   "enemy": 0,
+   "raided": 92375,
+   "bel": 0,
+   "wor": 0,
+   "truce": 201555,
+   "souls": 1,
+   "reborn": 86
+  },
+  {
+   "id": 3049,
+   "x": 2453,
+   "y": 1518,
+   "ln": 1,
+   "h": 3,
+   "name": "Enqua",
+   "creed": "the Deep First Light",
+   "store": 0,
+   "level": 5,
+   "born": 22020,
+   "cit": 83,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    228,
+    33669
+   ],
+   "enemy": 0,
+   "raided": 10551,
+   "bel": 0,
+   "wor": 0,
+   "truce": 201555,
+   "souls": 1,
+   "reborn": 164
+  },
+  {
+   "id": 11969,
+   "x": 1980,
+   "y": 1520,
+   "ln": 7560,
+   "h": 120,
+   "name": "Nyru",
+   "creed": "the Old Open Hand",
+   "store": 652,
+   "level": 5,
+   "born": 62390,
+   "cit": 21,
+   "empty": 0,
+   "r": 285,
+   "routes": [],
+   "enemy": 228,
+   "raided": 8609,
+   "bel": 0,
+   "wor": 0,
+   "truce": 198180,
+   "souls": 1,
+   "reborn": 23
+  },
+  {
+   "id": 24368,
+   "x": 2488,
+   "y": 84,
+   "ln": 10524,
+   "h": 163,
+   "name": "Veveis",
+   "creed": "the Second Spiral",
+   "store": 1661,
+   "level": 4,
+   "born": 117440,
+   "cit": 21,
+   "empty": 0,
+   "r": 250,
+   "routes": [
+    227,
+    26129,
+    30381
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 5
+  },
+  {
+   "id": 26129,
+   "x": 2863,
+   "y": 459,
+   "ln": 22827,
+   "h": 232,
+   "name": "Reir",
+   "creed": "the Second Spiral",
+   "store": 1587,
+   "level": 4,
+   "born": 124780,
+   "cit": 26,
+   "empty": 0,
+   "r": 250,
+   "routes": [
+    227,
+    24368,
+    30381
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 1,
+   "reborn": 9
+  },
+  {
+   "id": 30381,
+   "x": 2836,
+   "y": 117,
+   "ln": 11913,
+   "h": 217,
+   "name": "Renya",
+   "creed": "the Second Spiral",
+   "store": 1307,
+   "level": 4,
+   "born": 143130,
+   "cit": 18,
+   "empty": 0,
+   "r": 250,
+   "routes": [
+    227,
+    24368,
+    26129
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 4
+  },
+  {
+   "id": 33669,
+   "x": 2212,
+   "y": 1687,
+   "ln": 16187,
+   "h": 350,
+   "name": "Tharear",
+   "creed": "the Deep First Light",
+   "store": 0,
+   "level": 5,
+   "born": 157810,
+   "cit": 53,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    3049
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 201555,
+   "souls": 1,
+   "reborn": 47
+  },
+  {
+   "id": 36071,
+   "x": 2012,
+   "y": 1240,
+   "ln": 18182,
+   "h": 107,
+   "name": "Siltoris",
+   "creed": "the Silent Tide Law",
+   "store": 8,
+   "level": 5,
+   "born": 168820,
+   "cit": 14,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    43794
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 183500,
+   "souls": 1,
+   "reborn": 11
+  },
+  {
+   "id": 43794,
+   "x": 2327,
+   "y": 597,
+   "ln": 34610,
+   "h": 231,
+   "name": "Salunis",
+   "creed": "the Silent Tide Law",
+   "store": 0,
+   "level": 1,
+   "born": 201555,
+   "cit": 3,
+   "empty": 0,
+   "r": 145,
+   "routes": [
+    43952,
+    36071
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 43952,
+   "x": 2529,
+   "y": 1260,
+   "ln": 25642,
+   "h": 127,
+   "name": "Torsaa",
+   "creed": "the Return",
+   "store": 0,
+   "level": 1,
+   "born": 201660,
+   "cit": 9,
+   "empty": 0,
+   "r": 145,
+   "routes": [
+    43794,
+    228
+   ],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  }
+ ],
+ "routes": [
+  [
+   228,
+   3049
+  ],
+  [
+   227,
+   24368
+  ],
+  [
+   227,
+   26129
+  ],
+  [
+   24368,
+   26129
+  ],
+  [
+   227,
+   30381
+  ],
+  [
+   24368,
+   30381
+  ],
+  [
+   26129,
+   30381
+  ],
+  [
+   3049,
+   33669
+  ],
+  [
+   43794,
+   43952
+  ],
+  [
+   36071,
+   43794
+  ],
+  [
+   228,
+   43952
+  ]
+ ],
+ "chron": [
+  {
+   "y": 2026,
+   "t": "The Silent Tide Law spread from Siltoris to Salunis.",
+   "you": 0
+  },
+  {
+   "y": 2026,
+   "t": "The Kako line began following whichever of them calls loudest. The first leaders have appeared. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 2024,
+   "t": "Life sparked on its own in the Lantern Terraces and took hold: the Toren line.",
+   "you": 0
+  },
+  {
+   "y": 2023,
+   "t": "The Vetha line grew bold. They no longer run from danger.",
+   "you": 0
+  },
+  {
+   "y": 2023,
+   "t": "Nylunar and Torsaa opened a road.",
+   "you": 0
+  },
+  {
+   "y": 2022,
+   "t": "The spirit well at Nylunar has brought back 50 souls.",
+   "you": 0
+  },
+  {
+   "y": 2022,
+   "t": "Life sparked on its own in the Lantern Terraces and took hold: the Irruve line.",
+   "you": 0
+  },
+  {
+   "y": 2021,
+   "t": "Siltoris and Salunis opened a road.",
+   "you": 0
+  },
+  {
+   "y": 2021,
+   "t": "The Return spread from Salunis to Torsaa.",
+   "you": 0
+  },
+  {
+   "y": 2020,
+   "t": "The Ruirlun line grew bold. They no longer run from danger.",
+   "you": 0
+  },
+  {
+   "y": 2019,
+   "t": "Salunis and Torsaa opened a road.",
+   "you": 0
+  },
+  {
+   "y": 2019,
+   "t": "The Ardro line learned to steer clear of strangers.",
+   "you": 0
+  },
+  {
+   "y": 2018,
+   "t": "The Vetha line began shadowing strangers wherever they go. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 2018,
+   "t": "Renya grew into a city.",
+   "you": 0
+  },
+  {
+   "y": 2017,
+   "t": "The Vetha line founded Torsaa in the Salt Shoals, keeping the Hollow Song.",
+   "you": 0
+  },
+  {
+   "y": 2017,
+   "t": "The Kako line began shadowing strangers wherever they go. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 2017,
+   "t": "The spirit well at Enqua has brought back 50 souls.",
+   "you": 0
+  },
+  {
+   "y": 2017,
+   "t": "The spirit well at Ruzois has brought back 50 souls.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Veveis grew into a city.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "The Thaul line began shadowing strangers wherever they go. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Tharear made peace with Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Enqua made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Nylunar made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "A schism split Nyru. Its people left the Greater Open Hand for a new faith: the Old Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "A schism split Nylunar. Its people left the Deep First Light for a new faith: the Reformed First Light.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Raiders from Enqua began striking Nyru.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Raiders from Tharear began striking Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Raiders from Nyru began striking Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "Raiders from Nylunar began striking Nyru.",
+   "you": 0
+  },
+  {
+   "y": 2016,
+   "t": "The Enanru line founded Salunis in the Bright Shoals, keeping the Return.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "Colonists of the Enquave line arrived from the Ashen Reach.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "Tharear made peace with Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "Nyru made peace with Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "Enqua made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "Nylunar made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "Raiders from Enqua began striking Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "Raiders from Nyru began striking Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1982,
+   "t": "The Rusil line died out after 73 years.",
+   "you": 0
+  },
+  {
+   "y": 1946,
+   "t": "Nyru made peace with Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1946,
+   "t": "Enqua made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1946,
+   "t": "A schism split Siltoris. Its people left the Greater Tide Law for a new faith: the Silent Tide Law.",
+   "you": 0
+  },
+  {
+   "y": 1946,
+   "t": "Raiders from Tharear began striking Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1946,
+   "t": "Raiders from Nyru began striking Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1946,
+   "t": "Raiders from Nylunar began striking Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1946,
+   "t": "Keepers sealed the flaw in the Lantern Terraces.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Colonists of the Rusil line arrived from the Tidal Lattice.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Tharear made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Nyru made peace with Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Nylunar made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "A schism split Siltoris. Its people left the Tide Law for a new faith: the Greater Tide Law.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Raiders from Tharear began striking Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Raiders from Enqua began striking Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Raiders from Nyru began striking Nylunar.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Raiders from Nylunar began striking Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "The Keepers deleted Silka.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "A flaw opened in the Lantern Terraces. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 1909,
+   "t": "Keepers sealed the flaw in the Sunken Shoals.",
+   "you": 0
+  },
+  {
+   "y": 1872,
+   "t": "Tharear made peace with Nyru.",
+   "you": 0
+  },
+  {
+   "y": 1872,
+   "t": "Nyru made peace with Enqua.",
+   "you": 0
+  },
+  {
+   "y": 1872,
+   "t": "Enqua made peace with Nyru.",
+   "you": 0
+  }
+ ],
+ "relic": null,
+ "flaws": [],
+ "rifts": [
+  {
+   "id": 59,
+   "x": 2312,
+   "y": 1544,
+   "to": "ember",
+   "kind": "natural",
+   "sid": 0,
+   "life": 2797305
+  },
+  {
+   "id": 1628,
+   "x": 2356,
+   "y": 1330,
+   "to": "r99",
+   "kind": "gate",
+   "sid": 228,
+   "life": 1000000000000
+  },
+  {
+   "id": 9410,
+   "x": 2610,
+   "y": 1461,
+   "to": "r98",
+   "kind": "gate",
+   "sid": 3049,
+   "life": 1000000000000
+  },
+  {
+   "id": 16977,
+   "x": 2409,
+   "y": 1459,
+   "to": "r102",
+   "kind": "natural",
+   "sid": 0,
+   "life": 2881715
+  },
+  {
+   "id": 20150,
+   "x": 2098,
+   "y": 1477,
+   "to": "r84",
+   "kind": "gate",
+   "sid": 11969,
+   "life": 1000000000000
+  },
+  {
+   "id": 20967,
+   "x": 2726,
+   "y": 324,
+   "to": "r101",
+   "kind": "gate",
+   "sid": 227,
+   "life": 1000000000000
+  },
+  {
+   "id": 31242,
+   "x": 2940,
+   "y": 416,
+   "to": "r89",
+   "kind": "gate",
+   "sid": 26129,
+   "life": 1000000000000
+  },
+  {
+   "id": 36072,
+   "x": 2330,
+   "y": 1644,
+   "to": "shallows",
+   "kind": "gate",
+   "sid": 33669,
+   "life": 1000000000000
+  },
+  {
+   "id": 37750,
+   "x": 2111,
+   "y": 1204,
+   "to": "r88",
+   "kind": "gate",
+   "sid": 36071,
+   "life": 1000000000000
+  }
+ ],
+ "ruins": [],
+ "crates": [],
+ "anoms": []
+}

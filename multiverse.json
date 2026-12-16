@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": 1797413585062,
+ "savedAt": 1797431948891,
  "god": {
   "faith": 999,
   "align": 0
@@ -24,520 +24,522 @@
   "drift",
   "ember",
   "core",
-  "r60",
-  "r61",
-  "r62",
-  "r64",
-  "r65",
-  "r67",
-  "r69",
-  "r70",
-  "r71",
-  "r72",
-  "r73",
-  "r74"
+  "r74",
+  "r84",
+  "r88",
+  "r89",
+  "r91",
+  "r92",
+  "r96",
+  "r97",
+  "r98",
+  "r99",
+  "r100",
+  "r101",
+  "r102",
+  "r103"
  ],
- "mt": 2908487,
- "mnid": 75,
+ "mt": 4010317,
+ "mnid": 104,
  "mchron": [
   {
-   "y": 29074,
-   "t": "Imreum in the Vesper Reach opened a gate to the Glass Veil.",
+   "y": 40092,
+   "t": "Colonists of the Silvel line crossed from the Endless Fold into the Tidal Fold.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Ulkaa in the Silver Fold opened a gate to the Shallows.",
+   "y": 40092,
+   "t": "Irima in the Tidal Lattice opened a gate to the Tidal Fold.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Rudro in the Core opened a gate to the Amber Expanse.",
+   "y": 40092,
+   "t": "The Vetor line of the Tidal Lattice learned riftcraft. They know how to walk between realms.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Mikaum in the Ember Reach opened a gate to the Glass Garden.",
+   "y": 40092,
+   "t": "Colonists of the Reosim line crossed from the Silver Expanse into the Shallows.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Colonists of the Enlun line crossed from the Shallows into the Core.",
+   "y": 40092,
+   "t": "Vellun in the Tidal Fold opened a gate to the Tidal Lattice.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Quakaa in the Shallows opened a gate to the Core.",
+   "y": 40092,
+   "t": "Nyve in the Core opened a gate to the Tidal Spiral.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "The Annysil line folded a new reality into being: The Vesper Lattice.",
+   "y": 40092,
+   "t": "Rearum in the Ember Reach opened a gate to the Silver Expanse.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Colonists of the Thasil line crossed from the Vesper Fold into the Vesper Veil.",
+   "y": 40092,
+   "t": "Esekoa in the Ember Reach opened a gate to the Shattered Fold.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Esenyum in the Silver Fold opened a gate to the Glass Shore.",
+   "y": 40092,
+   "t": "The Imimdro line of the Drift learned worldmaking. They can fold new realities into being.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Colonists of the Salun line crossed from the Silver Fold into the Shallows.",
+   "y": 40092,
+   "t": "Thadroa in the Endless Fold opened a gate to the Shattered Fold.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Colonists of the Quaimen line crossed from the Core into the Shallows.",
+   "y": 40092,
+   "t": "The Silvel line of the Endless Fold learned worldmaking. They can fold new realities into being.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "Colonists of the Feko line crossed from the Drift into the Glass Veil.",
+   "y": 40092,
+   "t": "Colonists of the Velve line crossed from the Endless Fold into the Ashen Expanse.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "A new pocket reality bloomed into being: The Vesper Vault, born of the Shallows and heir to its laws. Here everything sees poorly, and life burns through energy, and children rarely resemble their parents, and things move fast.",
+   "y": 40092,
+   "t": "Colonists of the Kovel line crossed from the Lumen Spiral into the Endless Fold.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "The laws of the Glass Shore shifted: food now grows back faster.",
+   "y": 40092,
+   "t": "The Irese line of the Ashen Expanse learned worldmaking. They can fold new realities into being.",
    "you": 0
   },
   {
-   "y": 29074,
-   "t": "The laws of the Ember Reach shifted: life now sparks more readily.",
+   "y": 40092,
+   "t": "Colonists of the Ultor line crossed from the Ashen Expanse into the Core.",
    "you": 0
   },
   {
-   "y": 29015,
-   "t": "Lunli in the Vesper Reach opened a gate to the Glass Shore.",
+   "y": 40092,
+   "t": "Veesea in the Silver Expanse opened a gate to the Drift.",
    "you": 0
   },
   {
-   "y": 29015,
-   "t": "Sillun in the Vesper Fold opened a gate to the Glass Garden.",
+   "y": 40092,
+   "t": "Quaqua in the Hollow Expanse opened a gate to the Woven Bloom.",
    "you": 0
   },
   {
-   "y": 29015,
-   "t": "Colonists of the Thavelan line crossed from the Vesper Fold into the Vesper Veil.",
+   "y": 40092,
+   "t": "Colonists of the Zotor line crossed from the Ember Reach into the Vesper Lattice.",
    "you": 0
   },
   {
-   "y": 29015,
-   "t": "Colonists of the Enruim line crossed from the Silver Fold into the Vesper Fold.",
+   "y": 40092,
+   "t": "Colonists of the Tharuese line crossed from the Drift into the Core.",
    "you": 0
   },
   {
-   "y": 29015,
-   "t": "Colonists of the Koir line crossed from the Drift into the Silver Fold.",
+   "y": 40092,
+   "t": "The laws of the Silver Expanse shifted: food now grows back more slowly.",
    "you": 0
   },
   {
-   "y": 29015,
-   "t": "The laws of the Silver Fold shifted: food now grows back faster.",
+   "y": 40059,
+   "t": "Irquaum in the Quiet Maze opened a gate to the Lumen Spiral.",
    "you": 0
   },
   {
-   "y": 28954,
-   "t": "Colonists of the Vezo line crossed from the Amber Expanse into the Core.",
+   "y": 40059,
+   "t": "Colonists of the Zoosim line crossed from the Lumen Spiral into the Vesper Garden.",
    "you": 0
   },
   {
-   "y": 28954,
-   "t": "The Veltha line of the Glass Garden learned riftcraft. They know how to walk between realms.",
+   "y": 40059,
+   "t": "Colonists of the Ossa line crossed from the Tidal Spiral into the Vesper Garden.",
    "you": 0
   },
   {
-   "y": 28954,
-   "t": "Colonists of the Lunulny line crossed from the Vesper Reach into the Silver Bloom.",
+   "y": 40059,
+   "t": "Ruenar in the Tidal Fold opened a gate to the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28954,
-   "t": "Colonists of the Thany line crossed from the Glass Shore into the Silver Fold.",
+   "y": 40059,
+   "t": "Colonists of the Esear line crossed from the Drift into the Shallows.",
    "you": 0
   },
   {
-   "y": 28954,
-   "t": "The Fedro line of the Vesper Veil learned riftcraft. They know how to walk between realms.",
+   "y": 40022,
+   "t": "Silimar in the Tidal Lattice opened a gate to the Ember Reach.",
    "you": 0
   },
   {
-   "y": 28954,
-   "t": "Colonists of the Sair line crossed from the Silver Fold into the Vesper Reach.",
+   "y": 40022,
+   "t": "Colonists of the Rusil line crossed from the Tidal Lattice into the Woven Bloom.",
    "you": 0
   },
   {
-   "y": 28954,
-   "t": "Colonists of the Imdro line crossed from the Drift into the Glass Garden.",
+   "y": 40022,
+   "t": "The Ululen line of the Tidal Spiral learned worldmaking. They can fold new realities into being.",
    "you": 0
   },
   {
-   "y": 28894,
-   "t": "Anular in the Amber Expanse opened a gate to the Core.",
+   "y": 40022,
+   "t": "Saanis in the Ashen Expanse opened a gate to the Shallows.",
    "you": 0
   },
   {
-   "y": 28894,
-   "t": "The Thaese line folded a new reality into being: The Tidal Reach.",
+   "y": 40022,
+   "t": "Colonists of the Ultor line crossed from the Ashen Expanse into the Shattered Fold.",
    "you": 0
   },
   {
-   "y": 28894,
-   "t": "Quasil in the Silver Fold opened a gate to the Ember Reach.",
+   "y": 40022,
+   "t": "Colonists of the Sare line crossed from the Shattered Fold into the Tidal Spiral.",
    "you": 0
   },
   {
-   "y": 28894,
-   "t": "Colonists of the Zotor line crossed from the Silver Fold into the Vesper Veil.",
+   "y": 40022,
+   "t": "Colonists of the Quaossa line crossed from the Ember Reach into the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28894,
-   "t": "Colonists of the Zolun line crossed from the Drift into the Shallows.",
+   "y": 40022,
+   "t": "Colonists of the Nyka line crossed from the Shallows into the Drift.",
    "you": 0
   },
   {
-   "y": 28894,
-   "t": "Imvel in the Shallows opened a gate to the Amber Expanse.",
+   "y": 40022,
+   "t": "The laws of the Ashen Reach shifted: food now grows back faster.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "Colonists of the Salun line crossed from the Silver Fold into the Core.",
+   "y": 40022,
+   "t": "The laws of the Tidal Fold shifted: it is no longer true that everything sees poorly.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "Colonists of the Quaka line crossed from the Ember Reach into the Core.",
+   "y": 39985,
+   "t": "Irveum in the Endless Fold opened a gate to the Ashen Expanse.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "Colonists of the Enfeos line crossed from the Drift into the Glass Veil.",
+   "y": 39985,
+   "t": "The Velve line of the Endless Fold learned riftcraft. They know how to walk between realms.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "The laws of the Glass Garden shifted: food now grows back faster.",
+   "y": 39985,
+   "t": "Quaquaum in the Ashen Reach opened a gate to the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "The laws of the Vesper Reach shifted: it is no longer true that children rarely resemble their parents.",
+   "y": 39985,
+   "t": "Lithaa in the Lumen Spiral opened a gate to the Endless Fold.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "The laws of the Glass Shore shifted: life now sparks more readily.",
+   "y": 39985,
+   "t": "Colonists of the Fevelir line crossed from the Vesper Garden into the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "The laws of the Silver Bloom shifted: now almost nobody hunts.",
+   "y": 39985,
+   "t": "Eseosis in the Shattered Fold opened a gate to the Endless Fold.",
    "you": 0
   },
   {
-   "y": 28834,
-   "t": "The laws of the Core shifted: life now sparks more readily.",
+   "y": 39985,
+   "t": "The Mikaka line of the Shattered Fold learned riftcraft. They know how to walk between realms.",
    "you": 0
   },
   {
-   "y": 28773,
-   "t": "The Lunulny line of the Vesper Reach learned worldmaking. They can fold new realities into being.",
+   "y": 39985,
+   "t": "Colonists of the Irli line crossed from the Tidal Fold into the Silver Expanse.",
    "you": 0
   },
   {
-   "y": 28773,
-   "t": "Colonists of the Drosil line crossed from the Glass Shore into the Glass Garden.",
+   "y": 39985,
+   "t": "Lunvea in the Drift opened a gate to the Ashen Reach.",
    "you": 0
   },
   {
-   "y": 28773,
-   "t": "The laws of the Vesper Veil shifted: life now sparks less readily.",
+   "y": 39985,
+   "t": "The laws of the Core shifted: food now grows back faster.",
    "you": 0
   },
   {
-   "y": 28773,
-   "t": "The laws of the Drift shifted: new realms now bud from it less readily.",
+   "y": 39949,
+   "t": "Artoris in the Endless Fold opened a gate to the Tidal Fold.",
    "you": 0
   },
   {
-   "y": 28713,
-   "t": "The laws of the Glass Shore shifted: life now sparks more readily.",
+   "y": 39949,
+   "t": "The Silvel line of the Endless Fold learned riftcraft. They know how to walk between realms.",
    "you": 0
   },
   {
-   "y": 28713,
-   "t": "The laws of the Silver Bloom shifted: it now tolerates a less crowded multiverse, about 5 temporary realms.",
+   "y": 39949,
+   "t": "Ulmiis in the Quiet Maze opened a gate to the Tidal Spiral.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Enka in the Vesper Reach opened a gate to the Glass Shore.",
+   "y": 39949,
+   "t": "The Rulunsil line of the Woven Bloom learned worldmaking. They can fold new realities into being.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Kony in the Silver Fold opened a gate to the Vesper Reach.",
+   "y": 39949,
+   "t": "Fefea in the Lumen Spiral opened a gate to the Vesper Garden.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Osenum in the Core opened a gate to the Silver Fold.",
+   "y": 39949,
+   "t": "Colonists of the Velli line crossed from the Lumen Spiral into the Vesper Garden.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Velzois in the Core opened a gate to the Drift.",
+   "y": 39949,
+   "t": "Colonists of the Ossa line crossed from the Tidal Spiral into the Lumen Spiral.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Nyena in the Core opened a gate to the Glass Garden.",
+   "y": 39949,
+   "t": "Colonists of the Ultor line crossed from the Ashen Expanse into the Core.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Liko in the Ember Reach opened a gate to the Drift.",
+   "y": 39949,
+   "t": "Colonists of the Lunzo line crossed from the Silver Expanse into the Shattered Fold.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Quaular in the Ember Reach opened a gate to the Core.",
+   "y": 39949,
+   "t": "Rutorum in the Core opened a gate to the Tidal Lattice.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Arsaa in the Drift opened a gate to the Silver Bloom.",
+   "y": 39949,
+   "t": "Colonists of the Eselun line crossed from the Core into the Ashen Expanse.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Thavelum in the Drift opened a gate to the Glass Garden.",
+   "y": 39949,
+   "t": "Quasilum in the Drift opened a gate to the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "Nysila in the Shallows opened a gate to the Glass Veil.",
+   "y": 39949,
+   "t": "The laws of the Ember Reach shifted: food now grows back faster.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "The Ostha line folded a new reality into being: The Amber Expanse.",
+   "y": 39912,
+   "t": "Uldroa in the Tidal Spiral opened a gate to the Lumen Spiral.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "The Glass Spiral collapsed after 2,656 years. 1,108 beings were lost, and 80 who knew the way out escaped.",
+   "y": 39912,
+   "t": "The Ossa line of the Tidal Spiral learned riftcraft. They know how to walk between realms.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "The laws of the Glass Shore shifted: food now grows back faster.",
+   "y": 39912,
+   "t": "Eselun in the Ashen Expanse opened a gate to the Lumen Spiral.",
    "you": 0
   },
   {
-   "y": 28652,
-   "t": "The laws of the Ember Reach shifted: new realms now bud from it more readily.",
+   "y": 39912,
+   "t": "Colonists of the Ulan line crossed from the Ashen Expanse into the Vesper Garden.",
    "you": 0
   },
   {
-   "y": 28592,
-   "t": "Velfe crossed from the Vesper Fold into the Glass Garden.",
+   "y": 39912,
+   "t": "Colonists of the Esetor line crossed from the Shattered Fold into the Ember Reach.",
    "you": 0
   },
   {
-   "y": 28592,
-   "t": "Silquaa in the Drift opened a gate to the Glass Veil.",
+   "y": 39912,
+   "t": "Colonists of the Thalun line crossed from the Hollow Expanse into the Core.",
    "you": 0
   },
   {
-   "y": 28592,
-   "t": "Ireseum in the Shallows opened a gate to the Glass Veil.",
+   "y": 39912,
+   "t": "The Irli line of the Tidal Fold learned worldmaking. They can fold new realities into being.",
    "you": 0
   },
   {
-   "y": 28592,
-   "t": "The laws of the Vesper Veil shifted: life now sparks more readily.",
+   "y": 39912,
+   "t": "Colonists of the Rethalun line crossed from the Drift into the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "Colonists of the Lunulny line crossed from the Vesper Reach into the Silver Bloom.",
+   "y": 39875,
+   "t": "Colonists of the Zoosim line crossed from the Lumen Spiral into the Tidal Spiral.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "Colonists of the Kovel line crossed from the Vesper Fold into the Vesper Reach.",
+   "y": 39875,
+   "t": "Colonists of the Feli line crossed from the Ashen Expanse into the Core.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "Anquaum in the Silver Fold opened a gate to the Ember Reach.",
+   "y": 39875,
+   "t": "Colonists of the Koese line crossed from the Shattered Fold into the Vesper Lattice.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "Colonists of the Droenan line crossed from the Silver Fold into the Ember Reach.",
+   "y": 39875,
+   "t": "Colonists of the Koosdro line crossed from the Silver Expanse into the Drift.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "Koliis in the Ember Reach opened a gate to the Silver Bloom.",
+   "y": 39875,
+   "t": "Colonists of the Lunzo line crossed from the Tidal Fold into the Core.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "Colonists of the Zotor line crossed from the Ember Reach into the Drift.",
+   "y": 39875,
+   "t": "Colonists of the Veru line crossed from the Core into the Tidal Lattice.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "Colonists of the Annysil line crossed from the Shallows into the Vesper Fold.",
+   "y": 39875,
+   "t": "Colonists of the Drothaese line crossed from the Ember Reach into the Vesper Garden.",
    "you": 0
   },
   {
-   "y": 28532,
-   "t": "The laws of the Glass Shore shifted: now food grows back quickly.",
+   "y": 39875,
+   "t": "The laws of the Vesper Garden shifted: it is no longer true that things move fast.",
    "you": 0
   },
   {
-   "y": 28471,
-   "t": "Colonists of the Ansil line crossed from the Glass Veil into the Glass Shore.",
+   "y": 39838,
+   "t": "Colonists of the Ananko line crossed from the Endless Fold into the Lumen Spiral.",
    "you": 0
   },
   {
-   "y": 28471,
-   "t": "Colonists of the Zoenny line crossed from the Core into the Silver Fold.",
+   "y": 39838,
+   "t": "Siltoris in the Woven Bloom opened a gate to the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28471,
-   "t": "The laws of the Glass Veil shifted: new realms now bud from it less readily.",
+   "y": 39838,
+   "t": "Colonists of the Esemi line crossed from the Woven Bloom into the Tidal Lattice.",
    "you": 0
   },
   {
-   "y": 28471,
-   "t": "The laws of the Vesper Reach shifted: food now grows back faster.",
+   "y": 39838,
+   "t": "The Ruen line of the Lumen Spiral learned worldmaking. They can fold new realities into being.",
    "you": 0
   },
   {
-   "y": 28471,
-   "t": "The laws of the Vesper Veil shifted: food now grows back more slowly.",
+   "y": 39838,
+   "t": "Colonists of the Thaim line crossed from the Vesper Garden into the Tidal Lattice.",
    "you": 0
   },
   {
-   "y": 28411,
-   "t": "Anesea in the Glass Veil opened a gate to the Glass Shore.",
+   "y": 39838,
+   "t": "Kalunum in the Ashen Expanse opened a gate to the Tidal Spiral.",
    "you": 0
   },
   {
-   "y": 28411,
-   "t": "Osulis in the Silver Bloom opened a gate to the Ember Reach.",
+   "y": 39838,
+   "t": "Colonists of the Ulan line crossed from the Ashen Expanse into the Silver Expanse.",
    "you": 0
   },
   {
-   "y": 28411,
-   "t": "The Silan line of the Silver Bloom learned riftcraft. They know how to walk between realms.",
+   "y": 39838,
+   "t": "Salun in the Shattered Fold opened a gate to the Ember Reach.",
    "you": 0
   },
   {
-   "y": 28411,
-   "t": "Colonists of the Enen line crossed from the Silver Bloom into the Vesper Fold.",
+   "y": 39838,
+   "t": "Miveum in the Shattered Fold opened a gate to the Shallows.",
    "you": 0
   },
   {
-   "y": 28411,
-   "t": "Colonists of the Zotor line crossed from the Silver Fold into the Shallows.",
+   "y": 39838,
+   "t": "Colonists of the Kavelfe line crossed from the Hollow Expanse into the Tidal Lattice.",
    "you": 0
   },
   {
-   "y": 28411,
-   "t": "The laws of the Silver Bloom shifted: it is no longer true that almost nobody hunts.",
+   "y": 39838,
+   "t": "Esedro in the Vesper Lattice opened a gate to the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "Colonists of the Kosil line crossed from the Vesper Reach into the Glass Spiral.",
+   "y": 39838,
+   "t": "Ruzois in the Core opened a gate to the Endless Fold.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "Colonists of the Osul line crossed from the Vesper Veil into the Vesper Fold.",
+   "y": 39838,
+   "t": "Quave in the Core opened a gate to the Hollow Expanse.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "Koan in the Vesper Fold opened a gate to the Glass Garden.",
+   "y": 39838,
+   "t": "Colonists of the Save line crossed from the Core into the Shallows.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "Redroum in the Vesper Fold opened a gate to the Ember Reach.",
+   "y": 39838,
+   "t": "Livela in the Ember Reach opened a gate to the Shallows.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "Colonists of the Torostor line crossed from the Vesper Fold into the Vesper Reach.",
+   "y": 39838,
+   "t": "The laws of the Drift shifted: food now grows back more slowly.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "Thaula in the Silver Fold opened a gate to the Drift.",
+   "y": 39802,
+   "t": "Anulis in the Endless Fold opened a gate to the Lumen Spiral.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "Colonists of the Thafeka line crossed from the Drift into the Silver Bloom.",
+   "y": 39802,
+   "t": "Colonists of the Velsil line crossed from the Tidal Lattice into the Silver Expanse.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "The laws of the Vesper Reach shifted: it is no longer true that life burns through energy.",
+   "y": 39802,
+   "t": "Anzoar in the Lumen Spiral opened a gate to the Drift.",
    "you": 0
   },
   {
-   "y": 28351,
-   "t": "The laws of the Drift shifted: life now sparks more readily.",
+   "y": 39802,
+   "t": "Colonists of the Rusilny line crossed from the Lumen Spiral into the Shallows.",
    "you": 0
   },
   {
-   "y": 28290,
-   "t": "Colonists of the Thaese line crossed from the Glass Veil into the Glass Shore.",
+   "y": 39802,
+   "t": "Tharear in the Tidal Spiral opened a gate to the Vesper Garden.",
    "you": 0
   },
   {
-   "y": 28290,
-   "t": "The Thany line of the Glass Shore learned worldmaking. They can fold new realities into being.",
+   "y": 39802,
+   "t": "Rulium in the Silver Expanse opened a gate to the Tidal Spiral.",
    "you": 0
   },
   {
-   "y": 28290,
-   "t": "Nyesea in the Vesper Veil opened a gate to the Vesper Fold.",
+   "y": 39802,
+   "t": "Nykaum in the Silver Expanse opened a gate to the Tidal Fold.",
    "you": 0
   },
   {
-   "y": 28290,
-   "t": "The Thavel line of the Silver Bloom learned worldmaking. They can fold new realities into being.",
+   "y": 39802,
+   "t": "Colonists of the Zoan line crossed from the Core into the Lumen Spiral.",
    "you": 0
   },
   {
-   "y": 28290,
-   "t": "Colonists of the Imru line crossed from the Core into the Vesper Reach.",
+   "y": 39765,
+   "t": "Vevea in the Ashen Reach opened a gate to the Core.",
    "you": 0
   },
   {
-   "y": 28290,
-   "t": "Colonists of the Torvelve line crossed from the Drift into the Silver Bloom.",
+   "y": 39765,
+   "t": "Tharear in the Woven Bloom opened a gate to the Shallows.",
    "you": 0
   }
  ],
@@ -550,24 +552,36 @@
  ],
  "kv": {
   "maj": 3,
-  "min": 1,
+  "min": 3,
   "sp": 1,
-  "reach": 0.87,
-  "lim": 1.15,
+  "reach": 0.66,
+  "lim": 1.52,
   "pack": 1,
   "caps": [
    "scan",
    "flank"
   ],
-  "since": 2533158
+  "since": 3737907
  },
  "ki": {
-  "ok": 838.75,
-  "timeout": 15,
-  "outrun": 10,
-  "late": 5
+  "ok": 973,
+  "outrun": 8,
+  "late": 6,
+  "timeout": 15
  },
  "kh": [
+  {
+   "v": "3.3",
+   "y": 37379,
+   "note": "pursuit limit up 15%, reach down 13%",
+   "why": "timeout"
+  },
+  {
+   "v": "3.2",
+   "y": 31360,
+   "note": "pursuit limit up 15%, reach down 13%",
+   "why": "timeout"
+  },
   {
    "v": "3.1",
    "y": 25331,
@@ -602,40 +616,42 @@
   "drift": "the-drift.json",
   "ember": "the-ember-reach.json",
   "core": "the-core.json",
-  "r60": "the-silver-fold.json",
-  "r61": "the-vesper-fold.json",
-  "r62": "the-silver-bloom.json",
-  "r64": "the-vesper-veil.json",
-  "r65": "the-glass-shore.json",
-  "r67": "the-vesper-reach.json",
-  "r69": "the-glass-garden.json",
-  "r70": "the-glass-veil.json",
-  "r71": "the-amber-expanse.json",
-  "r72": "the-tidal-reach.json",
-  "r73": "the-vesper-vault.json",
-  "r74": "the-vesper-lattice.json"
+  "r74": "the-vesper-lattice.json",
+  "r84": "the-tidal-fold.json",
+  "r88": "the-hollow-expanse.json",
+  "r89": "the-silver-expanse.json",
+  "r91": "the-shattered-fold.json",
+  "r92": "the-ashen-expanse.json",
+  "r96": "the-vesper-garden.json",
+  "r97": "the-tidal-spiral.json",
+  "r98": "the-lumen-spiral.json",
+  "r99": "the-tidal-lattice.json",
+  "r100": "the-woven-bloom.json",
+  "r101": "the-quiet-maze.json",
+  "r102": "the-ashen-reach.json",
+  "r103": "the-endless-fold.json"
  },
- "record": 6,
+ "record": 7,
  "notes": {
-  "years": 18121,
-  "real": "8 hours, 23 minutes",
+  "years": 11018,
+  "real": "5 hours, 6 minutes",
   "items": [
-   "48 new realms formed: The Amber Expanse, The Tidal Reach, The Vesper Vault, The Vesper Lattice and others.",
-   "48 realms collapsed: The Hollow Maze, The Ashen Bloom, The Woven Reach, The Glass Spiral and others.",
-   "Worldmaking: Thaese made The Tidal Reach.",
-   "Worldmaking: Annysil made The Vesper Lattice.",
-   "The Lios line of the Amber Expanse became relentless hunters.",
-   "The Ulsa line of the Amber Expanse grew bold. They no longer run from danger.",
-   "The Enar line of the Amber Expanse became relentless hunters.",
-   "The System released Keeper 3.0: new capability, encirclement: squads close in from several sides at once.",
-   "The System released Keeper 3.1: pursuit limit up 15%, reach down 13%.",
-   "The Silan line of the Silver Bloom learned riftcraft.",
-   "The Lunulny line of the Vesper Reach learned worldmaking.",
-   "The Fedro line of the Vesper Veil learned riftcraft.",
-   "The Veltha line of the Glass Garden learned riftcraft.",
-   "39 great cities stand across the multiverse now.",
-   "15,037 lines died out.",
-   "16 realms are alive now, home to 9,285 beings in 185 settlements."
+   "29 new realms formed: The Woven Bloom, The Quiet Maze, The Ashen Reach, The Endless Fold and others.",
+   "27 realms collapsed: The Vesper Spiral, The Ashen Garden, The Tidal Maze, The Drowned Fold and others.",
+   "Worldmaking: Thaul made The Ashen Reach.",
+   "Worldmaking: Ananko made The Endless Fold.",
+   "The Ananko line of the Endless Fold began shadowing strangers wherever they go.",
+   "The Droko line of the Endless Fold became restless wanderers who never stop moving.",
+   "The Osos line of the Endless Fold developed a warning call: they cry out when danger is near.",
+   "The System released Keeper 3.2: pursuit limit up 15%, reach down 13%.",
+   "The System released Keeper 3.3: pursuit limit up 15%, reach down 13%.",
+   "The Irese line of the Ashen Expanse learned worldmaking.",
+   "The Silvel line of the Endless Fold learned worldmaking.",
+   "The Imimdro line of the Drift learned worldmaking.",
+   "The Vetor line of the Tidal Lattice learned riftcraft.",
+   "163 great cities stand across the multiverse now.",
+   "6,668 lines died out.",
+   "18 realms are alive now, home to 17,005 beings in 318 settlements."
   ]
  }
 }
