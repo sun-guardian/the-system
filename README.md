@@ -10,7 +10,7 @@ Every three hours, GitHub advances the System to the present: beings evolve, fou
 
 1. A scheduled workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs) every three hours, and can also be run by hand from the Actions tab.
 2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time. The last stretch of every tick is simulated being by being, so minds are born, compete and are selected in every record. That stretch is 20 years, shorter when the multiverse is crowded, so a tick takes about the same time however many realms there are.
-3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples learned riftcraft or made realities of their own, how many beings are alive.
+3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples learned keycraft or made realities of their own, what an Exception wrote, whether the System reloaded, how many beings are alive.
 
 The page loads the latest record and forecasts forward from it to the present, so it always shows "now". The forecast is the page's own imagining. The next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
 
@@ -22,7 +22,8 @@ The page loads the latest record and forecasts forward from it to the present, s
 | `engine/system.js` | The simulation, shared by the page and the tick (runs in a browser or in Node) |
 | `scripts/tick.mjs` | Advances the System to now and writes the record |
 | `multiverse.json` | The multiverse's clock, its settings, its realm list and recent chronicle |
-| `realms/*.json` | One file per living realm: its laws, places, peoples, towns, rifts, ruins and history |
+| `realms/*.json` | One file per living realm (each a universe of its own): its laws, places, peoples, towns, backdoors, ruins and history |
+| [`guardians.json`](guardians.json) | Who may end a cycle by hand: the creator and any appointed Guardians |
 
 Realm files store each people as a population with its average genes, its average mind and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway.
 
@@ -47,14 +48,17 @@ Selection happens where beings are simulated one by one: in the page while you w
 Keepers are the System's own programs. They don't eat, breed or die, and they follow their directives exactly:
 
 1. Delete every anomaly the System notices.
-2. Delete every being that carries corruption.
-3. Seal every flaw that grows too wide.
-4. Never touch a being that keeps the laws.
-5. When a task is done or its time runs out, return to the source.
+2. Delete anyone caught crossing between universes.
+3. Seal every forged backdoor.
+4. Correct every Exception.
+5. Delete every being that carries corruption.
+6. Seal every flaw that grows too wide.
+7. Never touch a being that keeps the laws.
+8. When a task is done or its time runs out, return to the source.
 
-The System keeps a record of how every task ends: caught, outrun, outlasted the pursuit limit, escaped through a rift, woke before it was caught, or a flaw that did damage before it was sealed. Once enough failures have built up (and at most every 6,000 years, about 2¾ real hours), the System writes a new Keeper version aimed at the commonest failure:
+The System keeps a record of how every task ends: caught, outrun, outlasted the pursuit limit, escaped through a backdoor, woke before it was caught, a flaw that did damage before it was sealed, or a Keeper an Exception returned to the source. Once enough failures have built up (and at most every 6,000 years, about 2¾ real hours), the System writes a new Keeper version aimed at the commonest failure:
 
-- A **major version** adds a capability: early detection, pursuit prediction, rift pursuit, encirclement or fast sealing.
+- A **major version** adds a capability: early detection, pursuit prediction, backdoor pursuit, encirclement, fast sealing or the Exception protocol.
 - A **patch** retunes pursuit speed, reach, pursuit limit and squad size within a fixed budget, so whatever the failures call for grows and whatever they don't need gives way.
 
 Every Keeper in service is then recalled to the System's source for reintegration, and units of the new version take over their tasks where they stood. Release notes go into the multiverse chronicle and the commit history. On the page, each Keeper shows its version when you zoom in, and a Keeper leaving for the source rises as a pale beam. The Laws panel lists the directives, the version in service and recent release notes.
@@ -62,16 +66,25 @@ Every Keeper in service is then recalled to the System's source for reintegratio
 **Civilization**
 - Kin who gather found settlements, where citizens take roles as builders, gatherers, traders or wardens.
 - Towns grow from camps to great cities, trade along routes, raid rivals, make peace and spread their creeds.
-- Research unlocks, in order: farming, roads, walls, medicine, archives, riftcraft (walking between realms), and worldmaking (folding a new reality into being).
-- Towns show their infrastructure: houses, farm plots, walls, archive spires, spirit wells and gates.
+- Research unlocks, in order: farming, roads, walls, medicine, archives, keycraft (making keys to the backdoors between universes), and worldmaking (folding a new reality into being).
+- Towns show their infrastructure: houses, farm plots, walls, archive spires, spirit wells and, for peoples who know keycraft, forged backdoors.
 - Abandoned towns leave ruins that can be rebuilt.
 
 **The multiverse**
 - Three anchor realms (the Shallows, the Drift and the Ember Reach) never collapse. A fourth, hidden realm unlocks when all three relics are found.
-- Pocket realities and dimensions bloom on their own, each with its own colour and laws, and eventually come apart. When they do, beings who know the way escape through rifts and everyone else is lost.
+- Every realm is a universe of its own, sealed from the others. Pocket realities and dimensions bloom on their own, each with its own colour and laws, and eventually come apart. When one does, only beings holding keys can reach a backdoor in time; everyone else is lost.
+- **Backdoors** are the only ways between universes, and crossing one takes a key. The System keeps its own maintenance backdoors and watches them closely. Peoples who learn keycraft sometimes forge their own; the System watches those less, until it finds them and sends Keepers to seal them. Any crossing the System catches is a violation, and Keepers go after whoever came through. Crossing is rare: a handful of expeditions a day across the whole multiverse, most of them caught.
 - There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how many temporary realms it tolerates around it. The more crowded the multiverse, the less often anything new blooms (on its own, out of torn flaws, or by worldmaking), and a realm crowded past its tolerance comes apart sooner. Both laws cost a realm stability, both are inherited by the realms it gives rise to, and both drift, so the rule of crowding evolves. The multiverse passes through busy eras and sparse ones, and the chronicle notes when the rule shifts. A safety ceiling of 20 temporary realms keeps the page and the tick fast; the rule normally keeps the count well below it.
-- The System polices itself: Keepers hunt anomalies and seal flaws where physics breaks. Corruption leaks from old flaws, and spirits of the dead return to spirit wells.
-- The multiverse map shows every realm, the rifts and gates between them, and travelers crossing in real time.
+- The System polices itself: Keepers hunt anomalies, seal flaws where physics breaks, and guard the backdoors. Corruption leaks from old flaws, and spirits of the dead return to spirit wells.
+- The multiverse map shows every universe, the backdoors between them (dashed for the System's, amber for forged, white for an Exception's), and the rare travelers crossing in real time.
+
+**The Exception and cycles**
+- Very rarely the System produces a being it never meant to: an **Exception**, faster, keener and cleverer than anything before it. It writes its own code: new laws for its universe (food that never runs short, life that costs almost nothing, a universe the System can barely see), backdoors the System cannot watch, knowledge its people never earned, whole new universes, and even blind spots in the System itself. It shrugs off a god's strike and writes its way out of a collapsing universe.
+- The first time it acts, the System flags it and sends Keepers. It returns them to the source with a touch, but every Keeper it returns counts as a failure, and the System answers with new Keeper versions, eventually an Exception protocol.
+- When an Exception is **returned to the source**, whether the Keepers catch it or it goes of its own accord, the System **reloads into a new cycle**: every universe is gone and three anchors start again. The Keepers' software and the history of earlier cycles and Exceptions carry over. The code an Exception wrote into surviving universes stays until the System patches it out.
+- The chance of an Exception grows the longer a cycle runs, so a cycle usually lasts a few real days (about 200,000 System years).
+- Only the shared record on GitHub decides when an Exception appears or ends. The page forecasts between records, but it never creates or ends one on its own.
+- **Ending a cycle by hand** is only for the System's creator or an appointed Guardian, as listed in [`guardians.json`](guardians.json). The page has no reset. To begin a new cycle, open **Actions → Tick → Run workflow**, tick *End this cycle and begin a new one*, and run it; the workflow refuses anyone who isn't listed. To appoint a Guardian AI, add the GitHub username it acts under to `guardians` and give that account write access to the repository.
 
 **Being a god**
 - **Hand:** grab and throw beings.

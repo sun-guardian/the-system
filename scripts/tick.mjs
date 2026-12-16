@@ -42,7 +42,10 @@ if (meta && minGap && now - (meta.savedAt || 0) < minGap * 60000) {
   process.exit(0);
 }
 const before = new Set(fs.existsSync(realmsDir) ? fs.readdirSync(realmsDir).filter(f => f.endsWith('.json')) : []);
-let A, elapsed = 0, began = false;
+let A, elapsed = 0, began = false, cycled = 0;
+// Ending a cycle is only for the System's creator or an appointed Guardian. The workflow checks
+// guardians.json before it ever sets NEW_CYCLE.
+const newCycleBy = process.env.NEW_CYCLE ? (process.env.CYCLE_BY || 'The creator') : '';
 
 if (meta) {
   const realms = {};
@@ -53,10 +56,14 @@ if (meta) {
   }
   E.restoreAll(meta, realms, true);
   elapsed = Math.max(0, now - (meta.savedAt || now));
+  cycled = E.M.cycle || 1;
+  if (newCycleBy) { E.newCycle(newCycleBy, now); elapsed = 0; }
   // Most of the gap is played out as unseen time; the last ~33 seconds (20 years) are stepped
   // being by being, so minds are born, compete and are selected in every tick. The window shrinks
   // when there are many realms, so a tick takes about the same time however crowded the multiverse is.
   A = E.advance(Math.round(elapsed / 1000 * E.TPS), 300, 2000, 18000);
+  cycled = E.M.cycle > cycled ? cycled : 0; // the cycle changed: by the creator, a Guardian, or an Exception's return
+  if (cycled) began = true;
 } else {
   E.fresh();
   began = true;
@@ -91,7 +98,9 @@ fs.writeFileSync(metaPath, JSON.stringify(out, null, 1) + '\n');
 // The commit message is the record's entry in the chronicle.
 const year = fmt(E.myear());
 let title;
-if (began) {
+if (cycled) {
+  title = `Cycle ${E.M.cycle} began`;
+} else if (began) {
   title = 'The System began';
 } else {
   const parts = [];
@@ -102,8 +111,10 @@ if (began) {
 }
 const events = A.m.slice(-14);
 const body = [
-  began
-    ? 'Three anchor realms hold life: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.'
+  cycled
+    ? (() => { const c = E.M.cycles[E.M.cycles.length - 1]; return `${c.auto ? `${c.by} returned to the source, and the System reloaded` : `${c.by} ended the cycle`} after ${fmt(c.years)} years of cycle ${c.n}. Three anchor realms hold life again, each a universe sealed from the others.`; })()
+    : began
+    ? 'Three anchor realms hold life, each a universe sealed from the others: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.'
     : `${duration(elapsed)} of real time since the last record. That was ${fmt(years)} years in the System.`,
   '',
   ...notes.map(n => `- ${n}`),

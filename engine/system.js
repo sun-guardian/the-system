@@ -25,13 +25,17 @@ const TECH=[
   {id:'wall',k:950,name:'walls',msg:'learned to raise walls'},
   {id:'med',k:1500,name:'medicine',msg:'learned medicine, and now live longer'},
   {id:'arch',k:2200,name:'archives',msg:'began keeping archives, so knowledge no longer dies with the old'},
-  {id:'rift',k:3200,name:'riftcraft',msg:'learned riftcraft. They know how to walk between realms'},
+  {id:'rift',k:3200,name:'keycraft',msg:'learned keycraft. They can make keys to the backdoors between universes'},
   {id:'make',k:6000,name:'worldmaking',msg:'learned worldmaking. They can fold new realities into being'}
 ];
 const TN=Object.fromEntries(TECH.map(t=>[t.id,t.name]));
 const knows=(L,t)=>!!L&&!!L.tech&&L.tech.includes(t);
 const RA=['Glass','Vesper','Hollow','Lumen','Ashen','Silver','Quiet','Shattered','Amber','Tidal','Endless','Folded','Woven','Drowned'];
 const RN=['Expanse','Reach','Deep','Fold','Mire','Veil','Garden','Spiral','Sea','Maze','Bloom','Lattice','Shore','Vault'];
+// Laws only an Exception writes. Drift never produces or removes them; the System patches them out
+// slowly once the Exception is gone.
+const XLAWS={abundant:'food never runs short',light:'life costs almost nothing',sharp:'everyone sees far',veiled:'the System can barely see',open:'its backdoors go unwatched'};
+const qtext=k=>QUIRKS[k]||XLAWS[k]||k;
 const QUIRKS={swift:'things move fast',gloomy:'everything sees poorly',fertile:'food grows back quickly',hungry:'life burns through energy',tidal:'the food drifts on slow tides',wild:'children rarely resemble their parents',still:'almost nobody hunts'};
 const ANCHORS={
   shallows:{id:'shallows',kind:'anchor',name:'The Shallows',blurb:'Warm, rich water. Life comes easily here, and towns rise fast.',blobs:9,regrow:.006,start:5,quirks:[],tint:[176]},
@@ -93,7 +97,7 @@ const fmt=n=>Math.round(n).toLocaleString();
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 function log(w,t,you){w.chron.unshift({y:year(w),t,you:you?1:0});if(w.chron.length>150)w.chron.pop();HK.log(w,t,you)}
 function mlog(t,you){M.chron.unshift({y:myear(),t,you:you?1:0});if(M.chron.length>150)M.chron.pop();if(AW)AW.m.push(t);HK.mlog(t,you)}
-function quirkMods(sp){const q=sp.quirks||[];return{sense:q.includes('gloomy')?.65:1,speed:q.includes('swift')?1.3:1,cost:q.includes('hungry')?1.25:1,regrow:q.includes('fertile')?1.5:1,move:q.includes('tidal')?1:0,chaos:q.includes('wild')?.35:0,still:q.includes('still')?1:0}}
+function quirkMods(sp){const q=sp.quirks||[];return{sense:(q.includes('gloomy')?.65:1)*(q.includes('sharp')?1.4:1),speed:q.includes('swift')?1.3:1,cost:(q.includes('hungry')?1.25:1)*(q.includes('light')?.7:1),regrow:(q.includes('fertile')?1.5:1)*(q.includes('abundant')?1.8:1),move:q.includes('tidal')?1:0,chaos:q.includes('wild')?.35:0,still:q.includes('still')?1:0,veil:q.includes('veiled')?1:0,open:q.includes('open')?1:0}}
 function newLine(w,g,origin,parent=0){const PL=parent&&w.lines[parent];const L={id:w.nid++,name:word(2+(rnd()<.4)),h:g.h,origin,parent,born:w.t,alive:0,peak:0,ann:origin==='founding',dead:false,place:'',k:PL?PL.k*.8:0,tech:PL?[...PL.tech]:[],beh:PL&&PL.beh?{...PL.beh}:null,traits:PL&&PL.traits?[...PL.traits]:[]};w.lines[L.id]=L;return L}
 function mk(w,x,y,g,ln,gen,e){
   const L=w.lines[ln];
@@ -159,6 +163,18 @@ function makeWorld(spec,carry=[],cycle=1,blank=false){
   if(w.relic)log(w,`Old songs say a relic lies hidden somewhere in ${rname(w)}.`);
   return w;
 }
+// ---------- backdoors ----------
+// Every realm is a universe of its own, sealed from the others. The only ways between them are
+// backdoors: the System's own maintenance passages, ones forged by peoples who learned keycraft, and
+// ones an Exception writes. Using one takes a key. The System watches its backdoors, and a crossing it
+// catches is a violation: Keepers are sent after whoever came through, and a forged backdoor is
+// sealed as soon as the System finds it.
+const DOOR={natural:'maintenance backdoor',gate:'forged backdoor',exc:'backdoor written by an Exception'};
+function watchOf(w,r){
+  let v=r.kind==='natural'?.6+.45*S.order:r.kind==='exc'?(excLives()?0:.95):r.seen?.95:.2+.3*S.order;
+  if(w.qm.open)v*=.2;if((M.blind||0)>M.t)v*=.2;return Math.min(.97,v);
+}
+const hasKey=(w,b)=>b.exc||b.anom&&b.awake||knows(w.lines[b.ln],'rift');
 function addRift(w,to,x,y,kind,sid,life){
   if(x==null){const b=pick(w.blobs),a=rnd()*6.283;x=b?b.x+Math.cos(a)*b.r*.9:W/2;y=b?b.y+Math.sin(a)*b.r*.9:H/2}
   const r={id:w.nid++,x:clamp(x,60,W-60),y:clamp(y,60,H-60),to,kind,sid:sid||0,life:life||(kind==='natural'?10000+rnd()*30000:1e12)};
@@ -170,22 +186,24 @@ function birth(kind,host,x,y,maker){
   if(!host){const L=live();let t=L.reduce((a,o)=>a+o.beings.length+20,0),r=rnd()*t;for(const o of L){r-=o.beings.length+20;if(r<=0){host=o;break}}host=host||L[0]}
   const spec=genSpec(kind,host&&host.spec);if(maker)spec.maker=maker.name;
   const w=makeWorld(spec);worlds[spec.id]=w;M.order.push(spec.id);
-  if(host){const r=addRift(host,w.id,x,y,'natural',0,3e6);addRift(w,host.id,null,null,'natural',0,3e6);if(!maker)log(host,`A rift opened in ${placeOf(host,r.x,r.y)}. On the other side lies a new ${kind==='pocket'?'pocket reality':'dimension'}: ${spec.name}.`)}
-  mlog(maker?`The ${maker.name} line folded a new reality into being: ${spec.name}.`:`A new ${kind==='pocket'?'pocket reality':'dimension'} bloomed into being: ${spec.name}${host?`, born of ${rname(host)} and heir to its laws`:''}.${spec.quirks.length?' Here '+spec.quirks.map(q=>QUIRKS[q]).join(', and ')+'.':''}`);
+  if(host){const dk=maker&&maker.exc?'exc':'natural',r=addRift(host,w.id,x,y,dk,0,3e6);addRift(w,host.id,null,null,dk,0,3e6);if(!maker)log(host,`The System opened a maintenance backdoor in ${placeOf(host,r.x,r.y)}. Behind it lies a new universe, a ${kind==='pocket'?'pocket reality':'dimension'}: ${spec.name}.`)}
+  mlog(maker?(maker.exc?`${maker.name} wrote a new universe into being: ${spec.name}.`:`The ${maker.name} line folded a new reality into being: ${spec.name}.`):`A new ${kind==='pocket'?'pocket reality':'dimension'} bloomed into being: ${spec.name}${host?`, born of ${rname(host)} and heir to its laws`:''}.${spec.quirks.length?' Here '+spec.quirks.map(qtext).join(', and ')+'.':''}`);
   if(AW)AW.born.push(spec.name);
   HK.realms();return w;
 }
 function collapse(w){
   const others=live().filter(o=>o!==w);let esc=0,lost=0;
+  for(const b of w.beings)if(b.exc&&!b.dead&&!b.crossed&&others.length){const to=pick(others),r=addRift(w,to.id,b.x,b.y,'exc',0,1e12);addRift(to,w.id,null,null,'exc',0,1e12);b.via=r.id;excNote(w,b,`wrote itself a way out of ${rname(w)} as it collapsed, into ${rname(to)}`,true);travel(w,b,to.id,true)}
   for(const b of [...w.beings]){
     if(b.dead||b.crossed)continue;const L=w.lines[b.ln];
-    if((b.anom||knows(L,'rift'))&&others.length&&esc<80){const r=nearestRift(w,b);travel(w,b,r?r.to:pick(others).id,true);esc++}else lost++;
+    const r=hasKey(w,b)&&esc<12?nearestRift(w,b):null;
+    if(r){b.via=r.id;travel(w,b,r.to,true);esc++}else lost++;
   }
   w.gone=1;w.dying=1;
   for(const o of others)o.rifts=o.rifts.filter(r=>r.to!==w.id);
   HK.collapse(w);
   const i=M.order.indexOf(w.id);if(i>=0)M.order.splice(i,1);delete worlds[w.id];HK.gone(w.id);
-  mlog(`${w.spec.name} collapsed after ${fmt(w.t/100)} years. ${fmt(lost)} beings were lost${esc?`, and ${esc} who knew the way out escaped`:''}.`);
+  mlog(`${w.spec.name} collapsed after ${fmt(w.t/100)} years. ${fmt(lost)} beings were lost${esc?`, and ${esc} who held keys escaped through backdoors`:''}.`);
   if(AW)AW.gone.push(w.spec.name);
   if(cur===w)HK.curGone(w,others);
   HK.realms();
@@ -199,11 +217,100 @@ function driftLaws(w){
   else if(r<.8){const o=rg(sp,'room');sp.room=R2(clamp(o*Math.exp(gauss()*.15),2,24));what=sp.room>o?`it now tolerates a more crowded multiverse, about ${Math.round(sp.room)} temporary realms`:`it now tolerates a less crowded multiverse, about ${Math.round(sp.room)} temporary realms`}
   else{sp.tint=[((sp.tint[0]+gauss()*25)+360)%360|0];w.pal=palette(sp.tint[0]);what='even its light has changed colour'}
   w.qm=quirkMods(sp);
-  sp.blurb=sp.blurb.replace(/ Here [^]*$/,'').replace(/\.$/,'')+'.'+(sp.quirks.length?' Here '+sp.quirks.map(k=>QUIRKS[k]).join(', and ')+'.':'');
+  sp.blurb=sp.blurb.replace(/ Here [^]*$/,'').replace(/\.$/,'')+'.'+(sp.quirks.length?' Here '+sp.quirks.map(qtext).join(', and ')+'.':'');
   log(w,`The laws of ${rname(w)} shifted: ${what}.`);
   if(r<.8)mlog(`The laws of ${rname(w)} shifted: ${what}.`);
 }
+// ---------- the Exception ----------
+// Very rarely the System produces a being it never meant to: an Exception. It is stronger, faster and
+// cleverer than anything before it, and it can write its own code: new laws for its universe, its own
+// backdoors, knowledge its people never earned, whole new universes, even blind spots in the System
+// itself. The first time it does, the System flags it and sends Keepers. It can return them to the
+// source with a touch, but every Keeper it returns teaches the System something. It ends when the
+// Keepers correct it or when it returns to the source of its own accord. The code it wrote remains
+// until the System patches it out.
+const excLives=()=>!!M.exc;
+// Pages forecast on their own, so only the shared record (the tick) may create or end an Exception.
+const AUTH={on:true};
+// The odds of an Exception grow as a cycle ages, so cycles last a few real days. Median about 200,000 years.
+const excRate=()=>2.6e-16*(M.t/100)**2;
+function excFind(){const e=M.exc,w=e&&worlds[e.w];return w?{w,b:w.beings.find(b=>b.exc&&!b.dead&&!b.crossed)}:null}
+function makeException(){
+  const C=live().filter(w=>!w.dying&&w.beings.length>60);if(!C.length)return;
+  let t=C.reduce((a,w)=>a+w.beings.length,0),r=rnd()*t,w=C[0];for(const o of C){r-=o.beings.length;if(r<=0){w=o;break}}
+  const par=pick(w.beings.filter(b=>!b.dead&&!b.anom&&!b.cor&&!b.crossed));if(!par)return;
+  const g={...par.g,sp:2.9,se:200,sz:Math.max(1,par.g.sz),iq:1,ge:Math.max(.6,par.g.ge),lf:1};
+  const b=mk(w,par.x+gauss()*8,par.y+gauss()*8,g,par.ln,par.gen+1,rep(g)*2);
+  M.excN=(M.excN||0)+1;
+  Object.assign(b,{exc:M.excN,name:word(2),life:200000+rnd()*200000,pow:1,flag:0,cool:1e9,br:par.br?Float32Array.from(par.br):null});
+  w.beings.push(b);const L=w.lines[b.ln];
+  M.exc={w:w.id,id:b.id,n:M.excN,name:b.name,born:M.t,acts:[]};
+  log(w,`${b.name} was born to the ${L?L.name:'lost'} line. The System made it, but not on purpose: it is faster, keener and cleverer than anything that has ever lived.`);
+  mlog(`The System produced something it never meant to: ${b.name}, born to the ${L?L.name+' line':'lost'} in ${rname(w)}. It is the ${ord(M.excN)} Exception.`);
+  if(AW)(AW.exc||(AW.exc=[])).push(`${b.name} was born in ${rname(w)}: the ${ord(M.excN)} Exception`);
+  if(w===cur)HK.glitch(20);
+}
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+function excNote(w,b,t,big){M.exc&&M.exc.acts.unshift(t);if(M.exc&&M.exc.acts.length>8)M.exc.acts.length=8;log(w,`${b.name} ${t}.`);if(big)mlog(`${b.name} ${t}.`);if(big&&AW)(AW.exc||(AW.exc=[])).push(`${b.name} ${t}`);if(w===cur)HK.glitch(8)}
+function excFlag(w,b){if(b.flag)return;b.flag=1;b.hunted=1;mlog(`The System flagged ${b.name} as an Exception in ${rname(w)}. Keepers are being sent.`);log(w,`The System flagged ${b.name}. Keepers are being sent.`)}
+function excTurn(w,b,yrs,exact){
+  if(!M.exc||M.exc.n!==b.exc)return;
+  M.exc.w=w.id;M.exc.id=b.id;
+  if(rnd()<pk(.004,yrs)){
+    const r=rnd(),L=w.lines[b.ln],sp=w.spec;
+    if(r<.3){ // write a law
+      const bad=(sp.quirks||[]).filter(q=>q==='hungry'||q==='gloomy');
+      if(bad.length&&rnd()<.4){const q=pick(bad);w.spec={...sp,quirks:sp.quirks.filter(x=>x!==q)};excNote(w,b,`erased a law of ${rname(w)}: it is no longer true that ${QUIRKS[q]}`,true)}
+      else{const opts=Object.keys(XLAWS).filter(q=>!(sp.quirks||[]).includes(q));if(opts.length){const q=pick(opts);w.spec={...sp,quirks:[...(sp.quirks||[]),q]};excNote(w,b,`rewrote the code of ${rname(w)}: now ${XLAWS[q]}`,true)}}
+      w.qm=quirkMods(w.spec);w.spec.blurb=w.spec.blurb.replace(/ Here [^]*$/,'').replace(/\.$/,'')+'.'+(w.spec.quirks.length?' Here '+w.spec.quirks.map(qtext).join(', and ')+'.':'');
+    }else if(r<.5){ // write a backdoor
+      const o=live().filter(x=>x!==w&&!x.dying&&!w.rifts.some(d=>d.to===x.id&&d.kind==='exc'));
+      if(o.length){const to=pick(o);addRift(w,to.id,b.x+gauss()*30,b.y+gauss()*30,'exc',0,1e12);addRift(to,w.id,null,null,'exc',0,1e12);excNote(w,b,`wrote a backdoor from ${rname(w)} to ${rname(to)} that the System cannot see`,true)}
+    }else if(r<.62){ // go through one
+      const d=w.rifts.filter(x=>x.kind==='exc'&&worlds[x.to]&&!worlds[x.to].gone);
+      if(d.length){const via=pick(d),to=worlds[via.to];b.via=via.id;excNote(w,b,`stepped through its own backdoor into ${rname(to)}`,true);travel(w,b,to.id,true);return}
+    }else if(r<.77){ // knowledge nobody earned
+      if(L){const miss=TECH.filter(T=>!L.tech.includes(T.id)&&T.id!=='make').slice(0,2);if(miss.length){L.tech.push(...miss.map(T=>T.id));L.k=Math.max(L.k,Math.max(...miss.map(T=>T.k)));excNote(w,b,`gave the ${L.name} line knowledge they hadn't earned: ${miss.map(T=>T.name).join(' and ')}`,miss.some(T=>T.id==='rift'))}}
+    }else if(r<.87){ // heal its people
+      let n=0;for(const x of w.beings)if(x.ln===b.ln&&!x.dead){x.e=Math.max(x.e,rep(x.g)*1.3);x.cor=0;n++}
+      if(n)excNote(w,b,`rewrote the bodies of ${n} of its people: none of them are hungry or corrupted now`,false);
+    }else if(r<.95){ // write a universe
+      if(genCount()<HARDGEN){const nw=birth('dimension',w,b.x,b.y,{name:b.name,exc:1});if(nw){nw.spec.quirks=[...new Set([...(nw.spec.quirks||[]),...(w.spec.quirks||[]).filter(q=>XLAWS[q])])];nw.qm=quirkMods(nw.spec);M.exc.acts.unshift(`wrote ${nw.spec.name} into being`)}}
+    }else{ // a blind spot in the System itself
+      M.blind=Math.max(M.blind||0,M.t)+10000;excNote(w,b,`blinded the System: for the next hundred years it can barely watch its backdoors`,true);
+    }
+    b.pow=Math.min(4,(b.pow||1)+.08);
+    excFlag(w,b);
+  }
+  if(!exact&&b.flag&&S.order>0){
+    const v=kver(),st=v.sp*v.reach*v.pack*(khas('exproto')?3:1)*S.order*2.5;
+    kinc('exception',Math.min(4,yrs*.15));
+    if(AUTH.on&&rnd()<pk(.0004*st/(b.pow||1),yrs))excEnd(w,b,'corrected');
+  }
+}
+function excContact(w,b,k){
+  if(k.met)return;k.met=1;
+  const v=kver(),p=.0012*v.sp*v.reach*(khas('exproto')?3:1)/(b.pow||1);
+  if(AUTH.on&&rnd()<p){kinc('ok',3);excEnd(w,b,'corrected');return}
+  k.ret=RET;kinc('exception');
+  if(!w.excSaid||w.t-w.excSaid>300){w.excSaid=w.t;log(w,`${b.name} returned a Keeper to the source with a touch.`)}
+}
+function excEnd(w,b,how){
+  if(b.excEnd)return;b.excEnd=how;b.dead=how==='corrected'?'corrected by the Keepers':'returned to the source';
+  const e=M.exc,years=e?Math.floor((M.t-e.born)/100):0;
+  for(const o of live())for(const r of o.rifts)if(r.kind==='exc'){r.kind='gate';r.seen=1}
+  (M.exh||(M.exh=[])).unshift({n:b.exc,name:b.name,y0:e?Math.floor(e.born/100):0,years,how,acts:e?e.acts.slice(0,4):[]});if(M.exh.length>20)M.exh.length=20;
+  M.exc=null;M.excLast=M.t;
+  const t=how==='corrected'?`The Keepers caught ${b.name} after ${fmt(years)} years and returned it to the source.`:`${b.name} returned to the source of its own accord after ${fmt(years)} years.`;
+  log(w,t);mlog(t+' The System will reload.');if(AW)(AW.exc||(AW.exc=[])).push(t.replace(/\.$/,''));
+  if(w===cur)HK.glitch(30);
+  // An Exception's return to the source reloads the System into a new cycle, at the next safe moment.
+  M.reload={by:b.name,how,when:Date.now()};
+}
 function multiYear(years){
+  checkReload();
+  if(AUTH.on&&!M.exc&&rnd()<pk(excRate(),years))makeException();
+  for(const w of live())if(!excLives()&&(w.spec.quirks||[]).some(q=>XLAWS[q])&&rnd()<pk(.0008,years)){const q=pick(w.spec.quirks.filter(q=>XLAWS[q]));w.spec={...w.spec,quirks:w.spec.quirks.filter(x=>x!==q)};w.qm=quirkMods(w.spec);w.spec.blurb=w.spec.blurb.replace(/ Here [^]*$/,'').replace(/\.$/,'')+'.'+(w.spec.quirks.length?' Here '+w.spec.quirks.map(qtext).join(', and ')+'.':'');mlog(`The System patched out an Exception's law in ${rname(w)}: it is no longer true that ${XLAWS[q]}.`)}
   kcheck();
   for(const w of live()){
     if(w.spec.kind!=='anchor'){
@@ -212,7 +319,7 @@ function multiYear(years){
       if(w.stab<=0){collapse(w);continue}
     }
     if(rnd()<pk(.0025,years))driftLaws(w);
-    if(w.rifts.filter(r=>r.kind==='natural').length<2&&rnd()<pk(.008,years)){const opts=live().filter(o=>o!==w);if(opts.length){const to=pick(opts),r=addRift(w,to.id,null,null,'natural');log(w,`A rift opened in ${placeOf(w,r.x,r.y)}, leading to ${rname(to)}.`)}}
+    if(w.rifts.filter(r=>r.kind==='natural').length<2&&rnd()<pk(.002,years)){const opts=live().filter(o=>o!==w);if(opts.length){const to=pick(opts),r=addRift(w,to.id,null,null,'natural');log(w,`The System opened a maintenance backdoor in ${placeOf(w,r.x,r.y)}, leading to ${rname(to)}.`)}}
   }
   for(const w of live()){
     if(w.dying||w.gone)continue;const G=genCount();if(G>=HARDGEN)break;
@@ -234,7 +341,7 @@ function near(x,y,rad,fn,lim=Infinity){
 }
 function buildGrid(w){for(const c of grid)c.length=0;if(w)for(const b of w.beings)grid[clamp(b.y/GC|0,0,GH-1)*GW+clamp(b.x/GC|0,0,GW-1)].push(b)}
 function bounds(b){if(b.x<4){b.x=4;b.vx=-b.vx}else if(b.x>W-4){b.x=W-4;b.vx=-b.vx}if(b.y<4){b.y=4;b.vy=-b.vy}else if(b.y>H-4){b.y=H-4;b.vy=-b.vy}}
-const corrupt=n=>{n.cor=1;n.set=0;n.role='';n.goal=0;n.cargo=0};
+const corrupt=n=>{if(n.exc)return;n.cor=1;n.set=0;n.role='';n.goal=0;n.cargo=0};
 /* ---------- minds ---------- */
 // Each being carries a tiny neural network. Its 16 inputs are what the being senses and feels;
 // its 15 outputs reweight its instincts, add drives no instinct has (shadowing strangers, following
@@ -344,15 +451,15 @@ function act(w,b,sm){
    if(st&&sdist<se*.5){a[10]++;if(O[10]>.3)a[11]++}
    if(tk&&b.e>rp*.7){a[12]++;if(shared)a[13]++}
    if(thr){a[14]+=O[12];a[15]++}else{a[16]+=O[12];a[17]++}}
-  for(const k of w.keepers){if(k.ret)continue;const dx=k.x-b.x,dy=k.y-b.y,d2=dx*dx+dy*dy,R2=b.anom?170:70;if(d2<R2*R2){const d=Math.sqrt(d2)||1,q=(b.anom?2.6:1.2)*(1-d/R2);ax-=dx/d*q;ay-=dy/d*q;boost=b.anom?1.3:1.15}}
+  if(!b.exc)for(const k of w.keepers){if(k.ret)continue;const dx=k.x-b.x,dy=k.y-b.y,d2=dx*dx+dy*dy,R2=b.anom||b.flag?170:70;if(d2<R2*R2){const d=Math.sqrt(d2)||1,q=(b.anom||b.flag?2.6:1.2)*(1-d/R2);ax-=dx/d*q;ay-=dy/d*q;boost=b.anom||b.flag?1.3:1.15}}
   if(b.anom&&!b.awake&&b.age>2500){b.awake=1;kinc('late');log(w,`${b.name} woke up. It can see the edges of ${rname(w)} now.`)}
   if(b.goal==='rift'){
     const r=w.rifts.find(x=>x.id===b.rift);
-    if(!r||!worlds[r.to]){b.goal=0}else{const dx=r.x-b.x,dy=r.y-b.y,d=Math.hypot(dx,dy)||1;ax+=dx/d*2.4;ay+=dy/d*2.4;if(d<14)b.cross=r.to}
+    if(!r||!worlds[r.to]){b.goal=0}else{const dx=r.x-b.x,dy=r.y-b.y,d=Math.hypot(dx,dy)||1;ax+=dx/d*2.4;ay+=dy/d*2.4;if(d<14){b.cross=r.to;b.via=r.id}}
   }else if(b.awake){
     const r=nearestRift(w,b);
     if(r){b.goal='rift';b.rift=r.id}
-    else{const dX=Math.min(b.x,W-b.x),dY=Math.min(b.y,H-b.y);if(dX<dY)ax+=(b.x<W/2?-1:1)*2.2;else ay+=(b.y<H/2?-1:1)*2.2;if(dX<10||dY<10){const o=live().filter(x=>x!==w);if(o.length)b.cross=pick(o).id}}
+    else{const dX=Math.min(b.x,W-b.x),dY=Math.min(b.y,H-b.y);if(dX<dY)ax+=(b.x<W/2?-1:1)*2.2;else ay+=(b.y<H/2?-1:1)*2.2} // it can find the edge of its universe, but there's no way through without a backdoor
   }else if((w.dying&&(b.anom||knows(L,'rift'))&&rnd()<.01)||(knows(L,'rift')&&(g.iq||0)>.7&&!b.set&&rnd()<.000005)){const r=nearestRift(w,b);if(r){b.goal='rift';b.rift=r.id}}
   if(b.set&&!s){b.set=0;b.role='';if(b.goal!=='rift')b.goal=0;b.cargo=0}
   const mine=w.you===b.id&&(input.steer||input.keys.size);
@@ -418,6 +525,8 @@ function die(w,b){
   if(L&&L.alive<=0&&L.ann&&!L.dead){L.dead=true;log(w,`The ${L.name} line died out after ${fmt(Math.max(1,(w.t-L.born)/100))} years.`);if(AW)AW.ext++}
 }
 function travel(w,b,dest,quiet){
+  const via=w.rifts.find(r=>r.id===b.via&&r.to===dest)||w.rifts.find(r=>r.to===dest);b.via=0;b.cross=0;
+  if(!via||!worlds[dest]||worlds[dest].gone){if(b.goal==='rift')b.goal=0;return null} // universes are sealed: no backdoor, no crossing
   const w2=worlds[dest],L=w.lines[b.ln];
   if(L){L.alive--;if(L.alive<=0&&L.ann&&!L.dead){L.dead=true;if(!quiet)log(w,`The last of the ${L.name} line left ${rname(w)}.`)}}
   b.crossed=1;b.gone=w2?`crossed into ${rname(w2)}`:'lost between realms';
@@ -428,16 +537,25 @@ function travel(w,b,dest,quiet){
   const back=w2.rifts.find(r=>r.to===w.id),bl=pick(w2.blobs);
   const x=back?back.x+gauss()*24:bl?bl.x+gauss()*bl.r*.5:W/2,y=back?back.y+gauss()*24:bl?bl.y+gauss()*bl.r*.5:H/2;
   const nb=mk(w2,x,y,b.g,L2.id,b.gen,Math.max(40,b.e));
-  Object.assign(nb,{name:b.name,anom:b.anom||0,life:b.life,age:b.age,kids:b.kids,kills:b.kills,grp:b.grp||0,br:b.br});
+  Object.assign(nb,{name:b.name,anom:b.anom||0,awake:b.awake||0,life:b.life,age:b.age,kids:b.kids,kills:b.kills,grp:b.grp||0,br:b.br});
+  if(b.exc){Object.assign(nb,{exc:b.exc,pow:b.pow,flag:b.flag,hunted:b.hunted,cool:b.cool,e:b.e});if(M.exc){M.exc.w=w2.id;M.exc.id=nb.id}}
   w2.beings.push(nb);
+  // the System watches its backdoors
+  const caught=!b.exc&&!(b.anom&&b.hunted)&&S.order>0&&rnd()<watchOf(w,via);
+  if(caught){
+    nb.flag=1;nb.hunted=1;const n=Math.max(1,Math.round(S.order*3*kver().pack));
+    for(let i=0;i<n;i++)w2.keepers.push(spawnKeeper({t:'b',id:nb.id}));
+    if(!b.grp||!(w2.grpCaught&&w2.grpCaught[b.grp])){if(b.grp)(w2.grpCaught||(w2.grpCaught={}))[b.grp]=1;log(w2,`The System caught ${b.grp?`colonists of the ${L2.name} line`:nb.name} coming through the ${DOOR[via.kind]} from ${rname(w)}. Keepers are coming.`)}
+    if(via.kind==='gate'&&!via.seen){via.seen=1;log(w,`The System found the forged backdoor in ${placeOf(w,via.x,via.y)}.`)}
+  }
   if(b.anom&&b.hunted&&S.order>0){
-    if(khas('riftchase')){nb.hunted=1;const n=Math.max(1,Math.round(S.order*5*kver().pack));for(let i=0;i<n;i++)w2.keepers.push(spawnKeeper({t:'b',id:nb.id},x+gauss()*30,y+gauss()*30));for(const k of w.keepers)if(!k.ret&&k.tg.t==='b'&&k.tg.id===b.id)k.ret=RET;log(w2,`Keepers came through the rift on the heels of ${nb.name}.`)}
+    if(khas('riftchase')){nb.hunted=1;const n=Math.max(1,Math.round(S.order*5*kver().pack));for(let i=0;i<n;i++)w2.keepers.push(spawnKeeper({t:'b',id:nb.id},x+gauss()*30,y+gauss()*30));for(const k of w.keepers)if(!k.ret&&k.tg.t==='b'&&k.tg.id===b.id)k.ret=RET;log(w2,`Keepers came through the backdoor on the heels of ${nb.name}.`)}
     else kinc('rift');
   }
   HK.transit(w.id,w2.id,w.you===b.id?'you':b.grp?'col':b.anom?'anom':quiet?'esc':'mig');
   if(!quiet){
-    if(b.grp){w.grpSeen=w.grpSeen||{};if(!w.grpSeen[b.grp]){w.grpSeen[b.grp]=1;log(w2,`Colonists of the ${L2.name} line arrived from ${rname(w)}.`);if(isNew)mlog(`Colonists of the ${L2.name} line crossed from ${rname(w)} into ${rname(w2)}.`)}}
-    else if(b.anom||w.you===b.id){log(w,`${b.name} walked out of ${rname(w)} into ${rname(w2)}.`);log(w2,`A stranger named ${b.name} arrived from ${rname(w)}.`);mlog(`${b.name} crossed from ${rname(w)} into ${rname(w2)}.`)}
+    if(b.grp){w.grpSeen=w.grpSeen||{};if(!w.grpSeen[b.grp]){w.grpSeen[b.grp]=1;log(w2,`Colonists of the ${L2.name} line slipped through a backdoor from ${rname(w)}.`);if(isNew)mlog(`Colonists of the ${L2.name} line crossed from ${rname(w)} into ${rname(w2)} through a ${DOOR[via.kind]}.`)}}
+    else if(b.anom||b.exc||w.you===b.id){log(w,`${b.name} went through a backdoor out of ${rname(w)} into ${rname(w2)}.`);log(w2,`A stranger named ${b.name} arrived from ${rname(w)}.`);mlog(`${b.name} crossed from ${rname(w)} into ${rname(w2)}.`)}
   }
   if(w.you===b.id){w.you=0;input.steer=false;jump={id:w2.id,bid:nb.id}}
   return nb;
@@ -468,19 +586,20 @@ function relicCheck(w){const r=w.relic;if(!r||r.found||w.t%10)return;let f=null;
 // carry out their directives exactly. The System keeps a record of how every task ends. When too
 // many go wrong, it writes a new version aimed at the commonest failure, recalls every Keeper in
 // service to its source for reintegration, and puts units of the new version in their place.
-const DIRECTIVES=['Delete every anomaly the System notices','Delete every being that carries corruption','Seal every flaw that grows too wide','Never touch a being that keeps the laws','When a task is done or its time runs out, return to the source'];
-const KFAIL={outrun:'their quarry kept outrunning them',timeout:'their quarry kept outlasting the pursuit limit',rift:'their quarry kept escaping through rifts',late:'anomalies kept waking before they were caught',flaw:'flaws kept doing damage before they were sealed'};
+const DIRECTIVES=['Delete every anomaly the System notices','Delete anyone caught crossing between universes','Seal every forged backdoor','Correct every Exception','Delete every being that carries corruption','Seal every flaw that grows too wide','Never touch a being that keeps the laws','When a task is done or its time runs out, return to the source'];
+const KFAIL={outrun:'their quarry kept outrunning them',timeout:'their quarry kept outlasting the pursuit limit',rift:'their quarry kept escaping through backdoors',exception:'an Exception kept returning them to the source',late:'anomalies kept waking before they were caught',flaw:'flaws kept doing damage before they were sealed'};
 const KCAPS=[
   {id:'scan',fix:'late',name:'early detection',note:'anomalies are noticed in half the time'},
   {id:'intercept',fix:'outrun',name:'pursuit prediction',note:'Keepers aim where their quarry is going, not where it is'},
-  {id:'riftchase',fix:'rift',name:'rift pursuit',note:'Keepers follow their quarry through rifts'},
+  {id:'riftchase',fix:'rift',name:'backdoor pursuit',note:'Keepers follow their quarry through backdoors'},
+  {id:'exproto',fix:'exception',name:'Exception protocol',note:'squads converge on an Exception and resist being returned to the source'},
   {id:'flank',fix:'timeout',name:'encirclement',note:'squads close in from several sides at once'},
   {id:'seal',fix:'flaw',name:'fast sealing',note:'flaws are sealed twice as fast'}
 ];
 // Tunable settings with their floor and ceiling. A patch moves capacity between them within a fixed
 // budget: what the failures call for grows, and what they don't need gives way.
 const KP={sp:['pursuit speed',.6,2.2],reach:['reach',.6,2.2],lim:['pursuit limit',.6,3],pack:['squad size',.6,2.2]};
-const KFIX={outrun:'sp',timeout:'lim',rift:'pack',late:'pack',flaw:'reach'};
+const KFIX={outrun:'sp',timeout:'lim',rift:'pack',late:'pack',flaw:'reach',exception:'reach'};
 const RET=60,KGAP=600000; // a returning Keeper takes a second to leave; releases come at most every 6,000 years (about 2¾ real hours)
 const K0=()=>({maj:1,min:0,sp:1,reach:1,lim:1,pack:1,caps:[],since:M.t});
 const kver=()=>M.kv||(M.kv=K0());
@@ -514,9 +633,10 @@ function kcheck(){
 }
 function spawnKeeper(tg,x,y){const e=rnd()*4|0,p=rnd(),at=x!=null;return{x:at?x:e===0?0:e===1?W:p*W,y:at?y:e===2?0:e===3?H:p*H,vx:0,vy:0,tg,age:0,ret:0,inb:at?40:0,slot:clamp(gauss()*.8,-1.5,1.5),v:kname(kver())}}
 function keepersStep(w){
-  const v=kver(),n=Math.round(S.order*5*v.pack),every=khas('scan')?15:30,notice=khas('scan')?75:150;
+  const v=kver(),n=Math.round(S.order*5*v.pack),every=khas('scan')?15:30,notice=(khas('scan')?75:150)*(w.qm.veil?4:1);
   if(n>0&&w.t%every===0){
     for(const a of w.beings)if(a.anom&&!a.hunted&&a.age>notice&&!a.dead&&!(a.hide>w.t)){a.hunted=1;log(w,`The System noticed ${a.name}. Keepers are coming.`);for(let i=0;i<n;i++)w.keepers.push(spawnKeeper({t:'b',id:a.id}))}
+    for(const x of w.beings)if(x.exc&&x.flag&&!x.dead&&w.t%600===0&&w.keepers.filter(k=>!k.ret&&k.tg.id===x.id&&k.tg.t==='b').length<n){const m=Math.max(4,n*(khas('exproto')?4:2));log(w,`The System sent ${m} Keepers after ${x.name}.`);for(let i=0;i<m;i++)w.keepers.push(spawnKeeper({t:'b',id:x.id}))}
     for(const f of w.flaws)if(!f.hunted&&f.r>40){f.hunted=1;log(w,`Keepers were sent to seal the flaw in ${placeOf(w,f.x,f.y)}.`);for(let i=0;i<Math.max(1,n>>1);i++)w.keepers.push(spawnKeeper({t:'f',id:f.id}))}
   }
   const sp0=(2.2+S.order*2.2)*v.sp,rc=6*v.reach,lim=1800*v.lim,cor=w.keepers.some(k=>k.tg.t==='c'&&!k.ret)?w.beings.filter(b=>b.cor):[];
@@ -526,9 +646,9 @@ function keepersStep(w){
     if(k.inb)k.inb--;
     let T=null;
     if(k.tg.t==='c'){let bd=1e12;for(const c of cor){if(c.dead)continue;const d=(c.x-k.x)**2+(c.y-k.y)**2;if(d<bd){bd=d;T=c}}}
-    else T=k.tg.t==='b'?w.beings.find(b=>b.id===k.tg.id&&!b.dead&&!b.crossed):w.flaws.find(f=>f.id===k.tg.id);
+    else T=k.tg.t==='b'?w.beings.find(b=>b.id===k.tg.id&&!b.dead&&!b.crossed):k.tg.t==='d'?w.rifts.find(r=>r.id===k.tg.id):w.flaws.find(f=>f.id===k.tg.id);
     if(!T){k.ret=RET;continue} // task done: back to the source
-    if(k.tg.t!=='c'&&++k.age>lim){
+    if(k.tg.t!=='c'&&k.tg.t!=='d'&&!T.exc&&++k.age>lim){
       k.ret=RET;
       if(T.lostAt==null||w.t-T.lostAt>RET){
         T.lostAt=w.t;T.hunted=0;
@@ -539,12 +659,14 @@ function keepersStep(w){
     }
     const dx=T.x-k.x,dy=T.y-k.y,d=Math.hypot(dx,dy)||1;
     let tx=T.x,ty=T.y;
-    if(k.tg.t!=='f'&&khas('intercept')){const lead=Math.min(40,d/sp0);tx+=(T.vx||0)*lead;ty+=(T.vy||0)*lead}
+    if(k.tg.t==='b'&&khas('intercept')){const lead=Math.min(40,d/sp0);tx+=(T.vx||0)*lead;ty+=(T.vy||0)*lead}
     if(k.tg.t==='b'&&khas('flank')&&d>50){tx-=dy/d*k.slot*d*.4;ty+=dx/d*k.slot*d*.4}
     const ax=tx-k.x,ay=ty-k.y,ad=Math.hypot(ax,ay)||1;
     k.vx=k.vx*.8+ax/ad*sp0*.2;k.vy=k.vy*.8+ay/ad*sp0*.2;k.x+=k.vx;k.y+=k.vy;
     if(k.tg.t==='c'){if(d<T.g.sz+rc){T.dead='deleted';kinc('ok',.25)}}
+    else if(k.tg.t==='b'&&T.exc){if(d<T.g.sz+rc+6)excContact(w,T,k)}
     else if(k.tg.t==='b'){if(d<T.g.sz+rc){T.dead='deleted';kinc('ok');log(w,`The Keepers deleted ${T.name}.`);if(w===cur)HK.glitch(12)}}
+    else if(k.tg.t==='d'){if(d<18){w.rifts=w.rifts.filter(r=>r!==T);kinc('ok');log(w,`Keepers sealed the ${DOOR[T.kind]} in ${placeOf(w,T.x,T.y)}.`)}}
     else if(d<T.r){T.r-=.3*v.reach*(khas('seal')?2:1);if(T.r<8){w.flaws=w.flaws.filter(f=>f!==T);kinc('ok');log(w,`Keepers sealed the flaw in ${placeOf(w,T.x,T.y)}.`)}}
   }
 }
@@ -692,13 +814,24 @@ function civ(w,k=1){
   god.faith=Math.min(999,god.faith+(.3+w.sets.reduce((a,s)=>a+(s.bel||0)*s.cit*.02,0))*k*(w===cur?1:.3));
   for(const s of w.sets)if(s.level>=2&&rnd()<pk(.0008,k)){const old=s.creed;s.creed=sect(old);log(w,`A schism split ${s.name}. Its people left ${old} for a new faith: ${s.creed}.`)}
   for(const s of w.sets)if(s.enemy){const e=sm.get(s.enemy);if(!e)s.enemy=0;else if(rnd()<pk(.008,k)){log(w,`${s.name} made peace with ${e.name}.`);s.enemy=0;s.truce=w.t}}
-  w.rifts=w.rifts.filter(r=>{if(!worlds[r.to]||worlds[r.to].gone)return r.kind==='gate';if(r.kind==='natural'){r.life-=30*k;if(r.life<=0){log(w,`The rift to ${rname(worlds[r.to])} closed.`);return false}}return true});
+  w.rifts=w.rifts.filter(r=>{if(!worlds[r.to]||worlds[r.to].gone)return r.kind==='gate';if(r.kind==='natural'){r.life-=30*k;if(r.life<=0){log(w,`The System closed its maintenance backdoor to ${rname(worlds[r.to])}.`);return false}}return true});
+  for(const r of w.rifts){
+    if(r.kind==='exc'&&!excLives())r.kind='gate',r.seen=1; // with its writer gone, the System can see it
+    if(r.kind!=='gate')continue;
+    if(!r.seen&&S.order>0&&rnd()<pk(.004*S.order*(w.qm.veil?.3:1),k)){r.seen=1;log(w,`The System found the forged backdoor in ${placeOf(w,r.x,r.y)}.`)}
+    if(r.seen&&S.order>0){
+      if(k===1){if(!r.hunted){r.hunted=1;for(let i=0;i<Math.max(1,Math.round(S.order*3*kver().pack));i++)w.keepers.push(spawnKeeper({t:'d',id:r.id}))}}
+      else if(rnd()<Math.min(1,S.order*k*.3/(w.qm.veil?3:1))){r.dead=1;kinc('ok');log(w,`Keepers sealed the forged backdoor in ${placeOf(w,r.x,r.y)}.`)}
+    }
+  }
+  w.rifts=w.rifts.filter(r=>!r.dead);
+  {const cand=w.sets.filter(s=>s.level>=4&&knows(w.lines[s.ln],'rift'));w.forger=cand.length?pick(cand):null}
   for(const s of w.sets){
     const L=w.lines[s.ln];
-    if(s.level>=4&&knows(L,'rift')){
+    if(s.level>=4&&knows(L,'rift')&&s===w.forger){
       let gt=w.rifts.find(r=>r.kind==='gate'&&r.sid===s.id);
       if(gt&&(!worlds[gt.to]||worlds[gt.to].gone)){w.rifts=w.rifts.filter(r=>r!==gt);gt=null}
-      if(!gt&&rnd()<pk(.05,k)){const opts=live().filter(o=>o!==w&&!o.dying);if(opts.length){const to=pick(opts);addRift(w,to.id,s.x+s.r*.55,s.y-s.r*.2,'gate',s.id);log(w,`${s.name} opened a gate to ${rname(to)}.`);mlog(`${s.name} in ${rname(w)} opened a gate to ${rname(to)}.`)}}
+      if(!gt&&rnd()<pk(.0001,k)){const opts=live().filter(o=>o!==w&&!o.dying);if(opts.length){const to=pick(opts);addRift(w,to.id,s.x+s.r*.55,s.y-s.r*.2,'gate',s.id);log(w,`${s.name} forged a backdoor to ${rname(to)}. The System doesn't know about it yet.`);mlog(`${s.name} in ${rname(w)} forged a backdoor to ${rname(to)}.`)}}
     }
     // Worldmaking follows the crowding rule too: a realm whose people can make worlds buds about twice
     // as readily, however many of its cities know how, and still less often the more crowded things are.
@@ -714,11 +847,11 @@ function civ(w,k=1){
     }
   }
   if(k===1)for(const id in w.lines){
-    const L=w.lines[id];if(!knows(L,'rift')||L.alive<40||!w.rifts.length||rnd()>=.002)continue;
+    const L=w.lines[id];if(w.colT===w.t||!knows(L,'rift')||L.alive<40||!w.rifts.length||rnd()>=.00001)continue;w.colT=w.t;
     const mem=w.beings.filter(b=>b.ln===L.id&&!b.goal&&!b.cor&&!b.held&&!b.dead&&b.role!=='warden');if(mem.length<8)continue;
     const c0=pick(mem),r=nearestRift(w,c0);if(!r)continue;const grp=w.nid++;
     mem.sort((a,b)=>((a.x-c0.x)**2+(a.y-c0.y)**2)-((b.x-c0.x)**2+(b.y-c0.y)**2)).slice(0,8).forEach(b=>{b.goal='rift';b.rift=r.id;b.grp=grp;b.set=0;b.role=''});
-    log(w,`Colonists of the ${L.name} line set out for ${rname(worlds[r.to])}.`);
+    log(w,`Colonists of the ${L.name} line set out for the backdoor to ${rname(worlds[r.to])}.`);
   }
   calcBoost(w);
 }
@@ -732,8 +865,9 @@ function stepWorld(w){
   for(const b of w.beings)act(w,b,sm);
   const born=[],alive=[];
   for(const b of w.beings){
-    if(b.cross&&!b.dead){travel(w,b,b.cross);continue}
+    if(b.cross&&!b.dead){if(travel(w,b,b.cross))continue;b.cross=0}
     if(b.crossed)continue;
+    if(b.exc){if(b.dead&&!b.excEnd)b.dead=0;b.cor=0;b.cool=1e9;if(b.e<rep(b.g)*1.2)b.e=rep(b.g)*1.2;if(w.t%100===0&&!b.dead)excTurn(w,b,1,true);if(AUTH.on&&b.age>b.life&&!b.excEnd)excEnd(w,b,'source');if(b.crossed)continue}
     if(b.dead||b.e<=0||b.age>b.life){die(w,b);continue}
     alive.push(b);
     if(b.cool<=0&&!b.goal&&!b.cor&&!b.held&&b.e>=rep(b.g)*(b.g.rt||1)*(b.role==='builder'?1.35:1)&&w.beings.length+born.length<MAXB){
@@ -757,7 +891,8 @@ function macroEpoch(w,ticks){
   const yrs=ticks/100,sp=w.spec,qm=w.qm;w.t+=ticks;
   w.keepers.length=0;w.spirits.length=0;
   for(const b of w.beings){b.held=false;if(b.goal!=='rift')b.goal=0;b.cargo=0;b.fly=0}
-  const by={};for(const b of w.beings)if(!b.dead&&!b.crossed)(by[b.ln]||(by[b.ln]=[])).push(b);
+  const exs=w.beings.filter(b=>b.exc&&!b.dead&&!b.crossed);
+  const by={};for(const b of w.beings)if(!b.dead&&!b.crossed&&!b.exc)(by[b.ln]||(by[b.ln]=[])).push(b);
   let N=0;for(const id in by)N+=by[id].length;
   let fs=0;for(let i=0;i<w.fert.length;i++)fs+=w.fert[i]+w.boost[i]*.25;
   const K=Math.max(40,Math.min(MAXB*.92,fs*sp.regrow*qm.regrow*S.fert*14/(.17*qm.cost)));
@@ -765,7 +900,7 @@ function macroEpoch(w,ticks){
   for(const id in by){const L=w.lines[id],g=meanG(by[id]);let f=(1+(qm.still?0:.15*g.ag))*(1+.25*g.iq)/cost(g);if(knows(L,'farm'))f*=1.15;if(knows(L,'med'))f*=1.08;fit[id]=f;fsum+=f*by[id].length}
   const fbar=N?fsum/N:1;
   const alive=[];
-  for(const b of w.beings){if(b.dead||b.crossed)continue;b.age+=ticks;if(b.cor||b.age*(b.g.lf||1)>b.life){die(w,b);continue}alive.push(b)}
+  for(const b of w.beings){if(b.dead||b.crossed||b.exc)continue;b.age+=ticks;if(b.cor||b.age*(b.g.lf||1)>b.life){die(w,b);continue}alive.push(b)}
   const groups={};for(const b of alive)(groups[b.ln]||(groups[b.ln]=[])).push(b);
   const gr=Math.min(1.2,.4*yrs),gens=Math.max(1,ticks/2500),m=(S.chaos+qm.chaos)*Math.min(1.5,Math.sqrt(gens)),branchOf={},born=[];
   let anoms=alive.filter(b=>b.anom).length;
@@ -791,6 +926,7 @@ function macroEpoch(w,ticks){
     }
   }
   w.beings=alive.filter(b=>!b.dead).concat(born);
+  for(const b of exs){b.age+=ticks;w.beings.push(b);if(AUTH.on&&b.age>b.life)excEnd(w,b,'source');else excTurn(w,b,yrs,false)}
   for(const b of w.beings){const s=b.set&&smap.get(b.set);if(s){b.x+=(s.x-b.x)*.3;b.y+=(s.y-b.y)*.3}b.x=clamp(b.x+gauss()*15*Math.min(4,Math.sqrt(yrs)),6,W-6);b.y=clamp(b.y+gauss()*15*Math.min(4,Math.sqrt(yrs)),6,H-6);b.e=Math.max(b.e,rep(b.g)*.6);b.mv=0}
   for(let i=0;i<w.food.length;i++)w.food[i]=w.fert[i]*.8+w.boost[i]*.2;
   if(qm.move)for(let i=0;i<Math.min(50,ticks/20);i++)moveBlobs(w);if(qm.move)calcFert(w);
@@ -803,7 +939,7 @@ function macroEpoch(w,ticks){
   for(const f of [...w.flaws]){
     f.age=(f.age||0)+ticks;f.r=Math.min(170,f.r+.02*(1.2-S.order)*ticks);
     if(S.order>0&&rnd()<Math.min(1,S.order*yrs/8*kver().reach*(khas('seal')?2:1))){w.flaws=w.flaws.filter(x=>x!==f);kinc('ok');log(w,`Keepers sealed the flaw in ${placeOf(w,f.x,f.y)}.`);continue}
-    if(f.age>1500&&rnd()<Math.min(.8,.1*yrs)){let n=0;const loss=Math.round(w.beings.length*(.05+rnd()*.15));for(const b of w.beings){if(n>=loss)break;if(!b.anom&&w.you!==b.id&&rnd()<.5){b.dead='consumed';die(w,b);n++}}w.beings=w.beings.filter(b=>!b.dead);kinc('flaw');log(w,`Corruption leaked out of the flaw in ${placeOf(w,f.x,f.y)} and consumed ${n} beings before it burned out.`)}
+    if(f.age>1500&&rnd()<Math.min(.8,.1*yrs)){let n=0;const loss=Math.round(w.beings.length*(.05+rnd()*.15));for(const b of w.beings){if(n>=loss)break;if(!b.anom&&!b.exc&&w.you!==b.id&&rnd()<.5){b.dead='consumed';die(w,b);n++}}w.beings=w.beings.filter(b=>!b.dead);kinc('flaw');log(w,`Corruption leaked out of the flaw in ${placeOf(w,f.x,f.y)} and consumed ${n} beings before it burned out.`)}
     if(f.r>=150&&rnd()<Math.min(.5,.08*yrs*crowd(w.spec,genCount()))){w.flaws=w.flaws.filter(x=>x!==f);kinc('flaw');const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`)}
   }
   if(w.flaws.length<2&&w.blobs.length&&rnd()<pk(.00025*(.3+S.chaos),ticks)){const b=pick(w.blobs),f={id:w.nid++,x:clamp(b.x+gauss()*b.r,80,W-80),y:clamp(b.y+gauss()*b.r,80,H-80),r:30,hunted:0,age:0};w.flaws.push(f);log(w,`A flaw opened in ${placeOf(w,f.x,f.y)}. Things there stopped obeying the laws.`)}
@@ -814,15 +950,15 @@ function macroEpoch(w,ticks){
     if(S.order>0&&b.age>(khas('scan')?75:150)&&rnd()<kp){kinc('ok');b.dead='deleted';die(w,b);log(w,`The Keepers deleted ${b.name}.`);continue}
     if(S.order>0&&b.age>150&&rnd()<Math.min(1,S.order*yrs*.04))kinc(b.g.sp*1.3>(2.2+S.order*2.2)*v.sp?'outrun':'timeout');
     if(!b.awake&&b.age>2500){b.awake=1;kinc('late');log(w,`${b.name} woke up. It can see the edges of ${rname(w)} now.`)}
-    if(b.awake&&rnd()<Math.min(.9,.3*yrs)){const r=nearestRift(w,b),o=live().filter(x=>x!==w);if(r||o.length)travel(w,b,r?r.to:pick(o).id)}
+    if(b.awake&&rnd()<Math.min(.9,.3*yrs)){const r=nearestRift(w,b);if(r){b.via=r.id;travel(w,b,r.to)}}
   }
   for(const id in w.lines){
     if(w.sentCol===w.t)break;
-    const L=w.lines[id];if(!knows(L,'rift')||L.alive<40||!w.rifts.length||rnd()>=pk(.002,ticks/30))continue;
+    const L=w.lines[id];if(!knows(L,'rift')||L.alive<40||!w.rifts.length||rnd()>=pk(.00001,ticks/30))continue;
     const mem=w.beings.filter(b=>b.ln===L.id&&!b.dead&&!b.crossed&&b.role!=='warden').slice(0,8);if(mem.length<8)continue;
     const r=nearestRift(w,mem[0]);if(!r)continue;const grp=w.nid++;
     log(w,`Colonists of the ${L.name} line set out for ${rname(worlds[r.to])}.`);
-    w.sentCol=w.t;for(const b of mem){b.grp=grp;travel(w,b,r.to)}
+    w.sentCol=w.t;for(const b of mem){b.grp=grp;b.via=r.id;const nb=travel(w,b,r.to);if(nb&&nb.flag&&rnd()<Math.min(.9,S.order*.6)){nb.dead='deleted'}}
   }
   w.beings=w.beings.filter(b=>!b.dead&&!b.crossed);
   w.crates=w.crates.filter(c=>(c.t+=ticks)<6000);
@@ -845,7 +981,8 @@ function miracle(w,k,x,y){
     sanctify(w,x,y,260,.06);nudge(.03);
     if(n)log(w,`You healed ${n} ${n===1?'being':'beings'} in ${placeOf(w,x,y)}.`,1);
   }else{
-    let n=0,c=0;near(x,y,R,b=>{if(b.dead||b.held)return;if(b.cor)c++;b.dead='smitten';n++});
+    let n=0,c=0,x0=null;near(x,y,R,b=>{if(b.dead||b.held)return;if(b.exc){x0=b;return}if(b.cor)c++;b.dead='smitten';n++});
+    if(x0)log(w,`${x0.name} shrugged off your strike. It answers to no god.`,1);
     sanctify(w,x,y,320,.05);nudge(n&&c===n?-.01:-.05);
     if(n)log(w,c===n?`You burned away ${n} corrupted ${n===1?'being':'beings'}.`:`You struck down ${n} ${n===1?'being':'beings'} in ${placeOf(w,x,y)}.`,1);
   }
@@ -886,19 +1023,33 @@ function unpackRealm(d0){
   for(const id in w.lines){delete w.lines[id].br;delete w.lines[id].mb}
   calcBoost(w);return w;
 }
-function packMeta(){return{v:2,savedAt:Date.now(),god:{faith:Math.round(god.faith),align:R2(god.align)},S:{...S},unlocked:F.unlocked,relics:{...relics},cur:cur?cur.id:'shallows',order:[...M.order],mt:M.t,mnid:M.nid,mchron:M.chron.slice(0,100),firsts:[...(M.firsts||[])],kv:{...kver(),caps:[...kver().caps]},ki:Object.fromEntries(Object.entries(M.ki||{ok:0}).map(([k,v])=>[k,R2(v)])),kh:(M.kh||[]).map(h=>({...h})),cb:M.cb?{bud:R2(M.cb.bud),room:R2(M.cb.room)}:null}}
+function excSave(){const f=excFind();if(!f||!f.b)return M.exc?{...M.exc}:null;const b=f.b;return{...M.exc,acts:[...M.exc.acts],x:Math.round(b.x),y:Math.round(b.y),age:b.age|0,life:b.life|0,ln:b.ln,gen:b.gen|0,pow:R2(b.pow||1),flag:b.flag?1:0,g:RG(b.g)}}
+// put a saved Exception back into its universe, once the universes exist
+function excRestore(){const e=M.exc,w=e&&worlds[e.w];if(!e)return;if(!w||!e.g){M.exc=null;return}if(w.beings.some(b=>b.exc===e.n))return;if(!w.lines[e.ln]){const L=newLine(w,e.g,'stranger');e.ln=L.id}const b=mk(w,e.x,e.y,{...e.g},e.ln,e.gen||0,rep(e.g)*2);Object.assign(b,{exc:e.n,name:e.name,age:e.age||0,life:e.life||300000,pow:e.pow||1,flag:e.flag||0,hunted:e.flag||0,cool:1e9});w.beings.push(b);e.id=b.id}
+function packMeta(){return{v:2,savedAt:Date.now(),god:{faith:Math.round(god.faith),align:R2(god.align)},S:{...S},unlocked:F.unlocked,relics:{...relics},cur:cur?cur.id:'shallows',order:[...M.order],mt:M.t,mnid:M.nid,mchron:M.chron.slice(0,100),firsts:[...(M.firsts||[])],kv:{...kver(),caps:[...kver().caps]},ki:Object.fromEntries(Object.entries(M.ki||{ok:0}).map(([k,v])=>[k,R2(v)])),kh:(M.kh||[]).map(h=>({...h})),cb:M.cb?{bud:R2(M.cb.bud),room:R2(M.cb.room)}:null,exc:excSave(),excN:M.excN||0,excLast:M.excLast||0,exh:M.exh||[],blind:M.blind||0,reload:M.reload||null,cycle:M.cycle||1,cycles:M.cycles||[]}}
 
 
 /* ---------- state, compact realm files, time ---------- */
-function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...(m.mchron||[]));M.order.length=0;M.firsts=[...(m.firsts||[])];M.ki={ok:0,...(m.ki||{})};M.kh=(m.kh||[]).map(h=>({...h}));M.cb=m.cb?{...m.cb}:null;
+function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...(m.mchron||[]));M.order.length=0;M.firsts=[...(m.firsts||[])];M.ki={ok:0,...(m.ki||{})};M.kh=(m.kh||[]).map(h=>({...h}));M.cb=m.cb?{...m.cb}:null;M.excN=m.excN||0;M.excLast=m.excLast||0;M.exh=m.exh||[];M.blind=m.blind||0;M.reload=m.reload||null;M.cycle=m.cycle||1;M.cycles=m.cycles||[];M.exc=m.exc?{...m.exc,acts:[...(m.exc.acts||[])]}:null;
   if(m.kv)M.kv={...m.kv,caps:[...(m.kv.caps||[])]};
   else{M.kv=K0();if(m.kp){M.kconv=1;M.kh.unshift({v:'1.0',y:Math.floor(M.t/100),note:'the System stopped breeding its Keepers and rewrote them as its own programs',why:''})}}
   lastYear=Math.floor(M.t/100)}
 function clearWorlds(){for(const k in worlds)delete worlds[k]}
+// Only the System's creator, or a Guardian the creator appoints, ends a cycle. The tick checks who
+// asked before calling this. The Keepers' software and the history of cycles carry over.
+function newCycle(by,when,auto){
+  const prev={n:M.cycle||1,years:Math.floor(M.t/100),by,auto:auto?1:0,ended:when||0};
+  const keep={kv:M.kv,kh:M.kh,cycles:[...(M.cycles||[]),prev].slice(-50),exh:M.exh||[],excN:M.excN||0};
+  fresh();
+  Object.assign(M,{kv:keep.kv,kh:keep.kh,cycles:keep.cycles,exh:keep.exh,excN:keep.excN,cycle:prev.n+1});
+  mlog(auto?`Cycle ${prev.n+1} began. ${by} returned to the source, and the System reloaded after ${fmt(prev.years)} years of cycle ${prev.n}.`:`Cycle ${prev.n+1} began. ${by} ended cycle ${prev.n} after ${fmt(prev.years)} years.`);
+  if(AW)(AW.exc||(AW.exc=[])).push(auto?`The System reloaded: cycle ${prev.n+1} began`:`${by} began cycle ${prev.n+1}`);
+}
+function checkReload(){if(!M.reload)return;const r=M.reload;M.reload=null;newCycle(r.by,r.when,1);HK.realms()}
 function fresh(){
-  clearWorlds();M.t=0;M.nid=1;M.chron.length=0;M.order.length=0;M.firsts=[];M.kv=K0();M.ki={ok:0};M.kh=[];M.cb=null;lastYear=0;for(const k in relics)delete relics[k];F.unlocked=false;
+  clearWorlds();M.t=0;M.nid=1;M.chron.length=0;M.order.length=0;M.firsts=[];M.kv=K0();M.ki={ok:0};M.kh=[];M.cb=null;M.exc=null;M.excN=0;M.excLast=0;M.exh=[];M.blind=0;M.cycle=1;M.cycles=[];lastYear=0;for(const k in relics)delete relics[k];F.unlocked=false;
   for(const id of ['shallows','drift','ember']){worlds[id]=makeWorld(ANCHORS[id]);M.order.push(id)}
-  mlog('The System began. Three anchor realms hold life: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.');
+  mlog('The System began. Three anchor realms hold life, each a universe sealed from the others: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.');
   cur=worlds.shallows;return cur;
 }
 function packAll(){const realms={};for(const w of live())realms[w.id]=packRealm(w);return{meta:packMeta(),realms}}
@@ -906,6 +1057,7 @@ function restoreAll(meta,realms,lite){
   restoreMeta(meta);clearWorlds();
   for(const id of meta.order||[]){const d=realms[id];if(d){try{worlds[id]=lite?unpackLite(d):unpackRealm(d);M.order.push(id)}catch(e){}}}
   if(!M.order.length)return fresh();
+  excRestore();
   cur=worlds[meta.cur]||live()[0];return cur;
 }
 const RG=g=>({h:Math.round(g.h),sp:R2(g.sp),se:Math.round(g.se),sz:R2(g.sz),so:R2(g.so),ag:R2(g.ag),ge:R2(g.ge),iq:R2(g.iq||0),mu:R2(g.mu||1),kt:Math.round(g.kt||26),inv:R2(g.inv||.42),rt:R2(g.rt||1),lf:R2(g.lf||1)});
@@ -959,7 +1111,7 @@ function* advanceIter(total,maxEpochs=300,exactTail=0,budget=Infinity){
   AW={born:[],gone:[],tech:[],made:[],m:[],behav:[],keep:[],ext:0,great:0};
   if(M.kconv){delete M.kconv;const t=`The System stopped breeding its Keepers and rewrote them as its own programs. Keeper 1.0 is in service, and every bred Keeper was recalled to the System's source for reintegration`;mlog(t+'.');AW.keep.push(t)}
   const et=Math.min(exactTail,total,Math.floor(budget/Math.max(1,live().length))),mt=total-et,ep=Math.max(EPOCH,Math.ceil(mt/maxEpochs));let done=0;
-  while(done<mt){const t=Math.min(ep,mt-done);M.t+=t;multiYear(t/100);for(const w of live())macroEpoch(w,t);done+=t;yield done}
+  while(done<mt){const t=Math.min(ep,mt-done);M.t+=t;multiYear(t/100);for(const w of live())macroEpoch(w,t);checkReload();done+=t;yield done}
   if(et){for(const w of live()){for(let i=0;i<et&&!w.gone;i++)stepWorld(w);yield done}M.t+=et;done+=et;multiYear(et/100);yield done}
   lastYear=Math.floor(M.t/100);if(!cur||cur.gone)cur=live()[0]||null;if(cur)buildGrid(cur);
 }
@@ -970,16 +1122,17 @@ function highlights(A){
   if(A.born.length)items.push(`${A.born.length===1?'A new realm':A.born.length+' new realms'} formed: ${A.born.slice(-4).join(', ')}${A.born.length>4?' and others':''}.`);
   if(A.gone.length)items.push(`${A.gone.length===1?'A realm':A.gone.length+' realms'} collapsed: ${A.gone.slice(-4).join(', ')}${A.gone.length>4?' and others':''}.`);
   for(const m of A.made.slice(-2))items.push(`Worldmaking: ${m}.`);
+  for(const x of (A.exc||[]).slice(-3))items.push(`${x}.`);
   for(const b of (A.behav||[]).slice(-3))items.push(`${b}.`);
   for(const k of (A.keep||[]).slice(-2))items.push(`${k}.`);
-  const big=A.tech.filter(t=>/riftcraft|worldmaking/.test(t));for(const t of (big.length?big:A.tech).slice(-4))items.push(`${t}.`);
+  const big=A.tech.filter(t=>/keycraft|worldmaking/.test(t));for(const t of (big.length?big:A.tech).slice(-4))items.push(`${t}.`);
   const gc=L.reduce((a,w)=>a+w.sets.filter(s=>s.level===5).length,0);if(gc)items.push(`${gc} great ${gc===1?'city stands':'cities stand'} across the multiverse now.`);
   if(A.ext)items.push(`${fmt(A.ext)} ${A.ext===1?'line':'lines'} died out.`);
   items.push(`${L.length} realms are alive now, home to ${fmt(L.reduce((a,w)=>a+w.beings.length,0))} beings in ${fmt(L.reduce((a,w)=>a+w.sets.length,0))} settlements.`);
   return items;
 }
 
-return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,HARDGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,crowd,crowdMean,rg,R0,kver,kname,khas,KCAPS,KP,DIRECTIVES,newBrain,mutBrain,NW,
+return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,HARDGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,DOOR,XLAWS,qtext,watchOf,excFind,makeException,newCycle,AUTH,crowd,crowdMean,rg,R0,kver,kname,khas,KCAPS,KP,DIRECTIVES,newBrain,mutBrain,NW,
   get cur(){return cur},setCur(w){cur=w},takeJump(){const j=jump;jump=null;return j}};
 };
 });

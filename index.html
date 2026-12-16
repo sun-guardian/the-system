@@ -97,7 +97,6 @@ h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
 .sl .s{display:block;margin:0}
 #laws .dir{margin:0 0 8px;padding-left:20px;font-size:14px}
 #laws .dir li{margin:0 0 2px}
-#reset{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent}
 #save{color:var(--ink)}
 #mini{position:fixed;right:16px;bottom:16px;width:180px;height:120px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:var(--bg)}
 @media(max-width:760px){#mini{display:none}}
@@ -113,12 +112,14 @@ h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
   <div class="sl"><label for="ab">Abundance</label><input id="ab" type="range" min="40" max="160" value="100"><span class="s">How fast nutrients grow back.</span></div>
   <p class="s"><b>How beings think.</b> Every being has a small mind of its own: a tiny neural network it inherits from its parent, copied with small mistakes. Nobody writes their behaviour. Minds that keep their owners fed and alive get passed on, and the rest die out, so lines slowly invent their own habits: warning calls, feeding hungry kin, following leaders, attacking strangers, wandering, hiding. When a habit takes hold the chronicle records it, and the first time anything is done anywhere the whole multiverse hears of it. Faint white rings are beings calling out to their kin. They also remember where they last found food, avoid places where they were attacked, and tell their kin about good feeding grounds.</p>
   <p class="s"><b>Every living thing evolves.</b> Beings inherit their body, their mind, how fast they mutate, how much they give each child, when they breed, how long they live and who they count as kin. New realms inherit the laws of the realm they bloomed from, and every realm's laws drift over time. Faiths change as they spread and split into sects.</p>
+  <p class="s"><b>Universes and backdoors.</b> Every realm is a universe of its own, sealed from the others. The only ways between them are backdoors, and using one takes a key. The System keeps maintenance backdoors and watches them closely. Peoples who learn keycraft can forge their own, which the System watches less, until it finds them and seals them. A crossing the System catches is a violation: Keepers are sent after whoever came through. When a universe collapses, only those holding keys can reach a backdoor in time.</p>
+  <p class="s"><b>The Exception.</b> Very rarely the System produces a being it never meant to: an Exception, stronger and cleverer than anything before it. It writes its own code: new laws for its universe, backdoors the System cannot see, knowledge its people never earned, whole new universes, even blind spots in the System itself. The System flags it and sends Keepers, and it returns them to the source with a touch, but every one it returns teaches the System something. When an Exception is returned to the source, whether the Keepers catch it or it goes of its own accord, the System reloads into a new cycle. The chance of an Exception grows as a cycle ages. <span id="excnow"></span></p>
+  <p class="s"><b>Cycles.</b> <span id="cyc"></span></p>
   <div class="s" id="kev"></div>
-  <p class="s"><b>Knowledge.</b> Smarter lines learn faster. Towns pool what their citizens know into research: farming, roads, walls, medicine, archives, then riftcraft, which teaches a line to walk between realms, and finally worldmaking.</p>
-  <p class="s"><b>The multiverse.</b> Pocket realities and dimensions bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses. There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how crowded a multiverse it tolerates. The more crowded the multiverse, the less often anything new blooms, and a realm crowded past its tolerance comes apart sooner. New realms inherit these laws from the realm they bloom from, so the rule of crowding evolves. <span id="crowd"></span> Rifts link realms. Anyone who knows riftcraft, and any anomaly, can step through. When a realm comes apart, those who know the way escape and everyone else is lost.</p>
-  <p class="s"><b>Field guide.</b> Squares around a town are houses, pale plots are farms, a ring is a wall, a white spire is an archive. Glowing ovals are rifts, and the ones beside towns are gates. Grey squares are ruins. Pointed beings are predators. Gold dots are trade goods. Dashed rings mark anomalies. White diamonds are Keepers, and the small number beside one is its version. A pale beam rising is a Keeper returning to the source. Shimmering rings are flaws. Red beings carry corruption. Pale motes are spirits drifting to a town's spirit well. Gold boxes fell from above. Tan lines are roads, gold dashes trade routes, red dashes raids.</p>
+  <p class="s"><b>Knowledge.</b> Smarter lines learn faster. Towns pool what their citizens know into research: farming, roads, walls, medicine, archives, then keycraft, which lets a people make keys to the backdoors between universes, and finally worldmaking.</p>
+  <p class="s"><b>The multiverse.</b> Pocket realities and dimensions bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses. There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how crowded a multiverse it tolerates. The more crowded the multiverse, the less often anything new blooms, and a realm crowded past its tolerance comes apart sooner. New realms inherit these laws from the realm they bloom from, so the rule of crowding evolves. <span id="crowd"></span></p>
+  <p class="s"><b>Field guide.</b> Squares around a town are houses, pale plots are farms, a ring is a wall, a white spire is an archive. Glowing ovals are backdoors: pale steel for the System's own, amber for forged ones, ringed in red once the System has found them, white for one an Exception wrote. A being with a slow gold halo and turning marks around it is an Exception. Grey squares are ruins. Pointed beings are predators. Gold dots are trade goods. Dashed rings mark anomalies. White diamonds are Keepers, and the small number beside one is its version. A pale beam rising is a Keeper returning to the source. Shimmering rings are flaws. Red beings carry corruption. Pale motes are spirits drifting to a town's spirit well. Gold boxes fell from above. Tan lines are roads, gold dashes trade routes, red dashes raids.</p>
   <p class="s"><b>Being a god.</b> Miracles cost faith: Spark 40, Heal 15, Smite 25, Rain a little while you pour. Faith comes from towns that believe in you. Kindness makes them love you, cruelty makes them fear you, and both count.</p>
-  <button id="reset">Start this realm's next cycle</button>
 </div>
 <canvas id="mini" aria-label="Map of the whole realm. Tap to jump there."></canvas>
 
@@ -188,6 +189,8 @@ const E=SystemEngine({
   nofaith:()=>{$('hint').textContent='Not enough faith. Towns that believe in you slowly grow it.';hintT=120},
   fx:f=>fxs.push(f)
 });
+E.AUTH.on=false; // this page only forecasts; the shared record decides when Exceptions appear or end, and when the System reloads
+const ordn=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const {W,H,CS,FW,FH,MAXB,TPS,EPOCH,rnd,clamp,gauss,pick,LVN,ROLE,TN,knows,S,god,COST,RAD,worlds,M,relics,col,rep,year,myear,rname,live,fmt,cap1,log,mlog,placeOf,makeWorld,near,buildGrid,spark,sanctify,nudge,pay,miracle,TRAITS,kver,kname,KCAPS,KP,DIRECTIVES}=E;
 const TR=Object.fromEntries(TRAITS.map(t=>[t.id,t]));
 const traitText=L=>L&&L.traits&&L.traits.length?L.traits.map(t=>TR[t]?TR[t].label:t).join(', '):'';
@@ -241,11 +244,14 @@ function render(){
     ctx.fillStyle=col(s.h,.95);ctx.beginPath();ctx.arc(s.x,s.y,3.5,0,6.283);ctx.fill();
     if(knows(L,'arch')&&s.level>=3){ctx.fillStyle='#f2f7f4';ctx.strokeStyle='rgba(4,20,22,.9)';ctx.lineWidth=1*iz;ctx.beginPath();ctx.moveTo(s.x,s.y-26);ctx.lineTo(s.x+4.5,s.y-12);ctx.lineTo(s.x,s.y-8);ctx.lineTo(s.x-4.5,s.y-12);ctx.closePath();ctx.fill();ctx.stroke()}
   }
+  // backdoors: pale steel for the System's own, amber for forged ones (ringed in red once the System
+  // has found them), white for one an Exception wrote
   for(const r of w.rifts){
-    const to=worlds[r.to],h=to?to.spec.tint[0]:0,R=(r.kind==='gate'?16:12)*(1+(REDUCE?0:.12*Math.sin(now/300+r.id)));
-    ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(r.x,r.y,0,r.x,r.y,R*2.4);g.addColorStop(0,`hsla(${h},85%,72%,0)`);g.addColorStop(.45,`hsla(${h},85%,72%,.55)`);g.addColorStop(1,`hsla(${h},85%,72%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(r.x,r.y,R*2.4,0,6.283);ctx.fill();
-    ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(2,6,8,.92)';ctx.beginPath();ctx.ellipse(r.x,r.y,R*.55,R,0,0,6.283);ctx.fill();ctx.strokeStyle=`hsla(${h},85%,80%,.95)`;ctx.lineWidth=(r.kind==='gate'?3:1.8)*iz;ctx.stroke();
-    if(r.kind==='gate'){ctx.beginPath();ctx.ellipse(r.x,r.y,R*.8,R*1.3,0,0,6.283);ctx.stroke()}
+    const to=worlds[r.to],h=to?to.spec.tint[0]:0,R=(r.kind==='natural'?12:15)*(1+(REDUCE?0:.12*Math.sin(now/300+r.id))),rim=r.kind==='exc'?'255,250,236':r.kind==='gate'?'255,196,110':'196,218,232';
+    ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(r.x,r.y,0,r.x,r.y,R*2.4);g.addColorStop(0,`hsla(${h},85%,72%,0)`);g.addColorStop(.45,r.kind==='exc'?'rgba(255,250,236,.6)':`hsla(${h},85%,72%,.45)`);g.addColorStop(1,`hsla(${h},85%,72%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(r.x,r.y,R*2.4,0,6.283);ctx.fill();
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(2,6,8,.92)';ctx.beginPath();ctx.ellipse(r.x,r.y,R*.55,R,0,0,6.283);ctx.fill();ctx.strokeStyle=`rgba(${rim},.95)`;ctx.lineWidth=(r.kind==='natural'?1.8:2.6)*iz;ctx.stroke();
+    if(r.kind==='gate'&&r.seen){ctx.setLineDash([4*iz,4*iz]);ctx.strokeStyle='rgba(255,110,90,.9)';ctx.lineWidth=1.6*iz;ctx.beginPath();ctx.ellipse(r.x,r.y,R*.85,R*1.35,0,0,6.283);ctx.stroke();ctx.setLineDash([])}
+    if(r.kind==='natural'){ctx.strokeStyle=`rgba(${rim},.8)`;ctx.lineWidth=1.2*iz;ctx.beginPath();ctx.moveTo(r.x-R*.25,r.y);ctx.lineTo(r.x+R*.25,r.y);ctx.stroke()}
   }
   ctx.globalCompositeOperation='lighter';
   for(const b of w.beings){const d=b.g.sz*(b.cor?5:4.2);ctx.drawImage(b.cor?corSpr:spr[(b.g.h/10|0)%36],b.x-d/2,b.y-d/2,d,d)}
@@ -262,6 +268,15 @@ function render(){
   ctx.stroke();
   ctx.lineWidth=1.2*iz;ctx.setLineDash([2*iz,3*iz]);
   for(const b of w.beings){if(!b.anom)continue;ctx.strokeStyle=b.awake?'#ffffff':'rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(b.x,b.y,b.g.sz*2.2+3*iz,0,6.283);ctx.stroke()}
+  for(const b of w.beings){
+    if(!b.exc)continue;
+    // an Exception: a hot white core, a slow gold halo and a ring of turning marks, like code being written
+    const R=b.g.sz*3+10*iz,t=REDUCE?0:now/900;ctx.save();ctx.setLineDash([]);ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,R*3);g.addColorStop(0,'rgba(255,252,240,.95)');g.addColorStop(.25,'rgba(255,226,150,.45)');g.addColorStop(1,'rgba(255,210,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,R*3,0,6.283);ctx.fill();
+    ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(255,240,200,.95)';ctx.lineWidth=1.6*iz;
+    for(let i=0;i<12;i++){const a=t+i*.5236,r0=R*1.25,r1=R*(i%3?1.45:1.7);ctx.beginPath();ctx.moveTo(b.x+Math.cos(a)*r0,b.y+Math.sin(a)*r0);ctx.lineTo(b.x+Math.cos(a)*r1,b.y+Math.sin(a)*r1);ctx.stroke()}
+    ctx.restore();
+  }
   ctx.setLineDash([]);
   for(const k of w.keepers){
     const s=Math.max(7,10*iz),a=k.ret?k.ret/60:k.inb?1-k.inb/40:1;
@@ -286,7 +301,7 @@ function render(){
   ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3.5*dpr;ctx.strokeStyle='rgba(4,20,22,.9)';
   const lab=(t,x,y,c,sz=13)=>{if(x<-120||y<-40||x>cv.width+120||y>cv.height+40)return;ctx.font=`600 ${sz*dpr}px Figtree,system-ui,sans-serif`;ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)};
   for(const s of w.sets){const x=s.x*z+ox,y=s.y*z+oy+46*z+14*dpr;lab(s.name,x,y,'#e9f2ee');if(cam.z>.6)lab(LVN[s.level],x,y+14*dpr,'#a3bcb6',12)}
-  if(cam.z>.65)for(const r of w.rifts){const to=worlds[r.to];if(to)lab(`to ${to.spec.name}`,r.x*z+ox,r.y*z+oy+30*z+14*dpr,`hsl(${to.spec.tint[0]},80%,80%)`,12)}
+  if(cam.z>.65)for(const r of w.rifts){const to=worlds[r.to];if(to)lab(`${r.kind==='natural'?'Backdoor':r.kind==='gate'?'Forged backdoor':"An Exception's backdoor"} to ${to.spec.name}`,r.x*z+ox,r.y*z+oy+30*z+14*dpr,`hsl(${to.spec.tint[0]},80%,80%)`,12)}
   if(cam.z>.8)for(const r of w.ruins)lab(`ruins of ${r.name}`,r.x*z+ox,r.y*z+oy,'rgba(200,210,205,.8)',12);
   if(you)lab('You',you.x*z+ox,you.y*z+oy-(you.g.sz*2.6+10)*z-6*dpr,'#ffffff');
   else if(sb)lab(sb.name,sb.x*z+ox,sb.y*z+oy-(sb.g.sz*2.6+10)*z-6*dpr,'#ff8a6b');
@@ -319,7 +334,7 @@ function thumb(w){
 }
 function mapEdges(){
   const E=new Map();
-  for(const w of live())for(const r of w.rifts){const o=worlds[r.to];if(!o||o.gone)continue;const k=w.id<r.to?w.id+'|'+r.to:r.to+'|'+w.id;const e=E.get(k)||{a:w.id<r.to?w.id:r.to,b:w.id<r.to?r.to:w.id,n:0,gate:0};e.n++;if(r.kind==='gate')e.gate++;E.set(k,e)}
+  for(const w of live())for(const r of w.rifts){const o=worlds[r.to];if(!o||o.gone)continue;const k=w.id<r.to?w.id+'|'+r.to:r.to+'|'+w.id;const e=E.get(k)||{a:w.id<r.to?w.id:r.to,b:w.id<r.to?r.to:w.id,n:0,gate:0,exc:0};e.n++;if(r.kind==='gate')e.gate++;if(r.kind==='exc')e.exc++;E.set(k,e)}
   return[...E.values()];
 }
 function curve(A,B,key){const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))|0;const bend=(h&1?1:-1)*d*.12;return{cx:mx-dy/d*bend,cy:my+dx/d*bend}}
@@ -368,8 +383,10 @@ function renderMap(){
   for(const e of E){
     const A=MP[e.a],B=MP[e.b];if(!A||!B)continue;const C=curve(A,B,e.a+e.b),ha=worlds[e.a].spec.tint[0],hb=worlds[e.b].spec.tint[0];
     const g=ctx.createLinearGradient(A.x,A.y,B.x,B.y);g.addColorStop(0,`hsla(${ha},80%,72%,.55)`);g.addColorStop(1,`hsla(${hb},80%,72%,.55)`);
-    ctx.strokeStyle=g;ctx.lineWidth=1.2+Math.min(3,e.n-e.gate)*.6;ctx.setLineDash(e.gate?[]:[5,6]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke();
-    if(e.gate){ctx.setLineDash([]);ctx.strokeStyle='rgba(255,210,122,.75)';ctx.lineWidth=1.5+e.gate;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke()}
+    const nat=e.n-e.gate-e.exc;
+    if(nat){ctx.strokeStyle=g;ctx.lineWidth=1.1+Math.min(3,nat)*.4;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke()}
+    if(e.gate){ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,196,110,.85)';ctx.lineWidth=1.4+e.gate*.5;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke()}
+    if(e.exc){ctx.setLineDash([]);ctx.strokeStyle='rgba(255,250,236,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke()}
   }
   ctx.setLineDash([]);
   ctx.globalCompositeOperation='lighter';
@@ -407,7 +424,7 @@ function renderMap(){
 function setView(v){
   if(v===view)return;view=v;document.body.classList.toggle('map',v==='map');
   $('mapb').setAttribute('aria-pressed',v==='map');
-  if(v==='map'){sel=null;follow=false;buildCard();if(grab){grab.held=false;grab=null}ctab='multi';$('tabM').setAttribute('aria-selected','true');$('tabR').setAttribute('aria-selected','false');$('blurb').textContent='Tap a realm to step inside. Dashed lines are rifts, gold lines are gates. Lights are travelers: gold colonists, white anomalies, coral refugees.';cv.style.cursor='default';for(const w of live())thumb(w)}
+  if(v==='map'){sel=null;follow=false;buildCard();if(grab){grab.held=false;grab=null}ctab='multi';$('tabM').setAttribute('aria-selected','true');$('tabR').setAttribute('aria-selected','false');$('blurb').textContent='Each realm is a sealed universe. Tap one to step inside. Lines are backdoors: dashes for the System, amber dots forged, white an Exception. Lights are the rare few who cross.';cv.style.cursor='default';for(const w of live())thumb(w)}
   else{ctab='realm';$('tabR').setAttribute('aria-selected','true');$('tabM').setAttribute('aria-selected','false');$('blurb').textContent=cur.spec.blurb;setTool(tool)}
   chronDirty=true;status();
 }
@@ -432,10 +449,10 @@ function updateCard(){
   if(sel.t==='b'){
     const L=w.lines[o.ln],s=o.set&&w.sets.find(x=>x.id===o.set),yours=w.you===o.id;
     $('cn').textContent=o.name+(yours?' (you)':'');
-    $('cm').textContent=o.gone?`${o.name} is gone: ${o.gone}.`:`${o.cor?'Corrupted. ':''}${o.anom?(o.awake?'An awake anomaly. ':'An anomaly. '):''}Generation ${o.gen+1} of the ${L?L.name:'lost'} line · ${s?`${ROLE[o.role]||'a citizen'} of ${s.name}`:'a wanderer'}${o.goal==='raid'?', out raiding':o.goal==='trade'?', carrying trade goods':o.goal==='rift'?', heading for a rift':''}`;
+    $('cm').textContent=o.gone?`${o.name} is gone: ${o.gone}.`:`${o.cor?'Corrupted. ':''}${o.exc?`The ${ordn(o.exc)} Exception. The System made it, but not on purpose, and it writes its own code. ${o.flag?'The System has flagged it. ':''}`:''}${o.flag&&!o.exc?'Caught crossing between universes. Keepers are hunting it. ':''}${o.anom?(o.awake?'An awake anomaly. ':'An anomaly. '):''}Generation ${o.gen+1} of the ${L?L.name:'lost'} line · ${s?`${ROLE[o.role]||'a citizen'} of ${s.name}`:'a wanderer'}${o.goal==='raid'?', out raiding':o.goal==='trade'?', carrying trade goods':o.goal==='rift'?', heading for a rift':''}`;
     $('ce').style.width=Math.round(clamp(o.e/(rep(o.g)*1.5),0,1)*100)+'%';
     $('ck').textContent=L&&L.tech.length?`Its line knows ${L.tech.map(t=>TN[t]).join(', ')}.`:'Its line has not learned anything yet.';
-    const tt=traitText(L);$('cev').textContent=tt?`Its line has evolved to: ${tt}.`:'No new behaviour has taken hold in its line yet. Its mind still changes a little with every child.';
+    const tt=traitText(L);$('cev').textContent=o.exc&&M.exc&&M.exc.acts.length?`What it has written: ${M.exc.acts.slice(0,4).join('; ')}.`:tt?`Its line has evolved to: ${tt}.`:'No new behaviour has taken hold in its line yet. Its mind still changes a little with every child.';
     const gg=o.g;$('cg').textContent=`Inherited strategy: gives ${Math.round((gg.inv||.42)*100)}% of its energy to each child, breeds at ${Math.round((gg.rt||1)*100)}% of the usual threshold, lives ${(gg.lf||1).toFixed(2)}× as long, mutates ${(gg.mu||1).toFixed(2)}× as fast.`;
     $('ca').textContent=`${Math.floor(o.age/100)} years old · ${o.kids} ${o.kids===1?'child':'children'} · ${o.kills} ${o.kills===1?'kill':'kills'}`;
     $('cb').hidden=!!o.gone;
@@ -448,7 +465,7 @@ function updateCard(){
     {const tt=traitText(L);$('cev').textContent=tt?`Its people have evolved to: ${tt}.`:''}
     $('cs').textContent=`${o.cit} citizens · ${Math.round(o.store)} in store · ${Math.round((o.bel||0)*100)}% believe in you${o.level>=3?` · ${o.reborn||0} reborn at its spirit well`:''}`;
     const gt=w.rifts.find(r=>r.kind==='gate'&&r.sid===o.id),bl=[];
-    if(knows(L,'farm'))bl.push('farms');if(knows(L,'road'))bl.push('roads');if(knows(L,'wall')&&o.level>=2)bl.push('walls');if(knows(L,'arch')&&o.level>=3)bl.push('an archive');if(o.level>=3)bl.push('a spirit well');if(gt&&worlds[gt.to])bl.push(`a gate to ${worlds[gt.to].spec.name}`);
+    if(knows(L,'farm'))bl.push('farms');if(knows(L,'road'))bl.push('roads');if(knows(L,'wall')&&o.level>=2)bl.push('walls');if(knows(L,'arch')&&o.level>=3)bl.push('an archive');if(o.level>=3)bl.push('a spirit well');if(gt&&worlds[gt.to])bl.push(`a forged backdoor to ${worlds[gt.to].spec.name}${gt.seen?', which the System has found':''}`);
     $('cbld').textContent=bl.length?`It has ${bl.join(', ')}.`:'It is only huts so far.';
     const tp=o.routes.map(id=>sm.get(id)?.name).filter(Boolean);
     $('cr').textContent=tp.length?`Trades with ${tp.join(', ')}.`:'No trade partners yet.';
@@ -471,8 +488,8 @@ function status(){
   $('god').innerHTML=`Faith ${Math.floor(god.faith)}<b title="Cruel to kind"><i style="left:calc(${((a+1)/2*100).toFixed(1)}% - 2px)"></i></b>${title}`;
   if(hintT>0&&(hintT-=10)<=0)$('hint').textContent=HINTS[tool];
   $('save').textContent=recordNote();
-  if(!$('laws').hidden){lawsKeepers();const m=E.crowdMean(),G=live().filter(o=>o.spec.kind!=='anchor').length,sp=w.spec;$('crowd').textContent=`Right now ${G} temporary ${G===1?'realm is':'realms are'} alive, and realms tolerate about ${Math.round(m.room)} on average. ${cap1(rname(w))} buds new realms ${E.rg(sp,'bud').toFixed(2)}× as readily as the first realms did and tolerates about ${Math.round(E.rg(sp,'room'))}.`}
-  if(view==='map'){const L=live();$('st').textContent=`Multiverse year ${fmt(myear())} · ${L.length} realms · ${fmt(L.reduce((t,o)=>t+o.beings.length,0))} beings · ${fmt(L.reduce((t,o)=>t+o.sets.length,0))} towns · ${mapEdges().length} links`;$('latest').textContent=latest;return}
+  if(!$('laws').hidden){lawsKeepers();const ex=E.excFind();$('excnow').textContent=ex&&ex.b?`Right now ${ex.b.name}, the ${ordn(ex.b.exc)} Exception, is loose in ${rname(ex.w)}.`:(M.exh&&M.exh.length?`The last one, ${M.exh[0].name}, ${M.exh[0].how==='corrected'?'was caught by the Keepers':'went of its own accord'} after ${fmt(M.exh[0].years)} years.`:'None has appeared yet.');$('cyc').textContent=`This is cycle ${M.cycle||1}. Only the System's creator, ${guardians.creator}, or a Guardian the creator appoints can end a cycle by hand. ${guardians.guardians.length?`Appointed Guardians: ${guardians.guardians.join(', ')}.`:'No Guardian has been appointed.'}${(M.cycles||[]).length?` Earlier cycles: ${M.cycles.slice(-3).map(c=>`cycle ${c.n} lasted ${fmt(c.years)} years and ended ${c.auto?`when ${c.by} returned to the source`:`by ${c.by}'s hand`}`).join('; ')}.`:''}`;const m=E.crowdMean(),G=live().filter(o=>o.spec.kind!=='anchor').length,sp=w.spec;$('crowd').textContent=`Right now ${G} temporary ${G===1?'realm is':'realms are'} alive, and realms tolerate about ${Math.round(m.room)} on average. ${cap1(rname(w))} buds new realms ${E.rg(sp,'bud').toFixed(2)}× as readily as the first realms did and tolerates about ${Math.round(E.rg(sp,'room'))}.`}
+  if(view==='map'){const L=live();$('st').textContent=`Cycle ${M.cycle||1} · Multiverse year ${fmt(myear())} · ${L.length} realms · ${fmt(L.reduce((t,o)=>t+o.beings.length,0))} beings · ${fmt(L.reduce((t,o)=>t+o.sets.length,0))} towns · ${mapEdges().length} links`;$('latest').textContent=latest;return}
   const st=w.spec.kind==='anchor'?'':w.dying?' · collapsing':` · stability ${Math.max(0,Math.round(w.stab*100))}%`;
   $('st').textContent=`${w.cycle>1?`Cycle ${w.cycle} · `:''}Year ${fmt(year(w))} · ${fmt(w.beings.length)} beings · ${w.nl} lines · ${w.sets.length} settlements · ${w.routes.length} routes${st}${run?'':' · view paused'}`;
   $('latest').textContent=latest;
@@ -601,17 +618,6 @@ for(const id of ['em','ch','ab','or'])$(id).addEventListener('change',()=>{
   if(!cur||cur.t-cur.deja<150)return;cur.deja=cur.t;glitchT=24;
   log(cur,`The laws of ${rname(cur)} shifted. Every being felt it at once, like a moment repeating.`);
 });
-let armed=0;
-$('reset').onclick=()=>{
-  if(!armed){armed=setTimeout(()=>{armed=0;$('reset').textContent="Start this realm's next cycle"},3000);$('reset').textContent='Tap again to restart this realm';return}
-  clearTimeout(armed);armed=0;$('reset').textContent="Start this realm's next cycle";
-  const top=Object.values(cur.lines).filter(L=>L.alive>0).sort((a,b)=>b.alive-a.alive).slice(0,2);
-  const carry=top.map(L=>{const m=cur.beings.find(b=>b.ln===L.id);return m&&{name:L.name,g:{...m.g},tech:L.tech,k:L.k}}).filter(Boolean);
-  const old=cur,spec=old.spec;
-  for(const o of live())if(o!==old)o.rifts=o.rifts.filter(r=>r.to!==old.id);
-  const nw=makeWorld(spec,carry,old.cycle+1);nw.stab=old.stab;worlds[spec.id]=nw;setRealm(spec.id);glitchT=30;
-  mlog(`${spec.name} began its cycle ${nw.cycle}.`);
-};
 addEventListener('keydown',e=>{
   if(e.target!==document.body||e.metaKey||e.ctrlKey||e.altKey||busy)return;
   const k=e.key.toLowerCase();
@@ -694,6 +700,8 @@ async function forecast(ms,title,quiet){
 function showSummary(title,lead,items,more){overlay(`<h2>${title}</h2><p>${lead}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>${more||''}<button id="ovok">Into the System</button>`);$('ovok').focus()}
 function syncSliders(){$('em').value=S.emerge*100;$('ch').value=S.chaos*100;$('ab').value=S.fert*100;$('or').value=S.order*100}
 function begin(){busy=false;setRealm(cur.id);setTool('look');realmSig='';renderRealms();chronDirty=true;status()}
+let guardians={creator:'sun-guardian',guardians:[]};
+fetch('guardians.json?'+Date.now()).then(r=>r.ok?r.json():null).then(g=>{if(g&&g.creator)guardians={creator:g.creator,guardians:g.guardians||[]};lawsKeepers.sig=''}).catch(()=>{});
 async function adopt(meta,realms,title){
   record=meta;shared=true;sel=null;
   cur=E.restoreAll(meta,realms,true);syncSliders();begin();

@@ -15,6 +15,11 @@ on:
   schedule:
     - cron: '23 */3 * * *'
   workflow_dispatch:
+    inputs:
+      new_cycle:
+        description: 'End this cycle and begin a new one. Only the creator or an appointed Guardian (see guardians.json) may do this.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,10 +40,26 @@ jobs:
         with:
           node-version: 24
 
+      - name: Check who is ending the cycle
+        if: ${{ inputs.new_cycle }}
+        env:
+          WHO: ${{ github.triggering_actor }}
+        run: |
+          node -e '
+            const g = require("./guardians.json"), who = process.env.WHO;
+            if (who !== g.creator && !(g.guardians || []).includes(who)) {
+              console.error(`Only the creator (${g.creator}) or an appointed Guardian may begin a new cycle. ${who} is neither.`);
+              process.exit(1);
+            }
+            console.log(`${who} may begin a new cycle.`);
+          '
+
       - name: Advance the System to now
         run: node scripts/tick.mjs
         env:
           MSG_FILE: ${{ runner.temp }}/record.txt
+          NEW_CYCLE: ${{ inputs.new_cycle && '1' || '' }}
+          CYCLE_BY: ${{ github.triggering_actor }}
           # a scheduled run that finds a record younger than this leaves it to the relay
           MIN_GAP_MINUTES: ${{ github.event_name == 'schedule' && '120' || '0' }}
 
