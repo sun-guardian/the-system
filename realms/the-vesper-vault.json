@@ -1,0 +1,615 @@
+{
+ "v": 3,
+ "FL": 26,
+ "spec": {
+  "id": "r73",
+  "kind": "pocket",
+  "name": "The Vesper Vault",
+  "blurb": "A pocket reality, young and unstable, descended from the Shallows. Here everything sees poorly, and life burns through energy, and children rarely resemble their parents, and things move fast.",
+  "blobs": 8,
+  "regrow": 0.006638074866292496,
+  "start": 0,
+  "em": 1.1521430451043475,
+  "hostile": 0,
+  "quirks": [
+   "gloomy",
+   "hungry",
+   "wild",
+   "swift"
+  ],
+  "tint": [
+   246
+  ],
+  "decay": 0.0022999779821551605,
+  "born": 2907362,
+  "gen": 2,
+  "bud": 0.96,
+  "room": 4.42,
+  "parent": "The Shallows"
+ },
+ "t": 7072,
+ "nid": 75,
+ "cycle": 1,
+ "stab": 0.97,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 0,
+ "nl": 4,
+ "blobs": [
+  {
+   "x": 531,
+   "y": 320,
+   "r": 252,
+   "s": 0.56,
+   "a": 0.95,
+   "v": 0,
+   "name": "Pale Shoals"
+  },
+  {
+   "x": 2016,
+   "y": 395,
+   "r": 337,
+   "s": 0.79,
+   "a": 4.31,
+   "v": 0,
+   "name": "Singing Reef"
+  },
+  {
+   "x": 162,
+   "y": 1835,
+   "r": 192,
+   "s": 0.94,
+   "a": 5.49,
+   "v": 0,
+   "name": "Singing Shoals"
+  },
+  {
+   "x": 1811,
+   "y": 142,
+   "r": 199,
+   "s": 0.98,
+   "a": 3.78,
+   "v": 0,
+   "name": "Sunken Shoals"
+  },
+  {
+   "x": 1314,
+   "y": 1414,
+   "r": 305,
+   "s": 0.87,
+   "a": 5.02,
+   "v": 0,
+   "name": "Bright Hollows"
+  },
+  {
+   "x": 2815,
+   "y": 1454,
+   "r": 165,
+   "s": 0.77,
+   "a": 0.31,
+   "v": 0,
+   "name": "Sunken Basin"
+  },
+  {
+   "x": 1346,
+   "y": 1651,
+   "r": 264,
+   "s": 0.86,
+   "a": 3.6,
+   "v": 0,
+   "name": "Sunken Terraces"
+  },
+  {
+   "x": 2474,
+   "y": 932,
+   "r": 348,
+   "s": 0.82,
+   "a": 1.93,
+   "v": 0,
+   "name": "Velvet Shelf"
+  }
+ ],
+ "lines": [
+  {
+   "id": 2,
+   "name": "Likany",
+   "h": 321,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5947,
+   "ann": 0,
+   "place": "the Velvet Shelf",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.96,
+    "k": 0.96,
+    "l": 1.01,
+    "h": 1.03,
+    "g": 0.92,
+    "s": 0.08,
+    "ld": -0.06,
+    "m": 0.02,
+    "t": 1.01,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 321,
+    "sp": 1.25,
+    "se": 93,
+    "sz": 5.33,
+    "so": 0.88,
+    "ag": 0,
+    "ge": 0.84,
+    "iq": 0.06,
+    "mu": 1.03,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 0.99
+   },
+   "br": "AAH9AAEAAgH/Af3/Af/9/QECAP/+//8AAP8CAP8A/v8AAAEA/wEB/v///wL/AAADAP8AAAACAgAAAf8BAQAAAf8D/gD+Av0AAAD+AgH+Af4AAAAA//8BAAEBAf8CA/0BAP8B//0A/QICAAD//gEBAQH/AP4AAAEBAgL9/wAA/wMCAwAAAQH/AQD9AAD8Af8CAP7/AAD+////AAIAAAH+AQAAAQD//gIAAAAAAQIBAP/+AAMA/wAB/wEAAQEAAgABAAAAAP4C/gEAAvwAAP//",
+   "towns": {},
+   "roam": 5,
+   "cx": 2395,
+   "cy": 959
+  },
+  {
+   "id": 7,
+   "name": "Enul",
+   "h": 260,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5947,
+   "ann": 1,
+   "place": "the Bright Hollows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.07,
+    "k": 1.06,
+    "l": 0.94,
+    "h": 1,
+    "g": 1.01,
+    "s": 0,
+    "ld": 0.1,
+    "m": -0.07,
+    "t": 0.98,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.01
+   },
+   "traits": [],
+   "pop": 9,
+   "gen": 2,
+   "g": {
+    "h": 260,
+    "sp": 1.59,
+    "se": 108,
+    "sz": 5.19,
+    "so": 0.62,
+    "ag": 0.06,
+    "ge": 0.28,
+    "iq": 0.23,
+    "mu": 0.97,
+    "kt": 26,
+    "inv": 0.43,
+    "rt": 1,
+    "lf": 0.99
+   },
+   "br": "Af8BAgABAQACAP0C//8CAwL/Af/+Af0A/f79AP4BAAP+/gD/AwL//v/+AgMCAP8D//3+AAICBf////7/AQAA/QL/AgAB/wEC/wIB/wEBAv//AAD+AP/+AAL//v8DAAH/AQAA/wIAAv4BAQEA/wQBAAAA/wEB/vwCAv8BAf8BAAEA/wAC/wD/AgEA/wEA/wD//gH/AgD9/gEB/AH/AQD+AAAAAf4AAP4CAwABAf0AAgABAgACAQECAAL9Af8BAwQCAgEA////BP8C/wIBAf79",
+   "towns": {},
+   "roam": 9,
+   "cx": 1274,
+   "cy": 1565
+  },
+  {
+   "id": 12,
+   "name": "Komi",
+   "h": 179,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5947,
+   "ann": 1,
+   "place": "the Singing Reef",
+   "k": 2,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.92,
+    "k": 0.97,
+    "l": 1.04,
+    "h": 0.98,
+    "g": 0.95,
+    "s": -0.07,
+    "ld": -0.05,
+    "m": 0.02,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 10,
+   "gen": 2,
+   "g": {
+    "h": 179,
+    "sp": 1.54,
+    "se": 104,
+    "sz": 3.34,
+    "so": 0.89,
+    "ag": 0.19,
+    "ge": 0.78,
+    "iq": 0.34,
+    "mu": 0.97,
+    "kt": 25,
+    "inv": 0.42,
+    "rt": 0.98,
+    "lf": 1.01
+   },
+   "br": "Av8AAQAC/wEA/wEBAAIA/wAC/wD+AQH8AAEBAv/6Af8BA/0A/wIA/wEAAQD/AP4CBP4CAgH+AgEBAQEAAgEBAAMA/gD/AwMA/vwB/wIBBf7/AQH+Af7//wL/AAH+/gH+Af3+Av4A//4BAAAAAgQBAgEBAP0CAf7+AAEBAAD///4AAQAA/gAAAQIB/wMA/wD//gAA/wEA/wD+AQAD/AAA//8BAAACAAAA/wMAAQQAAQECAQECAwIDAf7/Af4AAQH//v8BAAH9/gD/Af8B/gMC",
+   "towns": {
+    "38": 10
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 17,
+   "name": "Enen",
+   "h": 130,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5947,
+   "ann": 1,
+   "place": "the Velvet Shelf",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.05,
+    "k": 1.12,
+    "l": 1.1,
+    "h": 1.05,
+    "g": 1.01,
+    "s": -0.06,
+    "ld": 0.01,
+    "m": 0.1,
+    "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 18,
+   "gen": 3,
+   "g": {
+    "h": 130,
+    "sp": 1.71,
+    "se": 95,
+    "sz": 5.25,
+    "so": 0.33,
+    "ag": 0.25,
+    "ge": 0.03,
+    "iq": 0.34,
+    "mu": 0.93,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 0.98,
+    "lf": 0.99
+   },
+   "br": "/gICAAAAAP8B/wD9/gAA/wT/AgAC/wL8AgIDAgL//v//AgAA/wD+AgICAgAF/wEAAv/+/vwCAP8CAgIAAAP/AAEBAAL+/wEDAv4A/v/+AwIAAAEBAP7/AP4B/f/+/wABAQEBAQIBAAABAwECAv3///8AAf4CAPwAAgT9AgEB/wD/AQABAAD+/QIAAQIAAAH+/gH//fwBAAH9AP//Af4CAv7/AAL/Af////4C/gEB/wD/Af0BAQD//gD9/P0AAgEDAAIDAv7+AAP//wAA/gAB",
+   "towns": {
+    "69": 9
+   },
+   "roam": 9,
+   "cx": 2462,
+   "cy": 870
+  },
+  {
+   "id": 23,
+   "name": "Drore",
+   "h": 270,
+   "origin": "spark",
+   "parent": 0,
+   "born": 6055,
+   "ann": 1,
+   "place": "the Singing Reef",
+   "k": 1,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.07,
+    "k": 0.98,
+    "l": 0.99,
+    "h": 1.04,
+    "g": 1.04,
+    "s": 0,
+    "ld": 0,
+    "m": 0.01,
+    "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 13,
+   "gen": 2,
+   "g": {
+    "h": 270,
+    "sp": 1.79,
+    "se": 112,
+    "sz": 4.08,
+    "so": 0.17,
+    "ag": 0.34,
+    "ge": 0.79,
+    "iq": 0.53,
+    "mu": 1.02,
+    "kt": 25,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 0.99
+   },
+   "br": "/v0B/wH//gQA/wL+/wH+BAEC/gAA/gD9Av4C/QL+AgP/AQEB/v//AP4A//8A/gAB/wIABQAC/gEBAAL/Af8BAf//AP4A/wEA/QEAAQH//wEAAQH/AAD///8CAQH9AQMBAf7/Av39AQH/Af4AAgABAv8A/vwA//z/AAAA/wAAAP4AAgH/Af8CAgECAf/+Af8D/wAA/AAA/QEB/QIAAv8A///+AP8A/QH+/v/+/gD8/f8A/wEB/gEAAAEAAP4B////AgD/AQEAAAAB/wD9AgAC",
+   "towns": {
+    "59": 13
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 29,
+   "name": "Drovedro",
+   "h": 9,
+   "origin": "spark",
+   "parent": 0,
+   "born": 6218,
+   "ann": 0,
+   "place": "the Sunken Terraces",
+   "k": 1,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.07,
+    "k": 0.94,
+    "l": 1.03,
+    "h": 0.96,
+    "g": 0.97,
+    "s": -0.06,
+    "ld": -0.02,
+    "m": -0.01,
+    "t": 1.01,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 7,
+   "gen": 1,
+   "g": {
+    "h": 9,
+    "sp": 1.6,
+    "se": 121,
+    "sz": 3.62,
+    "so": 0.64,
+    "ag": 0.81,
+    "ge": 0.52,
+    "iq": 0.25,
+    "mu": 1.04,
+    "kt": 25,
+    "inv": 0.42,
+    "rt": 0.99,
+    "lf": 1.01
+   },
+   "br": "AP8AA/z+AgABAP8BAP8B///+AQH//wL9/wP+AgIBAAH+Af8AAP//AP8AAP8BAf3+/gP///7//v8DAf8E/QH8/gAAAQD+Af8DAAEB/v3+AQAA/wEAAf/+AQEBAf3/AQD8/v0D/QAB/wH//wAB/wAB/AIB/gP+AQEA/wABAAEA//4DAQAA/wEAAQABAAAC///9Af4CAP8B/gADAAIBAQEB/gADAQEAAAD9AgH//wABAP79AP//AAIAAgIA/gH/AAEBAwAAAAH9/wABAAABAAEB",
+   "towns": {
+    "48": 7
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  }
+ ],
+ "sets": [
+  {
+   "id": 38,
+   "x": 1735,
+   "y": 145,
+   "ln": 12,
+   "h": 179,
+   "name": "Kaana",
+   "creed": "the First Light",
+   "store": 0,
+   "level": 1,
+   "born": 6300,
+   "cit": 10,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 48,
+   "x": 1394,
+   "y": 1664,
+   "ln": 29,
+   "h": 10,
+   "name": "Koru",
+   "creed": "the Hollow Song",
+   "store": 0,
+   "level": 1,
+   "born": 6510,
+   "cit": 7,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 59,
+   "x": 1931,
+   "y": 330,
+   "ln": 23,
+   "h": 269,
+   "name": "Arular",
+   "creed": "the Tide Law",
+   "store": 0,
+   "level": 1,
+   "born": 6810,
+   "cit": 13,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 69,
+   "x": 2312,
+   "y": 804,
+   "ln": 17,
+   "h": 132,
+   "name": "Veira",
+   "creed": "the Open Hand",
+   "store": 0,
+   "level": 1,
+   "born": 6960,
+   "cit": 9,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  }
+ ],
+ "routes": [],
+ "chron": [
+  {
+   "y": 70,
+   "t": "The Enen line founded Veira in the Velvet Shelf, keeping the Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 69,
+   "t": "The Drore line founded Arular in the Singing Reef, keeping the Tide Law.",
+   "you": 0
+  },
+  {
+   "y": 68,
+   "t": "Life sparked on its own in the Bright Hollows and took hold: the Enul line.",
+   "you": 0
+  },
+  {
+   "y": 67,
+   "t": "Life sparked on its own in the Singing Reef and took hold: the Komi line.",
+   "you": 0
+  },
+  {
+   "y": 66,
+   "t": "Keepers were sent to seal the flaw in the Singing Shoals.",
+   "you": 0
+  },
+  {
+   "y": 66,
+   "t": "Life sparked on its own in the Velvet Shelf and took hold: the Enen line.",
+   "you": 0
+  },
+  {
+   "y": 66,
+   "t": "The Drovedro line founded Koru in the Sunken Terraces, keeping the Hollow Song.",
+   "you": 0
+  },
+  {
+   "y": 66,
+   "t": "Life sparked on its own in the Singing Reef and took hold: the Drore line.",
+   "you": 0
+  },
+  {
+   "y": 64,
+   "t": "The Komi line founded Kaana in the Sunken Shoals, keeping the First Light.",
+   "you": 0
+  },
+  {
+   "y": 61,
+   "t": "Something fell from above into the Singing Shoals.",
+   "you": 0
+  },
+  {
+   "y": 60,
+   "t": "A flaw opened in the Singing Shoals. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 1,
+   "t": "The Vesper Vault came into being. A pocket reality, young and unstable, descended from the Shallows. Here everything sees poorly, and life burns through energy, and children rarely resemble their parents, and things move fast.",
+   "you": 0
+  },
+  {
+   "y": 1,
+   "t": "Nothing lives in the Vesper Vault yet. Whatever appears here will start on its own.",
+   "you": 0
+  }
+ ],
+ "relic": null,
+ "flaws": [
+  {
+   "id": 22,
+   "x": 422,
+   "y": 1687,
+   "r": 42.26,
+   "hunted": 1,
+   "age": 1080
+  }
+ ],
+ "rifts": [
+  {
+   "id": 1,
+   "x": 463,
+   "y": 537,
+   "to": "shallows",
+   "kind": "natural",
+   "sid": 0,
+   "life": 2992943
+  }
+ ],
+ "ruins": [],
+ "crates": [
+  {
+   "x": 81,
+   "y": 1803,
+   "t": 1030
+  }
+ ],
+ "anoms": []
+}
