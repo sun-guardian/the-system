@@ -29,7 +29,7 @@ h2{font:600 15px/1.3 Figtree,sans-serif;margin:0 0 4px}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #hd{position:fixed;top:0;left:0;padding:18px max(16px,3vw);max-width:540px;pointer-events:none;text-shadow:0 1px 12px var(--bg),0 0 3px var(--bg)}
 h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
-#realms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;pointer-events:auto}
+#realms{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:10px;padding-bottom:4px;pointer-events:auto;max-width:calc(100vw - 32px);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #realms button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:rgba(5,22,24,.75);font-size:14px;text-shadow:none}
 #realms button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #realms .gen{border-style:dashed}
@@ -41,7 +41,7 @@ h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
 #hd #latest{color:var(--gold);font-size:14px}
 #god b{display:inline-block;width:70px;height:6px;border-radius:3px;margin:0 6px 1px;vertical-align:middle;background:linear-gradient(90deg,#ff6a5a,#556 50%,#ffd27a);position:relative}
 #god i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--ink)}
-@media(max-width:640px){#hd{background:linear-gradient(rgba(4,20,22,.88) 65%,rgba(4,20,22,0));right:0;max-width:none;padding-bottom:28px}#blurb,#hint{display:none}#realms{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 32px);padding-bottom:2px}}
+@media(max-width:640px){#hd{background:linear-gradient(rgba(4,20,22,.88) 65%,rgba(4,20,22,0));right:0;max-width:none;padding-bottom:28px}#blurb,#hint{display:none}}
 </style>
 <canvas id="cv" aria-label="A living world of glowing beings, their towns and the rifts between realms. Drag to look around."></canvas>
 <header id="hd">
@@ -115,7 +115,7 @@ h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
   <p class="s"><b>Every living thing evolves.</b> Beings inherit their body, their mind, how fast they mutate, how much they give each child, when they breed, how long they live and who they count as kin. New realms inherit the laws of the realm they bloomed from, and every realm's laws drift over time. Faiths change as they spread and split into sects.</p>
   <div class="s" id="kev"></div>
   <p class="s"><b>Knowledge.</b> Smarter lines learn faster. Towns pool what their citizens know into research: farming, roads, walls, medicine, archives, then riftcraft, which teaches a line to walk between realms, and finally worldmaking.</p>
-  <p class="s"><b>The multiverse.</b> Pocket realities and dimensions bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses. Rifts link realms. Anyone who knows riftcraft, and any anomaly, can step through. When a realm comes apart, those who know the way escape and everyone else is lost.</p>
+  <p class="s"><b>The multiverse.</b> Pocket realities and dimensions bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses. There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how crowded a multiverse it tolerates. The more crowded the multiverse, the less often anything new blooms, and a realm crowded past its tolerance comes apart sooner. New realms inherit these laws from the realm they bloom from, so the rule of crowding evolves. <span id="crowd"></span> Rifts link realms. Anyone who knows riftcraft, and any anomaly, can step through. When a realm comes apart, those who know the way escape and everyone else is lost.</p>
   <p class="s"><b>Field guide.</b> Squares around a town are houses, pale plots are farms, a ring is a wall, a white spire is an archive. Glowing ovals are rifts, and the ones beside towns are gates. Grey squares are ruins. Pointed beings are predators. Gold dots are trade goods. Dashed rings mark anomalies. White diamonds are Keepers, and the small number beside one is its version. A pale beam rising is a Keeper returning to the source. Shimmering rings are flaws. Red beings carry corruption. Pale motes are spirits drifting to a town's spirit well. Gold boxes fell from above. Tan lines are roads, gold dashes trade routes, red dashes raids.</p>
   <p class="s"><b>Being a god.</b> Miracles cost faith: Spark 40, Heal 15, Smite 25, Rain a little while you pour. Faith comes from towns that believe in you. Kindness makes them love you, cruelty makes them fear you, and both count.</p>
   <button id="reset">Start this realm's next cycle</button>
@@ -471,7 +471,7 @@ function status(){
   $('god').innerHTML=`Faith ${Math.floor(god.faith)}<b title="Cruel to kind"><i style="left:calc(${((a+1)/2*100).toFixed(1)}% - 2px)"></i></b>${title}`;
   if(hintT>0&&(hintT-=10)<=0)$('hint').textContent=HINTS[tool];
   $('save').textContent=recordNote();
-  if(!$('laws').hidden)lawsKeepers();
+  if(!$('laws').hidden){lawsKeepers();const m=E.crowdMean(),G=live().filter(o=>o.spec.kind!=='anchor').length,sp=w.spec;$('crowd').textContent=`Right now ${G} temporary ${G===1?'realm is':'realms are'} alive, and realms tolerate about ${Math.round(m.room)} on average. ${cap1(rname(w))} buds new realms ${E.rg(sp,'bud').toFixed(2)}× as readily as the first realms did and tolerates about ${Math.round(E.rg(sp,'room'))}.`}
   if(view==='map'){const L=live();$('st').textContent=`Multiverse year ${fmt(myear())} · ${L.length} realms · ${fmt(L.reduce((t,o)=>t+o.beings.length,0))} beings · ${fmt(L.reduce((t,o)=>t+o.sets.length,0))} towns · ${mapEdges().length} links`;$('latest').textContent=latest;return}
   const st=w.spec.kind==='anchor'?'':w.dying?' · collapsing':` · stability ${Math.max(0,Math.round(w.stab*100))}%`;
   $('st').textContent=`${w.cycle>1?`Cycle ${w.cycle} · `:''}Year ${fmt(year(w))} · ${fmt(w.beings.length)} beings · ${w.nl} lines · ${w.sets.length} settlements · ${w.routes.length} routes${st}${run?'':' · view paused'}`;
@@ -483,11 +483,18 @@ function renderChron(){
   $('chd').textContent=ctab==='realm'?`Everything worth remembering in ${rname(cur)}, newest first. Nobody writes these events. They just happen.`:`Births, collapses and crossings across the whole multiverse, by multiverse year. It is now year ${fmt(myear())}, with ${live().length} realms alive.${view==='map'?' On the map, each world is sized by how many live there, and the ring around a young realm shows how stable it still is.':''}`;
 }
 let realmSig='';
+// soft edges on the realm row show when more realms are scrolled out of sight
+function realmFade(){const R=$('realms'),l=R.scrollLeft>2,r=R.scrollLeft+R.clientWidth<R.scrollWidth-2;R.style.webkitMaskImage=R.style.maskImage=l||r?`linear-gradient(90deg,${l?'transparent':'#000'},#000 ${l?36:0}px,#000 calc(100% - ${r?36:0}px),${r?'transparent':'#000'})`:''}
+$('realms').addEventListener('scroll',realmFade,{passive:true});
+$('realms').addEventListener('wheel',e=>{const R=$('realms');if(R.scrollWidth>R.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){R.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 function renderRealms(){
   if(!cur)return;
   const sig=cur.id+'|'+live().map(w=>w.id+(w.dying?'!':'')+(relics[w.id]?'*':'')).join(',');
-  if(sig===realmSig)return;realmSig=sig;
+  if(sig===realmSig)return;realmSig=sig;const keep=$('realms').scrollLeft;
   $('realms').innerHTML=live().map(w=>`<button role="tab" data-k="${w.id}" aria-selected="${cur===w}" class="${w.spec.kind!=='anchor'?'gen':''}${w.id==='core'?' new':''}${w.dying?' dying':''}" title="${w.spec.kind==='anchor'?'An anchor realm. It will never collapse.':w.spec.kind==='pocket'?'A pocket reality':'A dimension'}">${w.spec.name}${relics[w.id]?' ✦':''}</button>`).join('');
+  const R=$('realms'),b=R.querySelector('[aria-selected=true]');R.scrollLeft=keep;
+  if(b&&(b.offsetLeft<R.scrollLeft||b.offsetLeft+b.offsetWidth>R.scrollLeft+R.clientWidth))R.scrollLeft=b.offsetLeft-R.clientWidth/2+b.offsetWidth/2;
+  realmFade();
 }
 const HINTS={look:'Drag empty water to look around, or grab a being and fling it. Scroll or pinch to zoom. Tap anything to inspect it.',spark:'Tap to spark a brand-new line of life. Costs 40 faith.',rain:'Hold and drag to pour nutrients. Costs a little faith while you pour.',heal:'Tap to heal every being in the circle and burn out corruption. Costs 15 faith.',smite:'Tap to strike down everything in the circle. Costs 25 faith, and they will fear you for it.',possess:'Tap a being to slip inside it. Then hold and drag, or use the arrow keys, to steer. Nobody in here can tell.'};
 function setTool(t){

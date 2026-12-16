@@ -5,7 +5,10 @@
 return function SystemEngine(hooks){
 const noop=()=>{};
 const HK=Object.assign({log:noop,mlog:noop,realms:noop,transit:noop,collapse:noop,gone:noop,curGone:noop,glitch:noop,nofaith:noop,fx:noop},hooks||{});
-const W=3000,H=2000,CS=25,FW=W/CS,FH=H/CS,GC=150,GW=Math.ceil(W/GC),GH=Math.ceil(H/GC),MAXB=1300,TPS=60,EPOCH=1000,MAXGEN=5;
+const W=3000,H=2000,CS=25,FW=W/CS,FH=H/CS,GC=150,GW=Math.ceil(W/GC),GH=Math.ceil(H/GC),MAXB=1300,TPS=60,EPOCH=1000;
+// A safety rail for performance. The crowding rule below decides how many realms the multiverse
+// holds; this only stops it ever growing past what a phone and a three-hourly tick can carry.
+const HARDGEN=20;
 const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,gauss=()=>(rnd()+rnd()+rnd()-1.5)*1.15,pick=a=>a[rnd()*a.length|0];
 const hd=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
 const pk=(p,k)=>k===1?p:1-Math.pow(1-p,k);
@@ -70,6 +73,22 @@ const year=w=>Math.floor(w.t/100)+1,myear=()=>Math.floor(M.t/100)+1;
 const rname=w=>w.spec.name.replace(/^The /,'the ');
 const live=()=>M.order.map(id=>worlds[id]).filter(w=>w&&!w.gone);
 const genCount=()=>live().filter(w=>w.spec.kind!=='anchor').length;
+// ---------- crowding ----------
+// There is no fixed number of realms. Each realm carries two laws of its own: bud, how readily new
+// realms bloom from it, and room, how many temporary realms it tolerates around it. The more crowded
+// the multiverse, the less often anything new blooms, and a realm crowded past its tolerance comes
+// apart sooner. Both laws cost a realm stability, both are inherited by the realms it gives rise to,
+// and both drift, so the rule itself evolves: lineages whose laws suit the multiverse leave more heirs.
+const R0={bud:1,room:6};
+const rg=(sp,k)=>sp&&sp[k]!=null?sp[k]:R0[k];
+const crowd=(sp,G)=>1/(1+(G/rg(sp,'room'))**2);
+const strain=(sp,G)=>(.5+.5*rg(sp,'bud')**2)*(.4+.6*(rg(sp,'room')/R0.room)**2)*(1+.5*Math.max(0,G/rg(sp,'room')-1));
+function crowdMean(){const L=live();const m={bud:0,room:0};for(const w of L){m.bud+=rg(w.spec,'bud')/L.length;m.room+=rg(w.spec,'room')/L.length}return m}
+function crowdCheck(){
+  const m=crowdMean(),b=M.cb||(M.cb={...m});
+  if(Math.abs(m.room-b.room)>=1.5&&(m.room>b.room*1.25||m.room<b.room/1.25)){mlog(`The rule of crowding has shifted. Realms now tolerate about ${Math.round(m.room)} temporary realms around them, ${m.room>b.room?'up':'down'} from ${Math.round(b.room)}.`);b.room=m.room}
+  if(m.bud>b.bud*1.4||m.bud<b.bud/1.4){mlog(`Across the multiverse, new realms now bloom ${m.bud>b.bud?'more':'less'} readily than they did: ${R2(m.bud)}× the rate of the first realms.`);b.bud=m.bud}
+}
 const fmt=n=>Math.round(n).toLocaleString();
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 function log(w,t,you){w.chron.unshift({y:year(w),t,you:you?1:0});if(w.chron.length>150)w.chron.pop();HK.log(w,t,you)}
@@ -111,6 +130,7 @@ function genSpec(kind,par){
   const base=kind==='pocket'?400+rnd()*800:3000+rnd()*9000,pl=par&&par.decay&&par.kind===kind?1/par.decay:0,life=pl?clamp(pl*Math.exp(gauss()*.25),kind==='pocket'?200:1500,kind==='pocket'?4000:30000):base;
   const blurb=(kind==='pocket'?'A pocket reality, young and unstable':'A dimension that unfolded on its own')+(q.length?'. Here '+q.map(k=>QUIRKS[k]).join(', and '):'')+'.';
   const spec={id:'r'+(M.nid++),kind,name,blurb,blobs:kind==='pocket'?2+(rnd()*4|0):4+(rnd()*6|0),regrow:.0045+rnd()*.0035,start:kind==='dimension'&&rnd()<.5?2:0,em:kind==='pocket'?2.5:1.6,hostile:rnd()<.25?1:0,quirks:q,tint:[rnd()*360|0],decay:1/life,born:M.t,gen:1};
+  spec.bud=R2(par?clamp(rg(par,'bud')*Math.exp(gauss()*.15),.25,3):R0.bud);spec.room=R2(par?clamp(rg(par,'room')*Math.exp(gauss()*.12),2,24):R0.room);
   if(par){spec.parent=par.name;spec.gen=(par.gen||1)+1;spec.blobs=clamp(Math.round((par.blobs||6)+gauss()*1.2),2,12);spec.regrow=clamp((par.regrow||.006)*Math.exp(gauss()*.15),.003,.011);spec.em=clamp((par.em||1.6)*Math.exp(gauss()*.2),.5,4);spec.hostile=rnd()<.1?1-(par.hostile||0):(par.hostile||0);spec.tint=[((par.tint?par.tint[0]:180)+gauss()*30+360)%360|0];spec.blurb=blurb.replace(/^A (pocket reality|dimension)[^.]*/,m=>m+`, descended from ${par.name.replace(/^The /,'the ')}`)}
   return spec;
 }
@@ -146,7 +166,7 @@ function addRift(w,to,x,y,kind,sid,life){
 }
 function nearestRift(w,b){let best=null,bd=1e12;for(const r of w.rifts){if(!worlds[r.to]||worlds[r.to].gone)continue;const d=(r.x-b.x)**2+(r.y-b.y)**2;if(d<bd){bd=d;best=r}}return best}
 function birth(kind,host,x,y,maker){
-  if(genCount()>=MAXGEN)return null;
+  if(genCount()>=HARDGEN)return null;
   if(!host){const L=live();let t=L.reduce((a,o)=>a+o.beings.length+20,0),r=rnd()*t;for(const o of L){r-=o.beings.length+20;if(r<=0){host=o;break}}host=host||L[0]}
   const spec=genSpec(kind,host&&host.spec);if(maker)spec.maker=maker.name;
   const w=makeWorld(spec);worlds[spec.id]=w;M.order.push(spec.id);
@@ -172,34 +192,45 @@ function collapse(w){
 }
 function driftLaws(w){
   const sp=w.spec={...w.spec,quirks:[...(w.spec.quirks||[])],tint:[...(w.spec.tint||[180])]},qs=Object.keys(QUIRKS),r=rnd();let what='';
-  if(r<.4){const old=sp.regrow;sp.regrow=clamp(old*Math.exp(gauss()*.15),.003,.011);what=sp.regrow>old?'food now grows back faster':'food now grows back more slowly'}
-  else if(r<.7){const k=pick(qs);if(sp.quirks.includes(k)){sp.quirks=sp.quirks.filter(x=>x!==k);what=`it is no longer true that ${QUIRKS[k]}`}else{sp.quirks=[...sp.quirks,k];what=`now ${QUIRKS[k]}`}}
-  else if(r<.85){sp.em=clamp((sp.em||1)*Math.exp(gauss()*.25),.5,4);what='life now sparks '+(rnd()<.5?'more':'less')+' readily'}
+  if(r<.32){const old=sp.regrow;sp.regrow=clamp(old*Math.exp(gauss()*.15),.003,.011);what=sp.regrow>old?'food now grows back faster':'food now grows back more slowly'}
+  else if(r<.56){const k=pick(qs);if(sp.quirks.includes(k)){sp.quirks=sp.quirks.filter(x=>x!==k);what=`it is no longer true that ${QUIRKS[k]}`}else{sp.quirks=[...sp.quirks,k];what=`now ${QUIRKS[k]}`}}
+  else if(r<.66){sp.em=clamp((sp.em||1)*Math.exp(gauss()*.25),.5,4);what='life now sparks '+(rnd()<.5?'more':'less')+' readily'}
+  else if(r<.73){const o=rg(sp,'bud');sp.bud=R2(clamp(o*Math.exp(gauss()*.2),.25,3));what=sp.bud>o?'new realms now bud from it more readily':'new realms now bud from it less readily'}
+  else if(r<.8){const o=rg(sp,'room');sp.room=R2(clamp(o*Math.exp(gauss()*.15),2,24));what=sp.room>o?`it now tolerates a more crowded multiverse, about ${Math.round(sp.room)} temporary realms`:`it now tolerates a less crowded multiverse, about ${Math.round(sp.room)} temporary realms`}
   else{sp.tint=[((sp.tint[0]+gauss()*25)+360)%360|0];w.pal=palette(sp.tint[0]);what='even its light has changed colour'}
   w.qm=quirkMods(sp);
   sp.blurb=sp.blurb.replace(/ Here [^]*$/,'').replace(/\.$/,'')+'.'+(sp.quirks.length?' Here '+sp.quirks.map(k=>QUIRKS[k]).join(', and ')+'.':'');
   log(w,`The laws of ${rname(w)} shifted: ${what}.`);
-  if(r<.7)mlog(`The laws of ${rname(w)} shifted: ${what}.`);
+  if(r<.8)mlog(`The laws of ${rname(w)} shifted: ${what}.`);
 }
 function multiYear(years){
   kcheck();
   for(const w of live()){
     if(w.spec.kind!=='anchor'){
-      w.stab-=w.spec.decay*years;
+      w.stab-=w.spec.decay*years*strain(w.spec,genCount());
       if(!w.dying&&w.stab<.12){w.dying=1;log(w,`${cap1(rname(w))} is coming apart. Anyone who knows the way out is leaving.`);mlog(`${w.spec.name} began to collapse.`)}
       if(w.stab<=0){collapse(w);continue}
     }
     if(rnd()<pk(.0025,years))driftLaws(w);
     if(w.rifts.filter(r=>r.kind==='natural').length<2&&rnd()<pk(.008,years)){const opts=live().filter(o=>o!==w);if(opts.length){const to=pick(opts),r=addRift(w,to.id,null,null,'natural');log(w,`A rift opened in ${placeOf(w,r.x,r.y)}, leading to ${rname(to)}.`)}}
   }
-  if(rnd()<pk(.0035,years))birth('pocket');
-  if(rnd()<pk(.0007,years))birth('dimension');
+  for(const w of live()){
+    if(w.dying||w.gone)continue;const G=genCount();if(G>=HARDGEN)break;
+    const c=crowd(w.spec,G)*rg(w.spec,'bud');
+    if(rnd()<pk(.0003*c,years))birth('pocket',w);
+    else if(rnd()<pk(.00026*c,years))birth('dimension',w);
+  }
+  crowdCheck();
 }
 
 /* ---------- life ---------- */
-function near(x,y,rad,fn){
+// Calls fn for everyone within rad. With lim, a being in a dense crowd attends to at most lim others,
+// starting with its own cell, so a packed realm costs a bounded amount per step.
+function near(x,y,rad,fn,lim=Infinity){
   const x0=Math.max(0,(x-rad)/GC|0),x1=Math.min(GW-1,(x+rad)/GC|0),y0=Math.max(0,(y-rad)/GC|0),y1=Math.min(GH-1,(y+rad)/GC|0),r2=rad*rad;
-  for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++)for(const n of grid[gy*GW+gx]){const dx=n.x-x,dy=n.y-y;if(dx*dx+dy*dy<=r2)fn(n,dx,dy)}
+  const hx=clamp(x/GC|0,x0,x1),hy=clamp(y/GC|0,y0,y1);let c=0;
+  for(const n of grid[hy*GW+hx]){const dx=n.x-x,dy=n.y-y;if(dx*dx+dy*dy<=r2){fn(n,dx,dy);if(++c>=lim)return}}
+  for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){if(gx===hx&&gy===hy)continue;for(const n of grid[gy*GW+gx]){const dx=n.x-x,dy=n.y-y;if(dx*dx+dy*dy<=r2){fn(n,dx,dy);if(++c>=lim)return}}}
 }
 function buildGrid(w){for(const c of grid)c.length=0;if(w)for(const b of w.beings)grid[clamp(b.y/GC|0,0,GH-1)*GW+clamp(b.x/GC|0,0,GW-1)].push(b)}
 function bounds(b){if(b.x<4){b.x=4;b.vx=-b.vx}else if(b.x>W-4){b.x=W-4;b.vx=-b.vx}if(b.y<4){b.y=4;b.vy=-b.vy}else if(b.y>H-4){b.y=H-4;b.vy=-b.vy}}
@@ -251,7 +282,7 @@ function act(w,b,sm){
   const g=b.g,rp=rep(g),qm=w.qm,se=g.se*qm.sense,L=w.lines[b.ln];b.age++;b.cool--;
   if(b.cor){
     let t=null,td=1e12,ax=(rnd()-.5)*.8,ay=(rnd()-.5)*.8;
-    near(b.x,b.y,se*1.2,(n,dx,dy)=>{if(n===b||n.dead||n.cor||n.held)return;const d=dx*dx+dy*dy;if(d<td){td=d;t=n}});
+    near(b.x,b.y,se*1.2,(n,dx,dy)=>{if(n===b||n.dead||n.cor||n.held)return;const d=dx*dx+dy*dy;if(d<td){td=d;t=n}},60);
     if(t){const d=Math.sqrt(td)||1;ax+=(t.x-b.x)/d*2;ay+=(t.y-b.y)/d*2;if(d<(g.sz+t.g.sz)*1.3+2){if(rnd()<.3)corrupt(t);else{t.e-=4;if(t.e<=0&&!t.dead)t.dead='consumed'}}}
     const sp=g.sp*1.15*qm.speed;b.vx=b.vx*.85+ax*.15*sp;b.vy=b.vy*.85+ay*.15*sp;
     const v=Math.hypot(b.vx,b.vy);if(v>sp){b.vx*=sp/v;b.vy*=sp/v}
@@ -283,7 +314,7 @@ function act(w,b,sm){
     nst++;sigS+=n.sig||0;if(d<sdist){sdist=d;st=n}
     if(n.g.ag>.55&&n.g.sz>g.sz*.75&&g.ag<.6){const k=(1-g.ag)*1.8*(1-d/se);Lx-=dx/d*k;Ly-=dy/d*k;boost=1.2;thr++;if(d<tdist)tdist=d}
     if(hunt&&n.g.sz<g.sz*1.25&&d<pd){prey=n;pd=d}
-  });
+  },40);
   let Kx=0,Ky=0;if(kn){Kx=(cx/kn-b.x)/se*g.so*1.5+(avx/kn-b.vx)*g.so*.3;Ky=(cy/kn-b.y)/se*g.so*1.5+(avy/kn-b.vy)*g.so*.3}
   const s=b.set&&sm.get(b.set);
   // think
@@ -524,7 +555,7 @@ function flawsStep(w){
   }
   for(const f of [...w.flaws]){
     if(f.r<170)f.r+=.02*(1.2-S.order);
-    if(f.r>=150&&rnd()<.0004){w.flaws=w.flaws.filter(x=>x!==f);kinc('flaw');const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`);continue}
+    if(f.r>=150&&rnd()<.0008*crowd(w.spec,genCount())){w.flaws=w.flaws.filter(x=>x!==f);kinc('flaw');const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`);continue}
     if(w.t%10)continue;
     const rr=Math.ceil(f.r/CS),cx=f.x/CS|0,cy=f.y/CS|0;
     for(let y=Math.max(0,cy-rr);y<=Math.min(FH-1,cy+rr);y++)for(let x=Math.max(0,cx-rr);x<=Math.min(FW-1,cx+rr);x++){if(Math.hypot((x+.5)*CS-f.x,(y+.5)*CS-f.y)<f.r){const i=y*FW+x;if(w.food[i]<1.2)w.food[i]=1.2}}
@@ -586,6 +617,7 @@ function abandon(w,s,sm){
   log(w,`${s.name} was abandoned${(s.raided||0)>200?' after years of raids':''}. Its ruins remain.`);
 }
 function civ(w,k=1){
+  const nMk=w.sets.filter(s=>s.level>=5&&knows(w.lines[s.ln],'make')).length||1;
   if(k===1)minds(w);
   const sm=new Map(w.sets.map(s=>[s.id,s])),hs={};
   for(const b of w.beings){if(b.dead)continue;const a=b.g.h*Math.PI/180,o=hs[b.ln]||(hs[b.ln]={c:0,s:0});o.c+=Math.cos(a);o.s+=Math.sin(a)}
@@ -668,7 +700,9 @@ function civ(w,k=1){
       if(gt&&(!worlds[gt.to]||worlds[gt.to].gone)){w.rifts=w.rifts.filter(r=>r!==gt);gt=null}
       if(!gt&&rnd()<pk(.05,k)){const opts=live().filter(o=>o!==w&&!o.dying);if(opts.length){const to=pick(opts);addRift(w,to.id,s.x+s.r*.55,s.y-s.r*.2,'gate',s.id);log(w,`${s.name} opened a gate to ${rname(to)}.`);mlog(`${s.name} in ${rname(w)} opened a gate to ${rname(to)}.`)}}
     }
-    if(s.level>=5&&knows(L,'make')&&genCount()<MAXGEN&&rnd()<pk(.0015,k)){
+    // Worldmaking follows the crowding rule too: a realm whose people can make worlds buds about twice
+    // as readily, however many of its cities know how, and still less often the more crowded things are.
+    if(s.level>=5&&knows(L,'make')&&genCount()<HARDGEN&&rnd()<pk(.00018*crowd(w.spec,genCount())*rg(w.spec,'bud')/nMk,k)){ // civ runs every 30 ticks: .00018 per step is .0006 a year
       const nw=birth('dimension',w,s.x+s.r*.6,s.y+s.r*.3,L);
       if(nw){
         const L2=newLine(nw,{h:L.h},'stranger');L2.name=L.name;L2.tech=[...L.tech];L2.k=L.k*.5;L2.ann=true;L2.src=L.name;
@@ -770,7 +804,7 @@ function macroEpoch(w,ticks){
     f.age=(f.age||0)+ticks;f.r=Math.min(170,f.r+.02*(1.2-S.order)*ticks);
     if(S.order>0&&rnd()<Math.min(1,S.order*yrs/8*kver().reach*(khas('seal')?2:1))){w.flaws=w.flaws.filter(x=>x!==f);kinc('ok');log(w,`Keepers sealed the flaw in ${placeOf(w,f.x,f.y)}.`);continue}
     if(f.age>1500&&rnd()<Math.min(.8,.1*yrs)){let n=0;const loss=Math.round(w.beings.length*(.05+rnd()*.15));for(const b of w.beings){if(n>=loss)break;if(!b.anom&&w.you!==b.id&&rnd()<.5){b.dead='consumed';die(w,b);n++}}w.beings=w.beings.filter(b=>!b.dead);kinc('flaw');log(w,`Corruption leaked out of the flaw in ${placeOf(w,f.x,f.y)} and consumed ${n} beings before it burned out.`)}
-    if(f.r>=150&&rnd()<Math.min(.5,.04*yrs)){w.flaws=w.flaws.filter(x=>x!==f);kinc('flaw');const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`)}
+    if(f.r>=150&&rnd()<Math.min(.5,.08*yrs*crowd(w.spec,genCount()))){w.flaws=w.flaws.filter(x=>x!==f);kinc('flaw');const nw=birth('pocket',w,f.x,f.y);if(nw)log(w,`The flaw in ${placeOf(w,f.x,f.y)} tore open into a new pocket reality: ${nw.spec.name}.`)}
   }
   if(w.flaws.length<2&&w.blobs.length&&rnd()<pk(.00025*(.3+S.chaos),ticks)){const b=pick(w.blobs),f={id:w.nid++,x:clamp(b.x+gauss()*b.r,80,W-80),y:clamp(b.y+gauss()*b.r,80,H-80),r:30,hunted:0,age:0};w.flaws.push(f);log(w,`A flaw opened in ${placeOf(w,f.x,f.y)}. Things there stopped obeying the laws.`)}
   if(w.relic&&!w.relic.found&&w.beings.length&&rnd()<pk(.00003,ticks))relicFound(w,pick(w.beings));
@@ -852,17 +886,17 @@ function unpackRealm(d0){
   for(const id in w.lines){delete w.lines[id].br;delete w.lines[id].mb}
   calcBoost(w);return w;
 }
-function packMeta(){return{v:2,savedAt:Date.now(),god:{faith:Math.round(god.faith),align:R2(god.align)},S:{...S},unlocked:F.unlocked,relics:{...relics},cur:cur?cur.id:'shallows',order:[...M.order],mt:M.t,mnid:M.nid,mchron:M.chron.slice(0,100),firsts:[...(M.firsts||[])],kv:{...kver(),caps:[...kver().caps]},ki:Object.fromEntries(Object.entries(M.ki||{ok:0}).map(([k,v])=>[k,R2(v)])),kh:(M.kh||[]).map(h=>({...h}))}}
+function packMeta(){return{v:2,savedAt:Date.now(),god:{faith:Math.round(god.faith),align:R2(god.align)},S:{...S},unlocked:F.unlocked,relics:{...relics},cur:cur?cur.id:'shallows',order:[...M.order],mt:M.t,mnid:M.nid,mchron:M.chron.slice(0,100),firsts:[...(M.firsts||[])],kv:{...kver(),caps:[...kver().caps]},ki:Object.fromEntries(Object.entries(M.ki||{ok:0}).map(([k,v])=>[k,R2(v)])),kh:(M.kh||[]).map(h=>({...h})),cb:M.cb?{bud:R2(M.cb.bud),room:R2(M.cb.room)}:null}}
 
 
 /* ---------- state, compact realm files, time ---------- */
-function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...(m.mchron||[]));M.order.length=0;M.firsts=[...(m.firsts||[])];M.ki={ok:0,...(m.ki||{})};M.kh=(m.kh||[]).map(h=>({...h}));
+function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...(m.mchron||[]));M.order.length=0;M.firsts=[...(m.firsts||[])];M.ki={ok:0,...(m.ki||{})};M.kh=(m.kh||[]).map(h=>({...h}));M.cb=m.cb?{...m.cb}:null;
   if(m.kv)M.kv={...m.kv,caps:[...(m.kv.caps||[])]};
   else{M.kv=K0();if(m.kp){M.kconv=1;M.kh.unshift({v:'1.0',y:Math.floor(M.t/100),note:'the System stopped breeding its Keepers and rewrote them as its own programs',why:''})}}
   lastYear=Math.floor(M.t/100)}
 function clearWorlds(){for(const k in worlds)delete worlds[k]}
 function fresh(){
-  clearWorlds();M.t=0;M.nid=1;M.chron.length=0;M.order.length=0;M.firsts=[];M.kv=K0();M.ki={ok:0};M.kh=[];lastYear=0;for(const k in relics)delete relics[k];F.unlocked=false;
+  clearWorlds();M.t=0;M.nid=1;M.chron.length=0;M.order.length=0;M.firsts=[];M.kv=K0();M.ki={ok:0};M.kh=[];M.cb=null;lastYear=0;for(const k in relics)delete relics[k];F.unlocked=false;
   for(const id of ['shallows','drift','ember']){worlds[id]=makeWorld(ANCHORS[id]);M.order.push(id)}
   mlog('The System began. Three anchor realms hold life: the Shallows, the Drift and the Ember Reach. Everything else will have to form on its own.');
   cur=worlds.shallows;return cur;
@@ -921,16 +955,16 @@ function afterSteps(steps){
   const bg=live().find(o=>o!==cur&&o.owed>=EPOCH);if(bg){bg.owed-=EPOCH;macroEpoch(bg,EPOCH);if(cur)buildGrid(cur)}
 }
 function settle(w){while(w.owed>=EPOCH){w.owed-=EPOCH;macroEpoch(w,EPOCH)}const o=w.owed;w.owed=0;return o}
-function* advanceIter(total,maxEpochs=300,exactTail=0){
+function* advanceIter(total,maxEpochs=300,exactTail=0,budget=Infinity){
   AW={born:[],gone:[],tech:[],made:[],m:[],behav:[],keep:[],ext:0,great:0};
   if(M.kconv){delete M.kconv;const t=`The System stopped breeding its Keepers and rewrote them as its own programs. Keeper 1.0 is in service, and every bred Keeper was recalled to the System's source for reintegration`;mlog(t+'.');AW.keep.push(t)}
-  const et=Math.min(exactTail,total),mt=total-et,ep=Math.max(EPOCH,Math.ceil(mt/maxEpochs));let done=0;
+  const et=Math.min(exactTail,total,Math.floor(budget/Math.max(1,live().length))),mt=total-et,ep=Math.max(EPOCH,Math.ceil(mt/maxEpochs));let done=0;
   while(done<mt){const t=Math.min(ep,mt-done);M.t+=t;multiYear(t/100);for(const w of live())macroEpoch(w,t);done+=t;yield done}
   if(et){for(const w of live()){for(let i=0;i<et&&!w.gone;i++)stepWorld(w);yield done}M.t+=et;done+=et;multiYear(et/100);yield done}
   lastYear=Math.floor(M.t/100);if(!cur||cur.gone)cur=live()[0]||null;if(cur)buildGrid(cur);
 }
 function endAway(){const A=AW;AW=null;return A}
-function advance(total,maxEpochs,exactTail){for(const _ of advanceIter(total,maxEpochs,exactTail));return endAway()}
+function advance(total,maxEpochs,exactTail,budget){for(const _ of advanceIter(total,maxEpochs,exactTail,budget));return endAway()}
 function highlights(A){
   const items=[],L=live();
   if(A.born.length)items.push(`${A.born.length===1?'A new realm':A.born.length+' new realms'} formed: ${A.born.slice(-4).join(', ')}${A.born.length>4?' and others':''}.`);
@@ -945,7 +979,7 @@ function highlights(A){
   return items;
 }
 
-return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,MAXGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,kver,kname,khas,KCAPS,KP,DIRECTIVES,newBrain,mutBrain,NW,
+return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,HARDGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,crowd,crowdMean,rg,R0,kver,kname,khas,KCAPS,KP,DIRECTIVES,newBrain,mutBrain,NW,
   get cur(){return cur},setCur(w){cur=w},takeJump(){const j=jump;jump=null;return j}};
 };
 });

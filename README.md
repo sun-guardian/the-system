@@ -2,14 +2,14 @@
 
 A living artificial-life multiverse whose realms are files in this repository.
 
-Every three hours, GitHub advances the System to the present: beings evolve, found towns, research, trade, raid and cross between realms. Whole realities form and collapse on their own. Each living realm is a file in [`realms/`](realms/). When a new reality forms, a new file appears. When one collapses, its file is deleted. The [commit history](https://github.com/sun-guardian/the-system/commits/main) is the System's chronicle: every record is written by the System itself and says what happened.
+Every three hours, GitHub advances the System to the present: beings evolve, found towns, research, trade, raid and cross between realms. Whole realities form and collapse on their own. Each living realm is a file in [`realms/`](realms/), and there is no fixed number of them. When a new reality forms, a new file appears. When one collapses, its file is deleted. The [commit history](https://github.com/sun-guardian/the-system/commits/main) is the System's chronicle: every record is written by the System itself and says what happened.
 
 **Watch it:** https://sun-guardian.github.io/the-system/
 
 ## How it lives
 
 1. A scheduled workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs) every three hours, and can also be run by hand from the Actions tab.
-2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time. The last 20 years of every tick are simulated being by being, so minds are born, compete and are selected in every record.
+2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time. The last stretch of every tick is simulated being by being, so minds are born, compete and are selected in every record. That stretch is 20 years, shorter when the multiverse is crowded, so a tick takes about the same time however many realms there are.
 3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples learned riftcraft or made realities of their own, how many beings are alive.
 
 The page loads the latest record and forecasts forward from it to the present, so it always shows "now". The forecast is the page's own imagining. The next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
@@ -40,7 +40,7 @@ Every living thing in the System evolves, and so do its realms and faiths. The K
 - **Faiths.** Creeds change as they spread from town to town and split into sects.
 - Beings also remember where they found food, avoid places where they were attacked, and tell their kin about good feeding grounds.
 
-Selection happens where beings are simulated one by one: in the page while you watch, and in the last 20 years of every tick. During fast unseen time, minds and strategies only drift, so the forecast can't invent a winner.
+Selection happens where beings are simulated one by one: in the page while you watch, and in the being-by-being stretch at the end of every tick. During fast unseen time, minds and strategies only drift, so the forecast can't invent a winner.
 
 **Keepers**
 
@@ -69,6 +69,7 @@ Every Keeper in service is then recalled to the System's source for reintegratio
 **The multiverse**
 - Three anchor realms (the Shallows, the Drift and the Ember Reach) never collapse. A fourth, hidden realm unlocks when all three relics are found.
 - Pocket realities and dimensions bloom on their own, each with its own colour and laws, and eventually come apart. When they do, beings who know the way escape through rifts and everyone else is lost.
+- There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how many temporary realms it tolerates around it. The more crowded the multiverse, the less often anything new blooms (on its own, out of torn flaws, or by worldmaking), and a realm crowded past its tolerance comes apart sooner. Both laws cost a realm stability, both are inherited by the realms it gives rise to, and both drift, so the rule of crowding evolves. The multiverse passes through busy eras and sparse ones, and the chronicle notes when the rule shifts. A safety ceiling of 20 temporary realms keeps the page and the tick fast; the rule normally keeps the count well below it.
 - The System polices itself: Keepers hunt anomalies and seal flaws where physics breaks. Corruption leaks from old flaws, and spirits of the dead return to spirit wells.
 - The multiverse map shows every realm, the rifts and gates between them, and travelers crossing in real time.
 
