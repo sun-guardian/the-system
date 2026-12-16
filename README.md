@@ -68,9 +68,11 @@ The System keeps a record of how every task ends: caught, outrun, outlasted the 
 Every Keeper in service is then recalled to the System's source for reintegration, and units of the new version take over their tasks where they stood. Release notes go into the multiverse chronicle and the commit history. On the page, each Keeper shows its version when you zoom in, and a Keeper leaving for the source rises as a pale beam. The Laws panel lists the directives, the version in service and recent release notes.
 
 **Civilization**
+
+- **Culture.** Every town has its own culture: six values (cooperation, tradition, curiosity, piety, martial spirit and care) that start from its founders' temperament, shift with what it lives through (raids make it warlike, the Keepers' presence makes it devout, disease makes it caring, prosperity makes it curious) and spread along trade routes. Out of its values and knowledge grow institutions, only as many as its size can support, so towns specialise: schools speed research, healing houses lengthen lives, granaries feed the hungry, councils keep the peace and open routes, temples spread their faith, war bands raid, and storytellers carry their culture to their neighbours. Every faith is a system of its own, with a god its people chose from what they lived through (the Deep on ocean worlds, the Watchers where the Keepers come, the Hand above where you act as a god), tenets drawn from their values and a rite. Faiths pull their followers toward their tenets, and when one splits, the new sect rewrites a tenet.
 - Kin who gather found settlements, where citizens take roles as builders, gatherers, traders or wardens.
 - Towns grow from camps to great cities, trade along routes, raid rivals, make peace and spread their creeds.
-- Research unlocks, in order: farming, roads, walls, medicine, archives, and worldmaking (folding a new reality into being).
+- Research unlocks, in order: farming, roads, walls, medicine, archives, spaceflight, worldmaking (folding a new universe into being) and deep spaceflight.
 - Towns show their infrastructure: houses, farm plots, walls, archive spires, spirit wells and sometimes a backdoor the Keymaker cut.
 - Abandoned towns leave ruins that can be rebuilt.
 

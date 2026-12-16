@@ -435,7 +435,7 @@ function buildCard(){
     const g=o.g,h=col(g.h);
     c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${h}"></span><span id="cn"></span></h3><p class="s" id="cm"></p>${tr('Energy','ce',0,'var(--gold)')}${tr('Speed','',(g.sp-.5)/2.1,h)}${tr('Senses','',(g.se-30)/140,h)}${tr('Size','',(g.sz-2)/5,h)}${tr('Kinship','',g.so,h)}${tr('Intellect','',g.iq||0,'#c9e3ff')}${tr('Aggression','',g.ag,'var(--acc)')}${tr('Generosity','',g.ge,h)}<p class="s" id="ck" style="margin-top:8px"></p><p class="s" id="cev"></p><p class="s" id="cg"></p><p class="s" id="ca"></p><div class="btns" id="cb"><button data-a="follow" id="cf"></button><button data-a="poss" id="cp" class="pri"></button></div>`;
   }else{
-    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${col(o.h)}"></span><span id="cn"></span></h3><p class="s" id="cm"></p><p id="cs"></p><p class="s" id="cev"></p><p id="cbld"></p><p id="cr"></p><p id="cw" style="color:var(--acc)"></p>`;
+    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${col(o.h)}"></span><span id="cn"></span></h3><p class="s" id="cm"></p><p id="cs"></p><p id="ccul"></p><p class="s" id="cfa"></p><p class="s" id="cev"></p><p id="cbld"></p><p id="cr"></p><p id="cw" style="color:var(--acc)"></p>`;
   }
   updateCard();
 }
@@ -446,7 +446,7 @@ function updateCard(){
     $('cn').textContent=o.name+(yours?' (you)':'');
     $('cm').textContent=o.gone?`${o.name} is gone: ${o.gone}.`:`${o.cor?'Corrupted. ':''}${o.exc?`The ${ordn(o.exc)} Exception. The System made it, but not on purpose, and it writes its own code. ${o.flag?'The System has flagged it. ':''}`:''}${o.km?`The Keymaker: the only being alive who knows how keys are made. It has made ${fmt(M.km?M.km.keys:0)} keys and cut ${fmt(M.km?M.km.doors:0)} backdoors. ${o.flag?'The System has traced its keys back to it. ':''}`:''}${o.key?'Carries one of the Keymaker\'s keys. ':''}${o.flag&&!o.exc&&!o.km?'Caught crossing between universes. Keepers are hunting it. ':''}${o.anom?(o.awake?'An awake anomaly. ':'An anomaly. '):''}Generation ${o.gen+1} of the ${L?L.name:'lost'} line · ${s?`${ROLE[o.role]||'a citizen'} of ${s.name}`:'a wanderer'}${o.goal==='raid'?', out raiding':o.goal==='trade'?', carrying trade goods':o.goal==='rift'?', heading for a rift':''}`;
     $('ce').style.width=Math.round(clamp(o.e/(rep(o.g)*1.5),0,1)*100)+'%';
-    $('ck').textContent=L&&L.tech.length?`Its line knows ${L.tech.map(t=>TN[t]).join(', ')}.`:'Its line has not learned anything yet.';
+    $('ck').textContent=(L&&L.tech.length?`Its line knows ${L.tech.map(t=>TN[t]).join(', ')}.`:'Its line has not learned anything yet.')+(L&&L.cult&&E.vword(L.cult,2).length?` Its people are ${E.vword(L.cult,2).join(' and ')}.`:'');
     const tt=traitText(L);$('cev').textContent=o.exc&&M.exc&&M.exc.acts.length?`What it has written: ${M.exc.acts.slice(0,4).join('; ')}.`:tt?`Its line has evolved to: ${tt}.`:'No new behaviour has taken hold in its line yet. Its mind still changes a little with every child.';
     const gg=o.g;$('cg').textContent=`Inherited strategy: gives ${Math.round((gg.inv||.42)*100)}% of its energy to each child, breeds at ${Math.round((gg.rt||1)*100)}% of the usual threshold, lives ${(gg.lf||1).toFixed(2)}× as long, mutates ${(gg.mu||1).toFixed(2)}× as fast.`;
     $('ca').textContent=`${Math.floor(o.age/100)} years old · ${o.kids} ${o.kids===1?'child':'children'} · ${o.kills} ${o.kills===1?'kill':'kills'}`;
@@ -462,6 +462,10 @@ function updateCard(){
     const gt=w.rifts.find(r=>r.kind==='gate'&&r.sid===o.id),bl=[];
     if(knows(L,'farm'))bl.push('farms');if(knows(L,'road'))bl.push('roads');if(knows(L,'wall')&&o.level>=2)bl.push('walls');if(knows(L,'arch')&&o.level>=3)bl.push('an archive');if(o.level>=3)bl.push('a spirit well');if(gt&&worlds[gt.to])bl.push(`a forged backdoor to ${worlds[gt.to].spec.name}${gt.seen?', which the System has found':''}`);
     $('cbld').textContent=bl.length?`It has ${bl.join(', ')}.`:'It is only huts so far.';
+    // its culture: what it values, what it has built from those values, and what it believes
+    {const vw=o.cu?E.vword(o.cu,3):[],ins=Object.entries(o.inst||{}).filter(([,lv])=>lv>0).map(([id,lv])=>E.INST[id].names[lv-1]);
+     $('ccul').textContent=(vw.length?`Its people are ${vw.length>1?vw.slice(0,-1).join(', ')+' and '+vw.at(-1):vw[0]}.`:'Its people hold to no strong values yet.')+(ins.length?` It has built ${ins.length>1?ins.slice(0,-1).join(', ')+' and '+ins.at(-1):ins[0]}.`:'');
+     $('cfa').textContent=E.faithText(w.faiths&&w.faiths[o.creed])}
     const tp=o.routes.map(id=>sm.get(id)?.name).filter(Boolean);
     $('cr').textContent=tp.length?`Trades with ${tp.join(', ')}.`:'No trade partners yet.';
     const by=w.sets.filter(s=>s.enemy===o.id).map(s=>s.name),at=o.enemy&&sm.get(o.enemy);

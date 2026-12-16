@@ -64,6 +64,94 @@ function randGenome(sp,h){return{h:h??rnd()*360,sp:.9+rnd()*1.1,se:60+rnd()*80,s
 function mutate(g,m){return{h:(g.h+gauss()*m*22+360)%360,sp:clamp(g.sp+gauss()*m*.25,.5,2.6),se:clamp(g.se+gauss()*m*18,30,170),sz:clamp(g.sz+gauss()*m*.6,2,7),so:clamp(g.so+gauss()*m*.15,0,1),ag:clamp(g.ag+gauss()*m*.15,0,1),ge:clamp(g.ge+gauss()*m*.15,0,1),iq:clamp((g.iq||0)+gauss()*m*.12,0,1),mu:clamp((g.mu||1)*Math.exp(gauss()*m*.25),.25,3),kt:clamp((g.kt||26)+gauss()*m*4,10,45),inv:clamp((g.inv||.42)+gauss()*m*.05,.2,.65),rt:clamp((g.rt||1)+gauss()*m*.08,.75,1.4),lf:clamp((g.lf||1)+gauss()*m*.08,.6,1.6)}}
 const SECT=['Reformed','Second','Deep','Silent','New','Old','Burning','Lesser','Greater','Hidden','Wandering','True'];
 const sect=c=>{const base=c.replace(/^the /,'').replace(new RegExp('^('+SECT.join('|')+') '),'');return`the ${pick(SECT)} ${base}`};
+// ---------- culture ----------
+// Every town has its own culture: six values that drift with what its people live through and spread
+// along trade routes. Out of those values, and what the town knows, grow institutions that change how
+// it lives. Each faith is a system of its own, with a god its people chose from their experience,
+// tenets drawn from their values and a rite. Faiths pull their followers' values toward their
+// tenets, spread along routes, and split into sects that rewrite a tenet.
+const VALS=['co','tr','cu','pi','ma','ca'];
+const VAL={co:['cooperative','competitive'],tr:['traditional','restless for change'],cu:['curious','incurious'],pi:['devout','worldly'],ma:['warlike','peaceable'],ca:['caring','hard-hearted']};
+const INST={
+  school:{v:'cu',min:2,tech:'arch',names:['a school','an academy','a great university'],eff:'research goes faster'},
+  heal:{v:'ca',min:2,tech:'med',names:["a healer's house",'a house of healing','a great hospital'],eff:'its people live longer'},
+  store:{v:'tr',min:2,tech:'farm',names:['a granary','storehouses','great granaries'],eff:'nobody there goes hungry for long'},
+  council:{v:'co',min:3,tech:'',names:['a council of elders','an assembly','a great assembly'],eff:'it keeps the peace and opens routes'},
+  temple:{v:'pi',min:2,tech:'',names:['a shrine','a temple','a great temple'],eff:'its faith spreads and holds'},
+  guard:{v:'ma',min:2,tech:'wall',names:['a war band','a garrison','a standing army'],eff:'it raids and holds off raiders'},
+  art:{v:'cu',min:3,tech:'',names:['storytellers','a theatre','a great hall of songs'],eff:'its culture spreads to its neighbours'}
+};
+const TENET={co:['share what you have','trust only your own'],tr:['keep the old ways','every age must remake itself'],cu:['seek what lies beyond','ask nothing of the world'],pi:['pray at every dawn','the gods help those who help themselves'],ma:['strength is holy','never raise a hand'],ca:['heal the sick and feed the hungry','the weak must find their own way']};
+const vword=(cu,n=2)=>VALS.map(v=>[v,cu[v]]).filter(([,x])=>Math.abs(x)>.25).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,n).map(([v,x])=>VAL[v][x>0?0:1]);
+function seedCulture(L,g){g=g||{ge:.5,ag:.5,iq:.5};return{co:R2(clamp((g.ge-.5)*1.4+gauss()*.2,-1,1)),tr:R2(clamp(gauss()*.35,-1,1)),cu:R2(clamp(((g.iq||0)-.5)*1.4+gauss()*.2,-1,1)),pi:R2(clamp(gauss()*.35,-1,1)),ma:R2(clamp((g.ag-.5)*1.6+gauss()*.2,-1,1)),ca:R2(clamp((g.ge-.5)*.9+gauss()*.25,-1,1))}}
+function lineCulture(w,L){const ts=w.sets.filter(s=>s.ln===L.id&&s.cu);if(!ts.length)return L.cult||null;const m={};for(const v of VALS)m[v]=R2(ts.reduce((a,s)=>a+s.cu[v],0)/ts.length);L.cult=m;return m}
+// a faith takes shape the first time a town keeps it
+function faithOf(w,name,s,parent){
+  w.faiths=w.faiths||{};if(w.faiths[name])return w.faiths[name];
+  const cu=(s&&s.cu)||{co:0,tr:0,cu:0,pi:0,ma:0,ca:0},P=parent&&w.faiths[parent];
+  const top=VALS.map(v=>[v,cu[v]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  let tenets=top.slice(0,2).map(([v,x])=>({v,d:x>=0?1:-1}));
+  let deity;
+  if(P){deity=P.god;tenets=P.tenets.map(t=>({...t}));const i=rnd()*tenets.length|0,[v,x]=top.find(([v])=>!tenets.some(t=>t.v===v))||top[0];tenets[i]={v,d:x>=0?1:-1}}
+  else{
+    const opts=['the Sky','their ancestors','the First Spark','the Turning World','the Silence','the Many'];
+    if(w.keepers&&w.keepers.length)opts.push('the Watchers','the Watchers');
+    if(s&&s.bel>.3)opts.push(god&&god.align<-.35?'the Burning Hand':'the Hand above','the Hand above');
+    if(w.qm&&w.qm.move)opts.push('the Deep','the Deep');
+    if(s&&s.level>=3)opts.push('the spirits of the well');
+    if(s&&w.lines[s.ln]&&knows(w.lines[s.ln],'ship'))opts.push('the Light between the Stars');
+    if(w.rifts&&w.rifts.length)opts.push('the doors in the world');
+    deity=pick(opts);
+  }
+  const rites=['a feast at every harvest','silence at every death','songs to the stars','a pilgrimage to the spirit well','fasting before every journey','gifts left at the edge of the water','a fire kept burning'];
+  const f={name,god:deity,tenets,rite:P&&rnd()<.6?P.rite:pick(rites),born:w.t,from:s?s.name:'',parent:P?P.name:''};
+  w.faiths[name]=f;return f;
+}
+const faithText=f=>f?`${cap1(f.name)} worships ${f.god}. Its followers teach: ${f.tenets.map(t=>TENET[t.v][t.d>0?0:1]).join('; ')}. Its rite is ${f.rite}.`:'';
+function cultureStep(w,k,sm){
+  const d=Math.sqrt(k)*.015,kp=w.keepers&&w.keepers.length>0;
+  for(const s of w.sets){
+    const L=w.lines[s.ln];
+    if(!s.cu)s.cu=L&&L.cult?{...L.cult}:seedCulture(L,(w.beings.find(b=>b.ln===s.ln)||{}).g);
+    if(!s.base)s.base={...s.cu}; // the temperament it was founded with
+    if(!s.inst)s.inst={};
+    const cu=s.cu,tg={...s.base};
+    // what the town lives through, and what its faith teaches, pull it toward a target; never past it
+    if(s.enemy||(s.raided||0)>0){tg.ma+=.5;tg.co-=.25}
+    if(kp)tg.pi+=.25;
+    if((s.bel||0)>.5)tg.pi+=.4;
+    if(w.outbreak)tg.ca+=.35;
+    if(s.level>=4){tg.cu+=.25;tg.tr-=.15}
+    const F=faithOf(w,s.creed,s);for(const t of F.tenets)tg[t.v]+=t.d*.3;
+    const f=1-Math.pow(.997,k);
+    for(const v of VALS){cu[v]+=(clamp(tg[v],-.95,.95)-cu[v])*f+gauss()*d;cu[v]=clamp(cu[v],-1,1)}
+    // institutions grow out of values and knowledge, and wither when the values fade
+    const used=Object.values(s.inst).reduce((a,x)=>a+x,0),room=Math.max(1,s.level*2-1); // a town supports only so much
+    for(const id in INST){
+      const I=INST[id],lv=s.inst[id]||0,val=cu[I.v]+(id==='art'?-cu.tr*.5:0);
+      if(lv<3&&used<room&&s.level>=I.min+lv&&val>.25+lv*.2&&(!I.tech||lv===0||knows(L,I.tech))&&rnd()<pk(.002*(1+val),k)){
+        s.inst[id]=lv+1;
+        log(w,lv===0?`${s.name} founded ${I.names[0]}.`:`${s.name}'s ${I.names[lv-1].replace(/^(a|an|the) /,'')} grew into ${I.names[lv]}.`);
+        if(lv+1===3&&AW)(AW.cult||(AW.cult=[])).push(`${s.name} on ${wname(w)} built ${I.names[2]}`);
+      }else if(lv>0&&val<-.1&&rnd()<pk(.002,k)){s.inst[id]=lv-1;log(w,`${s.name} let its ${I.names[lv-1].replace(/^(a|an|the) /,'')} fall into ruin.`);if(!s.inst[id])delete s.inst[id]}
+    }
+    // a town's character changing is worth remembering
+    const top=VALS.map(v=>[v,cu[v]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0],now=Math.abs(top[1])>.35?VAL[top[0]][top[1]>0?0:1]:'';
+    if(!s.char){s.char=now||'-';s.charT=w.t}
+    else if(now&&now!==s.char&&w.t-(s.charT||0)>3000){const o=s.char==='-'?null:VALS.find(v=>VAL[v].includes(s.char)),ov=o?Math.abs(cu[o]):0;if(Math.abs(top[1])>ov+.1){if(s.char!=='-'&&k===1)log(w,`${s.name} has become ${now}.`);s.char=now;s.charT=w.t}}
+  }
+  // culture travels along routes; storytellers carry it further
+  for(const s of w.sets)for(const id of s.routes){const o=sm.get(id);if(!o||!o.cu||id<s.id)continue;const f=Math.min(.5,.006*k*(1+.5*((s.inst.art||0)+(o.inst.art||0))));for(const v of VALS){const m=(s.cu[v]+o.cu[v])/2;s.cu[v]+=(m-s.cu[v])*f;o.cu[v]+=(m-o.cu[v])*f}}
+  // healing houses lengthen lives; granaries feed the hungry
+  if(w.sets.some(s=>s.inst&&(s.inst.heal||s.inst.store)))for(const b of w.beings){
+    if(!b.set||b.dead)continue;const t=sm.get(b.set);if(!t||!t.inst)continue;
+    if(t.inst.heal)b.life+=30*k*.06*t.inst.heal;
+    if(t.inst.store&&k===1&&b.e<rep(b.g)*.45&&t.store>4){b.e+=rep(b.g)*.25;t.store-=4}
+  }
+  for(const id in w.lines){const L=w.lines[id];if(L.alive>0)lineCulture(w,L)}
+  // forget faiths nobody keeps any more
+  if(w.faiths&&rnd()<pk(.01,k)){const kept=new Set(w.sets.map(s=>s.creed));for(const n in w.faiths)if(!kept.has(n))delete w.faiths[n]}
+}
 const pickRole=g=>g.ag>.62?'warden':g.ge>.6&&g.sp>1.2?'trader':rnd()<.45?'builder':'gatherer';
 // Strategy genes are only judged where every being is simulated. In unseen time they drift
 // gently and nothing selects them, so the forecast cannot invent a winner.
@@ -924,12 +1012,12 @@ function civ(w,k=1){
     if(s){s.cit++;s.sg+=b.g.ge;s.sa+=b.g.ag;s.si+=b.g.iq||0}
   }
   for(const s of [...w.sets]){
-    const L=w.lines[s.ln];s.store*=Math.pow(.996,k);
+    const L=w.lines[s.ln];s.store*=Math.pow(.996+.0008*((s.inst&&s.inst.store)||0),k);
     while(s.level<5&&s.store>=LV[s.level+1]){s.level++;log(w,s.level===3?`${s.name} grew into a town and raised a spirit well. The spirits of the dead nearby will come back to it.`:`${s.name} grew into a ${LVN[s.level]}.`);if(s.level===5&&AW)AW.great++}
     s.bel=(s.bel||0)*Math.pow(.995,k);
     if(!s.wor&&s.bel>.5){s.wor=1;log(w,`${s.name} began to ${god.align<-.35?'fear':'worship'} you${god.align>.35?' as the Gentle Hand':god.align<-.35?' as the Burning Hand':''}.`,1)}
     else if(s.wor&&s.bel<.2){s.wor=0;log(w,`${s.name} stopped believing in you.`,1)}
-    if(L&&s.cit)L.k+=s.level*Math.sqrt(s.cit)*(s.si/s.cit)*.09*k*(knows(L,'arch')?1.5:1);
+    if(L&&s.cit)L.k+=s.level*Math.sqrt(s.cit)*(s.si/s.cit)*.09*k*(knows(L,'arch')?1.5:1)*(1+.35*((s.inst&&s.inst.school)||0));
     if(s.cit===0){s.empty=(s.empty||0)+k;if(s.empty>=12)abandon(w,s,sm)}else s.empty=0;
   }
   for(const id in w.lines){
@@ -951,6 +1039,7 @@ function civ(w,k=1){
       if(n>=6){
         const L=w.lines[b.ln];if(!L)continue;
         const s={id:w.nid++,x:sx/n,y:sy/n,ln:b.ln,h:L.h,name:word(2)+pick(['','a','is','um','ar']),creed:pick(CREEDS),store:0,level:1,born:w.t,cit:0,empty:0,r:145,routes:[],enemy:0,raided:0,sg:0,sa:0,si:0,bel:0};
+        s.cu=L.cult?Object.fromEntries(VALS.map(v=>[v,R2(clamp(L.cult[v]+gauss()*.12,-1,1))])):seedCulture(L,b.g);s.inst={};faithOf(w,s.creed,s);
         w.sets.push(s);sm.set(s.id,s);found++;
         const ru=w.ruins.findIndex(r=>(r.x-s.x)**2+(r.y-s.y)**2<170*170);
         if(ru>=0){const r=w.ruins[ru];s.store+=r.level*120;w.ruins.splice(ru,1);log(w,`The ${L.name} line founded ${s.name} on the ruins of ${r.name}, keeping ${s.creed}.`)}
@@ -963,13 +1052,15 @@ function civ(w,k=1){
     if(Math.hypot(a.x-b.x,a.y-b.y)>750)continue;
     const same=a.ln===b.ln,linked=a.routes.includes(b.id),ga=a.sg/a.cit,gb=b.sg/b.cit;
     if(linked){const[hi,lo]=(a.bel||0)>(b.bel||0)?[a,b]:[b,a];lo.bel=(lo.bel||0)+((hi.bel||0)-(lo.bel||0))*Math.min(1,.04*k)}
-    if(!linked&&a.routes.length<3&&b.routes.length<3&&(same||ga+gb>.85)&&a.enemy!==b.id&&b.enemy!==a.id&&rnd()<pk(same?.02:.04,k)){a.routes.push(b.id);b.routes.push(a.id);w.routes.push([a.id,b.id]);log(w,`${a.name} and ${b.name} opened a ${knows(w.lines[a.ln],'road')?'road':'trade route'}.`);continue}
-    if(!same)for(const [x,y] of [[a,b],[b,a]])if(!x.enemy&&!linked&&x.sa/x.cit>.5&&w.t-(x.truce||-1e9)>2500&&rnd()<pk(.02,k)){x.enemy=y.id;log(w,`Raiders from ${x.name} began striking ${y.name}.`)}
-    if(linked&&a.creed!==b.creed&&rnd()<pk(.012,k)){const[hi,lo]=a.level>=b.level?[a,b]:[b,a];if(rnd()<.25){lo.creed=sect(hi.creed);log(w,`${cap1(hi.creed)} reached ${lo.name}, but changed on the way. A new faith was born there: ${lo.creed}.`)}else{lo.creed=hi.creed;log(w,`${cap1(hi.creed)} spread from ${hi.name} to ${lo.name}.`)}}
+    const ia=a.inst||{},ib=b.inst||{};
+    if(!linked&&a.routes.length<3&&b.routes.length<3&&(same||ga+gb>.85)&&a.enemy!==b.id&&b.enemy!==a.id&&rnd()<pk((same?.02:.04)*(1+.5*((ia.council||0)+(ib.council||0))),k)){a.routes.push(b.id);b.routes.push(a.id);w.routes.push([a.id,b.id]);log(w,`${a.name} and ${b.name} opened a ${knows(w.lines[a.ln],'road')?'road':'trade route'}.`);continue}
+    if(!same)for(const [x,y] of [[a,b],[b,a]])if(!x.enemy&&!linked&&x.sa/x.cit>.5&&w.t-(x.truce||-1e9)>2500&&rnd()<pk(.02*(1+.5*((x.inst&&x.inst.guard)||0))*Math.max(.1,1-.3*((x.inst&&x.inst.council)||0))*(1+Math.max(0,(x.cu&&x.cu.ma)||0)),k)){x.enemy=y.id;log(w,`Raiders from ${x.name} began striking ${y.name}.`)}
+    if(linked&&a.creed!==b.creed&&rnd()<pk(.012*(1+.5*Math.max((ia.temple||0),(ib.temple||0))),k)){const[hi,lo]=a.level>=b.level?[a,b]:[b,a];if(rnd()<.25){lo.creed=sect(hi.creed);const F=faithOf(w,lo.creed,lo,hi.creed);log(w,`${cap1(hi.creed)} reached ${lo.name}, but changed on the way. A new faith was born there: ${lo.creed}, which teaches that ${TENET[F.tenets[0].v][F.tenets[0].d>0?0:1]}.`)}else{lo.creed=hi.creed;log(w,`${cap1(hi.creed)} spread from ${hi.name} to ${lo.name}.`)}}
   }
+  cultureStep(w,k,sm);
   god.faith=Math.min(999,god.faith+(.3+w.sets.reduce((a,s)=>a+(s.bel||0)*s.cit*.02,0))*k*(w===cur?1:.3));
-  for(const s of w.sets)if(s.level>=2&&rnd()<pk(.0008,k)){const old=s.creed;s.creed=sect(old);log(w,`A schism split ${s.name}. Its people left ${old} for a new faith: ${s.creed}.`)}
-  for(const s of w.sets)if(s.enemy){const e=sm.get(s.enemy);if(!e)s.enemy=0;else if(rnd()<pk(.008,k)){log(w,`${s.name} made peace with ${e.name}.`);s.enemy=0;s.truce=w.t}}
+  for(const s of w.sets)if(s.level>=2&&rnd()<pk(.0008*Math.max(.25,1-.25*((s.inst&&s.inst.temple)||0)),k)){const old=s.creed;s.creed=sect(old);const F=faithOf(w,s.creed,s,old),t=F.tenets.find(t=>!(w.faiths[old]||{tenets:[]}).tenets.some(o=>o.v===t.v&&o.d===t.d));log(w,`A schism split ${s.name}. Its people left ${old} for a new faith: ${s.creed}${t?`, which teaches that ${TENET[t.v][t.d>0?0:1]}`:''}.`)}
+  for(const s of w.sets)if(s.enemy){const e=sm.get(s.enemy);if(!e)s.enemy=0;else if(rnd()<pk(.008*(1+((s.inst&&s.inst.council)||0)+((e.inst&&e.inst.council)||0))*(1+Math.max(0,-((s.cu&&s.cu.ma)||0))),k)){log(w,`${s.name} made peace with ${e.name}.`);s.enemy=0;s.truce=w.t}}
   w.rifts=w.rifts.filter(r=>{if(!worlds[r.to]||worlds[r.to].gone)return r.kind==='gate';if(r.kind==='natural'){r.life-=30*k;if(r.life<=0){log(w,`The System closed its maintenance backdoor to ${rname(worlds[r.to])}.`);return false}}return true});
   for(const r of w.rifts){
     if(r.kind==='exc'&&!excLives())r.kind='gate',r.seen=1; // with its writer gone, the System can see it
@@ -1160,18 +1251,18 @@ function packRealm(w,lite){
   const B=[],N=[],bs=w.beings.filter(b=>!b.dead&&!b.crossed);
   for(let i=0;i<bs.length;i+=lite?2:1){const b=bs[i],g=b.g;B.push(Math.round(b.x),Math.round(b.y),Math.round(b.e),b.age|0,b.life|0,Math.round(g.h),Math.round(g.sp*100),Math.round(g.se),Math.round(g.sz*100),Math.round(g.so*100),Math.round(g.ag*100),Math.round(g.ge*100),Math.round((g.iq||0)*100),b.ln,b.gen|0,b.set||0,Math.max(0,ROLES.indexOf(b.role)),(b.anom?1:0)|(b.awake?2:0)|(b.cor?4:0)|(b.hunted?8:0),b.kids|0,b.kills|0,b.id,Math.round((g.mu||1)*100),Math.round(g.kt||26),Math.round((g.inv||.42)*100),Math.round((g.rt||1)*100),Math.round((g.lf||1)*100));N.push(b.name)}
   const u=new Uint8Array(w.food.length);for(let i=0;i<u.length;i++)u[i]=Math.min(255,w.food[i]/1.6*255);
-  const sets=w.sets.map(s=>({id:s.id,x:Math.round(s.x),y:Math.round(s.y),ln:s.ln,h:Math.round(s.h),name:s.name,creed:s.creed,store:Math.round(s.store),level:s.level,born:s.born,cit:s.cit,empty:s.empty||0,r:s.r,routes:s.routes,enemy:s.enemy||0,raided:Math.round(s.raided||0),bel:R2(s.bel||0),wor:s.wor||0,truce:s.truce||0,souls:s.souls||0,reborn:s.reborn||0}));
+  const sets=w.sets.map(s=>({id:s.id,x:Math.round(s.x),y:Math.round(s.y),ln:s.ln,h:Math.round(s.h),name:s.name,creed:s.creed,store:Math.round(s.store),level:s.level,born:s.born,cit:s.cit,empty:s.empty||0,r:s.r,routes:s.routes,enemy:s.enemy||0,raided:Math.round(s.raided||0),bel:R2(s.bel||0),wor:s.wor||0,truce:s.truce||0,souls:s.souls||0,reborn:s.reborn||0,cu:s.cu?Object.fromEntries(VALS.map(v=>[v,R2(s.cu[v])])):undefined,base:s.base?Object.fromEntries(VALS.map(v=>[v,R2(s.base[v])])):undefined,char:s.char||undefined,inst:s.inst&&Object.keys(s.inst).length?s.inst:undefined}));
   const lines={};for(const id in w.lines){const L=w.lines[id];lines[id]={...L,h:Math.round(L.h),k:Math.round(L.k)}}
   const lb={};for(const b of bs)(lb[b.ln]||(lb[b.ln]=[])).push(b);
   for(const id in lines){const mb=lb[id]&&meanBrain(lb[id]);if(mb)lines[id].br=encBrain(mb)}
   return{v:2,FL,spec:w.spec,t:w.t,nid:w.nid,cycle:w.cycle,stab:R2(w.stab),dying:w.dying,owed:w.owed,outbreak:w.outbreak,nl:w.nl,food:b64e(u),
     blobs:w.blobs.map(b=>({...b,x:Math.round(b.x),y:Math.round(b.y),r:Math.round(b.r),s:R2(b.s),a:R2(b.a),v:R2(b.v)})),B,N,lines,sets,routes:w.routes,chron:w.chron.slice(0,lite?40:120),relic:w.relic,
-    flaws:w.flaws.map(f=>({...f,x:Math.round(f.x),y:Math.round(f.y),r:R2(f.r)})),rifts:w.rifts.map(r=>({...r,x:Math.round(r.x),y:Math.round(r.y),life:Math.round(Math.min(r.life,1e12))})),ruins:w.ruins,crates:w.crates.map(c=>({x:Math.round(c.x),y:Math.round(c.y),t:c.t}))};
+    faiths:w.faiths||{},flaws:w.flaws.map(f=>({...f,x:Math.round(f.x),y:Math.round(f.y),r:R2(f.r)})),rifts:w.rifts.map(r=>({...r,x:Math.round(r.x),y:Math.round(r.y),life:Math.round(Math.min(r.life,1e12))})),ruins:w.ruins,crates:w.crates.map(c=>({x:Math.round(c.x),y:Math.round(c.y),t:c.t}))};
 }
 function fitPack(w){let d=packRealm(w);if(JSON.stringify(d).length>240000)d=packRealm(w,true);return d}
 function unpackRealm(d0){
   const d=JSON.parse(JSON.stringify(d0)),w=makeWorld(d.spec,[],d.cycle||1,true);
-  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:d.owed||0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],lines:d.lines||{},sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:d.chron||[],relic:d.relic||null,flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
+  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:d.owed||0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],lines:d.lines||{},sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:d.chron||[],relic:d.relic||null,faiths:d.faiths||{},flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
   for(const id in w.lines){const L=w.lines[id];L.tech=L.tech||[];L.k=L.k||0;L.alive=0}
   if(d.food){const u=b64d(d.food);for(let i=0;i<u.length&&i<w.food.length;i++)w.food[i]=u[i]/255*1.6}
   calcFert(w);
@@ -1271,7 +1362,7 @@ function loadPlanet(meta,ud,pd){
   cur=w;lastYear=Math.floor(M.t/100);return w;
 }
 const RG=g=>({h:Math.round(g.h),sp:R2(g.sp),se:Math.round(g.se),sz:R2(g.sz),so:R2(g.so),ag:R2(g.ag),ge:R2(g.ge),iq:R2(g.iq||0),mu:R2(g.mu||1),kt:Math.round(g.kt||26),inv:R2(g.inv||.42),rt:R2(g.rt||1),lf:R2(g.lf||1)});
-const lineHead=L=>({id:L.id,name:L.name,h:Math.round(L.h),origin:L.origin,parent:L.parent||0,born:L.born,ann:L.ann?1:0,place:L.place||'',k:Math.round(L.k||0),tech:L.tech||[],src:L.src||'',beh:L.beh||null,traits:L.traits||[]});
+const lineHead=L=>({cult:L.cult||undefined,id:L.id,name:L.name,h:Math.round(L.h),origin:L.origin,parent:L.parent||0,born:L.born,ann:L.ann?1:0,place:L.place||'',k:Math.round(L.k||0),tech:L.tech||[],src:L.src||'',beh:L.beh||null,traits:L.traits||[]});
 function packLite(w){
   const by={};for(const b of w.beings)if(!b.dead&&!b.crossed&&!b.anom)(by[b.ln]||(by[b.ln]=[])).push(b);
   // tiny offshoots fold back into the people they branched from, so a planet's record stays small
@@ -1297,7 +1388,7 @@ function packLite(w){
 }
 function unpackLite(d0){
   const d=JSON.parse(JSON.stringify(d0)),w=makeWorld(d.spec,[],d.cycle||1,true);w.u=d.u||(d.spec&&d.spec.u)||'';w.lastExact=d.lastExact||0;
-  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:d.chron||[],relic:d.relic||null,flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
+  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:d.chron||[],relic:d.relic||null,faiths:d.faiths||{},flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
   calcFert(w);
   const MB={};
   for(const L of d.lines||[]){L.g=GO(L.g);if(typeof L.tech==='number'){const m=L.tech;L.tech=TECH.filter((T,i)=>m&(1<<i)).map(T=>T.id)}}
@@ -1351,6 +1442,7 @@ function highlights(A){
   for(const m of A.made.slice(-2))items.push(`Worldmaking: ${m}.`);
   for(const x of (A.exc||[]).slice(-3))items.push(`${x}.`);
   if(A.ships)items.push(`${fmt(A.ships)} ${A.ships===1?'ship':'ships'} carried settlers between worlds.`);
+  for(const c of (A.cult||[]).slice(-2))items.push(`${c}.`);
   for(const b of (A.behav||[]).slice(-3))items.push(`${b}.`);
   for(const k of (A.keep||[]).slice(-2))items.push(`${k}.`);
   const big=A.tech.filter(t=>/worldmaking|deep spaceflight/.test(t));for(const t of (big.length?big:A.tech).slice(-4))items.push(`${t}.`);
@@ -1361,7 +1453,7 @@ function highlights(A){
   return items;
 }
 
-return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,HARDGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,DOOR,XLAWS,qtext,loadPlanet,univ,ulive,uname,wname,uworlds,CLIM,makeUniverse,packUniverse,unpackUniverse,syncPlanet,syncUniverse,fly,launch,watchOf,excFind,makeException,kmFind,makeKeymaker,newCycle,AUTH,crowd,crowdMean,rg,R0,kver,kname,khas,KCAPS,KP,DIRECTIVES,newBrain,mutBrain,NW,
+return {W,H,CS,FW,FH,GC,MAXB,TPS,EPOCH,HARDGEN,rnd,clamp,gauss,pick,hd,pk,word,LV,LVN,ROLES,ROLE,TECH,TN,knows,QUIRKS,ANCHORS,S,god,COST,RAD,worlds,M,relics,F,input,hsl,palette,col,rep,cost,randGenome,mutate,pickRole,meanG,cellIdx,foodAt,year,myear,rname,live,genCount,fmt,cap1,log,mlog,newLine,mk,placeOf,calcFert,calcBoost,genSpec,makeWorld,addRift,nearestRift,birth,collapse,multiYear,near,buildGrid,act,die,travel,spark,relicFound,keepersStep,flawsStep,stepWorld,civ,macroEpoch,sanctify,nudge,pay,addFood,rain,miracle,packRealm,fitPack,unpackRealm,packMeta,restoreMeta,fresh,packAll,restoreAll,packLite,unpackLite,slug,afterSteps,settle,advanceIter,advance,endAway,highlights,TRAITS,DOOR,XLAWS,qtext,loadPlanet,VALS,VAL,INST,TENET,vword,faithOf,faithText,lineCulture,univ,ulive,uname,wname,uworlds,CLIM,makeUniverse,packUniverse,unpackUniverse,syncPlanet,syncUniverse,fly,launch,watchOf,excFind,makeException,kmFind,makeKeymaker,newCycle,AUTH,crowd,crowdMean,rg,R0,kver,kname,khas,KCAPS,KP,DIRECTIVES,newBrain,mutBrain,NW,
   get cur(){return cur},setCur(w){cur=w},takeJump(){const j=jump;jump=null;return j}};
 };
 });
