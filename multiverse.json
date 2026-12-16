@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": 1797379209864,
+ "savedAt": 1797383382820,
  "god": {
   "faith": 999,
   "align": 0
@@ -24,513 +24,520 @@
   "drift",
   "ember",
   "core",
-  "r8",
-  "r9",
   "r10",
   "r11",
-  "r12"
+  "r12",
+  "r14",
+  "r15",
+  "r16",
+  "r18",
+  "r20",
+  "r23",
+  "r24",
+  "r25",
+  "r26"
  ],
- "mt": 845975,
- "mnid": 13,
+ "mt": 1096352,
+ "mnid": 27,
  "mchron": [
   {
-   "y": 8440,
-   "t": "Kaenis in the Core opened a gate to the Drowned Vault.",
+   "y": 10964,
+   "t": "The laws of the Shattered Veil shifted: food now grows back faster.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Colonists of the Lunka line crossed from the Ember Reach into the Shallows.",
+   "y": 10944,
+   "t": "Koan crossed from the Ashen Mire into the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Oseseum in the Ember Reach opened a gate to the Drowned Vault.",
+   "y": 10944,
+   "t": "Nyan crossed from the Ashen Mire into the Drift.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Rutha crossed from the Ember Reach into the Drift.",
+   "y": 10944,
+   "t": "Enreum in the Vesper Reach opened a gate to the Ember Reach.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Colonists of the Esevel line crossed from the Drift into the Core.",
+   "y": 10944,
+   "t": "Koan crossed from the Vesper Reach into the Ashen Mire.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Rutha crossed from the Drift into the Ember Reach.",
+   "y": 10944,
+   "t": "Colonists of the Rukovel line crossed from the Drowned Expanse into the Drowned Vault.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Colonists of the Vearzo line crossed from the Endless Expanse into the Core.",
+   "y": 10944,
+   "t": "Enrea in the Shattered Veil opened a gate to the Drift.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Rutha crossed from the Ember Reach into the Drift.",
+   "y": 10944,
+   "t": "Colonists of the Anka line crossed from the Woven Shore into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8440,
-   "t": "Rutha crossed from the Drift into the Ember Reach.",
+   "y": 10944,
+   "t": "Colonists of the Reko line crossed from the Hollow Reach into the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8437,
-   "t": "Colonists of the Fevel line crossed from the Shattered Spiral into the Core.",
+   "y": 10944,
+   "t": "Silos crossed from the Hollow Reach into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8437,
-   "t": "Colonists of the Torosve line crossed from the Endless Expanse into the Drift.",
+   "y": 10944,
+   "t": "Ruanar in the Drowned Vault opened a gate to the Ember Reach.",
    "you": 0
   },
   {
-   "y": 8437,
-   "t": "Rutha crossed from the Ember Reach into the Drift.",
+   "y": 10944,
+   "t": "Endroa in the Shattered Spiral opened a gate to the Drift.",
    "you": 0
   },
   {
-   "y": 8437,
-   "t": "Colonists of the Drosa line crossed from the Drift into the Shallows.",
+   "y": 10944,
+   "t": "Silos crossed from the Shattered Spiral into the Hollow Reach.",
    "you": 0
   },
   {
-   "y": 8437,
-   "t": "Rutha crossed from the Drift into the Ember Reach.",
+   "y": 10944,
+   "t": "Colonists of the Lunfe line crossed from the Core into the Woven Shore.",
    "you": 0
   },
   {
-   "y": 8427,
-   "t": "Colonists of the Kodroar line crossed from the Shattered Spiral into the Drift.",
+   "y": 10944,
+   "t": "Midrois in the Ember Reach opened a gate to the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8417,
-   "t": "Colonists of the Thazo line crossed from the Endless Expanse into the Core.",
+   "y": 10944,
+   "t": "Nyan crossed from the Drift into the Ashen Mire.",
    "you": 0
   },
   {
-   "y": 8417,
-   "t": "Rutha crossed from the Ember Reach into the Drift.",
+   "y": 10944,
+   "t": "Colonists of the Lunka line crossed from the Shallows into the Woven Shore.",
    "you": 0
   },
   {
-   "y": 8407,
-   "t": "Enreum in the Drowned Vault opened a gate to the Core.",
+   "y": 10944,
+   "t": "Mimiis in the Shallows opened a gate to the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8407,
-   "t": "Rutha crossed from the Drowned Vault into the Ember Reach.",
+   "y": 10944,
+   "t": "Koan crossed from the Ashen Mire into the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8407,
-   "t": "Esean crossed from the Ember Reach into the Quiet Mire.",
+   "y": 10944,
+   "t": "Nyan crossed from the Ashen Mire into the Drift.",
    "you": 0
   },
   {
-   "y": 8407,
-   "t": "Colonists of the Drosa line crossed from the Drift into the Shallows.",
+   "y": 10944,
+   "t": "Koan crossed from the Vesper Reach into the Ashen Mire.",
    "you": 0
   },
   {
-   "y": 8407,
-   "t": "Imul crossed from the Shallows into the Shattered Spiral.",
+   "y": 10944,
+   "t": "Silos crossed from the Hollow Reach into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8397,
-   "t": "Colonists of the Lunfe line crossed from the Quiet Mire into the Drift.",
+   "y": 10944,
+   "t": "Silos crossed from the Shattered Spiral into the Hollow Reach.",
    "you": 0
   },
   {
-   "y": 8397,
-   "t": "Colonists of the Thazo line crossed from the Drift into the Shattered Spiral.",
+   "y": 10940,
+   "t": "Koan crossed from the Ashen Mire into the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8397,
-   "t": "Colonists of the Zoardro line crossed from the Shallows into the Endless Expanse.",
+   "y": 10940,
+   "t": "Koan crossed from the Vesper Reach into the Ashen Mire.",
    "you": 0
   },
   {
-   "y": 8377,
-   "t": "Quaan crossed from the Endless Expanse into the Shallows.",
+   "y": 10940,
+   "t": "Colonists of the Koanir line crossed from the Hollow Reach into the Shallows.",
    "you": 0
   },
   {
-   "y": 8377,
-   "t": "Colonists of the Imthator line crossed from the Ember Reach into the Core.",
+   "y": 10940,
+   "t": "Silos crossed from the Hollow Reach into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8367,
-   "t": "Sasa crossed from the Ember Reach into the Core.",
+   "y": 10940,
+   "t": "Colonists of the Torqua line crossed from the Drowned Vault into the Drift.",
    "you": 0
   },
   {
-   "y": 8367,
-   "t": "Lunfea in the Drift opened a gate to the Shattered Spiral.",
+   "y": 10940,
+   "t": "Silos crossed from the Shattered Spiral into the Hollow Reach.",
    "you": 0
   },
   {
-   "y": 8367,
-   "t": "Colonists of the Zoardro line crossed from the Shallows into the Ember Reach.",
+   "y": 10940,
+   "t": "Arir in the Drift opened a gate to the Shallows.",
    "you": 0
   },
   {
-   "y": 8367,
-   "t": "Anese crossed from the Shallows into the Hollow Reach.",
+   "y": 10930,
+   "t": "Colonists of the Thazo line crossed from the Vesper Reach into the Ashen Mire.",
    "you": 0
   },
   {
-   "y": 8367,
-   "t": "The laws of the Quiet Mire shifted: food now grows back more slowly.",
+   "y": 10930,
+   "t": "Colonists of the Redrodro line crossed from the Silver Deep into the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8357,
-   "t": "Anese crossed from the Hollow Reach into the Shallows.",
+   "y": 10930,
+   "t": "Silos crossed from the Hollow Reach into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8357,
-   "t": "Colonists of the Kokoos line crossed from the Drowned Vault into the Ember Reach.",
+   "y": 10930,
+   "t": "Zothaa in the Drowned Vault opened a gate to the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8347,
-   "t": "The laws of the Shallows shifted: food now grows back faster.",
+   "y": 10930,
+   "t": "Colonists of the Thaimzo line crossed from the Drowned Vault into the Shallows.",
    "you": 0
   },
   {
-   "y": 8337,
-   "t": "Arfe crossed from the Shattered Spiral into the Core.",
+   "y": 10930,
+   "t": "Colonists of the Ulquatha line crossed from the Ember Reach into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8337,
-   "t": "Colonists of the Thafefe line crossed from the Quiet Mire into the Shallows.",
+   "y": 10930,
+   "t": "Kofe crossed from the Shallows into the Drowned Expanse.",
    "you": 0
   },
   {
-   "y": 8337,
-   "t": "Enmiis in the Core opened a gate to the Hollow Reach.",
+   "y": 10920,
+   "t": "Salun crossed from the Drowned Fold into the Hollow Reach.",
    "you": 0
   },
   {
-   "y": 8327,
-   "t": "Thasa in the Quiet Mire opened a gate to the Shallows.",
+   "y": 10920,
+   "t": "Colonists of the Immi line crossed from the Vesper Reach into the Drift.",
    "you": 0
   },
   {
-   "y": 8327,
-   "t": "Colonists of the Sairka line crossed from the Drift into the Endless Expanse.",
+   "y": 10920,
+   "t": "Silimum in the Ashen Expanse opened a gate to the Silver Deep.",
    "you": 0
   },
   {
-   "y": 8317,
-   "t": "Dronya in the Drowned Vault opened a gate to the Ember Reach.",
+   "y": 10920,
+   "t": "Colonists of the Quaese line crossed from the Ashen Expanse into the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8317,
-   "t": "Irlunis in the Endless Expanse opened a gate to the Drift.",
+   "y": 10920,
+   "t": "Kofe crossed from the Drowned Expanse into the Shallows.",
    "you": 0
   },
   {
-   "y": 8307,
-   "t": "Ruka in the Shattered Spiral opened a gate to the Hollow Reach.",
+   "y": 10920,
+   "t": "Colonists of the Tharu line crossed from the Woven Shore into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8297,
-   "t": "Irluna in the Endless Expanse opened a gate to the Drift.",
+   "y": 10920,
+   "t": "Colonists of the Torqua line crossed from the Drowned Vault into the Drift.",
    "you": 0
   },
   {
-   "y": 8297,
-   "t": "Colonists of the Anul line crossed from the Endless Expanse into the Ember Reach.",
+   "y": 10920,
+   "t": "Arsilar in the Shallows opened a gate to the Drowned Expanse.",
    "you": 0
   },
   {
-   "y": 8297,
-   "t": "Irsil in the Ember Reach opened a gate to the Shattered Spiral.",
+   "y": 10920,
+   "t": "Kofe crossed from the Shallows into the Drowned Expanse.",
    "you": 0
   },
   {
-   "y": 8297,
-   "t": "Feny in the Shallows opened a gate to the Endless Expanse.",
+   "y": 10910,
+   "t": "Toros in the Drowned Vault opened a gate to the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Droenum in the Quiet Mire opened a gate to the Shattered Spiral.",
+   "y": 10910,
+   "t": "Thathais in the Core opened a gate to the Silver Deep.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Ulfe in the Quiet Mire opened a gate to the Drift.",
+   "y": 10910,
+   "t": "Colonists of the Esevel line crossed from the Ember Reach into the Ashen Expanse.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Enveum in the Quiet Mire opened a gate to the Shallows.",
+   "y": 10910,
+   "t": "Colonists of the Ostha line crossed from the Shallows into the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Zodro in the Quiet Mire opened a gate to the Endless Expanse.",
+   "y": 10900,
+   "t": "Colonists of the Kaenmi line crossed from the Drowned Fold into the Hollow Reach.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Silkoum in the Endless Expanse opened a gate to the Hollow Reach.",
+   "y": 10900,
+   "t": "Colonists of the Anrutha line crossed from the Drowned Expanse into the Drowned Vault.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Zoquaar in the Endless Expanse opened a gate to the Drift.",
+   "y": 10900,
+   "t": "Colonists of the Tharu line crossed from the Woven Shore into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Droquais in the Endless Expanse opened a gate to the Shattered Spiral.",
+   "y": 10900,
+   "t": "Colonists of the Kaqua line crossed from the Drowned Vault into the Ashen Expanse.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Livea in the Endless Expanse opened a gate to the Quiet Mire.",
+   "y": 10900,
+   "t": "Silulum in the Drift opened a gate to the Vesper Reach.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Arvela in the Endless Expanse opened a gate to the Core.",
+   "y": 10890,
+   "t": "Nyreum in the Drowned Fold opened a gate to the Hollow Reach.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Colonists of the Rean line crossed from the Endless Expanse into the Shallows.",
+   "y": 10890,
+   "t": "The Kaenmi line of the Drowned Fold learned riftcraft. They know how to walk between realms.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Lunkaum in the Core opened a gate to the Drowned Vault.",
+   "y": 10890,
+   "t": "Velul in the Ashen Expanse opened a gate to the Woven Shore.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Ruiris in the Core opened a gate to the Endless Expanse.",
+   "y": 10890,
+   "t": "Colonists of the Anve line crossed from the Hollow Reach into the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Kathais in the Ember Reach opened a gate to the Hollow Reach.",
+   "y": 10880,
+   "t": "Enul crossed from the Hollow Reach into the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Kaosa in the Ember Reach opened a gate to the Core.",
+   "y": 10880,
+   "t": "Colonists of the Kaqua line crossed from the Drowned Vault into the Ashen Expanse.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Colonists of the Ostha line crossed from the Ember Reach into the Shallows.",
+   "y": 10880,
+   "t": "Anve crossed from the Shallows into the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Enzoar in the Drift opened a gate to the Shallows.",
+   "y": 10870,
+   "t": "Colonists of the Anul line crossed from the Ashen Mire into the Drowned Expanse.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "Quany in the Drift opened a gate to the Shallows.",
+   "y": 10870,
+   "t": "Colonists of the Esevel line crossed from the Drowned Vault into the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "The Zoeseul line folded a new reality into being: The Hollow Reach.",
+   "y": 10870,
+   "t": "Colonists of the Ostha line crossed from the Drift into the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8287,
+   "y": 10860,
+   "t": "Colonists of the Enquaese line crossed from the Core into the Shattered Veil.",
+   "you": 0
+  },
+  {
+   "y": 10860,
    "t": "The laws of the Shattered Spiral shifted: food now grows back faster.",
    "you": 0
   },
   {
-   "y": 8287,
-   "t": "The Quiet Fold collapsed after 7,655 years. 1,079 beings were lost, and 80 who knew the way out escaped.",
+   "y": 10850,
+   "t": "Veiris in the Ashen Mire opened a gate to the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8277,
-   "t": "Drokaar in the Quiet Fold opened a gate to the Drift.",
+   "y": 10850,
+   "t": "Colonists of the Immi line crossed from the Vesper Reach into the Ashen Mire.",
    "you": 0
   },
   {
-   "y": 8277,
-   "t": "Colonists of the Runy line crossed from the Core into the Quiet Fold.",
+   "y": 10850,
+   "t": "Colonists of the Liar line crossed from the Drowned Expanse into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8277,
-   "t": "Colonists of the Ostha line crossed from the Ember Reach into the Quiet Fold.",
+   "y": 10850,
+   "t": "Colonists of the Arkotha line crossed from the Woven Shore into the Ember Reach.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Ularis in the Quiet Mire opened a gate to the Shallows.",
+   "y": 10850,
+   "t": "Colonists of the Zoardro line crossed from the Ember Reach into the Drift.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Imsilum in the Endless Expanse opened a gate to the Shattered Spiral.",
+   "y": 10840,
+   "t": "Lunsila in the Folded Garden opened a gate to the Ember Reach.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Luneseis in the Endless Expanse opened a gate to the Shattered Spiral.",
+   "y": 10840,
+   "t": "Colonists of the Redrodro line crossed from the Silver Deep into the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Eseny in the Quiet Fold opened a gate to the Core.",
+   "y": 10840,
+   "t": "Reirum in the Drowned Expanse opened a gate to the Drowned Vault.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Arfeis in the Quiet Fold opened a gate to the Drowned Vault.",
+   "y": 10840,
+   "t": "Rezo in the Hollow Reach opened a gate to the Ember Reach.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Colonists of the Imir line crossed from the Quiet Fold into the Shallows.",
+   "y": 10840,
+   "t": "Osruar in the Shallows opened a gate to the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Nysil in the Core opened a gate to the Quiet Mire.",
+   "y": 10830,
+   "t": "Nysil in the Core opened a gate to the Silver Deep.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Savea in the Core opened a gate to the Endless Expanse.",
+   "y": 10820,
+   "t": "Colonists of the Arkotha line crossed from the Woven Shore into the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Colonists of the Lunka line crossed from the Core into the Shallows.",
+   "y": 10820,
+   "t": "Anve in the Hollow Reach opened a gate to the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Saen in the Ember Reach opened a gate to the Drift.",
+   "y": 10820,
+   "t": "The Zoli line of the Hollow Reach learned riftcraft. They know how to walk between realms.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Zosaar in the Drift opened a gate to the Drowned Vault.",
+   "y": 10820,
+   "t": "Rudrois in the Drowned Vault opened a gate to the Drift.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Reirar in the Drift opened a gate to the Shattered Spiral.",
+   "y": 10820,
+   "t": "Ensaar in the Shattered Spiral opened a gate to the Silver Deep.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Irtorum in the Shallows opened a gate to the Drowned Vault.",
+   "y": 10820,
+   "t": "Quali in the Core opened a gate to the Ashen Mire.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "Silli in the Shallows opened a gate to the Ember Reach.",
+   "y": 10820,
+   "t": "Osru crossed from the Core into the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "The Kokoos line folded a new reality into being: The Drowned Vault.",
+   "y": 10820,
+   "t": "Imenum in the Ember Reach opened a gate to the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "The Endless Bloom collapsed after 7,468 years. 1,113 beings were lost, and 80 who knew the way out escaped.",
+   "y": 10820,
+   "t": "Vedroar in the Shallows opened a gate to the Ashen Expanse.",
    "you": 0
   },
   {
-   "y": 8267,
-   "t": "The laws of the Drift shifted: food now grows back faster.",
+   "y": 10820,
+   "t": "Vearum in the Shallows opened a gate to the Woven Shore.",
    "you": 0
   },
   {
-   "y": 8257,
-   "t": "Fethais in the Shattered Spiral opened a gate to the Drift.",
+   "y": 10820,
+   "t": "The laws of the Silver Deep shifted: it now tolerates a less crowded multiverse, about 5 temporary realms.",
    "you": 0
   },
   {
-   "y": 8257,
-   "t": "Colonists of the Kodroar line crossed from the Shattered Spiral into the Drift.",
+   "y": 10820,
+   "t": "The Quiet Mire collapsed after 6,177 years. 1,136 beings were lost, and 80 who knew the way out escaped.",
    "you": 0
   },
   {
-   "y": 8257,
-   "t": "Colonists of the Lunir line crossed from the Quiet Mire into the Endless Expanse.",
+   "y": 10810,
+   "t": "Osru crossed from the Folded Garden into the Core.",
    "you": 0
   },
   {
-   "y": 8257,
-   "t": "The Ossil line of the Ember Reach learned worldmaking. They can fold new realities into being.",
+   "y": 10810,
+   "t": "Lisil crossed from the Vesper Reach into the Ember Reach.",
    "you": 0
   },
   {
-   "y": 8247,
-   "t": "Samium in the Drift opened a gate to the Core.",
+   "y": 10810,
+   "t": "Mithais in the Drowned Expanse opened a gate to the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8247,
-   "t": "Colonists of the Quaruny line crossed from the Drift into the Quiet Fold.",
+   "y": 10810,
+   "t": "Colonists of the Ulliru line crossed from the Hollow Reach into the Woven Shore.",
    "you": 0
   },
   {
-   "y": 8247,
-   "t": "The Rulire line of the Shallows learned worldmaking. They can fold new realities into being.",
+   "y": 10810,
+   "t": "Colonists of the Imtha line crossed from the Drowned Vault into the Core.",
    "you": 0
   },
   {
-   "y": 8237,
-   "t": "Colonists of the Reir line crossed from the Shattered Spiral into the Ember Reach.",
+   "y": 10810,
+   "t": "Osru crossed from the Core into the Folded Garden.",
    "you": 0
   },
   {
-   "y": 8237,
-   "t": "Colonists of the Anruan line crossed from the Core into the Shattered Spiral.",
+   "y": 10810,
+   "t": "Colonists of the Velzo line crossed from the Ember Reach into the Shattered Spiral.",
    "you": 0
   },
   {
-   "y": 8237,
-   "t": "Liul crossed from the Drift into the Endless Bloom.",
+   "y": 10810,
+   "t": "Colonists of the Lunfe line crossed from the Shallows into the Shattered Veil.",
    "you": 0
   },
   {
-   "y": 8237,
-   "t": "The laws of the Core shifted: now almost nobody hunts.",
+   "y": 10810,
+   "t": "The laws of the Shattered Veil shifted: life now sparks less readily.",
    "you": 0
   },
   {
-   "y": 8227,
-   "t": "Colonists of the Silka line crossed from the Shattered Spiral into the Quiet Mire.",
-   "you": 0
-  },
-  {
-   "y": 8227,
-   "t": "Colonists of the Ossa line crossed from the Quiet Mire into the Endless Expanse.",
+   "y": 10800,
+   "t": "Osru crossed from the Folded Garden into the Core.",
    "you": 0
   }
  ],
@@ -552,11 +559,12 @@
   "since": 720655
  },
  "ki": {
-  "ok": 313.25,
-  "flaw": 55,
-  "timeout": 32,
-  "outrun": 5,
-  "late": 90
+  "ok": 1283.25,
+  "flaw": 297,
+  "timeout": 137,
+  "outrun": 34,
+  "late": 407,
+  "rift": 1
  },
  "kh": [
   {
@@ -566,37 +574,47 @@
    "why": ""
   }
  ],
+ "cb": {
+  "bud": 1,
+  "room": 6
+ },
  "files": {
   "shallows": "the-shallows.json",
   "drift": "the-drift.json",
   "ember": "the-ember-reach.json",
   "core": "the-core.json",
-  "r8": "the-endless-expanse.json",
-  "r9": "the-quiet-mire.json",
   "r10": "the-shattered-spiral.json",
   "r11": "the-drowned-vault.json",
-  "r12": "the-hollow-reach.json"
+  "r12": "the-hollow-reach.json",
+  "r14": "the-woven-shore.json",
+  "r15": "the-shattered-veil.json",
+  "r16": "the-drowned-expanse.json",
+  "r18": "the-silver-deep.json",
+  "r20": "the-ashen-expanse.json",
+  "r23": "the-vesper-reach.json",
+  "r24": "the-ashen-mire.json",
+  "r25": "the-folded-garden.json",
+  "r26": "the-drowned-fold.json"
  },
- "record": 4,
+ "record": 5,
  "notes": {
-  "years": 1253,
-  "real": "35 minutes",
+  "years": 2504,
+  "real": "1 hour, 10 minutes",
   "items": [
-   "2 new realms formed: The Drowned Vault, The Hollow Reach.",
-   "2 realms collapsed: The Endless Bloom, The Quiet Fold.",
-   "Worldmaking: Kokoos made The Drowned Vault.",
-   "Worldmaking: Zoeseul made The Hollow Reach.",
-   "The Zoeseul line of the Hollow Reach began feeding their hungry kin.",
-   "The Zoeseul line of the Hollow Reach began attacking strangers on sight.",
-   "The Zoeseul line of the Hollow Reach became skittish, fleeing at the first sign of danger.",
-   "The System stopped breeding its Keepers and rewrote them as its own programs. Keeper 1.0 is in service, and every bred Keeper was recalled to the System's source for reintegration.",
-   "The Koese line of the Core learned worldmaking.",
-   "The Silka line of the Shattered Spiral learned riftcraft.",
-   "The Rulire line of the Shallows learned worldmaking.",
-   "The Ossil line of the Ember Reach learned worldmaking.",
-   "120 great cities stand across the multiverse now.",
-   "349 lines died out.",
-   "9 realms are alive now, home to 7,111 beings in 154 settlements."
+   "14 new realms formed: The Vesper Reach, The Ashen Mire, The Folded Garden, The Drowned Fold and others.",
+   "7 realms collapsed: The Drowned Shore, The Folded Spiral, The Endless Expanse, The Quiet Mire and others.",
+   "Worldmaking: Redrodro made The Vesper Reach.",
+   "Worldmaking: Anul made The Ashen Mire.",
+   "The Irmi line of the Folded Garden began attacking strangers on sight.",
+   "The Ostha line of the Folded Garden learned to move slowly and save their strength.",
+   "The Imaren line of the Drowned Fold began shadowing strangers wherever they go.",
+   "The Silko line of the Shattered Veil learned worldmaking.",
+   "The Anim line of the Ashen Expanse learned riftcraft.",
+   "The Zoli line of the Hollow Reach learned riftcraft.",
+   "The Kaenmi line of the Drowned Fold learned riftcraft.",
+   "196 great cities stand across the multiverse now.",
+   "1,365 lines died out.",
+   "16 realms are alive now, home to 16,417 beings in 287 settlements."
   ]
  }
 }
