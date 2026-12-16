@@ -34,6 +34,13 @@ function duration(ms) {
 }
 
 const meta = readJSON(metaPath);
+// GitHub's own schedule and the relay can both start a tick. When a record was made only a short
+// while ago, a scheduled run stands down instead of writing a near-empty one.
+const minGap = Number(process.env.MIN_GAP_MINUTES || 0);
+if (meta && minGap && now - (meta.savedAt || 0) < minGap * 60000) {
+  console.log(`The last record is only ${Math.round((now - meta.savedAt) / 60000)} minutes old, so this run stands down.`);
+  process.exit(0);
+}
 const before = new Set(fs.existsSync(realmsDir) ? fs.readdirSync(realmsDir).filter(f => f.endsWith('.json')) : []);
 let A, elapsed = 0, began = false;
 

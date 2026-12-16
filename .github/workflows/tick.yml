@@ -1,22 +1,33 @@
 name: Tick
 
 # Every few hours, advance the System to the present and record what happened.
+#
+# Two things start a tick:
+# - GitHub's own schedule, which is best-effort and often late or skipped for young repositories.
+# - The relay: every tick, however it was started, ends by booking the next one three hours out.
+#   The wait happens in GitHub's queue through the "relay" environment's wait timer, so no machine
+#   sits idle, and when it's over the relay starts the next tick itself. If GitHub's schedule has
+#   already made a record in the meantime, the relay stands down and that tick's relay carries on.
+#
+# A late or doubled tick never loses or repeats anything: every tick covers exactly the real time
+# since the last record.
 on:
   schedule:
     - cron: '23 */3 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: the-system-tick
-  cancel-in-progress: false
+  contents: read
 
 jobs:
   tick:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
+    concurrency:
+      group: the-system-tick
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
 
@@ -28,6 +39,8 @@ jobs:
         run: node scripts/tick.mjs
         env:
           MSG_FILE: ${{ runner.temp }}/record.txt
+          # a scheduled run that finds a record younger than this leaves it to the relay
+          MIN_GAP_MINUTES: ${{ github.event_name == 'schedule' && '120' || '0' }}
 
       - name: Write the record
         run: |
@@ -44,3 +57,31 @@ jobs:
             git pull --rebase origin "${GITHUB_REF_NAME}"
           done
           exit 1
+
+  relay:
+    needs: tick
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The relay environment has a 180-minute wait timer. Waiting doesn't use a runner.
+    environment: relay
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Start the next tick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          saved=$(node -p "Math.floor((require('./multiverse.json').savedAt || 0) / 1000)")
+          age=$(( $(date +%s) - saved ))
+          if [ "$age" -lt 9000 ]; then
+            echo "The last record is only $((age / 60)) minutes old, so another tick is already carrying on. Standing down."
+            exit 0
+          fi
+          echo "The last record is $((age / 60)) minutes old. Starting the next tick."
+          gh workflow run tick.yml --ref main
