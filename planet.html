@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>A planet · The System</title>
-<meta name="claude:search" content="A shared, persistent artificial-life multiverse whose realms are files in a GitHub repository. Every few hours a scheduled job advances it: new realities become new files, collapsed ones are deleted, and the commit history is its chronicle. Visitors watch beings evolve, build towns and cross between realms, and play a god over their own view.">
+<meta name="claude:search" content="A shared, persistent artificial-life multiverse whose realms are files in a GitHub repository. Every few minutes a job advances it: new realities become new files, collapsed ones are deleted, and the commit history is its chronicle. Visitors watch beings evolve, build towns and cross between realms, and play a god over their own view.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
@@ -488,7 +488,7 @@ function status(){
   if(hintT>0&&(hintT-=10)<=0)$('hint').textContent=HINTS[tool];
   if(!$('laws').hidden&&record&&(fc%120===0||!lawsFilled)){SYS.fillLaws(record,E);lawsFilled=true}
   if(view==='map'){const L=live();$('st').textContent=`Cycle ${M.cycle||1} · Multiverse year ${fmt(myear())} · ${L.length} realms · ${fmt(L.reduce((t,o)=>t+o.beings.length,0))} beings · ${fmt(L.reduce((t,o)=>t+o.sets.length,0))} towns · ${mapEdges().length} links`;$('latest').textContent=latest;return}
-  const st=!UD||UD.spec.kind==='anchor'?'':w.dying||UD.dying?' · its universe is coming apart':` · universe ${Math.max(0,Math.round(UD.stab*100))}% stable`;
+  const up=UD&&record?SYS.project(record,Date.now())[UD.id]:null,us=up?up.stab:UD&&UD.stab;const st=!UD||UD.spec.kind==='anchor'?'':up&&up.gone?' · its universe has collapsed':w.dying||UD.dying||(up&&up.dying)?' · its universe is coming apart':` · universe ${Math.max(0,Math.round(us*100))}% stable`;
   $('st').textContent=`Year ${fmt(year(w))} on ${w.spec.name} · ${fmt(w.beings.length)} beings · ${w.nl} peoples · ${w.sets.length} settlements · ${w.routes.length} routes${st}${run?'':' · view paused'}`;
   $('latest').textContent=latest;
 }

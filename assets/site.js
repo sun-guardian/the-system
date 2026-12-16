@@ -9,12 +9,15 @@ const ordn=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TPS=60;
 
-// The record's main files are served with the pages. Planet detail lives on the repository's state
-// branch, which GitHub serves raw. Running locally, both come from this folder.
+// The record (multiverse.json) is served with the pages. Universes and planets live on the
+// repository's state branch, which GitHub serves raw; each record names the exact snapshot it
+// belongs to, so a page never mixes a new record with an old snapshot. Running locally, both come
+// from this folder.
 const onPages=/\.github\.io$/.test(location.hostname);
 const owner=onPages?location.hostname.split('.')[0]:'';
 const repo=onPages?(location.pathname.split('/').filter(Boolean)[0]||''):'';
 const STATE=onPages?`https://raw.githubusercontent.com/${owner}/${repo}/state/`:'state/';
+const stateBase=meta=>onPages&&meta&&meta.stateSha?`https://raw.githubusercontent.com/${owner}/${repo}/${meta.stateSha}/`:STATE;
 const HISTORY=onPages?`https://github.com/${owner}/${repo}/commits/main`:'';
 
 async function getJSON(u,ver){const r=await fetch(u+(u.includes('?')?'&':'?')+'v='+(ver||Date.now()),{cache:'no-store'});if(!r.ok)throw new Error(r.status+' '+u);return r.json()}
@@ -23,11 +26,32 @@ const uniURL=u=>`universe.html?u=${encodeURIComponent(u)}`;
 const galURL=(u,g)=>`galaxy.html?u=${encodeURIComponent(u)}&g=${encodeURIComponent(g)}`;
 const planetURL=(u,p)=>`planet.html?u=${encodeURIComponent(u)}&p=${encodeURIComponent(p)}`;
 async function loadMeta(){return getJSON('multiverse.json')}
-async function loadUniverse(meta,u){const e=(meta.universes||[]).find(x=>x.id===u);if(!e)throw new Error('That universe is gone.');return getJSON('universes/'+e.file,meta.savedAt)}
-async function loadPlanetData(meta,p){return getJSON(STATE+'planets/'+encodeURIComponent(p)+'.json',meta.savedAt)}
+async function loadUniverse(meta,u){const e=(meta.universes||[]).find(x=>x.id===u);if(!e)throw new Error('That universe is gone.');return getJSON((meta.uniOn==='state'?stateBase(meta):'')+'universes/'+e.file,meta.savedAt)}
+async function loadPlanetData(meta,p){return getJSON(stateBase(meta)+'planets/'+encodeURIComponent(p)+'.json',meta.savedAt)}
 
 // the multiverse clock: the record's year, carried forward on the real clock at 1×
 const yearNow=meta=>Math.floor(((meta.mt||0)+Math.max(0,Date.now()-(meta.savedAt||Date.now()))/1000*TPS)/100)+1;
+// Universe stability, carried forward from the record on the real clock. Every universe that isn't an
+// anchor loses sa*(1+.5*max(0,G/rm-1)) of its stability a year, where G counts those universes, so
+// each collapse eases the strain on the rest. What can't be foreseen (new universes forming, laws
+// drifting, an Exception's rewrites) waits for the next record.
+const MSY=100/TPS*1000; // real milliseconds in a year
+function project(meta,now){
+  const U=(meta&&meta.universes)||[],out={},T=meta&&meta.savedAt||now,yrs=Math.max(0,(now-T)/MSY);
+  for(const u of U)out[u.id]={stab:u.stab??1,dying:!!u.dying,gone:0,goneAt:0,rate:0,left:Infinity,eta:0,known:u.kind==='anchor'||u.sa!=null};
+  const mov=U.filter(u=>u.kind!=='anchor'&&u.sa!=null);let G=meta&&meta.G!=null?meta.G:U.filter(u=>u.kind!=='anchor').length,t=0;
+  const rate=u=>u.sa*(1+.5*Math.max(0,G/(u.rm||6)-1)),alive=new Set(mov.map(u=>u.id));
+  for(let guard=0;guard<200;guard++){
+    let first=null,dt=Infinity;for(const u of mov)if(alive.has(u.id)){const d=Math.max(0,out[u.id].stab)/rate(u);if(d<dt){dt=d;first=u}}
+    const step=Math.min(dt,yrs-t);for(const u of mov)if(alive.has(u.id))out[u.id].stab-=rate(u)*step;t+=step;
+    if(!first||t>=yrs)break;
+    const o=out[first.id];o.stab=0;o.gone=1;o.goneAt=T+t*MSY;alive.delete(first.id);G--;
+  }
+  for(const u of mov){const o=out[u.id];if(o.gone)continue;o.rate=rate(u);o.left=o.stab/o.rate;o.eta=now+o.left*MSY;o.dying=o.dying||o.stab<.12}
+  return out;
+}
+// how long, in real time, until a moment
+function until(ms){const m=Math.max(0,ms)/60000;if(m<1)return'under a minute';if(m<90)return`${Math.round(m)} minute${Math.round(m)===1?'':'s'}`;const h=m/60;if(h<36)return`${Math.floor(h)} hour${Math.floor(h)===1?'':'s'}${Math.round(m%60)?`, ${Math.round(m%60)} minutes`:''}`;return`${Math.round(h/24)} days`}
 function dur(ms){const m=Math.round(ms/60000);if(m<1)return'under a minute';if(m<60)return`${m} minute${m===1?'':'s'}`;const h=Math.floor(m/60);if(h<48)return`${h} hour${h===1?'':'s'}`;return`${Math.floor(h/24)} days`}
 
 function crumbs(items){
@@ -46,7 +70,7 @@ const CLIMNAME={temperate:'temperate',verdant:'verdant',ocean:'ocean',fungal:'fu
 function lawsHTML(){return`
   <h2>Laws of the System</h2>
   <p class="s" id="save">Reading the record…</p>
-  <p class="s">Time runs on the real clock. At 1×, one real minute is 36 years and one real hour is 2,160 years. Every three hours GitHub advances the whole multiverse to the present and saves it. The pages show that record, and a planet's page carries its planet forward on its own until the next one.</p>
+  <p class="s">Time runs on the real clock. At 1×, one real minute is 36 years and one real hour is 2,160 years. Every few minutes GitHub advances the whole multiverse to the present and saves it, and the multiverse page carries every universe's stability forward live in between. The pages show that record, and a planet's page carries its planet forward on its own until the next one.</p>
   <p class="s" id="histp" hidden><a id="hist" href="#">Read the System's whole history on GitHub</a></p>
   <div id="lawsExtra"></div>
   <p class="s"><b>The multiverse.</b> The multiverse holds universes, every universe holds galaxies, and every galaxy holds planets. Planets with a livable climate (temperate, verdant, ocean, fungal, twilight, storm, desert, ice) are worlds where beings live; barren rocks, gas giants and molten worlds are not. A planet's laws are its universe's laws with a twist from its climate. Pocket realities (small, with a galaxy or two) and dimensions (large) bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses, taking all its planets with it. There is no fixed number of universes: each carries two laws of its own, how readily new universes bud from it and how crowded a multiverse it tolerates, and new universes inherit them, so the rule of crowding evolves. <span id="crowd"></span></p>
@@ -75,8 +99,13 @@ function fillLaws(meta,E){
 async function loadGuardians(){try{const g=await getJSON('guardians.json');if(g&&g.creator)window.SYS_GUARD={creator:g.creator,guardians:g.guardians||[]}}catch(e){}}
 
 // ---------- new records ----------
-function watchRecord(meta,onNew){
-  setInterval(async()=>{try{const m=await getJSON('multiverse.json');if(m.savedAt>meta.savedAt){const b=$('sync');if(b){b.hidden=false;b.onclick=()=>onNew?onNew(m):location.reload()}}}catch(e){}},5*60*1000);
+function watchRecord(meta,onNew,every){
+  setInterval(async()=>{try{const m=await getJSON('multiverse.json');if(m.savedAt>meta.savedAt){const b=$('sync');if(b){b.hidden=false;b.onclick=()=>onNew?onNew(m):location.reload()}}}catch(e){}},every||2*60*1000);
+}
+// a page that takes in new records by itself: checks every minute while it's visible
+function followRecord(get,onNew){
+  let busy=false;const check=async()=>{if(busy||document.hidden)return;busy=true;try{const m=await getJSON('multiverse.json'),cur=get();if(m&&cur&&m.savedAt>cur.savedAt)onNew(m)}catch(e){}busy=false};
+  setInterval(check,60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
 function overlay(html){const o=$('ov');if(!o)return;if(html==null){o.hidden=true;return}o.querySelector('.panel').innerHTML=html;o.hidden=false;const b=o.querySelector('.go');if(b){b.focus();b.onclick=()=>{o.hidden=true}}}
 
@@ -84,5 +113,5 @@ function overlay(html){const o=$('ov');if(!o)return;if(html==null){o.hidden=true
 function starfield(w,h,n){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');for(let i=0;i<n;i++){const a=Math.random();g.fillStyle=`rgba(233,242,238,${.15+a*.55})`;const r=a>.97?1.3:.7;g.beginPath();g.arc(Math.random()*w,Math.random()*h,r,0,6.283);g.fill()}return c}
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296}
 
-window.SYS={$,fmt,cap1,ordn,esc,TPS,STATE,HISTORY,getJSON,param,uniURL,galURL,planetURL,loadMeta,loadUniverse,loadPlanetData,yearNow,dur,crumbs,chronicle,CLIMCOL,CLIMNAME,lawsHTML,fillLaws,loadGuardians,watchRecord,overlay,starfield,hash};
+window.SYS={$,fmt,cap1,ordn,esc,TPS,STATE,stateBase,HISTORY,getJSON,param,uniURL,galURL,planetURL,loadMeta,loadUniverse,loadPlanetData,yearNow,project,until,MSY,followRecord,dur,crumbs,chronicle,CLIMCOL,CLIMNAME,lawsHTML,fillLaws,loadGuardians,watchRecord,overlay,starfield,hash};
 })();

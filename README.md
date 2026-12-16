@@ -2,17 +2,17 @@
 
 A living artificial-life multiverse that lives in this repository. The multiverse holds universes, every universe holds galaxies, and every galaxy holds planets where evolving peoples live, think, build, believe and travel.
 
-Every three hours, GitHub advances the System to the present: beings evolve, found towns, research, trade, raid, fly between worlds and, very rarely, sneak between universes. Whole universes form and collapse on their own. Each living universe is a file in [`universes/`](universes/), and there is no fixed number of them. When a new universe forms, a new file appears. When one collapses, its file is deleted. The [commit history](https://github.com/sun-guardian/the-system/commits/main) is the System's chronicle: every record is written by the System itself and says what happened.
+Every few minutes, GitHub advances the System to the present: beings evolve, found towns, research, trade, raid, fly between worlds and, very rarely, sneak between universes. Whole universes form and collapse on their own, and there is no fixed number of them. The [commit history](https://github.com/sun-guardian/the-system/commits/main) is the System's chronicle: every record is written by the System itself and says what happened.
 
 **Watch it:** https://sun-guardian.github.io/the-system/
 
 ## How it lives
 
-1. A scheduled workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs) every three hours, and can also be run by hand from the Actions tab.
-2. The tick reads [`multiverse.json`](multiverse.json), every universe file and every planet, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time on every planet. At the end, the busiest planets that have waited longest are stepped being by being for up to 20 years, so minds are born, compete and are selected; the rest get one more stretch of unseen time.
+1. A workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs), and can also be run by hand from the Actions tab. Each run ends with a relay that waits in GitHub's queue and then starts the next run. The wait is the `relay` environment's wait timer (Settings → Environments → relay), so that one number sets the pace: 15 minutes gives a record about every 17 minutes. GitHub's hourly schedule is a backup that only acts if no record has been made for 45 minutes.
+2. The tick reads [`multiverse.json`](multiverse.json), every universe and every planet, works out everything that happened since the last record (at the real-time rate, 15 minutes is 540 years), and writes the result back. Most of that span is played out as fast unseen time on every planet. At the end, the busiest planets that have waited longest are stepped being by being for 20 years, so minds are born, compete and are selected; the rest get one more stretch of unseen time. About one planet gets this for every 7 minutes of real time, so short and long gaps evolve minds at the same pace.
 3. The tick writes the commit message as the record's entry in the chronicle: which universes formed or collapsed, how many ships flew between worlds, which peoples made realities of their own, what the Keymaker did, what an Exception wrote, whether the System reloaded, how many beings are alive.
 
-The site has four levels of pages: the **multiverse** (every universe and the backdoors between them), a **universe** (its galaxies), a **galaxy** (its planets) and a **planet** (the live world, with its peoples, towns, chronicle and god powers). The first three show the latest record with a live clock. A planet's page loads just that planet and carries it forward from the record to the present on its own, so it always shows "now"; the next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
+The site has four levels of pages: the **multiverse** (every universe and the backdoors between them), a **universe** (its galaxies), a **galaxy** (its planets) and a **planet** (the live world, with its peoples, towns, chronicle and god powers). The multiverse page is live: it carries every universe's stability forward from the record on the real clock, shows when each one will collapse at its current rate, plays the collapse when the moment comes, and takes in each new record as it lands without reloading. The universe and galaxy pages show the latest record with a live clock. A planet's page loads just that planet and carries it forward from the record to the present on its own, so it always shows "now"; the next record decides what really happened.
 
 ## Repository layout
 
@@ -24,11 +24,11 @@ The site has four levels of pages: the **multiverse** (every universe and the ba
 | `engine/system.js` | The simulation, shared by the pages and the tick (runs in a browser or in Node) |
 | `scripts/tick.mjs` | Advances the System to now and writes the record |
 | `multiverse.json` | The multiverse's clock, its settings, an index of its universes and recent chronicle |
-| `universes/*.json` | One file per living universe: its laws, stability, galaxies, planets (with their populations, towns and backdoors) and chronicle |
-| `planets/*.json` on the [`state`](https://github.com/sun-guardian/the-system/tree/state) branch | One file per planet that can hold life: its peoples, towns, minds and history |
+| `universes/*.json` on the [`state`](https://github.com/sun-guardian/the-system/tree/state) branch | One file per living universe: its laws, stability, galaxies, planets (with their populations, towns and backdoors) and chronicle |
+| `planets/*.json` on the `state` branch | One file per planet that can hold life: its peoples, towns, minds and history |
 | [`guardians.json`](guardians.json) | Who may end a cycle by hand: the creator and any appointed Guardians |
 
-Planet files store each people as a population with its average genes, its average mind and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway. With hundreds of planets, that detail would swell the history by megabytes every three hours, so it lives on the `state` branch, which only ever holds the latest snapshot. The main branch keeps one small file per universe, so its history still reads as the chronicle.
+Planet files store each people as a population with its average genes, its average mind and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway. With hundreds of planets and a record every few minutes, that detail would swell the history by gigabytes a year, so universes and planets live on the `state` branch, which only ever holds the latest snapshot. Each record on main names the exact snapshot it belongs to. The main branch keeps only `multiverse.json`, so its history stays small and still reads as the chronicle.
 
 ## What's in it
 
@@ -108,12 +108,12 @@ Every Keeper in service is then recalled to the System's source for reintegratio
 
 At 1×, one real minute is 36 years, one real hour is 2,160 years, and one real day is 51,840 years. The page's speed button fast-forwards your view (2×, 4×, 8×). Pause only freezes your view.
 
-GitHub may run scheduled jobs a little late when it's busy. If the repository ever goes 60 days without a commit, GitHub pauses scheduled jobs, but the System commits every few hours, so that shouldn't happen. If it ever stops, re-enable the Tick workflow from the Actions tab and the next record will account for all the time that passed.
+GitHub may run scheduled jobs a little late when it's busy. If the repository ever goes 60 days without a commit, GitHub pauses scheduled jobs, but the System commits every few minutes, so that shouldn't happen. If it ever stops, re-enable the Tick workflow from the Actions tab and the next record will account for all the time that passed.
 
 ## Running it yourself
 
 - **Watch:** check out the `state` branch into a folder named `state` (`git worktree add state state`), serve the repository with any static web server (`python3 -m http.server`) and open it.
-- **Tick by hand:** `node --max-old-space-size=6144 scripts/tick.mjs` (Node 18 or newer). It reads planets from `state/` and writes the new snapshot to `state-out/`. To start over, delete `multiverse.json` and `universes/`, then tick.
+- **Tick by hand:** `node --max-old-space-size=6144 scripts/tick.mjs` (Node 18 or newer). It reads universes and planets from `state/` and writes the new snapshot to `state-out/`. To start over, delete `multiverse.json`, then tick.
 
 ## Controls
 

@@ -3,8 +3,9 @@
 //
 // On the main branch (the living chronicle):
 //   multiverse.json        the multiverse's own state and an index of its universes
+// On the state branch (only ever the latest snapshot, so the history stays small even with a
+// record every few minutes):
 //   universes/<name>.json  one file per living universe: its laws, galaxies, planets and chronicle
-// On the state branch (only ever the latest snapshot, so the history stays small):
 //   planets/<id>.json      one file per planet that can hold life: its peoples, towns and history
 //
 // It also writes the commit message that becomes this record's entry in the chronicle.
@@ -19,7 +20,7 @@ const SystemEngine = require('../engine/system.js');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const metaPath = path.join(root, 'multiverse.json');
-const uniDir = path.join(root, 'universes');
+const uniDir = path.join(root, 'universes'); // where universes lived on main before they moved
 const oldRealmsDir = path.join(root, 'realms');
 const stateIn = path.resolve(process.env.STATE_DIR || path.join(root, 'state'));
 const stateOut = path.resolve(process.env.STATE_OUT || path.join(root, 'state-out'));
@@ -62,7 +63,7 @@ if (meta) {
     // a record with universes, galaxies and planets
     data = {universes: {}, planets: {}};
     for (const [uid, f] of Object.entries(meta.files || {})) {
-      const d = readJSON(path.join(uniDir, f));
+      const d = readJSON(path.join(stateIn, 'universes', f)) || readJSON(path.join(uniDir, f));
       if (!d) continue;
       data.universes[uid] = d;
       for (const P of d.planets || []) {
@@ -83,10 +84,15 @@ if (meta) {
   elapsed = Math.max(0, now - (meta.savedAt || now));
   cycled = E.M.cycle || 1;
   if (newCycleBy) { E.newCycle(newCycleBy, now); elapsed = 0; }
-  // Most of the gap is played out as unseen time. At the end, the busiest planets that have waited
-  // longest are stepped being by being for up to 20 years, so minds are born, compete and are
-  // selected; the rest get one more stretch of unseen time.
-  A = E.advance(Math.round(elapsed / 1000 * E.TPS), 40, 2000, 18000);
+  // Most of the gap is played out as unseen time, in up to 40 stretches. At the end, the busiest
+  // planets that have waited longest are stepped being by being for 20 years, so minds are born,
+  // compete and are selected; the rest get one more stretch of unseen time. A short gap gets fewer
+  // stretches and fewer planets stepped, so a record every few minutes stays cheap: about one
+  // planet's minds for every 7 minutes of real time, at least two and at most nine.
+  const gapMin = elapsed / 60000;
+  const stretches = Math.max(4, Math.min(40, Math.round(gapMin * 40 / 180)));
+  const stepped = Math.max(2, Math.min(9, Math.round(gapMin / 7)));
+  A = E.advance(Math.round(elapsed / 1000 * E.TPS), stretches, 2000, 2000 * stepped);
   cycled = E.M.cycle > cycled ? cycled : 0; // the cycle changed: by the creator, a Guardian, or an Exception's return
   if (cycled) began = true;
 } else {
@@ -95,10 +101,13 @@ if (meta) {
   A = E.advance(0);
 }
 
-// universes on the main branch, one file each, named after the universe
-fs.mkdirSync(uniDir, {recursive: true});
-const before = new Set(fs.readdirSync(uniDir).filter(f => f.endsWith('.json')));
+// a fresh snapshot for the state branch: universes and planets
+fs.rmSync(stateOut, {recursive: true, force: true});
+fs.mkdirSync(path.join(stateOut, 'universes'), {recursive: true});
+fs.mkdirSync(path.join(stateOut, 'planets'), {recursive: true});
+const before = new Set(Object.values((meta && meta.files) || {}));
 const files = {}, used = new Set(), index = [];
+const G = E.genCount();
 for (const U of E.ulive()) {
   let f = E.slug(U.spec.name) || U.id;
   if (used.has(f)) f += '-' + U.id;
@@ -106,32 +115,33 @@ for (const U of E.ulive()) {
   f += '.json';
   files[U.id] = f;
   const d = E.packUniverse(U);
-  fs.writeFileSync(path.join(uniDir, f), JSON.stringify(d) + '\n');
+  fs.writeFileSync(path.join(stateOut, 'universes', f), JSON.stringify(d) + '\n');
   const living = d.planets.filter(P => P.pop > 0);
   const links = {};
   for (const P of d.planets) for (const r of P.doors || []) if (r.u && r.u !== U.id) links[r.u] = (links[r.u] || '') + r.kind[0];
   index.push({
-    id: U.id, name: U.spec.name, file: f, kind: U.spec.kind, tint: U.spec.tint, stab: d.stab, dying: d.dying, t: U.t,
+    id: U.id, name: U.spec.name, file: f, kind: U.spec.kind, tint: U.spec.tint, stab: Math.round(U.stab * 1e4) / 1e4, dying: d.dying, t: U.t,
     galaxies: d.galaxies.length, planets: d.planets.length, living: living.length,
     pop: living.reduce((a, P) => a + P.pop, 0), towns: living.reduce((a, P) => a + P.towns, 0),
     great: living.reduce((a, P) => a + P.great, 0), links, room: U.spec.room || 6, bud: U.spec.bud || 1, parent: U.spec.parent || '', exc: d.planets.some(P => P.exc) ? 1 : 0, km: d.planets.some(P => P.km) ? 1 : 0,
+    // what the pages need to carry stability forward between records: the stability lost each
+    // year is sa * (1 + .5 * max(0, G / rm - 1)), where G counts the universes that aren't anchors
+    ...(U.spec.kind === 'anchor' ? {} : {sa: E.strain(U.spec, 0) * U.spec.decay, rm: E.rg(U.spec, 'room')}),
   });
 }
 const kept = new Set(Object.values(files));
 const removed = [...before].filter(f => !kept.has(f));
-for (const f of removed) fs.unlinkSync(path.join(uniDir, f));
+// universes used to live on main; once they're on the state branch, main keeps only the record
+if (fs.existsSync(uniDir)) fs.rmSync(uniDir, {recursive: true, force: true});
 if (converted && fs.existsSync(oldRealmsDir)) fs.rmSync(oldRealmsDir, {recursive: true, force: true});
 
-// planets on the state branch: a fresh snapshot every time
-fs.rmSync(stateOut, {recursive: true, force: true});
-fs.mkdirSync(path.join(stateOut, 'planets'), {recursive: true});
 let bytes = 0;
 for (const w of E.live()) {
   const s = JSON.stringify(E.packLite(w));
   bytes += s.length;
   fs.writeFileSync(path.join(stateOut, 'planets', `${w.id}.json`), s);
 }
-fs.writeFileSync(path.join(stateOut, 'README.md'), 'This branch holds only the latest snapshot of every planet in The System. It is replaced on every tick. The history lives on the main branch.\n');
+fs.writeFileSync(path.join(stateOut, 'README.md'), 'This branch holds only the latest snapshot of every universe and planet in The System. It is replaced on every tick. The history lives on the main branch.\n');
 
 const years = elapsed / 1000 * E.TPS / 100;
 const notes = E.highlights(A);
@@ -139,6 +149,8 @@ const out = E.packMeta();
 out.savedAt = now;
 out.files = files;
 out.universes = index;
+out.G = G;
+out.uniOn = 'state'; // universes are read from the state branch now
 out.record = ((meta && meta.record) || 0) + 1;
 out.notes = {years: Math.round(years), real: began ? '' : duration(elapsed), items: notes};
 fs.writeFileSync(metaPath, JSON.stringify(out, null, 1) + '\n');
@@ -177,4 +189,4 @@ fs.writeFileSync(msgFile, `${title}\n\n${body}\n`);
 console.log(title);
 console.log(body);
 console.log(`\nPlanet snapshot: ${E.live().length} planets, ${(bytes / 1e6).toFixed(1)} MB.`);
-if (removed.length) console.log(`Deleted: ${removed.join(', ')}`);
+if (removed.length) console.log(`Collapsed: ${removed.join(', ')}`);

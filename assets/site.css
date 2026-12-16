@@ -25,6 +25,14 @@ h1 a{color:inherit;text-decoration:none}
 #hd p{margin:0 0 6px;font-size:15px;color:var(--dim);max-width:52ch}
 #hd #st{color:var(--ink);font-size:14px}
 #hd #latest{color:var(--gold);font-size:14px}
+#hd #next{color:var(--acc);font-size:14px}
+#hd #next:empty{display:none}
+#hd #latest.fresh{animation:fresh 2.4s ease-out}
+@keyframes fresh{0%{color:#fff;text-shadow:0 0 12px var(--gold)}100%{color:var(--gold);text-shadow:none}}
+@media (prefers-reduced-motion:reduce){#hd #latest.fresh{animation:none}}
+.warn{color:var(--acc)}
+#tip b.warn{display:inline;color:var(--acc)}
+#tip b:not(:first-child){display:inline;font-size:13px}
 
 .chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:10px;padding-bottom:4px;pointer-events:auto;max-width:calc(100vw - 32px);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .chips a,.chips button{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:rgba(5,22,24,.75);font-size:14px;text-shadow:none;color:var(--ink);text-decoration:none}
@@ -74,5 +82,6 @@ h1 a{color:inherit;text-decoration:none}
 @media(max-width:700px){
   #hd{background:linear-gradient(rgba(4,20,22,.9) 70%,rgba(4,20,22,0));right:0;max-width:none;padding-bottom:26px}
   #hd .wide{display:none}
+  #hd #latest.mv{display:none}
   #side{top:auto;bottom:calc(var(--barh,80px) + 8px);max-height:40%}
 }

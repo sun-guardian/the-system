@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>The System</title>
-<meta name="claude:search" content="A shared, persistent artificial-life multiverse that lives in a GitHub repository. Universes hold galaxies, galaxies hold planets, and planets hold evolving peoples with minds of their own. Every few hours a scheduled job advances it and the commit history is its chronicle.">
+<meta name="claude:search" content="A shared, persistent artificial-life multiverse that lives in a GitHub repository. Universes hold galaxies, galaxies hold planets, and planets hold evolving peoples with minds of their own. Every few minutes a job advances it and the commit history is its chronicle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
@@ -18,7 +18,8 @@
   <nav id="crumbs" aria-label="Where you are"></nav>
   <p class="wide">The multiverse. Every sphere is a universe, sealed from the others, full of galaxies and planets. Lines are backdoors: dashes for the System's own, amber for the Keymaker's, white for an Exception's. Tap a universe to go inside.</p>
   <p id="st"></p>
-  <p id="latest"></p>
+  <p id="latest" class="mv"></p>
+  <p id="next"></p>
 </header>
 <aside id="side" class="panel" aria-label="Universes and chronicle">
   <div class="tabs" role="tablist"><button id="tabU" role="tab" aria-selected="true">Universes</button><button id="tabC" role="tab" aria-selected="false">Chronicle</button></div>
@@ -35,74 +36,176 @@
 <script src="assets/site.js"></script>
 <script>
 {
-const {$,fmt,esc,crumbs,chronicle,yearNow,uniURL,hash,starfield}=SYS;
+const {$,fmt,esc,crumbs,chronicle,yearNow,uniURL,hash,starfield,project,until,MSY}=SYS;
 const E=SystemEngine({});E.AUTH.on=false;
-const cv=$('cv'),ctx=cv.getContext('2d');let dpr=1,Wd=0,Ht=0,stars=null,meta=null,nodes=[],links=[],hover=null,t0=performance.now();
-const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('cv'),ctx=cv.getContext('2d');
+let dpr=1,Wd=0,Ht=0,stars=null,meta=null,nodes=[],links=[],hover=null,P={},ghosts=[],lawsDirty=false,lastDom=0;
+const t0=performance.now(),REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches,COLLAPSE=2600;
 crumbs([{label:'Multiverse'}]);
 
-function resize(){dpr=Math.min(2,devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;cv.width=Wd*dpr;cv.height=Ht*dpr;stars=starfield(Wd,Ht,Math.round(Wd*Ht/2600));document.documentElement.style.setProperty('--barh',($('bar').offsetHeight+24)+'px');layout()}
-// a stable layout: universes are placed by a few hundred steps of springs and repulsion, seeded from their ids
-function layout(){
-  if(!meta)return;const U=meta.universes||[];const side=$('side').hidden||innerWidth<=700?0:Math.min(380,innerWidth*.32);
-  const hb=$('hd').getBoundingClientRect(),area={x0:24,y0:Math.min(Ht*.45,hb.bottom+10),x1:Wd-side-24,y1:Ht-110};
+function resize(){dpr=Math.min(2,devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;cv.width=Wd*dpr;cv.height=Ht*dpr;stars=starfield(Wd,Ht,Math.round(Wd*Ht/2600));document.documentElement.style.setProperty('--barh',($('bar').offsetHeight+24)+'px');layout(true)}
+// A stable layout: universes are placed by a few hundred steps of springs and repulsion, seeded from
+// their ids. When a new record comes in, universes that are still there start from where they are,
+// so the map settles instead of jumping, and new ones fade in.
+function layout(snap){
+  if(!meta)return;const U=meta.universes||[],prev=Object.fromEntries(nodes.map(n=>[n.u.id,n])),first=!nodes.length;
+  const side=$('side').hidden||innerWidth<=700?0:Math.min(380,innerWidth*.32);
+  // the header's words are an obstacle; when there's room beside them, universes may sit there too
+  const hb=$('hd').getBoundingClientRect();let hr=0;for(const c of $('hd').children){const r=c.getBoundingClientRect();if(r.height)hr=Math.max(hr,r.right)}
+  const beside=Wd-side-24-(hr+20)>=180,area={x0:24,y0:beside?24:Math.min(Ht*.45,hb.bottom+10),x1:Wd-side-24,y1:Ht-110},obs=beside?{x0:0,y0:0,x1:hr+16,y1:hb.bottom+12}:null;
   const cx=(area.x0+area.x1)/2,cy=(area.y0+area.y1)/2,R=Math.min(area.x1-area.x0,area.y1-area.y0)*.38;
   const maxPop=Math.max(1,...U.map(u=>u.pop));
   const k=Math.max(.45,Math.min(1,Math.sqrt((area.x1-area.x0)*(area.y1-area.y0)/(U.length||1))/190));
-  nodes=U.map((u,i)=>{const a=hash(u.id)*6.283,rr=R*(.3+.7*hash(u.id+'r'));return{u,x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,vx:0,vy:0,r:Math.max(10,Math.min(64,14+Math.sqrt(u.pop/maxPop)*50+(u.kind==='anchor'?6:0))*k),k}});
+  nodes=U.map(u=>{const p=prev[u.id],a=hash(u.id)*6.283,rr=R*(.3+.7*hash(u.id+'r'));
+    return{u,sx:p&&!snap?p.tx:cx+Math.cos(a)*rr,sy:p&&!snap?p.ty:cy+Math.sin(a)*rr,vx:0,vy:0,r:Math.max(10,Math.min(64,14+Math.sqrt(u.pop/maxPop)*50+(u.kind==='anchor'?6:0))*k),k,x:p?p.x:0,y:p?p.y:0,born:p?p.born:first||snap?0:performance.now(),old:!!p}});
   const byId=Object.fromEntries(nodes.map(n=>[n.u.id,n]));
-  links=[];const seen=new Set();for(const n of nodes)for(const [to,k] of Object.entries(n.u.links||{})){const m=byId[to];if(!m)continue;const key=[n.u.id,to].sort().join('|');if(seen.has(key))continue;seen.add(key);links.push({a:n,b:m,k})}
+  links=[];const seen=new Set();for(const n of nodes)for(const [to,kk] of Object.entries(n.u.links||{})){const m=byId[to];if(!m)continue;const key=[n.u.id,to].sort().join('|');if(seen.has(key))continue;seen.add(key);links.push({a:n,b:m,k:kk})}
   for(let it=0;it<400;it++){
-    for(const a of nodes)for(const b of nodes){if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1,min=a.r+b.r+70*a.k;if(d<min){const f=(min-d)/d*.5;a.vx+=dx*f*.5;a.vy+=dy*f*.5}}
-    for(const l of links){const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)||1,f=(d-260)/d*.01;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
-    for(const n of nodes){n.vx+=(cx-n.x)*.002;n.vy+=(cy-n.y)*.002;n.x+=n.vx;n.y+=n.vy;n.vx*=.6;n.vy*=.6;n.x=Math.max(area.x0+n.r,Math.min(area.x1-n.r,n.x));n.y=Math.max(area.y0+n.r,Math.min(area.y1-n.r-18,n.y))}
+    for(const a of nodes)for(const b of nodes){if(a===b)continue;const dx=a.sx-b.sx,dy=a.sy-b.sy,d=Math.hypot(dx,dy)||1,min=a.r+b.r+(Wd<=700?95:70)*a.k;if(d<min){const f=(min-d)/d*.5;a.vx+=dx*f*.5;a.vy+=dy*f*.5}}
+    for(const l of links){const dx=l.b.sx-l.a.sx,dy=l.b.sy-l.a.sy,d=Math.hypot(dx,dy)||1,f=(d-260)/d*.01;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
+    for(const n of nodes){n.vx+=(cx-n.sx)*.002;n.vy+=(cy-n.sy)*.002;n.sx+=n.vx;n.sy+=n.vy;n.vx*=.6;n.vy*=.6;n.sx=Math.max(area.x0+n.r,Math.min(area.x1-n.r,n.sx));n.sy=Math.max(area.y0+n.r,Math.min(area.y1-n.r-18,n.sy));
+      if(obs){const hw=Math.max(n.r,70),l=n.sx-hw,t=n.sy-n.r-6,rr=n.sx+hw;if(l<obs.x1&&t<obs.y1){const pr=obs.x1-l,pd=obs.y1-t;if(pr<pd)n.sx+=pr*.5;else n.sy+=pd*.5}}}
   }
+  for(const n of nodes){n.tx=n.sx;n.ty=n.sy;if(!n.old||snap||REDUCE){n.x=n.tx;n.y=n.ty}}
+}
+
+// ---------- drawing ----------
+const short=ms=>{const m=ms/60000;return m<1?'<1 min':m<90?`${Math.round(m)} min`:m<36*60?`${Math.round(m/60)} h`:`${Math.round(m/1440)} d`};
+const soon=ms=>ms<60000?'in under a minute':`in about ${until(ms)}`;
+const pct=s=>{const v=Math.max(0,s*100);return(v>=99.95?'100':v<10?v.toFixed(2):v.toFixed(1))+'%'};
+function orb(n,u,t,scale,alpha,jit){
+  const h=u.tint?u.tint[0]:180,pulse=REDUCE?0:Math.sin(t*.8+hash(u.id)*6)*.06,r=n.r*scale,x=n.x+(jit||0),y=n.y;if(r<.5||alpha<=0)return;
+  ctx.globalAlpha=alpha;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*2.2);g.addColorStop(0,`hsla(${h},80%,70%,${.55+pulse})`);g.addColorStop(.45,`hsla(${h},80%,50%,.22)`);g.addColorStop(1,`hsla(${h},80%,40%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,6.283);ctx.fill();
+  ctx.fillStyle=`hsla(${h},45%,8%,.92)`;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
+  // a few galaxies inside, as tiny spirals of light
+  for(let i=0;i<Math.min(9,u.galaxies);i++){const a=hash(u.id+i)*6.283,rr=r*.65*Math.sqrt(hash(u.id+'g'+i)),gx=x+Math.cos(a)*rr,gy=y+Math.sin(a)*rr,s=2+r*.06,rot=t*.15*(i%2?1:-1);ctx.fillStyle=`hsla(${(h+i*25)%360},70%,80%,.85)`;for(let j=0;j<10;j++){const aa=rot+j*.9,r2=j*s*.18;ctx.beginPath();ctx.arc(gx+Math.cos(aa)*r2,gy+Math.sin(aa)*r2,Math.max(.6,1.4-j*.08),0,6.283);ctx.fill()}}
+  ctx.globalAlpha=1;
+}
+// a universe's end: it flickers, falls in on itself, and a ring of light runs outward
+function collapseFx(n,u,t,a){
+  const h=u.tint?u.tint[0]:180;
+  if(a<.35){const f=a/.35;orb(n,u,t,1,1,(Math.random()-.5)*6*f);ctx.strokeStyle=`rgba(255,138,107,${.5+.5*Math.sin(a*90)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.283);ctx.stroke();return}
+  const f=(a-.35)/.65;orb(n,u,t,(1-f)**2,1-f*.6,0);
+  ctx.strokeStyle=`hsla(${h},90%,85%,${(1-f)*.9})`;ctx.lineWidth=3*(1-f)+.5;ctx.beginPath();ctx.arc(n.x,n.y,n.r*(1+3*f),0,6.283);ctx.stroke();
+  ctx.fillStyle=`rgba(255,250,236,${(1-f)*.9})`;ctx.beginPath();ctx.arc(n.x,n.y,Math.max(1,6*(1-f)),0,6.283);ctx.fill();
+}
+function ghost(n,u,alpha){
+  ctx.globalAlpha=alpha;ctx.strokeStyle='rgba(163,188,182,.35)';ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();ctx.arc(n.x,n.y,n.r*.6,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+}
+// labels go under their universe, or above it when that spot is taken
+let boxes=[];
+function label(n,u,lines,alpha,force){
+  const narrow=Wd<=700,nf=`600 ${narrow?13:14}px Figtree,system-ui,sans-serif`,sf='12px Figtree,system-ui,sans-serif';
+  ctx.font=nf;let w=ctx.measureText(u.name).width;ctx.font=sf;for(const [txt] of lines)w=Math.max(w,ctx.measureText(txt).width);
+  const lx=Math.max(w/2+6,Math.min(Wd-w/2-6,n.x)),h=18+lines.length*15,clash=b=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+  let top=n.y+n.r+4;const below=[lx-w/2,top,lx+w/2,top+h],above=[lx-w/2,n.y-n.r-8-h,lx+w/2,n.y-n.r-8];
+  // a label that would land on another is left off; the universe still shows its name on hover or in the list
+  let box=below;if(clash(below)){if(!clash(above)&&above[1]>0)box=above;else if(!force)return}boxes.push(box);top=box[1];
+  ctx.globalAlpha=alpha;ctx.textAlign='center';ctx.shadowColor='#03100f';ctx.shadowBlur=6;
+  ctx.font=nf;ctx.fillStyle='#e9f2ee';ctx.fillText(u.name,lx,top+14);
+  let y=top+29;ctx.font=sf;for(const [txt,col] of lines){ctx.fillStyle=col;ctx.fillText(txt,lx,y);y+=15}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;
 }
 function draw(now){
-  const t=(now-t0)/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#03100f';ctx.fillRect(0,0,Wd,Ht);if(stars)ctx.drawImage(stars,0,0);
+  const t=(now-t0)/1000,wall=Date.now();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#03100f';ctx.fillRect(0,0,Wd,Ht);if(stars)ctx.drawImage(stars,0,0);
+  if(meta)P=project(meta,wall);boxes=nodes.map(n=>[n.x-n.r,n.y-n.r,n.x+n.r,n.y+n.r]);const labs=[];
+  const narrow=Wd<=700,gone=id=>P[id]&&P[id].gone&&wall-P[id].goneAt>COLLAPSE*.4;
+  for(const n of nodes)if(!REDUCE&&n.old){n.x+=(n.tx-n.x)*.08;n.y+=(n.ty-n.y)*.08}
   for(const l of links){
-    const {a,b,k}=l,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,bend=(hash(a.u.id+b.u.id)<.5?-1:1)*d*.12,qx=mx-dy/d*bend,qy=my+dx/d*bend;
-    const kinds=[...new Set(k.split(''))];
+    const {a,b,k}=l;if(gone(a.u.id)||gone(b.u.id))continue;
+    const fa=Math.min(1,a.born?(now-a.born)/1500:1,b.born?(now-b.born)/1500:1);
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,bend=(hash(a.u.id+b.u.id)<.5?-1:1)*d*.12,qx=mx-dy/d*bend,qy=my+dx/d*bend;
+    const kinds=[...new Set(k.split(''))];ctx.globalAlpha=fa;
     kinds.forEach((kk,i)=>{ctx.save();ctx.lineWidth=kk==='e'?2:1.4;ctx.strokeStyle=kk==='e'?'rgba(255,250,236,.85)':kk==='g'?'rgba(255,196,110,.85)':'rgba(190,214,230,.45)';ctx.setLineDash(kk==='n'?[5,6]:kk==='g'?[2,4]:[]);ctx.beginPath();ctx.moveTo(a.x,a.y+i*3);ctx.quadraticCurveTo(qx,qy+i*3,b.x,b.y+i*3);ctx.stroke();ctx.restore()});
+    ctx.globalAlpha=1;
   }
+  // universes the latest record no longer has, finishing their collapse and fading away
+  ghosts=ghosts.filter(g=>wall<g.until);
+  for(const g of ghosts){const a=(wall-g.at)/COLLAPSE;if(a<1&&!REDUCE)collapseFx(g.n,g.n.u,t,a);else{const fade=Math.min(1,(g.until-wall)/2000);ghost(g.n,g.n.u,fade);labs.push([9,g.n,g.n.u,[['collapsed','#8aa39d']],fade*.8])}}
   for(const n of nodes){
-    const u=n.u,h=u.tint?u.tint[0]:180,pulse=REDUCE?0:Math.sin(t*.8+hash(u.id)*6)*.06;
-    const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*2.2);g.addColorStop(0,`hsla(${h},80%,70%,${.55+pulse})`);g.addColorStop(.45,`hsla(${h},80%,50%,.22)`);g.addColorStop(1,`hsla(${h},80%,40%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,n.r*2.2,0,6.283);ctx.fill();
-    ctx.fillStyle=`hsla(${h},45%,8%,.92)`;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.283);ctx.fill();
-    // a few galaxies inside, as tiny spirals of light
-    for(let i=0;i<Math.min(9,u.galaxies);i++){const a=hash(u.id+i)*6.283,rr=n.r*.65*Math.sqrt(hash(u.id+'g'+i)),gx=n.x+Math.cos(a)*rr,gy=n.y+Math.sin(a)*rr,s=2+n.r*.06,rot=t*.15*(i%2?1:-1);ctx.fillStyle=`hsla(${(h+i*25)%360},70%,80%,.85)`;for(let j=0;j<10;j++){const aa=rot+j*.9,r2=j*s*.18;ctx.beginPath();ctx.arc(gx+Math.cos(aa)*r2,gy+Math.sin(aa)*r2,Math.max(.6,1.4-j*.08),0,6.283);ctx.fill()}}
-    ctx.lineWidth=u===(hover&&hover.u)?2.5:1.4;ctx.strokeStyle=u.dying?'#ff8a6b':`hsla(${h},70%,75%,.9)`;ctx.setLineDash(u.kind==='pocket'?[4,4]:[]);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.283);ctx.stroke();ctx.setLineDash([]);
-    if(u.kind!=='anchor'){ctx.strokeStyle='rgba(233,242,238,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,-1.571,-1.571+6.283*Math.max(0,Math.min(1,u.stab)));ctx.stroke()}
+    const u=n.u,p=P[u.id]||{stab:u.stab,dying:u.dying},fade=n.born?Math.min(1,(now-n.born)/1500):1;
+    if(p.gone){
+      const a=(wall-p.goneAt)/COLLAPSE;
+      if(a<1&&!REDUCE)collapseFx(n,u,t,a);else ghost(n,u,1);
+      if(a>=.4||REDUCE)labs.push([1,n,u,[['collapsed','#ff8a6b']],.9]);
+      continue;
+    }
+    const jit=p.dying&&!REDUCE?Math.sin(t*23+hash(u.id)*9)*Math.max(0,.12-p.stab)*14:0;
+    orb(n,u,t,REDUCE?1:.3+.7*fade**.5,fade,jit);ctx.globalAlpha=fade;
+    ctx.lineWidth=u===(hover&&hover.u)?2.5:1.4;ctx.strokeStyle=p.dying?'#ff8a6b':`hsla(${u.tint?u.tint[0]:180},70%,75%,.9)`;ctx.setLineDash(u.kind==='pocket'?[4,4]:[]);ctx.beginPath();ctx.arc(n.x+jit,n.y,n.r,0,6.283);ctx.stroke();ctx.setLineDash([]);
+    if(u.kind!=='anchor'){
+      // the stability ring drains as the universe weakens
+      const s=Math.max(0,Math.min(1,p.stab)),warn=p.dying?.55+.45*Math.sin(t*5):0;
+      ctx.strokeStyle='rgba(233,242,238,.12)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,0,6.283);ctx.stroke();
+      ctx.strokeStyle=p.dying?`rgba(255,138,107,${(.6+.4*warn).toFixed(2)})`:'rgba(233,242,238,.6)';ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,-1.571,-1.571+6.283*s);ctx.stroke();
+    }
     if(u.exc){ctx.strokeStyle='rgba(255,226,150,.95)';ctx.lineWidth=1.5;for(let i=0;i<10;i++){const a=t*.6+i*.628;ctx.beginPath();ctx.moveTo(n.x+Math.cos(a)*(n.r+9),n.y+Math.sin(a)*(n.r+9));ctx.lineTo(n.x+Math.cos(a)*(n.r+14),n.y+Math.sin(a)*(n.r+14));ctx.stroke()}}
-    const narrow=Wd<=700;ctx.font=`600 ${narrow?13:14}px Figtree,system-ui,sans-serif`;const lw=ctx.measureText(u.name).width,lx=Math.max(lw/2+6,Math.min(Wd-lw/2-6,n.x));ctx.textAlign='center';ctx.fillStyle='#e9f2ee';ctx.shadowColor='#03100f';ctx.shadowBlur=6;ctx.fillText(u.name,lx,n.y+n.r+18);
-    if(!narrow){ctx.font='12px Figtree,system-ui,sans-serif';ctx.fillStyle='#a3bcb6';ctx.fillText(`${u.galaxies} galaxies · ${u.living} living worlds`,lx,n.y+n.r+34)}
-    if(u.dying){ctx.font='12px Figtree,system-ui,sans-serif';ctx.fillStyle='#ff8a6b';ctx.fillText('coming apart',lx,n.y+n.r+(narrow?33:49))}ctx.shadowBlur=0;
+    ctx.globalAlpha=1;
+    const lines=[];
+    if(u.kind==='anchor'){if(!narrow)lines.push([`anchor · ${u.living} living worlds`,'#a3bcb6'])}
+    else if(p.dying)lines.push([`coming apart · ${pct(p.stab)}${p.eta?` · ${short(p.eta-wall)} left`:''}`,'#ff8a6b']);
+    else lines.push([`${pct(p.stab)} stable`,'#a3bcb6']);
+    labs.push([p.dying?0:2+1/(1+u.pop),n,u,lines,fade]);
   }
-  $('st').textContent=meta?`Cycle ${meta.cycle||1} · multiverse year ${fmt(yearNow(meta))} · ${(meta.universes||[]).length} universes · ${fmt((meta.universes||[]).reduce((a,u)=>a+u.living,0))} living worlds · ${fmt((meta.universes||[]).reduce((a,u)=>a+u.pop,0))} beings`:'';
+  // labels last, the most urgent first, so a universe that's coming apart always shows its name
+  labs.sort((a,b)=>a[0]-b[0]);for(const [pr,n,u,lines,alpha] of labs)label(n,u,lines,alpha,pr===0);
+  if(meta&&now-lastDom>400){lastDom=now;dom(wall)}
   requestAnimationFrame(draw);
 }
+
+// ---------- the words around the map, refreshed a couple of times a second ----------
+function tipHTML(u,p,wall){
+  const kind=u.kind==='anchor'?'An anchor universe: it never collapses.':u.kind==='pocket'?'A pocket reality.':'A dimension.';
+  const facts=` ${u.galaxies} galaxies, ${u.planets} planets, ${u.living} with life, ${fmt(u.pop)} beings, ${fmt(u.towns)} towns${u.great?`, ${u.great} great cities`:''}.`;
+  let st='';
+  if(u.kind!=='anchor'){
+    if(p.gone)st=` <b class="warn">It collapsed ${until(wall-p.goneAt)} ago.</b> The next record will confirm it and say who escaped.`;
+    else if(p.rate){const perMin=p.rate*60000/MSY*100;st=` <b class="${p.dying?'warn':''}">${pct(p.stab)} stable</b>, losing ${perMin<.1?perMin.toFixed(3):perMin.toFixed(2)}% every real minute. At this rate it ${p.dying?'is coming apart and':'will'} collapse${p.dying?'s':''} ${soon(p.eta-wall)} (${fmt(p.left)} years).`}
+    else st=` ${pct(p.stab)} stable at the last record.`;
+  }
+  return `<b>${esc(u.name)}</b>${kind}${facts}${st}${u.exc?' An Exception is loose here.':''}${u.km?' The Keymaker lives here.':''}`;
+}
+function dom(wall){
+  const U=meta.universes||[],live=U.filter(u=>!(P[u.id]&&P[u.id].gone));
+  $('st').textContent=`Cycle ${meta.cycle||1} · multiverse year ${fmt(yearNow(meta))} · ${live.length} universes · ${fmt(live.reduce((a,u)=>a+u.living,0))} living worlds · ${fmt(live.reduce((a,u)=>a+u.pop,0))} beings · last record ${SYS.dur(wall-meta.savedAt)==='under a minute'?'just now':SYS.dur(wall-meta.savedAt)+' ago'}`;
+  const next=live.filter(u=>P[u.id]&&P[u.id].eta).sort((a,b)=>P[a.id].eta-P[b.id].eta)[0];
+  $('next').textContent=next?`Next to collapse: ${next.name}, ${pct(P[next.id].stab)} stable, ${soon(P[next.id].eta-wall)}.`:'';
+  for(const el of document.querySelectorAll('[data-st]')){const p=P[el.dataset.st];if(!p)continue;el.textContent=p.gone?'collapsed':`${pct(p.stab)} stable`;el.classList.toggle('warn',!!(p.gone||p.dying))}
+  if(hover){const p=P[hover.u.id];if(p)$('tip').innerHTML=tipHTML(hover.u,p,wall)}
+}
 const hit=(x,y)=>nodes.find(n=>(n.x-x)**2+(n.y-y)**2<(n.r+8)**2);
-cv.addEventListener('pointermove',e=>{const n=hit(e.clientX,e.clientY);hover=n||null;cv.style.cursor=n?'pointer':'default';const tp=$('tip');if(!n){tp.hidden=true;return}const u=n.u;tp.innerHTML=`<b>${esc(u.name)}</b>${u.kind==='anchor'?'An anchor universe: it never collapses.':u.kind==='pocket'?'A pocket reality.':'A dimension.'} ${u.galaxies} galaxies, ${u.planets} planets, ${u.living} with life, ${fmt(u.pop)} beings, ${fmt(u.towns)} towns${u.great?`, ${u.great} great cities`:''}.${u.kind!=='anchor'?` ${Math.round(u.stab*100)}% stable.`:''}${u.exc?' An Exception is loose here.':''}${u.km?' The Keymaker lives here.':''}`;tp.hidden=false;tp.style.left=Math.min(e.clientX+14,innerWidth-280)+'px';tp.style.top=Math.min(e.clientY+14,innerHeight-120)+'px'});
+function tipAt(x,y){const tp=$('tip');tp.style.left=Math.min(x+14,innerWidth-280)+'px';tp.style.top=Math.min(y+14,innerHeight-150)+'px'}
+cv.addEventListener('pointermove',e=>{const n=hit(e.clientX,e.clientY);hover=n||null;const p=n&&P[n.u.id];cv.style.cursor=n&&!(p&&p.gone)?'pointer':'default';const tp=$('tip');if(!n){tp.hidden=true;return}tp.innerHTML=tipHTML(n.u,p||{stab:n.u.stab},Date.now());tp.hidden=false;tipAt(e.clientX,e.clientY)});
 cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;hover=null});
-cv.addEventListener('click',e=>{const n=hit(e.clientX,e.clientY);if(n)location.href=uniURL(n.u.id)});
+cv.addEventListener('click',e=>{const n=hit(e.clientX,e.clientY);if(n&&!(P[n.u.id]&&P[n.u.id].gone))location.href=uniURL(n.u.id)});
 function setTab(t){$('tabU').setAttribute('aria-selected',t==='u');$('tabC').setAttribute('aria-selected',t==='c');$('ulist').hidden=t!=='u';$('log').hidden=t!=='c'}
 $('tabU').onclick=()=>setTab('u');$('tabC').onclick=()=>setTab('c');
-$('lawsb').onclick=()=>{const l=$('laws'),o=l.hidden;l.hidden=!o;$('lawsb').setAttribute('aria-expanded',o)};
-$('sideb').onclick=()=>{const s=$('side'),o=s.hidden;s.hidden=!o;$('sideb').setAttribute('aria-expanded',o);layout()};
+$('lawsb').onclick=()=>{const l=$('laws'),o=l.hidden;if(o&&lawsDirty&&meta){$('laws').innerHTML=SYS.lawsHTML();SYS.fillLaws(meta,E);lawsDirty=false}l.hidden=!o;$('lawsb').setAttribute('aria-expanded',o)};
+$('sideb').onclick=()=>{const s=$('side'),o=s.hidden;s.hidden=!o;$('sideb').setAttribute('aria-expanded',o);layout(false)};
 addEventListener('resize',resize);
+{let hh=0;new ResizeObserver(()=>{const h=Math.round($('hd').getBoundingClientRect().bottom);if(Math.abs(h-hh)>8){hh=h;layout(false)}}).observe($('hd'))}
 function show(m){
   meta=m;E.restoreMeta(m);
-  $('ulist').innerHTML=(m.universes||[]).slice().sort((a,b)=>b.pop-a.pop).map(u=>`<li><a href="${uniURL(u.id)}"><span class="dot" style="background:hsl(${u.tint?u.tint[0]:180},70%,65%)"></span><span>${esc(u.name)}<small>${u.kind==='anchor'?'anchor':u.kind==='pocket'?'pocket reality':'dimension'} · ${u.galaxies} galaxies · ${u.living} living worlds${u.dying?' · coming apart':''}</small></span><span class="n">${fmt(u.pop)}</span></a></li>`).join('');
+  $('ulist').innerHTML=(m.universes||[]).slice().sort((a,b)=>b.pop-a.pop).map(u=>`<li><a href="${uniURL(u.id)}"><span class="dot" style="background:hsl(${u.tint?u.tint[0]:180},70%,65%)"></span><span>${esc(u.name)}<small>${u.kind==='anchor'?'anchor':u.kind==='pocket'?'pocket reality':'dimension'} · ${u.galaxies} galaxies · ${u.living} living worlds${u.kind==='anchor'?'':` · <span data-st="${esc(u.id)}"></span>`}</small></span><span class="n">${fmt(u.pop)}</span></a></li>`).join('');
   chronicle($('log'),m.mchron,'MY');
-  const it=(m.notes&&m.notes.items)||[];$('latest').textContent=m.mchron&&m.mchron[0]?m.mchron[0].t:'';
-  $('laws').innerHTML=SYS.lawsHTML();SYS.fillLaws(m,E);
-  layout();
+  $('latest').textContent=m.mchron&&m.mchron[0]?m.mchron[0].t:'';
+  if($('laws').hidden){$('laws').innerHTML=SYS.lawsHTML();SYS.fillLaws(m,E);lawsDirty=false}else lawsDirty=true;
+  P=project(m,Date.now());dom(Date.now());layout(false);
+}
+// a new record: universes it no longer has finish collapsing where they stood, the rest move to
+// their new places, and new ones fade in
+function adopt(m){
+  const wall=Date.now(),ids=new Set((m.universes||[]).map(u=>u.id));
+  for(const n of nodes)if(!ids.has(n.u.id)){const p=P[n.u.id],at=p&&p.gone?p.goneAt:wall;ghosts.push({n,at,until:Math.max(at+COLLAPSE,wall)+8000})}
+  show(m);
+  const el=$('latest');el.classList.remove('fresh');void el.offsetWidth;el.classList.add('fresh');
 }
 (async()=>{
   if(innerWidth<=700){$('side').hidden=true;$('sideb').setAttribute('aria-expanded','false')}
   resize();requestAnimationFrame(draw);await SYS.loadGuardians();
-  try{const m=await SYS.loadMeta();show(m);SYS.watchRecord(m,()=>location.reload());
-    const n=m.notes||{};if(n.items&&n.items.length&&!sessionStorage.getItem('seen'+m.record)){sessionStorage.setItem('seen'+m.record,1);SYS.overlay(`<h2>${n.real?`Since the last record: ${esc(n.real)}`:'The latest record'}</h2><p class="s">${n.years?`${fmt(n.years)} years passed in the System.`:''} Record ${fmt(m.record||0)}.</p><ul>${n.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><button class="go">Look around</button>`)}
+  try{const m=await SYS.loadMeta();show(m);SYS.followRecord(()=>meta,adopt);
+    const n=m.notes||{};if(n.items&&n.items.length&&!sessionStorage.getItem('seen'+m.record)){sessionStorage.setItem('seen'+m.record,1);SYS.overlay(`<h2>${n.real?`Since the last record: ${esc(n.real)}`:'The latest record'}</h2><p class="s">${n.years?`${fmt(n.years)} years passed in the System.`:''} Record ${fmt(m.record||0)}. From here on, this page carries every universe forward live and takes in new records as they land.</p><ul>${n.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><button class="go">Look around</button>`)}
   }catch(e){$('st').textContent='The record could not be reached. Try again in a moment.';console.warn(e)}
 })();
 }

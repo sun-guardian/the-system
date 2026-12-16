@@ -56,8 +56,11 @@ function spiral(g,t){
 }
 function draw(now){const t=(now-t0)/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#03100f';ctx.fillRect(0,0,Wd,Ht);if(stars)ctx.drawImage(stars,0,0);
   if(U){const h=U.spec.tint?U.spec.tint[0]:180,vg=ctx.createRadialGradient(Wd/2,Ht/2,0,Wd/2,Ht/2,Math.max(Wd,Ht)*.7);vg.addColorStop(0,`hsla(${h},60%,30%,.18)`);vg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=vg;ctx.fillRect(0,0,Wd,Ht);for(const g of gals)spiral(g,t)}
-  if(meta&&U)$('st').textContent=`Multiverse year ${fmt(yearNow(meta))} · ${U.galaxies.length} galaxies · ${U.planets.length} planets · ${U.planets.filter(P=>P.pop>0).length} with life · ${fmt(U.planets.reduce((a,P)=>a+(P.pop||0),0))} beings${U.spec.kind!=='anchor'?` · ${Math.round(U.stab*100)}% stable`:''}`;
+  if(meta&&U)$('st').textContent=`Multiverse year ${fmt(yearNow(meta))} · ${U.galaxies.length} galaxies · ${U.planets.length} planets · ${U.planets.filter(P=>P.pop>0).length} with life · ${fmt(U.planets.reduce((a,P)=>a+(P.pop||0),0))} beings${U.spec.kind!=='anchor'?` · ${stabText()}`:''}`;
   requestAnimationFrame(draw)}
+// this universe's stability, carried forward live from the record
+function stabText(){const wall=Date.now(),p=SYS.project(meta,wall)[U.id];if(!p)return`${Math.round(U.stab*100)}% stable`;const v=Math.max(0,p.stab*100),pc=(v<10?v.toFixed(2):v.toFixed(1))+'%';
+  if(p.gone)return`collapsed ${SYS.until(wall-p.goneAt)} ago; the next record will confirm it`;return`${pc} stable${p.dying?', coming apart':''}${p.eta?`, collapses ${p.eta-wall<60000?'in under a minute':`in about ${SYS.until(p.eta-wall)}`}`:''}`}
 const hit=(x,y)=>gals.find(g=>((g.x-x)/(g.r*1.15))**2+((g.y-y)/(g.r*.85))**2<1);
 cv.addEventListener('pointermove',e=>{const g=hit(e.clientX,e.clientY);hover=g||null;cv.style.cursor=g?'pointer':'default';const tp=$('tip');if(!g){tp.hidden=true;return}const top=g.liv.slice().sort((a,b)=>b.pop-a.pop).slice(0,3);tp.innerHTML=`<b>${esc(g.G.name.replace(/^the /,'The '))}</b>${g.ps.length} planets, ${g.liv.length} with life.${top.length?' Most alive: '+top.map(P=>`${esc(P.name)} (${fmt(P.pop)})`).join(', ')+'.':''}`;tp.hidden=false;tp.style.left=Math.min(e.clientX+14,innerWidth-280)+'px';tp.style.top=Math.min(e.clientY+14,innerHeight-120)+'px'});
 cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;hover=null});

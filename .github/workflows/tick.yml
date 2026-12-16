@@ -1,19 +1,21 @@
 name: Tick
 
-# Every few hours, advance the System to the present and record what happened.
+# Advance the System to now and record what happened, every few minutes.
 #
 # Two things start a tick:
-# - GitHub's own schedule, which is best-effort and often late or skipped for young repositories.
-# - The relay: every tick, however it was started, ends by booking the next one three hours out.
-#   The wait happens in GitHub's queue through the "relay" environment's wait timer, so no machine
-#   sits idle, and when it's over the relay starts the next tick itself. If GitHub's schedule has
-#   already made a record in the meantime, the relay stands down and that tick's relay carries on.
+# - The relay: every tick, however it was started, ends by booking the next one. The wait happens in
+#   GitHub's queue through the "relay" environment's wait timer, so no machine sits idle, and the
+#   timer sets the pace: a 15-minute timer gives a record about every 17 minutes. When the wait is
+#   over, the relay starts the next tick, unless another tick has made a record since this one
+#   finished; then that tick's relay carries on instead.
+# - GitHub's own schedule, once an hour, as a backup. It's best-effort and often late or skipped,
+#   and it only does anything if no record has been made for 45 minutes.
 #
 # A late or doubled tick never loses or repeats anything: every tick covers exactly the real time
 # since the last record.
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       new_cycle:
@@ -36,21 +38,37 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # The hourly backup stands down quickly while the relay is keeping up.
+      - name: Check whether a tick is needed
+        id: need
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          age=$(node -p "Math.floor((Date.now() - (require('./multiverse.json').savedAt || 0)) / 60000)" 2>/dev/null || echo 9999)
+          if [ "$EVENT" = "schedule" ] && [ "$age" -lt 45 ]; then
+            echo "The last record is $age minutes old and the relay is keeping up. Standing down."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v6
+        if: steps.need.outputs.go == 'true'
         with:
           node-version: 24
 
-      # Planet detail lives on the state branch, which only ever holds the latest snapshot.
-      - name: Fetch the planet snapshot
+      # Universes and planets live on the state branch, which only ever holds the latest snapshot.
+      - name: Fetch the snapshot
+        if: steps.need.outputs.go == 'true'
         run: |
           if git fetch -q --depth 1 origin state; then
             git worktree add -q --detach state FETCH_HEAD
           else
-            echo "No planet snapshot yet."
+            echo "No snapshot yet."
           fi
 
       - name: Check who is ending the cycle
-        if: ${{ inputs.new_cycle }}
+        if: steps.need.outputs.go == 'true' && inputs.new_cycle
         env:
           WHO: ${{ github.triggering_actor }}
         run: |
@@ -64,16 +82,18 @@ jobs:
           '
 
       - name: Advance the System to now
+        if: steps.need.outputs.go == 'true'
         run: node --max-old-space-size=6144 scripts/tick.mjs
         env:
           MSG_FILE: ${{ runner.temp }}/record.txt
           NEW_CYCLE: ${{ inputs.new_cycle && '1' || '' }}
           CYCLE_BY: ${{ github.triggering_actor }}
-          # a scheduled run that finds a record younger than this leaves it to the relay
-          MIN_GAP_MINUTES: ${{ github.event_name == 'schedule' && '120' || '0' }}
 
-      # The planet snapshot goes first, so the record on main never points at planets that don't exist.
-      - name: Write the planet snapshot
+      # The snapshot goes first, so the record on main never points at universes or planets that
+      # don't exist. The record then names the exact snapshot it belongs to, so the pages always
+      # read the matching one.
+      - name: Write the snapshot
+        if: steps.need.outputs.go == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -83,10 +103,18 @@ jobs:
           git config user.name "The System"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Planet snapshot for record $(node -p "require('../multiverse.json').record")"
+          git commit -q -m "Snapshot for record $(node -p "require('../multiverse.json').record")"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" state
+          sha=$(git rev-parse HEAD)
+          cd ..
+          node -e '
+            const fs = require("fs"), m = JSON.parse(fs.readFileSync("multiverse.json", "utf8"));
+            m.stateSha = process.argv[1];
+            fs.writeFileSync("multiverse.json", JSON.stringify(m, null, 1) + "\n");
+          ' "$sha"
 
       - name: Write the record
+        if: steps.need.outputs.go == 'true'
         run: |
           git config user.name "The System"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -107,7 +135,7 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # The relay environment has a 180-minute wait timer. Waiting doesn't use a runner.
+    # The relay environment's wait timer sets the pace. Waiting doesn't use a runner.
     environment: relay
     permissions:
       contents: read
@@ -122,10 +150,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           saved=$(node -p "Math.floor((require('./multiverse.json').savedAt || 0) / 1000)")
-          age=$(( $(date +%s) - saved ))
-          if [ "$age" -lt 9000 ]; then
-            echo "The last record is only $((age / 60)) minutes old, so another tick is already carrying on. Standing down."
+          done=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.name == "tick") | .completedAt' 2>/dev/null || true)
+          if [ -n "$done" ] && [ "${done#0001}" = "$done" ]; then
+            finished=$(date -d "$done" +%s)
+          else
+            finished=$(( $(date +%s) - 600 ))
+          fi
+          if [ "$saved" -gt "$finished" ]; then
+            echo "A record was made after this run's tick finished, so another tick is already carrying on. Standing down."
             exit 0
           fi
-          echo "The last record is $((age / 60)) minutes old. Starting the next tick."
+          echo "No record since this run's tick finished $(( ($(date +%s) - finished) / 60 )) minutes ago. Starting the next tick."
           gh workflow run tick.yml --ref main
