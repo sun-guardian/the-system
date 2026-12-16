@@ -1,0 +1,1036 @@
+{
+ "v": 3,
+ "FL": 26,
+ "spec": {
+  "id": "r110",
+  "kind": "pocket",
+  "name": "The Vesper Vault",
+  "blurb": "A pocket reality, young and unstable, descended from the Ashen Expanse. Here the food drifts on slow tides, and children rarely resemble their parents, and food grows back quickly, and everything sees poorly, and things move fast.",
+  "blobs": 6,
+  "regrow": 0.0034384886658342987,
+  "start": 0,
+  "em": 1.3026187704022543,
+  "hostile": 1,
+  "quirks": [
+   "tidal",
+   "wild",
+   "fertile",
+   "gloomy",
+   "swift"
+  ],
+  "tint": [
+   184
+  ],
+  "decay": 0.0009667653638506401,
+  "born": 4150317,
+  "gen": 9,
+  "bud": 0.76,
+  "room": 5.14,
+  "parent": "The Ashen Expanse"
+ },
+ "t": 5821,
+ "nid": 196,
+ "cycle": 1,
+ "stab": 0.92,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 0,
+ "nl": 2,
+ "blobs": [
+  {
+   "x": 975,
+   "y": 703,
+   "r": 198,
+   "s": 0.92,
+   "a": 0.5,
+   "v": 0.5,
+   "name": "Bright Gardens"
+  },
+  {
+   "x": 2096,
+   "y": 958,
+   "r": 179,
+   "s": 0.73,
+   "a": 2.38,
+   "v": 0.51,
+   "name": "Silent Terraces"
+  },
+  {
+   "x": 1482,
+   "y": 371,
+   "r": 316,
+   "s": 0.75,
+   "a": -3.14,
+   "v": 0.42,
+   "name": "Singing Fields"
+  },
+  {
+   "x": 1313,
+   "y": 1179,
+   "r": 354,
+   "s": 0.93,
+   "a": -0.29,
+   "v": 0.62,
+   "name": "Broken Shelf"
+  },
+  {
+   "x": 1730,
+   "y": 1684,
+   "r": 277,
+   "s": 0.78,
+   "a": 1.03,
+   "v": 0.59,
+   "name": "Lantern Basin"
+  },
+  {
+   "x": 1981,
+   "y": 1498,
+   "r": 318,
+   "s": 0.84,
+   "a": 2.75,
+   "v": 0.64,
+   "name": "Lantern Terraces"
+  }
+ ],
+ "lines": [
+  {
+   "id": 47,
+   "name": "Irsil",
+   "h": 119,
+   "origin": "spark",
+   "parent": 0,
+   "born": 3000,
+   "ann": 1,
+   "place": "the Broken Shelf",
+   "k": 8,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.99,
+    "k": 1.04,
+    "l": 0.97,
+    "h": 1.05,
+    "g": 1.07,
+    "s": -0.04,
+    "ld": -0.02,
+    "m": 0.04,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 12,
+   "gen": 2,
+   "g": {
+    "h": 119,
+    "sp": 1.83,
+    "se": 136,
+    "sz": 4.12,
+    "so": 0.67,
+    "ag": 0.82,
+    "ge": 0.46,
+    "iq": 0.46,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AQD/AAABAQIA/wAAAAABAP//AAH/AP8BAAAAAv//Af8AAP8BAQEAAAEA/wD//wABAQAA/wD/AQEC/wECAP8BAQAA/wIA/v4A////AAABAQAAAf4AAAD/Af//AAD+AP/+Av8AAf8BAP8B//8A////AAL/AAAA//8AAAAB/wH/AAAB/wAA/wEB/wEAAAAB/wH//wEBAAL+AAD/AAEC/wAAAAH/AAAA/wD/AgD/AAABAgEBAQEAAAEA/gD//QL/AgAAAAEAAgIA/wH/AAH/AAAC",
+   "towns": {
+    "85": 12
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 91,
+   "name": "Veka",
+   "h": 278,
+   "origin": "spark",
+   "parent": 0,
+   "born": 4821,
+   "ann": 0,
+   "place": "the Silent Terraces",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.08,
+    "k": 0.99,
+    "l": 0.87,
+    "h": 0.96,
+    "g": 0.99,
+    "s": 0.02,
+    "ld": 0.11,
+    "m": 0.03,
+    "t": 0.97,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.01
+   },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 278,
+    "sp": 1.72,
+    "se": 106,
+    "sz": 3.4,
+    "so": 0.94,
+    "ag": 0.43,
+    "ge": 0.92,
+    "iq": 0.02,
+    "mu": 1,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 0.99
+   },
+   "br": "/wL//wD+AP8AAAL/AP8B/QIE/v//AAP/AAD///8BAQEB//8AAgH+/wL+AAH8Af/+AQD//f//AAEBAAABAAL+Af/+/QABAP8A/QD//gEAAP7//gMBAQABAQL+AgEA/QAAAf8A/v8A//4AAgMCAP7/AQIBAgEA//7+/wH9/gQBAAAAA/4A/wD//wH+AP//AP78AwD//v0AA////wAA//78Av//AAEDAAAB/f4BAAIAAP/+AAAA/QL9AP///gD+/gH+Af7+//8BAwEC/QMAAQMA",
+   "towns": {},
+   "roam": 5,
+   "cx": 2224,
+   "cy": 853
+  },
+  {
+   "id": 96,
+   "name": "Lunfe",
+   "h": 287,
+   "origin": "spark",
+   "parent": 0,
+   "born": 4821,
+   "ann": 0,
+   "place": "the Lantern Basin",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.07,
+    "k": 1.04,
+    "l": 1,
+    "h": 0.97,
+    "g": 0.96,
+    "s": 0.05,
+    "ld": 0,
+    "m": -0.05,
+    "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 4,
+   "gen": 1,
+   "g": {
+    "h": 287,
+    "sp": 1.98,
+    "se": 98,
+    "sz": 4.77,
+    "so": 0.94,
+    "ag": 0.89,
+    "ge": 0.3,
+    "iq": 0.43,
+    "mu": 1.03,
+    "kt": 26,
+    "inv": 0.41,
+    "rt": 0.99,
+    "lf": 0.99
+   },
+   "br": "AAQB/QH+AAEBAAH7AAH/AAIAAP4B/QIBAf4A/wAAAQIBAwAD/gEA/P78BP0A/gD8/gH9AgL/AP38/v//AAICAP8AAv8DAf8AAAH+AQEA/gEBAAD/AgAA/f4AAgD/AAP//wACAQL+Af0DAQEA//7///4B/wAAAAL+Af7//vz8Av/9//8AAwH//gAAAQEBAwH+AQQDAQP//gIA/wL/AP7+AgABAgD//gIB//4BAAEA+wL+/v8CAf0AAgIAAAAAAQEBAAABAP8B//8A/v7/AP//",
+   "towns": {},
+   "roam": 4,
+   "cx": 1458,
+   "cy": 850
+  },
+  {
+   "id": 101,
+   "name": "Sare",
+   "h": 48,
+   "origin": "spark",
+   "parent": 0,
+   "born": 4821,
+   "ann": 0,
+   "place": "the Lantern Terraces",
+   "k": 1,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.04,
+    "k": 1.06,
+    "l": 1.04,
+    "h": 0.92,
+    "g": 1.08,
+    "s": 0.06,
+    "ld": -0.04,
+    "m": 0.16,
+    "t": 1.01,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 6,
+   "gen": 1,
+   "g": {
+    "h": 48,
+    "sp": 1.66,
+    "se": 128,
+    "sz": 5.03,
+    "so": 0.72,
+    "ag": 0.98,
+    "ge": 0.52,
+    "iq": 0.37,
+    "mu": 0.95,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 0.99,
+    "lf": 1
+   },
+   "br": "/gACAQAEAf8BAP4A/gD//v8C/f8B/wL/AP0C/wD+AQIC/v/+AgIAAP4AAAH9//8A/wAC//v9/QECAf7/AAH+/gH/A/8B/v4CAAACA/4BAAADAv7//v//A/4BAgID/gEAAQP9AQEA/wL+/wEBAf/+/v8BAgABAQAAAQEC/gAC/gAAAP8B/gABAP8BAAMAAQEB/gMAAQD/AAAB//8A//8AAQAABAEDAAEAAP8AAgACAQICAv3///4B/gIA/f/+/v//AgIB/gMC/wQAAgADAgIB",
+   "towns": {
+    "184": 6
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 106,
+   "name": "Vean",
+   "h": 210,
+   "origin": "spark",
+   "parent": 0,
+   "born": 4821,
+   "ann": 0,
+   "place": "the Singing Fields",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.98,
+    "k": 1.02,
+    "l": 1.05,
+    "h": 1.07,
+    "g": 1.09,
+    "s": -0.02,
+    "ld": 0,
+    "m": -0.03,
+    "t": 0.98,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 6,
+   "gen": 2,
+   "g": {
+    "h": 210,
+    "sp": 1.9,
+    "se": 104,
+    "sz": 3.04,
+    "so": 0.79,
+    "ag": 0.49,
+    "ge": 0.87,
+    "iq": 0.41,
+    "mu": 0.97,
+    "kt": 26,
+    "inv": 0.43,
+    "rt": 0.99,
+    "lf": 0.99
+   },
+   "br": "AAUBAf/9AQMBAAEAAAH/Af3//gAC/wIBAP/9AAECAAL9AgEB/wEBAQIEAf8CAQACAQAF//z/Av8AAfz//v4C//4B/wH/AQAAAv8F/gEBAv7//wD//wEAAP8BAAAB/gMBAf4BAwAC/gD/AgAA//79Af8AAgIB/gH/Av//Af4F/QD9AAP9/wEA/gD//wH6////AAH9/QQBAgIAAAD/AP3+/QD///8DAwD+AwH+/wH+Af8A/wMAAAECAgD/AgEBAf4AAP8AAQH/AP/+/gAB//8B",
+   "towns": {},
+   "roam": 6,
+   "cx": 1927,
+   "cy": 681
+  },
+  {
+   "id": 111,
+   "name": "Ultor",
+   "h": 295,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 4821,
+   "ann": 1,
+   "place": "",
+   "k": 26295,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Ultor",
+   "beh": {
+    "f": 0.68,
+    "k": 0.83,
+    "l": 1.22,
+    "h": 1.1,
+    "g": 0.73,
+    "s": 0.75,
+    "ld": -0.32,
+    "m": -0.26,
+    "t": 0.99,
+    "atk": 0.87,
+    "shr": 0,
+    "warn": 0.07
+   },
+   "traits": [
+    "shadow",
+    "fierce"
+   ],
+   "pop": 4,
+   "gen": 211,
+   "g": {
+    "h": 295,
+    "sp": 1.4,
+    "se": 139,
+    "sz": 3.46,
+    "so": 0.12,
+    "ag": 0.35,
+    "ge": 0.49,
+    "iq": 0.4,
+    "mu": 1.44,
+    "kt": 21,
+    "inv": 0.41,
+    "rt": 0.97,
+    "lf": 1.08
+   },
+   "br": "+gf4BQLxBQvqCvj79wbx/gESAQYRCfoCBv8MCAH9/wIMAfgC+gP/+QL8Av/++wX8//4DChoAB/wL+gX7Dv0HAPMBDfoK9wL/Av/03AYAAv/+7A8A/wMKAgMKBv/6+gD/8OQC+wUTCAPzEAX5CQ0L6v0a/AP49goA/wn7BfUD/e37AQEOEQwM//kB/v/7BAMI+/z8Aff4+wIH/gL9Bv0F/P30CAMFDf4F8foD/hz7+f4G9/QNC/8IAQAAAAYC+vnt/wb6Av8WAv789P4B9ALu",
+   "towns": {
+    "154": 1
+   },
+   "roam": 3,
+   "cx": 1939,
+   "cy": 1467
+  },
+  {
+   "id": 157,
+   "name": "Ruos",
+   "h": 264,
+   "origin": "branch",
+   "parent": 111,
+   "born": 5001,
+   "ann": 0,
+   "place": "the Lantern Terraces",
+   "k": 21032,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.8,
+    "k": 0.88,
+    "l": 1.18,
+    "h": 0.94,
+    "g": 0.75,
+    "s": 0.77,
+    "ld": -0.31,
+    "m": -0.28,
+    "t": 1.03,
+    "atk": 0.87,
+    "shr": 0,
+    "warn": 0.03
+   },
+   "traits": [
+    "fierce",
+    "shadow"
+   ],
+   "pop": 1,
+   "gen": 210,
+   "g": {
+    "h": 264,
+    "sp": 1.69,
+    "se": 106,
+    "sz": 2.72,
+    "so": 0.15,
+    "ag": 0.4,
+    "ge": 0.49,
+    "iq": 0.43,
+    "mu": 1.18,
+    "kt": 21,
+    "inv": 0.4,
+    "rt": 0.87,
+    "lf": 1.2
+   },
+   "br": "9wP5BwDzDAvqCwP/+gntAv0ZAgcUB/b+A/8KDAH++wQQAvsA/wMA+wX//PwA+Aj/AQADDBkDB/oK+An5EP0DAvADD/4I+f////z33gcGAvoB7Q/6AAEIAQEJHv/z+QMD8t8G9AYTBQXwDwL9Dw8M6/4a+wH39QwAAgX9BfgBAfD8/f8SDhgOAPoCAP/4BwII+/z9Bvn6/gELAAMABf4H9gHzCgYEC/gA9/sBExn7+v8J+PQQB/8EAAEF+gME+vrt/gX5A/0XBgH59/8F9/7z",
+   "towns": {},
+   "roam": 1,
+   "cx": 2532,
+   "cy": 1171
+  },
+  {
+   "id": 161,
+   "name": "Vekoar",
+   "h": 317,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5141,
+   "ann": 0,
+   "place": "the Singing Fields",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.1,
+    "k": 1.01,
+    "l": 0.99,
+    "h": 0.95,
+    "g": 0.96,
+    "s": -0.08,
+    "ld": 0.01,
+    "m": 0.02,
+    "t": 0.97,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.01
+   },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 317,
+    "sp": 1.65,
+    "se": 117,
+    "sz": 4.65,
+    "so": 0.26,
+    "ag": 0.4,
+    "ge": 0.84,
+    "iq": 0.16,
+    "mu": 1.06,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1.01,
+    "lf": 1
+   },
+   "br": "Af4A/v8A/gL9AgH+/gAC//8CAgH//gQAAAABAP79/wL//wACAP0AAAIA//8EAf3/AgH/AgP/AQH/AgD/AAD/AgAB////Av0A/wAC/f4E/wT/Af8BAvwBAQH//wAA/gEAAP4DAgEAAgD//v8C/wABAf8AAAIBAf0A/v4B/QEAAAL+/QD/AAEBAAL/AAD//wEAAgEC//7///4BAgD//wH/AAD//wIA//7//wAA/v4BAAECAf3/AAH+/v//AAAAAwABAgAA///9AAD+/gH///4C",
+   "towns": {},
+   "roam": 5,
+   "cx": 1636,
+   "cy": 299
+  },
+  {
+   "id": 169,
+   "name": "Kazoen",
+   "h": 353,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5389,
+   "ann": 0,
+   "place": "the Lantern Basin",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.78,
+    "k": 0.97,
+    "l": 0.89,
+    "h": 1.13,
+    "g": 0.89,
+    "s": 0.07,
+    "ld": -0.05,
+    "m": 0.03,
+    "t": 0.97,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.04
+   },
+   "traits": [],
+   "pop": 3,
+   "gen": 1,
+   "g": {
+    "h": 353,
+    "sp": 1.44,
+    "se": 93,
+    "sz": 4.71,
+    "so": 0.2,
+    "ag": 0.6,
+    "ge": 0.08,
+    "iq": 0.43,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.41,
+    "rt": 0.98,
+    "lf": 1.02
+   },
+   "br": "/f/+///+/v7//f4DBPcB/v8AAAECAAMAAwIC/fz+AAD/AAAAA/0A/P///Pz//f8BA/4DAgMC/Pr/Af8AAPz+//z/AgIAA/4B/wL+AP7/AAUBAAACCf8DAQH+AwP9/QQAAAD+AAAA//4ABP4BAfv9A/8A/gECAfwB//4CAwL+/gD/AfsFAQEBAgEDAQD/AQEEAP4BBfsD/gUAAgACAwP8Bf8AAAQCAAD/AAD/AQP+/gH+AgD/BAD7/gP//wH/BQUB/v/+Av4CAAIA/gECBQAE",
+   "towns": {},
+   "roam": 3,
+   "cx": 1439,
+   "cy": 1466
+  },
+  {
+   "id": 178,
+   "name": "Arir",
+   "h": 200,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5552,
+   "ann": 0,
+   "place": "the Bright Gardens",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.97,
+    "k": 1.05,
+    "l": 1.05,
+    "h": 1,
+    "g": 0.97,
+    "s": -0.08,
+    "ld": 0.04,
+    "m": -0.04,
+    "t": 1.01,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 4,
+   "gen": 0,
+   "g": {
+    "h": 200,
+    "sp": 1.52,
+    "se": 69,
+    "sz": 5.34,
+    "so": 0.48,
+    "ag": 0.85,
+    "ge": 0.37,
+    "iq": 0.58,
+    "mu": 1.01,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AP4AAQD+/wIBAP/9AQL+Af4AAQL+AAAAA/8AAP8BAQH9AgD//QAAAf7+/wEA/f4BAv4A//8BAP//AQD+AQEAAQEAAP8A//0AAQEAAgABAP8A//8A/QH+/QAB//8AAf/9//8CAAIA//8C/f4A/v//AP3+AP///wEB/wP/AAH+Av3+AgABAgIB///9AAEBAAAA/wAAAP7+AQD/Av8AAf7/AQD/AAD/AQEAAAEB/v//AfwA/wEDAAACAAABAAABAQD+/wEB/wD9Af8AAf8A/wD9",
+   "towns": {},
+   "roam": 4,
+   "cx": 858,
+   "cy": 482
+  },
+  {
+   "id": 188,
+   "name": "Karu",
+   "h": 331,
+   "origin": "spark",
+   "parent": 0,
+   "born": 5640,
+   "ann": 0,
+   "place": "the Lantern Terraces",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.98,
+    "k": 0.95,
+    "l": 1.04,
+    "h": 1.04,
+    "g": 0.97,
+    "s": -0.04,
+    "ld": -0.03,
+    "m": -0.15,
+    "t": 1.01,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 4,
+   "gen": 0,
+   "g": {
+    "h": 331,
+    "sp": 1.12,
+    "se": 96,
+    "sz": 4.64,
+    "so": 0.64,
+    "ag": 0.65,
+    "ge": 0.52,
+    "iq": 0.34,
+    "mu": 1,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "Af0AAQEAAgD/AP/+AwIBAAICAgECAAL9AwD/AQL/Av8BAAEAAwH/AP8B/wH/AAACAP8BAAMBAP8AAv7/AAABAQD/AwH/Af/9Af8AAAEBAAABAP8A/f8AAQIA/AL/AP8ABP8A/wAAAP8D//7+AP8BAAAAAQD9Af4AAQH/AAEAAAAD/v4B/vz/AwD/AP79/gAA/v8BAQEA/gED/QABAAL/Av/+AQEAAgEB//4BAv4AAP/+AAH//gIC/wIA/gEA/gD9AP8AAAD///z9Af4CAv8B",
+   "towns": {},
+   "roam": 4,
+   "cx": 2318,
+   "cy": 1352
+  }
+ ],
+ "sets": [
+  {
+   "id": 85,
+   "x": 1121,
+   "y": 1329,
+   "ln": 47,
+   "h": 119,
+   "name": "Ruzois",
+   "creed": "the Spiral",
+   "store": 0,
+   "level": 1,
+   "born": 4000,
+   "cit": 12,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 154,
+   "x": 1963,
+   "y": 1699,
+   "ln": 111,
+   "h": 296,
+   "name": "Oskoa",
+   "creed": "the Spiral",
+   "store": 0,
+   "level": 1,
+   "born": 4830,
+   "cit": 1,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  },
+  {
+   "id": 184,
+   "x": 2184,
+   "y": 1490,
+   "ln": 101,
+   "h": 48,
+   "name": "Thanyum",
+   "creed": "the Spiral",
+   "store": 0,
+   "level": 1,
+   "born": 5580,
+   "cit": 6,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  }
+ ],
+ "routes": [],
+ "chron": [
+  {
+   "y": 57,
+   "t": "The Keepers deleted Ulfe.",
+   "you": 0
+  },
+  {
+   "y": 56,
+   "t": "The Sare line founded Thanyum in the Lantern Terraces, keeping the Spiral.",
+   "you": 0
+  },
+  {
+   "y": 56,
+   "t": "The Keepers deleted Miul.",
+   "you": 0
+  },
+  {
+   "y": 55,
+   "t": "The Keepers deleted Torir.",
+   "you": 0
+  },
+  {
+   "y": 54,
+   "t": "The Keepers deleted Quadro.",
+   "you": 0
+  },
+  {
+   "y": 53,
+   "t": "The Keepers deleted Velul.",
+   "you": 0
+  },
+  {
+   "y": 53,
+   "t": "The Keepers deleted Quaen.",
+   "you": 0
+  },
+  {
+   "y": 53,
+   "t": "The Silesear line died out after 4 years.",
+   "you": 0
+  },
+  {
+   "y": 53,
+   "t": "The Keepers deleted Satha.",
+   "you": 0
+  },
+  {
+   "y": 53,
+   "t": "The Esevel line died out after 4 years.",
+   "you": 0
+  },
+  {
+   "y": 53,
+   "t": "The Keepers deleted Veru.",
+   "you": 0
+  },
+  {
+   "y": 53,
+   "t": "The Keepers deleted Lunli.",
+   "you": 0
+  },
+  {
+   "y": 51,
+   "t": "The Keepers deleted Siltor.",
+   "you": 0
+  },
+  {
+   "y": 51,
+   "t": "The Keepers deleted Eseli.",
+   "you": 0
+  },
+  {
+   "y": 51,
+   "t": "The Keepers deleted Osmi.",
+   "you": 0
+  },
+  {
+   "y": 50,
+   "t": "The Silqua line died out after 2 years.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "Something fell from above into the Lantern Basin.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The Ultor line founded Oskoa in the Lantern Terraces, keeping the Spiral.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Veli coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Kaul coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Quadro coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Siltor coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Miul coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Nyim coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Ullun coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Velun coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Lunli coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Irul coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Enos coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Imim coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Eseli coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Satha coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Ulen coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Reim coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Enir coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Kali coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Ulim coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Rear coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Osos coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Quaen coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Reka coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Sare coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Sasil coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Torir coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Osmi coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Ulfe coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Veru coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Velul coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "The System caught Quator coming through the maintenance backdoor from the Ashen Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 49,
+   "t": "Life sparked on its own in the Broken Shelf and took hold: the Irsil line.",
+   "you": 0
+  },
+  {
+   "y": 41,
+   "t": "The Irsil line founded Ruzois in the Lantern Basin, keeping the Spiral.",
+   "you": 0
+  },
+  {
+   "y": 1,
+   "t": "The Vesper Vault came into being. A pocket reality, young and unstable, descended from the Ashen Expanse. Here the food drifts on slow tides, and children rarely resemble their parents, and food grows back quickly, and everything sees poorly, and things move fast.",
+   "you": 0
+  },
+  {
+   "y": 1,
+   "t": "Nothing lives in the Vesper Vault yet. Whatever appears here will start on its own.",
+   "you": 0
+  }
+ ],
+ "relic": null,
+ "flaws": [],
+ "rifts": [
+  {
+   "id": 1,
+   "x": 1965,
+   "y": 1700,
+   "to": "r92",
+   "kind": "natural",
+   "sid": 0,
+   "life": 2994159
+  }
+ ],
+ "ruins": [],
+ "crates": [
+  {
+   "x": 1679,
+   "y": 1239,
+   "t": 945
+  }
+ ],
+ "anoms": []
+}

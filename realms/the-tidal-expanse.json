@@ -1,0 +1,809 @@
+{
+ "v": 3,
+ "FL": 26,
+ "spec": {
+  "id": "r104",
+  "kind": "dimension",
+  "name": "The Tidal Expanse",
+  "blurb": "A dimension that unfolded on its own, descended from the Quiet Maze. Here food grows back quickly.",
+  "blobs": 2,
+  "regrow": 0.0034315586354033115,
+  "start": 0,
+  "em": 0.876569619633349,
+  "hostile": 1,
+  "quirks": [
+   "fertile"
+  ],
+  "tint": [
+   25
+  ],
+  "decay": 0.00007002672002913805,
+  "born": 4058317,
+  "gen": 5,
+  "bud": 1.05,
+  "room": 5.69,
+  "parent": "The Quiet Maze",
+  "maker": "Feli"
+ },
+ "t": 97821,
+ "nid": 14891,
+ "cycle": 1,
+ "stab": 0.88,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 0,
+ "nl": 3,
+ "blobs": [
+  {
+   "x": 2756,
+   "y": 434,
+   "r": 150,
+   "s": 0.92,
+   "a": 1.97,
+   "v": 0,
+   "name": "Pale Hollows"
+  },
+  {
+   "x": 1099,
+   "y": 591,
+   "r": 329,
+   "s": 0.91,
+   "a": 4.51,
+   "v": 0,
+   "name": "Copper Narrows"
+  }
+ ],
+ "lines": [
+  {
+   "id": 2,
+   "name": "Feli",
+   "h": 131,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 17165,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Feli",
+   "beh": {
+    "f": -0.17,
+    "k": 1.41,
+    "l": 0.78,
+    "h": 1.04,
+    "g": 2.32,
+    "s": -0.69,
+    "ld": 0.6,
+    "m": 0.6,
+    "t": 1.13,
+    "atk": 0.9,
+    "shr": 0.01,
+    "warn": -0.13
+   },
+   "traits": [
+    "follow",
+    "shun",
+    "restless",
+    "homebody",
+    "sprint",
+    "fierce"
+   ],
+   "pop": 188,
+   "gen": 1483,
+   "g": {
+    "h": 131,
+    "sp": 0.83,
+    "se": 34,
+    "sz": 2.91,
+    "so": 0.64,
+    "ag": 0.74,
+    "ge": 0.26,
+    "iq": 0.54,
+    "mu": 1.19,
+    "kt": 35,
+    "inv": 0.44,
+    "rt": 1.35,
+    "lf": 1.25
+   },
+   "br": "6Q0CBBEL8PUBDfDiRun08vrr5Cn7DOHq/+kKDP/nBfETGuAt8AEYA/AV7OcLGvP0ERwMDxIQ6u8C6N79LA8WDcQU8Az89QVD/fcS4gf9/ej1FOQLCxn4/QoU7/4SHunm+fP5CAz4BhgHBgsEEPQD+xPr6PMEJvX5/NkW6vX24+jnFP4H3AMXGAr3/ucP8Afw7PLo5esE9RL98/rn9Nb/6hr88vEUBPT5+AT6Cxba7/n98QjfBxnx7ej/1/IO6fgL+PsG/xL5CxjoBwr/COzx",
+   "towns": {
+    "34": 188
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 65,
+   "name": "Zovel",
+   "h": 83,
+   "origin": "spark",
+   "parent": 0,
+   "born": 2000,
+   "ann": 1,
+   "place": "the Copper Narrows",
+   "k": 1897,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.08,
+    "k": 0.92,
+    "l": 0.9,
+    "h": 0.7,
+    "g": 1.07,
+    "s": 0,
+    "ld": -0.03,
+    "m": 0.13,
+    "t": 0.94,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 40,
+   "gen": 57,
+   "g": {
+    "h": 82,
+    "sp": 1.25,
+    "se": 102,
+    "sz": 4.39,
+    "so": 0.91,
+    "ag": 0.97,
+    "ge": 0.16,
+    "iq": 0.43,
+    "mu": 1.09,
+    "kt": 22,
+    "inv": 0.44,
+    "rt": 1.03,
+    "lf": 0.99
+   },
+   "br": "AwP7AQcA/wID+gP+BAAIBAH9AP4BAgQC/v8D/AYC+gL/Bv/2/AwC/AAA/gH9+QD9BgIABvn/BAP8/vwH/f/+BfkBAfsB/wIGAgIC/QEC/P76AAADAQP+/v39BP/3AP7/CPwCBAX/A/8D+v/6BQH6/vr/AP0A/gD///sBAAP9/vsABAMBAwD8Bv/7A/0ABvkF/vv6DwEB/gIAAf8B/wT8//j9Af///v39AwEE+AD//wAD+wH//QP/AQACBvsAA/wE///9/AQD/QMBAP78AP//",
+   "towns": {
+    "164": 40
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 159,
+   "name": "Irenve",
+   "h": 46,
+   "origin": "spark",
+   "parent": 0,
+   "born": 3000,
+   "ann": 1,
+   "place": "the Copper Narrows",
+   "k": 1093,
+   "tech": [
+    "farm",
+    "road",
+    "wall"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.93,
+    "k": 1.24,
+    "l": 0.73,
+    "h": 0.7,
+    "g": 1.09,
+    "s": -0.02,
+    "ld": 0.1,
+    "m": -0.02,
+    "t": 0.97,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 17,
+   "gen": 58,
+   "g": {
+    "h": 46,
+    "sp": 1.77,
+    "se": 82,
+    "sz": 3.14,
+    "so": 0.68,
+    "ag": 0.8,
+    "ge": 0.69,
+    "iq": 0.3,
+    "mu": 1,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 0.99,
+    "lf": 1.01
+   },
+   "br": "Af8F/wP9Bv8GAv4E/wQE//8D+vj7/f/0/wP8/AL/+/wEBPr//AEAAAQCAv0BAAEGAAYH//8B/gX9+f8DAfgA/wP6+QL4AAX6BAED//8DAv4E/gD+/vn8AQABAf7/Ag/8/QP7Af8ABP75BAIC+/7+/AMD/voGAgQAAfwBCv77+fz///4FDwEG/fr//vgAAgH7APcF/f8CA/8B/QT3AgIG+v8F/vwDBgX7/wT7Av8I9QD+/QIC/AYBB/oC/fn7AgMF/AL6/AT//wID/gH/AgD8",
+   "towns": {
+    "4305": 17
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
+  },
+  {
+   "id": 14407,
+   "name": "Koarlun",
+   "h": 89,
+   "origin": "spark",
+   "parent": 0,
+   "born": 96821,
+   "ann": 0,
+   "place": "the Pale Hollows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.85,
+    "k": 0.81,
+    "l": 0.9,
+    "h": 1.02,
+    "g": 1.1,
+    "s": 0.08,
+    "ld": -0.08,
+    "m": 0.1,
+    "t": 0.98,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.01
+   },
+   "traits": [],
+   "pop": 3,
+   "gen": 0,
+   "g": {
+    "h": 89,
+    "sp": 1.73,
+    "se": 130,
+    "sz": 3.86,
+    "so": 0.39,
+    "ag": 0.38,
+    "ge": 0.43,
+    "iq": 0.22,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AQD+AgABAAD+AAIAAP8B///+/QEB//8C/wD9//8AAP8AAAAD/wAA/gAAAAH/Af3+Af8BA///AAAAAf8AAgAAAAACAQIC//0AAwIAAP8DAf4AAf7+A/4CAwL+///+Af7/AP8CAQIAAQAAAAD/A///AQMB/v8AAwD/AgD/Af4AAgEA/wD9/wH/AgEC/wL/Af//AP8DAAABAf8B/gH/AQAA/AAAAgD+/gD9AP7/A///+/39Af///QABAAEBAf3/AAAA/fz+AQMC/gMB/gH+/wP9",
+   "towns": {},
+   "roam": 3,
+   "cx": 2763,
+   "cy": 550
+  },
+  {
+   "id": 14664,
+   "name": "Quadro",
+   "h": 294,
+   "origin": "spark",
+   "parent": 0,
+   "born": 97325,
+   "ann": 0,
+   "place": "the Copper Narrows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.92,
+    "k": 0.94,
+    "l": 0.98,
+    "h": 1.07,
+    "g": 0.97,
+    "s": 0.05,
+    "ld": 0.01,
+    "m": -0.05,
+    "t": 1.02,
+    "atk": 0,
+    "shr": 0,
+    "warn": -0.04
+   },
+   "traits": [],
+   "pop": 3,
+   "gen": 1,
+   "g": {
+    "h": 294,
+    "sp": 1.27,
+    "se": 84,
+    "sz": 3.33,
+    "so": 0.31,
+    "ag": 0.47,
+    "ge": 0.16,
+    "iq": 0.32,
+    "mu": 0.97,
+    "kt": 26,
+    "inv": 0.43,
+    "rt": 1,
+    "lf": 0.99
+   },
+   "br": "/gD9/wEBAv//AgL9/wP/AP3+AAD//QD+Af/+AP4B/v8D/AEBAwIAAwICAAIC/gD//v8A/v//Af/9/v8CAwMCAP//APsAAP8AAQP+/v8BAv7+AQMA/gH+///+AAAABAIA/gAC//8ABAH9//4EAP8AAQECAP/+AAEBAAD///0CAAACAgICAv4C/wP//v8AAAP7//4AA//+/v7+AgIAAAEAAf4A/gIC/AEAAAIA/gL+AAD+Af8AAgL+AQEBA/8AAQEA//8BAQABAf/8Af4BAQAA",
+   "towns": {},
+   "roam": 3,
+   "cx": 977,
+   "cy": 332
+  },
+  {
+   "id": 14889,
+   "name": "Thaar",
+   "h": 187,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 97821,
+   "ann": 1,
+   "place": "",
+   "k": 62682,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Thaar",
+   "beh": {
+    "f": -0.32,
+    "k": 1.06,
+    "l": 0.75,
+    "h": 0.16,
+    "g": 2.12,
+    "s": -0.27,
+    "ld": -0.48,
+    "m": 0.52,
+    "t": 0.71,
+    "atk": 0.1,
+    "shr": 0.01,
+    "warn": 0.03
+   },
+   "traits": [
+    "shun",
+    "patient",
+    "restless",
+    "homebody"
+   ],
+   "pop": 1,
+   "gen": 471,
+   "g": {
+    "h": 187,
+    "sp": 2.31,
+    "se": 35,
+    "sz": 4.46,
+    "so": 0.5,
+    "ag": 0.35,
+    "ge": 0.99,
+    "iq": 0.75,
+    "mu": 1.31,
+    "kt": 28,
+    "inv": 0.54,
+    "rt": 1.12,
+    "lf": 1.07
+   },
+   "br": "9fsO/QUDBgLoD+7iBxQI9P7s8wD68ewc9wUI8+cH9QX1CPz6ARcG/gcGB+rx7Pz7CuMG+RIJ3O7wCfkEBPn1H/AUARgCAwL8AAAHFv38APb6DhP3/uz//BPxAPkKBAgN+AYE+P/nBv0AB/MPAQEEAgj8AfjpAhIGKAvwBAX/AAn1CvH2+wT1BggK+wAD7QX6AQofAfMG+gYQBQEMG/v5BPsR+PchB//2BB8T9yMo4QQaKPcLE+z+9PoUA/8HBAvp+/z99Av66wQA7vv77A75",
+   "towns": {},
+   "roam": 1,
+   "cx": 2889,
+   "cy": 495
+  }
+ ],
+ "sets": [
+  {
+   "id": 34,
+   "x": 2735,
+   "y": 421,
+   "ln": 2,
+   "h": 122,
+   "name": "Velsilar",
+   "creed": "the True Open Hand",
+   "store": 0,
+   "level": 5,
+   "born": 1000,
+   "cit": 193,
+   "empty": 0,
+   "r": 285,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 330
+  },
+  {
+   "id": 164,
+   "x": 961,
+   "y": 668,
+   "ln": 65,
+   "h": 23,
+   "name": "Anvelum",
+   "creed": "the Deep First Light",
+   "store": 205,
+   "level": 4,
+   "born": 3000,
+   "cit": 39,
+   "empty": 0,
+   "r": 250,
+   "routes": [
+    4305
+   ],
+   "enemy": 0,
+   "raided": 10067,
+   "bel": 0,
+   "wor": 0,
+   "truce": 88000,
+   "souls": 0,
+   "reborn": 21
+  },
+  {
+   "id": 4305,
+   "x": 1150,
+   "y": 431,
+   "ln": 159,
+   "h": 40,
+   "name": "Quanya",
+   "creed": "the Deep First Light",
+   "store": 9,
+   "level": 5,
+   "born": 29000,
+   "cit": 18,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    164
+   ],
+   "enemy": 0,
+   "raided": 9161,
+   "bel": 0,
+   "wor": 0,
+   "truce": 92000,
+   "souls": 0,
+   "reborn": 25
+  }
+ ],
+ "routes": [
+  [
+   164,
+   4305
+  ]
+ ],
+ "chron": [
+  {
+   "y": 979,
+   "t": "The System caught Anos coming through the maintenance backdoor from the Drowned Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 976,
+   "t": "The spirit well at Velsilar has brought back 200 souls.",
+   "you": 0
+  },
+  {
+   "y": 975,
+   "t": "Keepers sealed the flaw in the Copper Narrows.",
+   "you": 0
+  },
+  {
+   "y": 974,
+   "t": "The Feli line began attacking strangers on sight. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 973,
+   "t": "Sator of the Feli line opened it: a prayer rose out of it and reached you.",
+   "you": 0
+  },
+  {
+   "y": 973,
+   "t": "Something fell from above into the Pale Hollows.",
+   "you": 0
+  },
+  {
+   "y": 973,
+   "t": "The Feli line learned to move in quick bursts.",
+   "you": 0
+  },
+  {
+   "y": 969,
+   "t": "The spirit well at Velsilar has brought back 50 souls.",
+   "you": 0
+  },
+  {
+   "y": 969,
+   "t": "The Feli line began feeding their hungry kin. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 969,
+   "t": "Keepers were sent to seal the flaw in the Copper Narrows.",
+   "you": 0
+  },
+  {
+   "y": 969,
+   "t": "Corruption leaked out of the flaw in the Copper Narrows and consumed 28 beings before it burned out.",
+   "you": 0
+  },
+  {
+   "y": 951,
+   "t": "The laws of the Tidal Expanse shifted: new realms now bud from it more readily.",
+   "you": 0
+  },
+  {
+   "y": 951,
+   "t": "The Deep First Light spread from Quanya to Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 951,
+   "t": "A flaw opened in the Copper Narrows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 941,
+   "t": "A schism split Velsilar. Its people left the New Open Hand for a new faith: the True Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 931,
+   "t": "Anvelum and Quanya opened a road.",
+   "you": 0
+  },
+  {
+   "y": 921,
+   "t": "Quanya made peace with Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 911,
+   "t": "Quanya grew into a great city.",
+   "you": 0
+  },
+  {
+   "y": 911,
+   "t": "Keepers sealed the flaw in the Copper Narrows.",
+   "you": 0
+  },
+  {
+   "y": 901,
+   "t": "The Enim line died out after 20 years.",
+   "you": 0
+  },
+  {
+   "y": 881,
+   "t": "A stranger named Ullun arrived from the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 881,
+   "t": "Anvelum made peace with Quanya.",
+   "you": 0
+  },
+  {
+   "y": 881,
+   "t": "Raiders from Anvelum began striking Quanya.",
+   "you": 0
+  },
+  {
+   "y": 881,
+   "t": "The Irenve line learned to raise walls.",
+   "you": 0
+  },
+  {
+   "y": 881,
+   "t": "Ullun went through a backdoor out of the Tidal Expanse into the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 881,
+   "t": "The last of the Enim line left the Tidal Expanse.",
+   "you": 0
+  },
+  {
+   "y": 881,
+   "t": "A flaw opened in the Copper Narrows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 871,
+   "t": "A stranger named Ullun arrived from the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 871,
+   "t": "Raiders from Quanya began striking Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 851,
+   "t": "Anvelum made peace with Quanya.",
+   "you": 0
+  },
+  {
+   "y": 851,
+   "t": "Keepers sealed the flaw in the Pale Hollows.",
+   "you": 0
+  },
+  {
+   "y": 851,
+   "t": "Keepers sealed the flaw in the Copper Narrows.",
+   "you": 0
+  },
+  {
+   "y": 841,
+   "t": "Raiders from Anvelum began striking Quanya.",
+   "you": 0
+  },
+  {
+   "y": 841,
+   "t": "The Keepers deleted Imli.",
+   "you": 0
+  },
+  {
+   "y": 841,
+   "t": "Lunfe went through a backdoor out of the Tidal Expanse into the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 841,
+   "t": "Lunfe woke up. It can see the edges of the Tidal Expanse now.",
+   "you": 0
+  },
+  {
+   "y": 841,
+   "t": "A flaw opened in the Pale Hollows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 831,
+   "t": "Quanya made peace with Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 831,
+   "t": "A flaw opened in the Copper Narrows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 821,
+   "t": "An anomaly was born: Imli of the Feli line.",
+   "you": 0
+  },
+  {
+   "y": 811,
+   "t": "Anvelum made peace with Quanya.",
+   "you": 0
+  },
+  {
+   "y": 811,
+   "t": "Raiders from Quanya began striking Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 811,
+   "t": "Keepers sealed the flaw in the Pale Hollows.",
+   "you": 0
+  },
+  {
+   "y": 811,
+   "t": "An anomaly was born: Lunfe of the Feli line.",
+   "you": 0
+  },
+  {
+   "y": 801,
+   "t": "A schism split Velsilar. Its people left the Lesser Open Hand for a new faith: the New Open Hand.",
+   "you": 0
+  },
+  {
+   "y": 801,
+   "t": "A flaw opened in the Pale Hollows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 781,
+   "t": "Quanya made peace with Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 751,
+   "t": "Raiders from Quanya began striking Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 751,
+   "t": "Raiders from Anvelum began striking Quanya.",
+   "you": 0
+  },
+  {
+   "y": 731,
+   "t": "Osul went through a backdoor out of the Tidal Expanse into the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 721,
+   "t": "A stranger named Osul arrived from the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 721,
+   "t": "The System caught Osul coming through the maintenance backdoor from the Drowned Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 721,
+   "t": "Anvelum made peace with Quanya.",
+   "you": 0
+  },
+  {
+   "y": 721,
+   "t": "Osul went through a backdoor out of the Tidal Expanse into the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 711,
+   "t": "A stranger named Osul arrived from the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 711,
+   "t": "The System caught Osul coming through the maintenance backdoor from the Drowned Expanse. Keepers are coming.",
+   "you": 0
+  },
+  {
+   "y": 711,
+   "t": "Quanya made peace with Anvelum.",
+   "you": 0
+  },
+  {
+   "y": 711,
+   "t": "Osul went through a backdoor out of the Tidal Expanse into the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 701,
+   "t": "A stranger named Osul arrived from the Drowned Expanse.",
+   "you": 0
+  },
+  {
+   "y": 701,
+   "t": "Osul went through a backdoor out of the Tidal Expanse into the Drowned Expanse.",
+   "you": 0
+  }
+ ],
+ "relic": null,
+ "flaws": [],
+ "rifts": [
+  {
+   "id": 1,
+   "x": 830,
+   "y": 715,
+   "to": "r101",
+   "kind": "natural",
+   "sid": 0,
+   "life": 2902189
+  },
+  {
+   "id": 3006,
+   "x": 2906,
+   "y": 507,
+   "to": "r106",
+   "kind": "natural",
+   "sid": 0,
+   "life": 2923189
+  }
+ ],
+ "ruins": [],
+ "crates": [],
+ "anoms": []
+}

@@ -5,14 +5,13 @@
   "id": "r97",
   "kind": "dimension",
   "name": "The Tidal Spiral",
-  "blurb": "A dimension that unfolded on its own, descended from the Vesper Spiral. Here life burns through energy, and things move fast, and almost nobody hunts.",
+  "blurb": "A dimension that unfolded on its own, descended from the Vesper Spiral. Here things move fast, and almost nobody hunts.",
   "blobs": 3,
-  "regrow": 0.003,
+  "regrow": 0.0031155949512677765,
   "start": 2,
-  "em": 0.9410546679531177,
+  "em": 0.6911696778654441,
   "hostile": 0,
   "quirks": [
-   "hungry",
    "swift",
    "still"
   ],
@@ -22,19 +21,19 @@
   "decay": 0.00008903317698211405,
   "born": 3657167,
   "gen": 3,
-  "bud": 0.97,
+  "bud": 0.8,
   "room": 6.12,
   "parent": "The Vesper Spiral",
   "maker": "Kovel"
  },
- "t": 353150,
- "nid": 48324,
+ "t": 498971,
+ "nid": 67971,
  "cycle": 1,
- "stab": 0.49,
+ "stab": 0.29,
  "dying": 0,
  "owed": 0,
  "outbreak": 0,
- "nl": 14,
+ "nl": 4,
  "blobs": [
   {
    "x": 2509,
@@ -66,377 +65,62 @@
  ],
  "lines": [
   {
-   "id": 1,
-   "name": "Velsil",
-   "h": 324,
-   "origin": "founding",
-   "parent": 0,
-   "born": 0,
-   "ann": 1,
-   "place": "",
-   "k": 21016,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift",
-    "make"
-   ],
-   "src": "",
-   "beh": {
-    "f": 0.72,
-    "k": 1.26,
-    "l": 0.24,
-    "h": 0.99,
-    "g": 1.42,
-    "s": 0.06,
-    "ld": 0.39,
-    "m": 0.64,
-    "t": 0.99,
-    "atk": 0.02,
-    "shr": 0.01,
-    "warn": -0.03
-   },
-   "traits": [
-    "follow",
-    "restless",
-    "bold"
-   ],
-   "pop": 21,
-   "gen": 98,
-   "g": {
-    "h": 324,
-    "sp": 1.75,
-    "se": 140,
-    "sz": 2.6,
-    "so": 0.5,
-    "ag": 0.26,
-    "ge": 0.4,
-    "iq": 0.51,
-    "mu": 1.02,
-    "kt": 25,
-    "inv": 0.44,
-    "rt": 0.92,
-    "lf": 0.96
-   },
-   "br": "D/sG/QAGAQMDAgUB/f4EBwH7CgAEAwEHA/b+/gD9+wYG/QUF/wEDAAH4+gUC+AABAvX5/AQDAwEE+wIB/vv8/wgC+/kJAwb3+wwH/wP7CPgTBwr98P779/j6AOkJAwb+B/8B/+0E/voC/hoF/g39BP8F+Qr5AwP+AAID/P79Af/9BQP3/AcBAgD/9wEFAgMC9AEX/gQBAQv7BPn/AwcA/vkGAwEEDfoF++0E//kEBwAB/gT5/PoNAwD/+fUBA/8P/wnuBAD8EAr8/wMAAv78",
-   "towns": {
-    "229": 21
-   },
-   "roam": 0,
-   "cx": 0,
-   "cy": 0
-  },
-  {
    "id": 30,
    "name": "Ossa",
-   "h": 178,
+   "h": 202,
    "origin": "founding",
    "parent": 0,
    "born": 0,
    "ann": 1,
    "place": "",
-   "k": 3800,
+   "k": 8657,
    "tech": [
     "farm",
     "road",
     "wall",
     "med",
     "arch",
-    "rift"
+    "rift",
+    "make"
    ],
    "src": "",
    "beh": {
-    "f": 1.29,
-    "k": 0.32,
-    "l": 0.47,
-    "h": 1.26,
-    "g": 1.25,
-    "s": 0.13,
-    "ld": 0.02,
-    "m": -0.1,
-    "t": 0.96,
-    "atk": 0.51,
+    "f": 1.24,
+    "k": 0.7,
+    "l": 0.9,
+    "h": 1.23,
+    "g": 1.16,
+    "s": 0.33,
+    "ld": 0.14,
+    "m": -0.28,
+    "t": 1.02,
+    "atk": 0.32,
     "shr": 0.01,
-    "warn": -0.01
+    "warn": 0.02
    },
    "traits": [
-    "fierce",
-    "bold",
-    "loner"
+    "shadow"
    ],
-   "pop": 118,
-   "gen": 97,
+   "pop": 96,
+   "gen": 180,
    "g": {
-    "h": 178,
-    "sp": 0.56,
-    "se": 53,
-    "sz": 6.82,
-    "so": 0.3,
-    "ag": 0.43,
-    "ge": 0.28,
-    "iq": 0.12,
-    "mu": 0.97,
-    "kt": 25,
-    "inv": 0.4,
-    "rt": 0.99,
+    "h": 202,
+    "sp": 0.71,
+    "se": 40,
+    "sz": 5.7,
+    "so": 0.61,
+    "ag": 0.64,
+    "ge": 0.13,
+    "iq": 0.16,
+    "mu": 0.91,
+    "kt": 26,
+    "inv": 0.41,
+    "rt": 1,
     "lf": 1.03
    },
-   "br": "AvwBBvLxBgP0A/0G/gbsAAL9/AUCDQD9/PP/EAUICfz4AgL9/wX0B/0C//sC/wADAQn+BAP+AAX//foDAP/+Af8DAgD9+gH4AgD9ABj+CQH9A/L8BPwP/QED+/sG/v8DAhQBBwECGwL//fUd/AAA+/n++//+C/39BPsABfsP/wn9/AT1/hMBA/ED/gH+A/8CAfns9f7yCALzAAL9AAoD//oA//oBBgb7/QkBB/jwBQYCAv3//wIC/gj8/g3+AAIPAPz/AwIG/QEHAQIBB/4D",
+   "br": "AQABB/H7AgH8BP8B+xLtAgr7/QQEEAD6APP/DgUHCQn1/gL3/gL2BwEB+/4G/AABBgEBBgEE/wb8/fwAAf0CAv8ECf/5AAQAAPz/Dhf/DwH4AfL9D/wPAAEC+vz4AgEDAhAE///+GgP8/vAbCAEA9/n++wMADf7/B/v9Bf4QCBL7/wH2/A/8BfIE+v/9Av4BAfvo9QnzBfv2Av/+/gcB/PwB+PwJCQH7/An/B/ntBQUB/wMEAAEFAAn8/w/8AP4R//8EBgQT/vj+/QQBCPn9",
    "towns": {
-    "228": 118
-   },
-   "roam": 0,
-   "cx": 0,
-   "cy": 0
-  },
-  {
-   "id": 60,
-   "name": "Kovel",
-   "h": 106,
-   "origin": "stranger",
-   "parent": 0,
-   "born": 0,
-   "ann": 1,
-   "place": "",
-   "k": 64618,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift",
-    "make"
-   ],
-   "src": "Kovel",
-   "beh": {
-    "f": 0.1,
-    "k": 2.04,
-    "l": 1.19,
-    "h": 0.82,
-    "g": 1.5,
-    "s": -0.44,
-    "ld": 0.81,
-    "m": 0.63,
-    "t": 1.27,
-    "atk": 0.39,
-    "shr": 0,
-    "warn": -0.05
-   },
-   "traits": [
-    "follow",
-    "shun",
-    "restless",
-    "sprint",
-    "swarm"
-   ],
-   "pop": 32,
-   "gen": 1404,
-   "g": {
-    "h": 106,
-    "sp": 0.77,
-    "se": 41,
-    "sz": 3.31,
-    "so": 0.08,
-    "ag": 0.6,
-    "ge": 0.48,
-    "iq": 0.01,
-    "mu": 1.32,
-    "kt": 36,
-    "inv": 0.49,
-    "rt": 1.31,
-    "lf": 1.28
-   },
-   "br": "7gwACggJ8PP3AvDjQwTy+PrnAib4GvrxBuMWCwboCfMRFNoj8AIc/+Qd7uUHF/DxBhYNDhIO6uwF5dkLKQ0aCcwX9Q779gAvEdsU6wn7Aef3EPL2ABP7AgER7wIBGOvu+/T3Bw3wBAMBBwICEusE+hf18fAMKe8ACPsR/Ov33uzsH/4P4A4OFgn7BNQP8Qr96+MA5PoQ/Rb09QDp+9/76AcD6vQRBvb68P/zDhTn8/kA5gvdBRr58PgA1vIM9w4p9wQJ/xH4ERbrCw35A+ns",
-   "towns": {
-    "9382": 32
-   },
-   "roam": 0,
-   "cx": 0,
-   "cy": 0
-  },
-  {
-   "id": 7705,
-   "name": "Ulmi",
-   "h": 244,
-   "origin": "branch",
-   "parent": 1,
-   "born": 58720,
-   "ann": 1,
-   "place": "the Bright Narrows",
-   "k": 590,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med"
-   ],
-   "src": "",
-   "beh": {
-    "f": 0.91,
-    "k": 0.1,
-    "l": 0.88,
-    "h": 1.38,
-    "g": 0.76,
-    "s": 0.83,
-    "ld": 0.05,
-    "m": 0.42,
-    "t": 1.15,
-    "atk": 0.01,
-    "shr": 0,
-    "warn": 0
-   },
-   "traits": [
-    "shadow",
-    "restless",
-    "loner"
-   ],
-   "pop": 23,
-   "gen": 96,
-   "g": {
-    "h": 244,
-    "sp": 1.89,
-    "se": 128,
-    "sz": 5.59,
-    "so": 0.38,
-    "ag": 0.99,
-    "ge": 0.99,
-    "iq": 0.04,
-    "mu": 0.97,
-    "kt": 28,
-    "inv": 0.44,
-    "rt": 1.04,
-    "lf": 0.97
-   },
-   "br": "CAj+9wH/BAL1A/0CAPr5AwcA/gUHAvj5Afn6+AL9AfwB/f0IAwEBBQAE/QH+AgD9Bv77/gEFAgP4/P/9Bgb5AgL3CQwF/wX/A/f3/fn/BP7oDAYM/Q4E/Ab4//7u/A/9/gMA/fn//PMDAf0FBwMCBeoBBQAHARME+gX+//37/wIFF/3/AQD//AADAPL89P4I/P4G+hIB/QX6/QUI/gEB+Ab/Af7/+v76/fvvBPsGA/38AfsA/vP6BAD3AvvxAgED/vv8AgAj/QYKBAH++/8J",
-   "towns": {
-    "19040": 23
-   },
-   "roam": 0,
-   "cx": 0,
-   "cy": 0
-  },
-  {
-   "id": 17340,
-   "name": "Vevel",
-   "h": 329,
-   "origin": "branch",
-   "parent": 1,
-   "born": 121110,
-   "ann": 1,
-   "place": "the Bright Narrows",
-   "k": 4543,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift"
-   ],
-   "src": "",
-   "beh": {
-    "f": 0.99,
-    "k": 1.73,
-    "l": 0.26,
-    "h": 0.64,
-    "g": 1.66,
-    "s": -0.25,
-    "ld": 0.5,
-    "m": 0.26,
-    "t": 0.92,
-    "atk": 0.31,
-    "shr": 0,
-    "warn": 0.05
-   },
-   "traits": [
-    "follow",
-    "bold"
-   ],
-   "pop": 7,
-   "gen": 96,
-   "g": {
-    "h": 329,
-    "sp": 1.82,
-    "se": 109,
-    "sz": 2.73,
-    "so": 0.2,
-    "ag": 0.09,
-    "ge": 0.36,
-    "iq": 0.28,
-    "mu": 0.91,
-    "kt": 23,
-    "inv": 0.45,
-    "rt": 0.99,
-    "lf": 1.09
-   },
-   "br": "AvwIAfoC+gH+AgEBAQERAwD+AwQPAgILBfr//f7++QsDAAMFAAECB/b8/PsL/v8CA/T1APsI/voG/ALy/Pv/APwBBwIFBvzxAwYE+wb5Bfn+AgYK/QD8+/n8A+MJBQH+Bf8FBe//AP0D+RsEAwXmBP8C+ggCAQH9+wv//v/oEP7/AAf3ABL9A/39/gIMAPYA/fQBAAMA/Qb87/YEAAv//fwIAP4FDfEJAO8CAf8FBQQE/AX2+vkR+v37+QsGAwIJAAXyAAL8FP7+/QYCAAMD",
-   "towns": {},
-   "roam": 7,
-   "cx": 2574,
-   "cy": 606
-  },
-  {
-   "id": 27232,
-   "name": "Anos",
-   "h": 291,
-   "origin": "branch",
-   "parent": 1,
-   "born": 183500,
-   "ann": 1,
-   "place": "the Bright Narrows",
-   "k": 8625,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift",
-    "make"
-   ],
-   "src": "",
-   "beh": {
-    "f": 0.65,
-    "k": 1.31,
-    "l": -0.27,
-    "h": 0.73,
-    "g": 1.53,
-    "s": 0.01,
-    "ld": 0.66,
-    "m": 0.01,
-    "t": 1.06,
-    "atk": 0,
-    "shr": 0.01,
-    "warn": 0.04
-   },
-   "traits": [
-    "follow",
-    "bold"
-   ],
-   "pop": 17,
-   "gen": 99,
-   "g": {
-    "h": 291,
-    "sp": 2.02,
-    "se": 154,
-    "sz": 3.41,
-    "so": 0.51,
-    "ag": 0.27,
-    "ge": 0.22,
-    "iq": 0.03,
-    "mu": 1.02,
-    "kt": 27,
-    "inv": 0.45,
-    "rt": 0.92,
-    "lf": 1.01
-   },
-   "br": "EfwF8QEBAP8EAwP9/AACBQH8/wEABwQJAPMR/f4A+gEG+QcBAAj0/P/4/QQA7v4DA/UAAfsDAPoE/AsE/fETBAUA+goIB/z3/wAC9gT9B/j9BAj6Av/+/fz6A+4JBv/9Bf0F/v8B//j37RsF/Aj7AwMD/Qv+A/4B/wQAAAH8AP/8CAP4+wj5+gr3BAUF//8HAfz5AAYAAwf/+/QE/QYE+PkHBP8EF/kG/+0DBf0AAv8B+wb3+AEN//f/+P3/AgIP/wbiAgH/Fvv/AQIG//8H",
-   "towns": {
-    "34314": 17
+    "228": 96
    },
    "roam": 0,
    "cx": 0,
@@ -445,13 +129,13 @@
   {
    "id": 31649,
    "name": "Ululen",
-   "h": 318,
+   "h": 310,
    "origin": "stranger",
    "parent": 0,
    "born": 209190,
    "ann": 1,
    "place": "",
-   "k": 6620,
+   "k": 25645,
    "tech": [
     "farm",
     "road",
@@ -463,236 +147,55 @@
    ],
    "src": "Ululen",
    "beh": {
-    "f": 1.41,
-    "k": 0.85,
-    "l": 1.09,
-    "h": 0.75,
+    "f": 1.38,
+    "k": 0.89,
+    "l": 0.98,
+    "h": 0.97,
     "g": 1.28,
-    "s": 0.16,
-    "ld": 0.06,
-    "m": -0.19,
-    "t": 1.06,
+    "s": 0.25,
+    "ld": -0.06,
+    "m": -0.01,
+    "t": 1.03,
     "atk": 0,
     "shr": 0,
-    "warn": 0
+    "warn": 0.06
    },
    "traits": [],
-   "pop": 14,
-   "gen": 54,
+   "pop": 99,
+   "gen": 140,
    "g": {
-    "h": 318,
-    "sp": 1.03,
-    "se": 110,
-    "sz": 4.71,
-    "so": 0.03,
-    "ag": 0.69,
-    "ge": 0.1,
-    "iq": 0.65,
-    "mu": 0.98,
+    "h": 310,
+    "sp": 0.97,
+    "se": 118,
+    "sz": 5.59,
+    "so": 0.17,
+    "ag": 0.8,
+    "ge": 0.18,
+    "iq": 0.56,
+    "mu": 1.08,
     "kt": 25,
-    "inv": 0.37,
+    "inv": 0.36,
     "rt": 1.03,
-    "lf": 0.96
+    "lf": 0.99
    },
-   "br": "BgMA+QAC+Bj6Af/7BgP//gUD+gP//fwA//oA+v/9/wP/AQIA/voGAf4C/gEEAAYBAAQFAPwC+AT+//n7AQf7/P/9AAADAPr9/gME//77BwkBAfwA/wL9BwEA9/sDA/j+/gP6Bvv+AQAD/PsAAQAEAf78BP75AhMB/QL9+gcBAPn6APwBAAAE/f3+9vgCAAgDAAUEAfkC/gL+A/4E/P4AAQcB9gb1+gX+AQMB/voCCBEA+/kBBwDx/gEB+/wEAfz9BPT/+gcCBPcCAvr0/gEB",
+   "br": "BQEC+v8A9RYB+Pr7BwQB+gcC9wP++QQA/fn/9/4BAQT8/gYC/fsI8v4F/gL+/QYBAAUCAPwC+QH6Afr5/wn9+/7//QIG+fn9AQcGAP4I/Q4FA/z//gD4CgIF8P4D/fn+/QQAB/z/Av4A/f39AwIFBfn6BQH2DxYAAwL6+AcB//f4BP3/AAAJ/QH79uz6ARcLAvwAAvkD/QPsBfUF+/78/gUD+gbx9fwDAP4BAfP6BhID+vkBCwHx/voB7f0CAv/9AfH9+gUDBPcBAvj3AQED",
    "towns": {
-    "42127": 14
+    "42127": 99
    },
    "roam": 0,
    "cx": 0,
    "cy": 0
   },
   {
-   "id": 35917,
-   "name": "Samiim",
-   "h": 1,
-   "origin": "branch",
-   "parent": 1,
-   "born": 242220,
-   "ann": 1,
-   "place": "the Bright Narrows",
-   "k": 10773,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift",
-    "make"
-   ],
-   "src": "",
-   "beh": {
-    "f": 1,
-    "k": 1.1,
-    "l": 0.14,
-    "h": 0.83,
-    "g": 1.01,
-    "s": 0.15,
-    "ld": 0.28,
-    "m": 0.63,
-    "t": 1.01,
-    "atk": 0.04,
-    "shr": 0,
-    "warn": -0.01
-   },
-   "traits": [
-    "restless",
-    "bold"
-   ],
-   "pop": 3,
-   "gen": 95,
-   "g": {
-    "h": 1,
-    "sp": 1.28,
-    "se": 134,
-    "sz": 3.33,
-    "so": 0.56,
-    "ag": 0.04,
-    "ge": 0.13,
-    "iq": 0.03,
-    "mu": 1.15,
-    "kt": 23,
-    "inv": 0.43,
-    "rt": 0.94,
-    "lf": 1.02
-   },
-   "br": "D/sE+/8E/gAEAQYA8/4EBwD8CQMEBQMHBvcA6f7+/AQEABUDAQIBAALr+Qv/9QUBA+n6/gICBPz/CAEBAPv9AQcD/PsIB/v2+wUE/wP7AvMUAgf58f/7+Pb4AusGBQL8Bf4FAe8DAfoA+RkQ7wf5BQAH+gv9AwD9/wYDAP/9AgT9Cgb1/gn1BAH//AUCAQQA+v4D/gP/AQr8+/j/AQYB/PkFBAMEDf0E/+4FAvkGBP4D/wX3+vkOAAIB+fQBA/8QAwXsAvwDDwb+AAUD//8G",
-   "towns": {},
-   "roam": 3,
-   "cx": 2274,
-   "cy": 597
-  },
-  {
-   "id": 41432,
-   "name": "Lunos",
-   "h": 276,
-   "origin": "stranger",
-   "parent": 0,
-   "born": 286260,
-   "ann": 1,
-   "place": "",
-   "k": 3200,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift"
-   ],
-   "src": "Lunos",
-   "beh": {
-    "f": 1.16,
-    "k": 0.8,
-    "l": 0.68,
-    "h": 1.1,
-    "g": 1.24,
-    "s": 0.22,
-    "ld": 0.02,
-    "m": -0.12,
-    "t": 0.84,
-    "atk": 0,
-    "shr": 0,
-    "warn": 0.03
-   },
-   "traits": [],
-   "pop": 8,
-   "gen": 55,
-   "g": {
-    "h": 276,
-    "sp": 0.71,
-    "se": 109,
-    "sz": 5.32,
-    "so": 0.74,
-    "ag": 0.04,
-    "ge": 0.18,
-    "iq": 0.43,
-    "mu": 1.03,
-    "kt": 26,
-    "inv": 0.41,
-    "rt": 1.03,
-    "lf": 1.02
-   },
-   "br": "/Pr7/gsA/gYA/vz3AAL7Af8EDAMAAPkAA/j/BwUDAPsC+AL/AAMFAgAEAAAB/AP9AAMD/vEB/P/8+PT8/AT6/v4G9P4BABQFBwIEAf4B/QQA/wD/+f8E+wEEAv38AgL/9v/8AP0A/wMJAP/+Av3+BgABAgX/AwMABvkAAQH/Bwz7AvkAAQEB/vz//gL+/QIQAgQBBgT97QAEAP3/AgQAAgL9Bf8AAvwHAAL+A//+BAkA+AAEAAD7AwL8//8DH/4CB/36AgIJAPwA8wEBAAHx",
-   "towns": {},
-   "roam": 8,
-   "cx": 2398,
-   "cy": 660
-  },
-  {
-   "id": 41576,
-   "name": "Koim",
-   "h": 124,
-   "origin": "branch",
-   "parent": 60,
-   "born": 289930,
-   "ann": 1,
-   "place": "the Bright Narrows",
-   "k": 51173,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift",
-    "make"
-   ],
-   "src": "",
-   "beh": {
-    "f": 1.68,
-    "k": 1.78,
-    "l": 2.08,
-    "h": 0.01,
-    "g": 0.43,
-    "s": -0.46,
-    "ld": 0.73,
-    "m": 0.81,
-    "t": 1.32,
-    "atk": 0.01,
-    "shr": 0,
-    "warn": -0.01
-   },
-   "traits": [
-    "restless",
-    "sprint",
-    "shun",
-    "follow"
-   ],
-   "pop": 1,
-   "gen": 1401,
-   "g": {
-    "h": 124,
-    "sp": 0.87,
-    "se": 41,
-    "sz": 3.33,
-    "so": 0.52,
-    "ag": 0.41,
-    "ge": 0.55,
-    "iq": 0.25,
-    "mu": 1.18,
-    "kt": 37,
-    "inv": 0.52,
-    "rt": 1.33,
-    "lf": 1.28
-   },
-   "br": "7A0DCAsK7vH4Avb1RP/1+Pnp+Cz4DNrvCOMQAwnpCfIPFdYn8v4UAe8L8eQHF+72Cx4NEBIO6/AE5twNLg8eCscS9RD8+gQ0Be4S6wv8/+r2CfMIARP1+gER8QEUHevu+/L3ABLuBRsBBQQEEvUD+BT05fMLJvH7BvEV7ev33eruH/oFxAUNFQcPCOQR9A707PAD5/gM/Bf2/v789OT76gkD6vQJCPn18wPzDBnH8xAG2QzdEhr47fn91fMZ+Por9gIL8Av4ChbtBwn2BvXz",
-   "towns": {},
-   "roam": 1,
-   "cx": 2152,
-   "cy": 449
-  },
-  {
    "id": 42128,
    "name": "Thaul",
-   "h": 177,
+   "h": 208,
    "origin": "stranger",
    "parent": 0,
    "born": 293600,
    "ann": 1,
    "place": "",
-   "k": 17891,
+   "k": 23462,
    "tech": [
     "farm",
     "road",
@@ -704,188 +207,119 @@
    ],
    "src": "Thaul",
    "beh": {
-    "f": 1.55,
-    "k": 1.28,
-    "l": 0.29,
-    "h": -0.25,
-    "g": 1.26,
-    "s": 0.5,
-    "ld": 0.79,
-    "m": -0.26,
-    "t": 0.82,
-    "atk": 0,
+    "f": 2.01,
+    "k": 1.11,
+    "l": 0.49,
+    "h": -0.17,
+    "g": 1.62,
+    "s": 0.36,
+    "ld": 0.52,
+    "m": -0.35,
+    "t": 1,
+    "atk": 0.01,
     "shr": 0.01,
-    "warn": -0.04
+    "warn": -0.33
    },
    "traits": [
     "follow",
-    "bold",
-    "shadow",
-    "patient"
+    "shadow"
    ],
-   "pop": 36,
-   "gen": 439,
+   "pop": 190,
+   "gen": 525,
    "g": {
-    "h": 177,
-    "sp": 1.05,
-    "se": 58,
-    "sz": 4.72,
-    "so": 0.5,
-    "ag": 0.46,
-    "ge": 0.82,
-    "iq": 0.06,
-    "mu": 2.12,
-    "kt": 37,
-    "inv": 0.34,
+    "h": 208,
+    "sp": 0.75,
+    "se": 42,
+    "sz": 4.59,
+    "so": 0.4,
+    "ag": 0.71,
+    "ge": 0.6,
+    "iq": 0.19,
+    "mu": 2.07,
+    "kt": 40,
+    "inv": 0.35,
     "rt": 1.02,
-    "lf": 1.07
+    "lf": 1.05
    },
-   "br": "9gII/wsMAAf1/ffy9fgE7O4CBA399voJ7Pn79QH3CQwh5gcL+/3u9vMEBwPrAfX9//z4/AD0C/j/CwjhAhET/Ar2EA0LENzq/wr6+AD5+wUD8gUU9/kU7hMA/fXr+BL3+f/0+/j3BxARBhAL/AEHBBP1+gDxBQ0JDfkB9wL6EPP4+vgFDQH1/Qf16vn9BAsBCu32/BADA/IE3gQDEPH3BPv1DfsB9wwKBALv+wL6AO4GAun/Af3rABT6A/sK/QQECxD95f4LBgoGAugLDwj+",
+   "br": "9AMJ/gsNAwP3+/Tu/PgI7u4ABAz49PkL7v779gP2DxEk5gUN+f7v9vAHBQfnAfP9/Pvx+QLvCvYBBwnhAg8V+wr2DggPENjsAg349QDy/AUF8wQU+PMU7xQC/PDs+BMB+f71+/b9BgwTBg0L+/8KBhDy/gPrAw0JDPkF/AP2E/QG5voIDfzy+wTy8/P9BQr/Ce/2+xQCCPAD4gMHE/L6A/z2Df0F+QwNAwPt/v/4BOwG//r/Avro/BX7APwH/f8CDQ795P4IAwsFB+kLDwb8",
    "towns": {
-    "47946": 36
+    "47946": 190
    },
    "roam": 0,
    "cx": 0,
    "cy": 0
   },
   {
-   "id": 42849,
-   "name": "Arli",
-   "h": 166,
-   "origin": "stranger",
+   "id": 53674,
+   "name": "Kakazo",
+   "h": 296,
+   "origin": "spark",
    "parent": 0,
-   "born": 300940,
+   "born": 394150,
    "ann": 1,
-   "place": "",
-   "k": 70313,
+   "place": "the Lantern Narrows",
+   "k": 3465,
    "tech": [
     "farm",
     "road",
     "wall",
     "med",
     "arch",
-    "rift",
-    "make"
+    "rift"
    ],
-   "src": "Arli",
+   "src": "",
    "beh": {
-    "f": 2.06,
-    "k": 1.67,
-    "l": 0.6,
-    "h": 1.85,
-    "g": 2.1,
-    "s": 0.74,
-    "ld": 0.84,
-    "m": -0.81,
-    "t": 0.8,
-    "atk": 0.12,
-    "shr": 0,
-    "warn": 0
-   },
-   "traits": [
-    "follow",
-    "shadow",
-    "patient",
-    "homebody"
-   ],
-   "pop": 3,
-   "gen": 787,
-   "g": {
-    "h": 166,
-    "sp": 1.78,
-    "se": 170,
-    "sz": 5.45,
-    "so": 0.64,
-    "ag": 0.95,
-    "ge": 0.55,
-    "iq": 0.98,
-    "mu": 2.21,
-    "kt": 23,
-    "inv": 0.45,
-    "rt": 0.97,
-    "lf": 1.07
-   },
-   "br": "Dvf1DwH6/wDtJAba/SAN/vsFDBMHAhcB9e766w/+IAsTBf8Q+QD+/CH5Agn38QDr+gUF/Q/k/v0N7gD++f7+/QP1+vgB9vMN8fwWBQz+6fTv/vjr8gf99xggAvcJ/fr+/PsSBwL0+AL12PoADOsF/uX7AQ0HA/wACgbn+uwJ9OsBCfMACfkCDxD4DvgTBQQIAv8GBfbuC/v8+AH2DfX+9QcEAiQCGgwQFugBAfj6Ffb9/QoHBvwDy/wO+OcFFPD5E/8BAQkeA/X83+8H9wcQ",
-   "towns": {},
-   "roam": 3,
-   "cx": 1167,
-   "cy": 411
-  },
-  {
-   "id": 45700,
-   "name": "Zoosim",
-   "h": 41,
-   "origin": "stranger",
-   "parent": 0,
-   "born": 330300,
-   "ann": 1,
-   "place": "",
-   "k": 22118,
-   "tech": [
-    "farm",
-    "road",
-    "wall",
-    "med",
-    "arch",
-    "rift",
-    "make"
-   ],
-   "src": "Zoosim",
-   "beh": {
-    "f": 0.27,
-    "k": 1.3,
-    "l": 2.15,
-    "h": 0.84,
-    "g": 1.56,
-    "s": -0.41,
-    "ld": 0.86,
-    "m": 0.81,
-    "t": 1.34,
-    "atk": 0.42,
+    "f": 0.76,
+    "k": 0.93,
+    "l": 0.88,
+    "h": 0.7,
+    "g": 0.87,
+    "s": -0.19,
+    "ld": 0.05,
+    "m": -0.01,
+    "t": 0.98,
+    "atk": 0.56,
     "shr": 0.01,
-    "warn": -0.03
+    "warn": -0.06
    },
    "traits": [
-    "follow",
-    "shun",
-    "restless",
-    "sprint",
-    "timid",
     "fierce"
    ],
-   "pop": 7,
-   "gen": 1404,
+   "pop": 28,
+   "gen": 68,
    "g": {
-    "h": 41,
-    "sp": 0.87,
-    "se": 38,
-    "sz": 3.59,
-    "so": 0.29,
-    "ag": 0.24,
-    "ge": 0.12,
-    "iq": 0.13,
-    "mu": 1.04,
-    "kt": 36,
-    "inv": 0.48,
-    "rt": 1.31,
-    "lf": 1.3
+    "h": 296,
+    "sp": 0.63,
+    "se": 127,
+    "sz": 3.02,
+    "so": 0.39,
+    "ag": 0.12,
+    "ge": 0.93,
+    "iq": 0.71,
+    "mu": 1.01,
+    "kt": 26,
+    "inv": 0.43,
+    "rt": 0.99,
+    "lf": 1.02
    },
-   "br": "8wwGCAcD7/TqAvrqOvj2+PbrBCv3DurwDuENCwftD/AMEtYp8gcU//Ee6OQAGO73BhsEDRAN7PES5tsHJvQgFtUV9Q3/7/w1BPUU6gX7AOrzIu4ICCP1Bf4P8v8LF+rv/PP2AwbtDhYBAgIEDPoH/RL15fUWKu//AO8S6ev23ujrIP0H5gkFFQL7BeEO+A3z7e8E2foP/Bjt8/zo7+H+3QcA6PUU/fX07AECDhboAOMP5QvtAwz08AIDze4Q+gYo8v8LABn2ERv3DgkJCu3w",
-   "towns": {},
-   "roam": 7,
-   "cx": 2503,
-   "cy": 662
+   "br": "CAMA/xUBBAAB/vf/AwID/gMF/gAEAgb//AMF/f/7BPz8AAgC9w4BCPwDAQEABgQBAP8D//X+AwH/AgABAP4C/wEBAvYAAv79BP0DBQMSAwcAAAX+AAb/Bv3x+gIGAv79BQr5+v/4AAH+AgD2Bf72+/8DBgQCAv4C+wEB/QP/BwL+/AD8AwD//gAB+wL9/vz+AgP9D/38AQQP//z///0GAfz9B/3+/P0CAvnqAwH+Bf4A7wP//wME/Pv+//4B/AD/+//+/f4A/QMB/QoBBQH8",
+   "towns": {
+    "54073": 28
+   },
+   "roam": 0,
+   "cx": 0,
+   "cy": 0
   },
   {
-   "id": 46806,
-   "name": "Sare",
-   "h": 116,
-   "origin": "stranger",
-   "parent": 0,
-   "born": 341310,
-   "ann": 1,
-   "place": "",
-   "k": 9095,
+   "id": 67645,
+   "name": "Komiese",
+   "h": 173,
+   "origin": "branch",
+   "parent": 42128,
+   "born": 497971,
+   "ann": 0,
+   "place": "the Bright Narrows",
+   "k": 18683,
    "tech": [
     "farm",
     "road",
@@ -895,69 +329,120 @@
     "rift",
     "make"
    ],
-   "src": "Sare",
+   "src": "",
    "beh": {
-    "f": 0.92,
-    "k": 1.61,
-    "l": 1.17,
-    "h": 0.44,
-    "g": 0.89,
-    "s": 0.25,
-    "ld": 0.15,
-    "m": -0.65,
-    "t": 1.02,
-    "atk": 1,
-    "shr": 0,
+    "f": 1.81,
+    "k": 1,
+    "l": -0.1,
+    "h": -0.31,
+    "g": 0.52,
+    "s": -0.2,
+    "ld": 0.53,
+    "m": -0.4,
+    "t": 1.05,
+    "atk": 0,
+    "shr": 0.01,
     "warn": -0.01
    },
    "traits": [
-    "fierce"
+    "follow",
+    "bold"
    ],
-   "pop": 8,
-   "gen": 156,
+   "pop": 2,
+   "gen": 514,
    "g": {
-    "h": 116,
-    "sp": 1,
-    "se": 90,
-    "sz": 6.91,
-    "so": 0.63,
-    "ag": 0.26,
-    "ge": 0.5,
-    "iq": 0,
-    "mu": 0.94,
-    "kt": 31,
-    "inv": 0.42,
-    "rt": 0.99,
-    "lf": 1.01
+    "h": 173,
+    "sp": 0.7,
+    "se": 80,
+    "sz": 4.09,
+    "so": 0.02,
+    "ag": 0.76,
+    "ge": 0.87,
+    "iq": 0.26,
+    "mu": 2.14,
+    "kt": 39,
+    "inv": 0.38,
+    "rt": 1.01,
+    "lf": 1.06
    },
-   "br": "/gf5/voGBff+CQL++v0D7gf8/P0N/vj0FBcAAf//+xL5BgcAAukEBvT2BAMCAPgE7wH8+/wCA/b4EgH/+gAMCQQA+goCDPr/DwQB+AMCAAH+IAj4AO8K/gX/AQgCBQUCBQgE/Qby+gD15fwFAQT/CxIAA/4A+wAAAfr8AvD9+QIDCvH19AD/+P/5BQMD/QACAwQAAAcCAAr9DgIAAgL+Ae8B9fzzAQj1A/T+BAAC9fcPBwP/CfH7AgQE//8JBPwLBRIKAAMEC/f/ARoFAQD2",
+   "br": "8QIK/g0OAgT2/fLe/vYG7e8BAwv49AEK7Pb7+AL1DhIg5AUN+ADp9uwHAQnlAfD6//n++AHuB/j/CArjABAS/A30Dg8OEdnrARD59QHz/AgE9AQW+fIS8hQE/fDp+RQC+fv2/PP/Bf4VAw4H/P8JAg8AAQDnBQQLDfkE/gT2I/gC5vkHD/z1/Pvs8/X9AAr9DfT1/BMFEvAE4QMGEvP1A/P3Ef0E9Q4MBP7r+/77A+4GAPkDBPzm/Bb5+f0H/f8HDg3+4vwMAQMCBuQJEAnp",
    "towns": {},
-   "roam": 8,
-   "cx": 2404,
-   "cy": 531
+   "roam": 2,
+   "cx": 2291,
+   "cy": 1003
   },
   {
-   "id": 47913,
-   "name": "Quaar",
-   "h": 321,
+   "id": 67698,
+   "name": "Feimen",
+   "h": 59,
    "origin": "spark",
    "parent": 0,
-   "born": 352025,
+   "born": 497971,
    "ann": 0,
-   "place": "the Bright Narrows",
+   "place": "the Lantern Narrows",
    "k": 0,
    "tech": [],
    "src": "",
    "beh": {
-    "f": 0.99,
-    "k": 1.14,
-    "l": 0.96,
-    "h": 0.97,
-    "g": 0.92,
-    "s": 0.01,
-    "ld": 0.03,
-    "m": 0.08,
-    "t": 1,
+    "f": 0.97,
+    "k": 1,
+    "l": 0.9,
+    "h": 1.04,
+    "g": 1.1,
+    "s": 0,
+    "ld": -0.06,
+    "m": -0.03,
+    "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 6,
+   "gen": 1,
+   "g": {
+    "h": 59,
+    "sp": 1.57,
+    "se": 90,
+    "sz": 3.69,
+    "so": 0.54,
+    "ag": 0.66,
+    "ge": 0.2,
+    "iq": 0.03,
+    "mu": 0.98,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AAAB/gH/Av8BAAP///4BAgEAAP4C//7+AQP/Af/9AP//AQAA/wIA/QH/AP8CAf0BAwH9AAAB//8CAwACAv//Af7+/f8CAQH/AAL//wQAAwEBAAH9//8A///+AQAE/gMA/wD9AP//AgEBAAAAAP8CAP8AAQABAf/+/wH/AAEAAQMDAAH/Av4AAgABAQH//wP/AQEC/wEDAgEB/wH+/v0CAAECAgH8AgD+AAD/AgECAv//AP7/AAH9AP4C//8C/v///wD+AQMA/v8B//wBAAD8",
+   "towns": {},
+   "roam": 6,
+   "cx": 1213,
+   "cy": 574
+  },
+  {
+   "id": 67703,
+   "name": "Quakozo",
+   "h": 196,
+   "origin": "spark",
+   "parent": 0,
+   "born": 497971,
+   "ann": 0,
+   "place": "the Velvet Basin",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.03,
+    "k": 0.92,
+    "l": 0.98,
+    "h": 1,
+    "g": 1.11,
+    "s": -0.01,
+    "ld": 0.01,
+    "m": -0.04,
+    "t": 1.04,
     "atk": 0,
     "shr": 0,
     "warn": 0
@@ -966,198 +451,378 @@
    "pop": 5,
    "gen": 1,
    "g": {
-    "h": 321,
-    "sp": 1.8,
-    "se": 80,
-    "sz": 3.12,
-    "so": 0.17,
-    "ag": 0.8,
-    "ge": 0.74,
-    "iq": 0.33,
-    "mu": 0.98,
-    "kt": 26,
-    "inv": 0.42,
-    "rt": 1,
-    "lf": 1
-   },
-   "br": "AgD/AQAAAAIAAP4AAQEBAP///wL9AQEAAAEBAAEAAf4D/v8CAf4AAgP//wABAP8B//8AAAAA////AgEBAAMD/wAAAwMAAQAB/wH//wP+/wD/AP3///7/AgL+//8C/gABAP8DAAEBAAD/AP8CAAIA/v4C/v4DAAABAQADA/4A/v7/AAH+AAL+/wH+//4DAQAB//wE/wACAP7/AQABAQEC/////QAA//78////AQD+/QL/AQIA/AH+AAAA/v8BAAABAQMA//8BAQMAAP7/AAAB",
-   "towns": {},
-   "roam": 5,
-   "cx": 2487,
-   "cy": 615
-  },
-  {
-   "id": 47918,
-   "name": "Kavel",
-   "h": 275,
-   "origin": "spark",
-   "parent": 0,
-   "born": 352025,
-   "ann": 0,
-   "place": "the Bright Narrows",
-   "k": 0,
-   "tech": [],
-   "src": "",
-   "beh": {
-    "f": 1.09,
-    "k": 0.85,
-    "l": 0.86,
-    "h": 0.97,
-    "g": 0.93,
-    "s": 0,
-    "ld": 0.03,
-    "m": -0.08,
-    "t": 0.99,
-    "atk": 0,
-    "shr": 0,
-    "warn": 0.11
-   },
-   "traits": [],
-   "pop": 3,
-   "gen": 0,
-   "g": {
-    "h": 275,
-    "sp": 1.49,
-    "se": 114,
-    "sz": 2.88,
-    "so": 0.6,
-    "ag": 0.52,
-    "ge": 0.76,
-    "iq": 0.08,
+    "h": 196,
+    "sp": 1.2,
+    "se": 117,
+    "sz": 3.88,
+    "so": 0.72,
+    "ag": 0.82,
+    "ge": 0.87,
+    "iq": 0.16,
     "mu": 1.01,
     "kt": 26,
     "inv": 0.42,
     "rt": 1,
     "lf": 1.01
    },
-   "br": "BAQAAQL+AAH///7/Af4BAwICAP78A/4AA/8BAP8AAgMBAQAA/f8CAAAA/QABAf8BAAD//wABAf7+AQMBAgAAAAEC/v//AAABAP8A//0D/wEBAf4AAv8C///+Av/9AP4AAf3/AAEAAAL+AAH/AQH+/gD/AwD/AQABAf4EAQH/AP4CAf/+AgH+/wH9AAECAAH+AgL/AgAB/QL/AQAAAAAD/gL/AAL+/wACAP7/A/////4DAgADAAEBAf8B/wAAAv4AAf3+AP4BAf4CAf8B/wEC",
+   "br": "AgID/wH/AgEAAAD+AQAD//8B/QEA/f/+/gABBAIAAP4B/v8BAP8AAQD/AQIBAAD+AgAB/v8D/wEAAP4AAQD//v4AAv4AAAP+AP8A/wEB/gIBAAEAAAD9Af7//v8A/QEAAQAB/wD//wH/AgIBAgMBA/////4BAP////7///0AA/8C//8A/QAAAf7//gH+////AAEAAP8A/wH9AAEAAQABAAH//wAD//8BAAD/AAEBAAABAP4A//4B/gAAAAAAAf3/Af7//wMAAP8CAwEEAP7+",
    "towns": {},
-   "roam": 3,
-   "cx": 2454,
-   "cy": 726
+   "roam": 5,
+   "cx": 1212,
+   "cy": 438
   },
   {
-   "id": 47923,
-   "name": "Lizo",
-   "h": 161,
+   "id": 67708,
+   "name": "Ulli",
+   "h": 117,
    "origin": "spark",
    "parent": 0,
-   "born": 352025,
-   "ann": 0,
-   "place": "the Bright Narrows",
-   "k": 0,
-   "tech": [],
-   "src": "",
-   "beh": {
-    "f": 1.06,
-    "k": 1.15,
-    "l": 1.07,
-    "h": 0.91,
-    "g": 1.01,
-    "s": 0.06,
-    "ld": 0.02,
-    "m": 0.02,
-    "t": 1,
-    "atk": 0,
-    "shr": 0,
-    "warn": 0
-   },
-   "traits": [],
-   "pop": 1,
-   "gen": 0,
-   "g": {
-    "h": 161,
-    "sp": 1.27,
-    "se": 137,
-    "sz": 4.74,
-    "so": 0.55,
-    "ag": 0.44,
-    "ge": 0.53,
-    "iq": 0.37,
-    "mu": 0.99,
-    "kt": 26,
-    "inv": 0.42,
-    "rt": 0.99,
-    "lf": 0.99
-   },
-   "br": "/QMEAvz+BQP//gMABP79+QP9Av//AwMCAQEBAAL/APsAAv4C/f8AAwL/Av4A//wC/v79AAICBgD9/wH//P8CAAQA/wACBAMCAgT7/wQDAv0E/f//AAEA/QIAAwIB/v7+AAMDA/0ABgX/AQIA/wP9/wL9/wH+AQMBAQICAvv8AQIBAQP+AAABAQEB/gABAAQBA/z+Af8B/AIBAAQF/P3+/gQCBP4BAv39AQL+/wb9AAX/+gQCAAL9BPsC//3++v/9AgED/AD/AAICAAEABvz/",
-   "towns": {},
-   "roam": 1,
-   "cx": 2402,
-   "cy": 403
-  },
-  {
-   "id": 47928,
-   "name": "Ulruos",
-   "h": 106,
-   "origin": "spark",
-   "parent": 0,
-   "born": 352025,
-   "ann": 0,
-   "place": "the Velvet Basin",
-   "k": 0,
-   "tech": [],
-   "src": "",
-   "beh": {
-    "f": 0.97,
-    "k": 1.14,
-    "l": 1.06,
-    "h": 0.87,
-    "g": 1.03,
-    "s": 0,
-    "ld": 0.03,
-    "m": -0.03,
-    "t": 1,
-    "atk": 0,
-    "shr": 0,
-    "warn": -0.01
-   },
-   "traits": [],
-   "pop": 1,
-   "gen": 0,
-   "g": {
-    "h": 106,
-    "sp": 1.24,
-    "se": 95,
-    "sz": 4.35,
-    "so": 0.67,
-    "ag": 0.51,
-    "ge": 0.31,
-    "iq": 0.56,
-    "mu": 1,
-    "kt": 26,
-    "inv": 0.42,
-    "rt": 1,
-    "lf": 1
-   },
-   "br": "AAH6AgH8/vwF/f3//P8DAAAC//4CAP3////9/wIDBAL6AwQE+/8GAQH9//z9BAECAAIEAAEDAf8A/AH/Avz9AAUEAv/+AgX+BQT+AAH+AwL9+gH8/voB+wD//wH9/v8EBAEG/vkHAgL///v9BP0GBf/6/P8CAgMCAvwE+//7A/sBAgD/BQAD/wMAAP/8/wMA//4C/QQBAgf9APv+AQEC/f79APwG/AD9AAL9/QECAvoC////AQAG/f/+A/7/AQMB/wIB+wEB/gH7/gH+AAMD",
-   "towns": {},
-   "roam": 1,
-   "cx": 1052,
-   "cy": 152
-  },
-  {
-   "id": 48283,
-   "name": "Feka",
-   "h": 155,
-   "origin": "spark",
-   "parent": 0,
-   "born": 352992,
+   "born": 497971,
    "ann": 0,
    "place": "the Lantern Narrows",
    "k": 0,
    "tech": [],
    "src": "",
    "beh": {
-    "f": 1.05,
+    "f": 0.9,
+    "k": 1.05,
+    "l": 1.09,
+    "h": 0.86,
+    "g": 1.05,
+    "s": 0.02,
+    "ld": 0.07,
+    "m": 0.02,
+    "t": 1.03,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.13
+   },
+   "traits": [],
+   "pop": 5,
+   "gen": 1,
+   "g": {
+    "h": 117,
+    "sp": 0.92,
+    "se": 100,
+    "sz": 5.24,
+    "so": 0.6,
+    "ag": 0.54,
+    "ge": 0.19,
+    "iq": 0.06,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "AgL/AgABAAH//wIAAQABAQABAwAAAv8AAQABAf4BAP4BAgEBAQAAAf3+/wH+Af8BAAH/AP//AAL/AQEBAP8AAgADAAIAAAD+AQEBAAMAAv8AAgQA/gEAAf8A/wAAAP8DAgH//gECAf8B/f4A//8B/wEA/AACAf3/AQEBAAIAAQEAAf4DAQD+AQEA/wECAgH/AgIDAP0B/v4AAP8BAP//AP7/Af4AAQIBAAH/AP0AAAAAAf8AAP/+/v//Af7//wAA/gMC/QIAAwH/AwMA/v0B",
+   "towns": {},
+   "roam": 5,
+   "cx": 1315,
+   "cy": 484
+  },
+  {
+   "id": 67782,
+   "name": "Drove",
+   "h": 226,
+   "origin": "branch",
+   "parent": 30,
+   "born": 498098,
+   "ann": 0,
+   "place": "the Velvet Basin",
+   "k": 6895,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.28,
+    "k": 0.71,
+    "l": 0.61,
+    "h": 1.23,
+    "g": 1.13,
+    "s": 0.28,
+    "ld": 0.2,
+    "m": -0.17,
+    "t": 0.98,
+    "atk": 0.34,
+    "shr": 0.01,
+    "warn": 0.03
+   },
+   "traits": [
+    "fierce"
+   ],
+   "pop": 1,
+   "gen": 178,
+   "g": {
+    "h": 226,
+    "sp": 0.52,
+    "se": 40,
+    "sz": 6.05,
+    "so": 0.33,
+    "ag": 0.63,
+    "ge": 0.08,
+    "iq": 0.39,
+    "mu": 0.82,
+    "kt": 27,
+    "inv": 0.41,
+    "rt": 1.02,
+    "lf": 1.02
+   },
+   "br": "Av4EBvD/AwEAA/4A9hfrAw/3/AYDEgD5APEBAAYICRDzAAMAAAP3BQAA9v8C/QL/Afv8BgEBAAgA+/0EA/4DEP8CCP8A/Qj9AP38Bhf/E//1A+//Fv0N/P8B/AH1AAADAxD++f79GwP3/fUXDgH88/b8+gABDAAEAP39BPkQEBf8/P72AhH/+fEG9//8A/0CAfzq9BL1AvT2/fIA+QoC/vn+9vr+Cwf9/Av/CvrtBAMCAQEK/QEA/wv7/xDxAv0N//kICAMY/QH5+gUFBvT/",
+   "towns": {},
+   "roam": 1,
+   "cx": 1206,
+   "cy": 216
+  },
+  {
+   "id": 67816,
+   "name": "Nyos",
+   "h": 268,
+   "origin": "branch",
+   "parent": 53674,
+   "born": 498158,
+   "ann": 0,
+   "place": "the Lantern Narrows",
+   "k": 2703,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.72,
     "k": 0.96,
-    "l": 0.86,
-    "h": 1,
-    "g": 1.01,
-    "s": -0.02,
-    "ld": -0.06,
-    "m": 0,
+    "l": 0.9,
+    "h": 0.73,
+    "g": 0.88,
+    "s": -0.21,
+    "ld": 0.08,
+    "m": -0.08,
+    "t": 0.97,
+    "atk": 0.68,
+    "shr": 0,
+    "warn": -0.02
+   },
+   "traits": [
+    "fierce"
+   ],
+   "pop": 1,
+   "gen": 61,
+   "g": {
+    "h": 268,
+    "sp": 0.7,
+    "se": 131,
+    "sz": 2.98,
+    "so": 0.33,
+    "ag": 0.06,
+    "ge": 1,
+    "iq": 0.72,
+    "mu": 1.18,
+    "kt": 28,
+    "inv": 0.43,
+    "rt": 0.99,
+    "lf": 1.03
+   },
+   "br": "CwMC/hIBBf///fz+AwIFAAIFAP4FAgT//QQH/QD4Bvv9/gf/9xQD+/sDAgMBBwQCAAEDAOb8BAD+A/8A//8E/wMABPX/A/79Av0DBgQaAgf8/wb+AQb/B/3y+gAFBv/9Agr6+//5/v79BAD4Bv/1/P8FBgUBA/wB+wEA/QP/CAAA/wD9Av7//gEBAgAC/vz6/wT/Df/+AAQR/fv8//wIAfz9B/v7//oCAPvrBwL6AgAA7QMD/QMD/fsA/f4C/P38+//+/P0B/Q8B/gwCAgP7",
+   "towns": {},
+   "roam": 1,
+   "cx": 1232,
+   "cy": 809
+  },
+  {
+   "id": 67818,
+   "name": "Iman",
+   "h": 177,
+   "origin": "branch",
+   "parent": 42128,
+   "born": 498160,
+   "ann": 0,
+   "place": "the Bright Narrows",
+   "k": 18731,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.99,
+    "k": 1.28,
+    "l": 0.61,
+    "h": -0.14,
+    "g": 1.59,
+    "s": 0.44,
+    "ld": 0.52,
+    "m": -0.36,
+    "t": 1.03,
+    "atk": 0.03,
+    "shr": 0.06,
+    "warn": -0.26
+   },
+   "traits": [
+    "follow",
+    "shadow"
+   ],
+   "pop": 1,
+   "gen": 521,
+   "g": {
+    "h": 177,
+    "sp": 0.9,
+    "se": 51,
+    "sz": 4.85,
+    "so": 0.69,
+    "ag": 0.44,
+    "ge": 0.34,
+    "iq": 0.21,
+    "mu": 2.22,
+    "kt": 39,
+    "inv": 0.31,
+    "rt": 1.06,
+    "lf": 1.02
+   },
+   "br": "8wQBAwoK/AP3+/Pw+/gE6+z+/xEA+fMJ7/b59gfwDxAZ5QIP+wLy+e4JBAnt+fD9/vbu9ATyCu39AQLhAQoX+Az0FQ4LEN7qCAj99APt+AQH6gcZ/fMZ8xT9+/Ll9hL4+QLw9/L7CA0RBwkI8AgLBQ3x/wTxBAwNDv8H/P71GPMH4/oTD/z2BAju8Pf9Agr/BvH3+SQJ9O4H4AUFF/AGBgP1C/8O9Q8KBv7q+wL6DekF/fr9A/btARj7AgAJ/vgCDA763v4QBAAGBOoMCgL6",
+   "towns": {},
+   "roam": 1,
+   "cx": 2472,
+   "cy": 822
+  },
+  {
+   "id": 67830,
+   "name": "Esere",
+   "h": 269,
+   "origin": "spark",
+   "parent": 0,
+   "born": 498212,
+   "ann": 0,
+   "place": "the Lantern Narrows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1,
+    "k": 1.04,
+    "l": 1.04,
+    "h": 1.06,
+    "g": 1,
+    "s": -0.05,
+    "ld": 0,
+    "m": -0.07,
     "t": 0.99,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0.01
+   },
+   "traits": [],
+   "pop": 3,
+   "gen": 0,
+   "g": {
+    "h": 269,
+    "sp": 1.21,
+    "se": 138,
+    "sz": 4.83,
+    "so": 0.25,
+    "ag": 0.47,
+    "ge": 0.97,
+    "iq": 0.29,
+    "mu": 1,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "/v4BBP7+AgP/AQABAgH+AQD//wEDAP7/AQAA/wD//wH//QEBAgMAAAP+AP8A//wB/f/+/v8CAQECAAAB/wIDAAIAAAIB/QD//gAAAP8CAP7/BP7/A/////8AAAMCAAL/AAH+AQEBAv0AAf8DAfwAAQECAAH/Af3+//4AAQMA/wABAQD+/wL/AQP//f8AA/0B/v//AP7+Af4CAP0AAP//AgEA/gMA///+/wL9Av4CAwACAQEBAQAA/gAC/gIABAACAQIBAQH+//0A/gABAQAC",
+   "towns": {},
+   "roam": 3,
+   "cx": 1347,
+   "cy": 647
+  },
+  {
+   "id": 67860,
+   "name": "Resil",
+   "h": 143,
+   "origin": "spark",
+   "parent": 0,
+   "born": 498329,
+   "ann": 0,
+   "place": "the Bright Narrows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.05,
+    "k": 0.99,
+    "l": 0.96,
+    "h": 0.99,
+    "g": 1.14,
+    "s": 0,
+    "ld": 0.03,
+    "m": -0.14,
+    "t": 0.98,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 6,
+   "gen": 1,
+   "g": {
+    "h": 143,
+    "sp": 0.93,
+    "se": 88,
+    "sz": 3.91,
+    "so": 0.41,
+    "ag": 0.09,
+    "ge": 0.22,
+    "iq": 0.41,
+    "mu": 0.99,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1.01,
+    "lf": 1
+   },
+   "br": "AQD/AP4AAP8B//3+/gD//wD/AQH//gL/AAAAAPwA/wAB//8A//8AAP8AAgH/AwL/AQEC/wH/Af8B//////7+/wAAAQAAAAACAf7/Av8AAQEAAQH/Af8A/wECAQL/AQH/AQL/AAH7AQIB/wEA/wH+/f7+Af4AAAD+AwL+Af4DAAEBAAIB/gD//gIDAAABAAMA/v8DAP4AAQH+/v8AAf4BAAMCAQEBAQABAAH/AP//AAADAQIA//39AQEB/wEBAQEAAQD/AAIBAfz///4D/QD+",
+   "towns": {},
+   "roam": 6,
+   "cx": 2488,
+   "cy": 652
+  },
+  {
+   "id": 67869,
+   "name": "Lunli",
+   "h": 91,
+   "origin": "spark",
+   "parent": 0,
+   "born": 498349,
+   "ann": 0,
+   "place": "the Bright Narrows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 0.88,
+    "k": 0.96,
+    "l": 0.87,
+    "h": 0.89,
+    "g": 1.15,
+    "s": -0.07,
+    "ld": -0.03,
+    "m": -0.03,
+    "t": 1,
     "atk": 0,
     "shr": 0,
     "warn": 0
@@ -1166,25 +831,135 @@
    "pop": 4,
    "gen": 0,
    "g": {
-    "h": 155,
-    "sp": 1.95,
-    "se": 102,
-    "sz": 4.11,
-    "so": 0.91,
-    "ag": 0.49,
-    "ge": 0.33,
-    "iq": 0.37,
-    "mu": 1,
+    "h": 91,
+    "sp": 0.93,
+    "se": 87,
+    "sz": 4.57,
+    "so": 0.57,
+    "ag": 0.44,
+    "ge": 0.51,
+    "iq": 0.09,
+    "mu": 0.99,
     "kt": 26,
     "inv": 0.42,
     "rt": 1,
     "lf": 1
    },
-   "br": "//8CAgECAAD+AQIA//7/AgACAAEA/wMBAgEB/gIB/gAAAAAAAQAAAQL+AAD/AwIAAv/+//8BAAEB/gEAAf8AAAEBAQEAAQACAQAB/AMB/QEAAv8B/wABAv/+AQH/AQAD/v8B//8BAP8B/v8A//8CAAABAAH/AAEB/gEBAAH//wMBAAEBAQEAAf4AAAABAP//Af8A//7+AP//AwIB/wICAgIBAgEAAP4AAgP///7/AP7/Af4AAQAAAP7//f8BAQL9AP/9AAD//gD///7//wAB",
+   "br": "/wAAAAID//wC/v8BAAIAAAIBAQH/AQH+/gEB/gH/AQD//wIB//8AAAD+/gD+AAACAf0AAf8BAAEDAAEA/gAD//wBAf8BAQAAAAH+AP/+AAEAAAD+AgD/AgEAAgIB/wIAAAAA/v8CAQADAwMDAwIB/wEAAf8AAwABAAT//wT//wEAAQAAAP3/AAEAAQAB/wL/AQEA/wIA/wD+////AQD/AQAC/gEB/wEA//////8BAf8AAQEAAAIAAgH/AP0CAv8D/f/+/gP/AP4BAQEA/wD+",
    "towns": {},
    "roam": 4,
-   "cx": 1246,
-   "cy": 378
+   "cx": 2547,
+   "cy": 575
+  },
+  {
+   "id": 67893,
+   "name": "Miny",
+   "h": 233,
+   "origin": "branch",
+   "parent": 30,
+   "born": 498517,
+   "ann": 0,
+   "place": "the Velvet Basin",
+   "k": 6911,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 1.24,
+    "k": 0.5,
+    "l": 0.91,
+    "h": 1.23,
+    "g": 1.17,
+    "s": 0.67,
+    "ld": 0.12,
+    "m": -0.58,
+    "t": 1.02,
+    "atk": 0.25,
+    "shr": 0.01,
+    "warn": 0
+   },
+   "traits": [
+    "shadow"
+   ],
+   "pop": 2,
+   "gen": 179,
+   "g": {
+    "h": 233,
+    "sp": 0.88,
+    "se": 35,
+    "sz": 5.35,
+    "so": 0.51,
+    "ag": 0.78,
+    "ge": 0.04,
+    "iq": 0,
+    "mu": 0.86,
+    "kt": 26,
+    "inv": 0.43,
+    "rt": 1.01,
+    "lf": 1.01
+   },
+   "br": "AgD6A+0B/QQAA/8B+BjuARH5AQcCEwL4/vX9EQQHBhDz/QMB/wH7BQH/+f4G9QL9A/n7BQL8AAj7APwEAP8AAgAECgD//AD7/fgMBxP/FwH0Be//FPwPAgEK/Pz0AwQF/xEA9//8G/v/AfUbDwP7+fn/B/4EDgD7/fz+BAMQDhT5AP73/hH/BPMF+wP9AQAAA/vl9BD9BPPz/wED/wkE5/4A9P0NEAj8/AgCB/ryCAQB/gQK/QID/Az6ABH///wP/fwGDQEp/e35+wUFB/UB",
+   "towns": {},
+   "roam": 2,
+   "cx": 1154,
+   "cy": 299
+  },
+  {
+   "id": 67946,
+   "name": "Esenylun",
+   "h": 289,
+   "origin": "spark",
+   "parent": 0,
+   "born": 498804,
+   "ann": 0,
+   "place": "the Bright Narrows",
+   "k": 0,
+   "tech": [],
+   "src": "",
+   "beh": {
+    "f": 1.05,
+    "k": 0.95,
+    "l": 1.04,
+    "h": 1.01,
+    "g": 1.1,
+    "s": -0.02,
+    "ld": 0.01,
+    "m": 0.01,
+    "t": 1,
+    "atk": 0,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [],
+   "pop": 4,
+   "gen": 0,
+   "g": {
+    "h": 289,
+    "sp": 1.02,
+    "se": 111,
+    "sz": 3.2,
+    "so": 0.9,
+    "ag": 0.42,
+    "ge": 1,
+    "iq": 0.2,
+    "mu": 0.98,
+    "kt": 26,
+    "inv": 0.42,
+    "rt": 1,
+    "lf": 1
+   },
+   "br": "/////wH/Af3+AgAAAQEAAAD/AP///wABAQAAAQH//v4CAwAB/gECAQAAAP8A/f8AAQIBAgIA///+AQEBAAAAAP0BAAD+AQEA//4CAf4BAf4A/gD//f/+/wAB/wAAAv7/A/7+AQABAAEA/wD//f4C/wD/AAL+AAAA/wMBAf7/Af4BAQIDAf0B/v4B/wEAAP8BAAAA/v/+/wACAAIBAAH+Af8DAAEAAv4AAQAB/wIBAgAC//7//wH//v4AAAMB/wAAAf8BAAP/AAAAAv8A/v/+",
+   "towns": {},
+   "roam": 4,
+   "cx": 2453,
+   "cy": 657
   }
  ],
  "sets": [
@@ -1195,129 +970,23 @@
    "ln": 30,
    "h": 194,
    "name": "Uldroa",
-   "creed": "the Hidden Ember Way",
-   "store": 1957,
-   "level": 5,
-   "born": 3670,
-   "cit": 119,
-   "empty": 0,
-   "r": 285,
-   "routes": [],
-   "enemy": 0,
-   "raided": 6669,
-   "bel": 0,
-   "wor": 0,
-   "truce": 344980,
-   "souls": 1,
-   "reborn": 48
-  },
-  {
-   "id": 229,
-   "x": 2447,
-   "y": 736,
-   "ln": 1,
-   "h": 6,
-   "name": "Ossaa",
-   "creed": "the Silent Return",
+   "creed": "the Lesser Ember Way",
    "store": 0,
    "level": 5,
    "born": 3670,
-   "cit": 22,
+   "cit": 95,
    "empty": 0,
    "r": 285,
    "routes": [
-    19040,
-    9382,
-    34314
+    54073
    ],
    "enemy": 0,
-   "raided": 25336,
+   "raided": 98173,
    "bel": 0,
    "wor": 0,
-   "truce": 84410,
-   "souls": 0,
-   "reborn": 97
-  },
-  {
-   "id": 9382,
-   "x": 2491,
-   "y": 472,
-   "ln": 60,
-   "h": 60,
-   "name": "Nytora",
-   "creed": "the Silent Return",
-   "store": 8,
-   "level": 5,
-   "born": 66060,
-   "cit": 32,
-   "empty": 0,
-   "r": 285,
-   "routes": [
-    19040,
-    229,
-    34314
-   ],
-   "enemy": 47946,
-   "raided": 1769,
-   "bel": 0,
-   "wor": 0,
-   "truce": 348650,
+   "truce": 495150,
    "souls": 1,
-   "reborn": 66
-  },
-  {
-   "id": 19040,
-   "x": 2714,
-   "y": 780,
-   "ln": 7705,
-   "h": 314,
-   "name": "Irzo",
-   "creed": "the Silent Return",
-   "store": 0,
-   "level": 4,
-   "born": 128450,
-   "cit": 23,
-   "empty": 0,
-   "r": 250,
-   "routes": [
-    9382,
-    229,
-    34314
-   ],
-   "enemy": 47946,
-   "raided": 0,
-   "bel": 0,
-   "wor": 0,
-   "truce": 348650,
-   "souls": 0,
-   "reborn": 27
-  },
-  {
-   "id": 34314,
-   "x": 2217,
-   "y": 873,
-   "ln": 27232,
-   "h": 298,
-   "name": "Ulanum",
-   "creed": "the Silent Return",
-   "store": 0,
-   "level": 4,
-   "born": 227540,
-   "cit": 19,
-   "empty": 0,
-   "r": 250,
-   "routes": [
-    229,
-    19040,
-    9382
-   ],
-   "enemy": 0,
-   "raided": 0,
-   "bel": 0,
-   "wor": 0,
-   "truce": 0,
-   "souls": 1,
-   "reborn": 77
+   "reborn": 121
   },
   {
    "id": 42127,
@@ -1326,21 +995,23 @@
    "ln": 31649,
    "h": 340,
    "name": "Tharear",
-   "creed": "the Long Quiet",
-   "store": 952,
+   "creed": "the Greater Long Quiet",
+   "store": 3089,
    "level": 5,
    "born": 293600,
-   "cit": 14,
+   "cit": 100,
    "empty": 0,
    "r": 285,
-   "routes": [],
+   "routes": [
+    54073
+   ],
    "enemy": 228,
-   "raided": 790,
+   "raided": 29978,
    "bel": 0,
    "wor": 0,
-   "truce": 348650,
+   "truce": 495150,
    "souls": 1,
-   "reborn": 16
+   "reborn": 47
   },
   {
    "id": 47946,
@@ -1349,348 +1020,358 @@
    "ln": 42128,
    "h": 177,
    "name": "Kafea",
-   "creed": "the New Long Quiet",
-   "store": 0,
-   "level": 2,
+   "creed": "the Silent Return",
+   "store": 3582,
+   "level": 5,
    "born": 352050,
-   "cit": 36,
+   "cit": 190,
    "empty": 0,
-   "r": 180,
+   "r": 285,
    "routes": [],
    "enemy": 0,
-   "raided": 68,
+   "raided": 3073,
+   "bel": 0,
+   "wor": 0,
+   "truce": 370150,
+   "souls": 1,
+   "reborn": 41
+  },
+  {
+   "id": 54073,
+   "x": 1264,
+   "y": 657,
+   "ln": 53674,
+   "h": 274,
+   "name": "Ulmium",
+   "creed": "the True Long Quiet",
+   "store": 3266,
+   "level": 5,
+   "born": 397150,
+   "cit": 28,
+   "empty": 0,
+   "r": 285,
+   "routes": [
+    228,
+    42127
+   ],
+   "enemy": 0,
+   "raided": 0,
    "bel": 0,
    "wor": 0,
    "truce": 0,
-   "souls": 0,
-   "reborn": 0
+   "souls": 1,
+   "reborn": 13
   }
  ],
  "routes": [
   [
-   9382,
-   19040
+   228,
+   54073
   ],
   [
-   229,
-   19040
-  ],
-  [
-   229,
-   9382
-  ],
-  [
-   229,
-   34314
-  ],
-  [
-   19040,
-   34314
-  ],
-  [
-   9382,
-   34314
+   42127,
+   54073
   ]
  ],
  "chron": [
   {
-   "y": 3531,
-   "t": "Nyan of the Ossa line opened it: a feast spilled out.",
-   "you": 0
-  },
-  {
-   "y": 3531,
-   "t": "Something fell from above into the Velvet Basin.",
-   "you": 0
-  },
-  {
-   "y": 3530,
-   "t": "The Kovel line began attacking strangers on sight. Nobody taught them this.",
-   "you": 0
-  },
-  {
-   "y": 3530,
-   "t": "The Thaul line learned to move slowly and save their strength.",
-   "you": 0
-  },
-  {
-   "y": 3529,
-   "t": "The spirit well at Nytora has brought back 50 souls.",
-   "you": 0
-  },
-  {
-   "y": 3529,
-   "t": "The spirit well at Ulanum has brought back 50 souls.",
-   "you": 0
-  },
-  {
-   "y": 3529,
-   "t": "The Ossa line began keeping away from their own kind.",
-   "you": 0
-  },
-  {
-   "y": 3526,
-   "t": "A schism split Kafea. Its people left the Long Quiet for a new faith: the New Long Quiet.",
-   "you": 0
-  },
-  {
-   "y": 3526,
-   "t": "The spirit well at Ossaa has brought back 50 souls.",
-   "you": 0
-  },
-  {
-   "y": 3525,
-   "t": "Raiders from Nytora began striking Kafea.",
-   "you": 0
-  },
-  {
-   "y": 3523,
-   "t": "The Kovel line began moving as one tight swarm.",
-   "you": 0
-  },
-  {
-   "y": 3523,
-   "t": "Raiders from Irzo began striking Kafea.",
-   "you": 0
-  },
-  {
-   "y": 3522,
-   "t": "The Thaul line began shadowing strangers wherever they go. Nobody taught them this.",
-   "you": 0
-  },
-  {
-   "y": 3522,
-   "t": "Kafea grew into a village.",
-   "you": 0
-  },
-  {
-   "y": 3521,
-   "t": "The Thaul line founded Kafea in the Bright Narrows, keeping the Long Quiet.",
-   "you": 0
-  },
-  {
-   "y": 3521,
-   "t": "The Velsil line began following whichever of them calls loudest. The first leaders have appeared. Nobody taught them this.",
-   "you": 0
-  },
-  {
-   "y": 3521,
+   "y": 4985,
    "t": "Raiders from Tharear began striking Uldroa.",
    "you": 0
   },
   {
-   "y": 3521,
-   "t": "Anzoum was abandoned. Its ruins remain.",
+   "y": 4985,
+   "t": "The Greater Long Quiet reached Ulmium, but changed on the way. A new faith was born there: the True Long Quiet.",
    "you": 0
   },
   {
-   "y": 3521,
-   "t": "Anzoum grew into a town and raised a spirit well. The spirits of the dead nearby will come back to it.",
+   "y": 4984,
+   "t": "The Ossa line began shadowing strangers wherever they go. Nobody taught them this.",
    "you": 0
   },
   {
-   "y": 3521,
-   "t": "Anzoum grew into a village.",
+   "y": 4983,
+   "t": "Something fell from above into the Bright Narrows.",
    "you": 0
   },
   {
-   "y": 3521,
-   "t": "Keepers sealed the flaw in the Lantern Narrows.",
+   "y": 4982,
+   "t": "A schism split Kafea. Its people left the Deep Return for a new faith: the Silent Return.",
    "you": 0
   },
   {
-   "y": 3487,
-   "t": "Colonists of the Sare line arrived from the Shattered Fold.",
+   "y": 4981,
+   "t": "The Kakazo line began attacking strangers on sight. Nobody taught them this.",
    "you": 0
   },
   {
-   "y": 3487,
+   "y": 4980,
+   "t": "The spirit well at Uldroa has brought back 50 souls.",
+   "you": 0
+  },
+  {
+   "y": 4980,
+   "t": "A schism split Tharear. Its people left the Old Long Quiet for a new faith: the Greater Long Quiet.",
+   "you": 0
+  },
+  {
+   "y": 4972,
+   "t": "The Lesser Ember Way spread from Uldroa to Ulmium.",
+   "you": 0
+  },
+  {
+   "y": 4972,
+   "t": "The Kakazo line learned keycraft. They can make keys to the backdoors between universes.",
+   "you": 0
+  },
+  {
+   "y": 4962,
+   "t": "The laws of the Tidal Spiral shifted: life now sparks less readily.",
+   "you": 0
+  },
+  {
+   "y": 4962,
+   "t": "A schism split Ulmium. Its people left the Old Long Quiet for a new faith: the Silent Long Quiet.",
+   "you": 0
+  },
+  {
+   "y": 4962,
+   "t": "A schism split Uldroa. Its people left the Deep Ember Way for a new faith: the Lesser Ember Way.",
+   "you": 0
+  },
+  {
+   "y": 4952,
    "t": "Tharear made peace with Uldroa.",
    "you": 0
   },
   {
-   "y": 3487,
-   "t": "Irzo made peace with Anzoum.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "Nytora made peace with Anzoum.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "Raiders from Irzo began striking Anzoum.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "Raiders from Nytora began striking Anzoum.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "Raiders from Anzoum began striking Ossaa.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "Raiders from Tharear began striking Uldroa.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "Colonists of the Ossa line set out for the Vesper Garden.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "A flaw opened in the Lantern Narrows. Things there stopped obeying the laws.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "Keepers sealed the flaw in the Lantern Narrows.",
-   "you": 0
-  },
-  {
-   "y": 3487,
-   "t": "The Sare line died out after 73 years.",
-   "you": 0
-  },
-  {
-   "y": 3450,
-   "t": "Tharear made peace with Uldroa.",
-   "you": 0
-  },
-  {
-   "y": 3450,
+   "y": 4952,
    "t": "Uldroa made peace with Tharear.",
    "you": 0
   },
   {
-   "y": 3450,
-   "t": "The Silent Return spread from Ossaa to Irzo.",
+   "y": 4952,
+   "t": "The Old Long Quiet spread from Tharear to Ulmium.",
    "you": 0
   },
   {
-   "y": 3450,
+   "y": 4942,
    "t": "Raiders from Tharear began striking Uldroa.",
    "you": 0
   },
   {
-   "y": 3450,
-   "t": "The Imsazo line founded Anzoum in the Bright Narrows, keeping the Tide Law.",
+   "y": 4912,
+   "t": "The Deep Ember Way spread from Uldroa to Ulmium.",
    "you": 0
   },
   {
-   "y": 3450,
-   "t": "The Ululen line learned worldmaking. They can fold new realities into being.",
-   "you": 0
-  },
-  {
-   "y": 3450,
-   "t": "A flaw opened in the Lantern Narrows. Things there stopped obeying the laws.",
-   "you": 0
-  },
-  {
-   "y": 3414,
-   "t": "Colonists of the Sare line arrived from the Shattered Fold.",
-   "you": 0
-  },
-  {
-   "y": 3414,
-   "t": "Colonists of the Thaul line arrived from the Tidal Lattice.",
-   "you": 0
-  },
-  {
-   "y": 3414,
-   "t": "Tharear made peace with Uldroa.",
-   "you": 0
-  },
-  {
-   "y": 3414,
-   "t": "A schism split Irzo. Its people left the Silent Return for a new faith: the Second Return.",
-   "you": 0
-  },
-  {
-   "y": 3414,
+   "y": 4912,
    "t": "Raiders from Uldroa began striking Tharear.",
    "you": 0
   },
   {
-   "y": 3414,
+   "y": 4892,
+   "t": "Ulliis was abandoned. Its ruins remain.",
+   "you": 0
+  },
+  {
+   "y": 4892,
    "t": "Keepers sealed the flaw in the Bright Narrows.",
    "you": 0
   },
   {
-   "y": 3377,
+   "y": 4882,
+   "t": "The Old Long Quiet reached Ulmium, but changed on the way. A new faith was born there: the Old Long Quiet.",
+   "you": 0
+  },
+  {
+   "y": 4882,
+   "t": "Ulliis grew into a town and raised a spirit well. The spirits of the dead nearby will come back to it.",
+   "you": 0
+  },
+  {
+   "y": 4882,
+   "t": "Ulliis grew into a village.",
+   "you": 0
+  },
+  {
+   "y": 4882,
+   "t": "Corruption leaked out of the flaw in the Bright Narrows and consumed 68 beings before it burned out.",
+   "you": 0
+  },
+  {
+   "y": 4872,
    "t": "Uldroa made peace with Tharear.",
    "you": 0
   },
   {
-   "y": 3377,
-   "t": "Raiders from Tharear began striking Uldroa.",
+   "y": 4872,
+   "t": "The Torruru line founded Ulliis on the ruins of Irzo, keeping the Tide Law.",
    "you": 0
   },
   {
-   "y": 3377,
-   "t": "Raiders from Uldroa began striking Tharear.",
+   "y": 4872,
+   "t": "The Kakazo line began keeping archives, so knowledge no longer dies with the old.",
    "you": 0
   },
   {
-   "y": 3377,
-   "t": "Colonists of the Ossa line set out for the Lumen Spiral.",
+   "y": 4872,
+   "t": "Corruption leaked out of the flaw in the Bright Narrows and consumed 26 beings before it burned out.",
    "you": 0
   },
   {
-   "y": 3377,
-   "t": "A flaw opened in the Bright Narrows. Things there stopped obeying the laws.",
-   "you": 0
-  },
-  {
-   "y": 3377,
-   "t": "Keepers sealed the flaw in the Velvet Basin.",
-   "you": 0
-  },
-  {
-   "y": 3340,
-   "t": "Uldroa opened a gate to the Lumen Spiral.",
-   "you": 0
-  },
-  {
-   "y": 3340,
+   "y": 4862,
    "t": "Tharear made peace with Uldroa.",
    "you": 0
   },
   {
-   "y": 3340,
-   "t": "The Silent Return spread from Irzo to Ulanum.",
+   "y": 4862,
+   "t": "Raiders from Uldroa began striking Tharear.",
    "you": 0
   },
   {
-   "y": 3340,
-   "t": "The Ossa line learned riftcraft. They know how to walk between realms.",
+   "y": 4852,
+   "t": "A schism split Ulmium. Its people left the Deep Ember Way for a new faith: the Reformed Ember Way.",
    "you": 0
   },
   {
-   "y": 3340,
-   "t": "A flaw opened in the Velvet Basin. Things there stopped obeying the laws.",
+   "y": 4852,
+   "t": "The Deep Ember Way spread from Uldroa to Ulmium.",
    "you": 0
   },
   {
-   "y": 3340,
-   "t": "The Zoosim line died out after 37 years.",
+   "y": 4852,
+   "t": "A flaw opened in the Bright Narrows. Things there stopped obeying the laws.",
    "you": 0
   },
   {
-   "y": 3304,
-   "t": "Colonists of the Thaul line arrived from the Ashen Reach.",
+   "y": 4842,
+   "t": "Keepers sealed the flaw in the Bright Narrows.",
    "you": 0
   },
   {
-   "y": 3304,
-   "t": "Colonists of the Zoosim line arrived from the Lumen Spiral.",
+   "y": 4832,
+   "t": "Corruption leaked out of the flaw in the Bright Narrows and consumed 30 beings before it burned out.",
+   "you": 0
+  },
+  {
+   "y": 4822,
+   "t": "Corruption leaked out of the flaw in the Bright Narrows and consumed 32 beings before it burned out.",
+   "you": 0
+  },
+  {
+   "y": 4812,
+   "t": "Uldroa made peace with Tharear.",
+   "you": 0
+  },
+  {
+   "y": 4812,
+   "t": "Corruption leaked out of the flaw in the Bright Narrows and consumed 56 beings before it burned out.",
+   "you": 0
+  },
+  {
+   "y": 4802,
+   "t": "The laws of the Tidal Spiral shifted: food now grows back faster.",
+   "you": 0
+  },
+  {
+   "y": 4802,
+   "t": "The Old Long Quiet spread from Tharear to Ulmium.",
+   "you": 0
+  },
+  {
+   "y": 4802,
+   "t": "Keepers sealed the flaw in the Lantern Narrows.",
+   "you": 0
+  },
+  {
+   "y": 4792,
+   "t": "Raiders from Tharear began striking Uldroa.",
+   "you": 0
+  },
+  {
+   "y": 4792,
+   "t": "Raiders from Uldroa began striking Tharear.",
+   "you": 0
+  },
+  {
+   "y": 4792,
+   "t": "A flaw opened in the Bright Narrows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 4792,
+   "t": "Keepers sealed the flaw in the Bright Narrows.",
+   "you": 0
+  },
+  {
+   "y": 4782,
+   "t": "A flaw opened in the Lantern Narrows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 4772,
+   "t": "A schism split Kafea. Its people left the Deep Return for a new faith: the Deep Return.",
+   "you": 0
+  },
+  {
+   "y": 4772,
+   "t": "The Deep Ember Way spread from Uldroa to Ulmium.",
+   "you": 0
+  },
+  {
+   "y": 4772,
+   "t": "A flaw opened in the Bright Narrows. Things there stopped obeying the laws.",
+   "you": 0
+  },
+  {
+   "y": 4772,
+   "t": "Keepers sealed the flaw in the Bright Narrows.",
+   "you": 0
+  },
+  {
+   "y": 4762,
+   "t": "Uldroa made peace with Tharear.",
+   "you": 0
+  },
+  {
+   "y": 4762,
+   "t": "The Old Long Quiet spread from Tharear to Ulmium.",
+   "you": 0
+  },
+  {
+   "y": 4762,
+   "t": "The Deep Ember Way spread from Uldroa to Ulmium.",
+   "you": 0
+  },
+  {
+   "y": 4762,
+   "t": "Corruption leaked out of the flaw in the Bright Narrows and consumed 43 beings before it burned out.",
+   "you": 0
+  },
+  {
+   "y": 4752,
+   "t": "Corruption leaked out of the flaw in the Bright Narrows and consumed 64 beings before it burned out.",
+   "you": 0
+  },
+  {
+   "y": 4742,
+   "t": "Tharear made peace with Uldroa.",
+   "you": 0
+  },
+  {
+   "y": 4742,
+   "t": "Raiders from Uldroa began striking Tharear.",
+   "you": 0
+  },
+  {
+   "y": 4732,
+   "t": "Raiders from Tharear began striking Uldroa.",
+   "you": 0
+  },
+  {
+   "y": 4732,
+   "t": "A flaw opened in the Bright Narrows. Things there stopped obeying the laws.",
    "you": 0
   }
  ],
@@ -1698,31 +1379,13 @@
  "flaws": [],
  "rifts": [
   {
-   "id": 10490,
-   "x": 2590,
-   "y": 436,
-   "to": "r89",
-   "kind": "gate",
-   "sid": 9382,
-   "life": 1000000000000
-  },
-  {
    "id": 11639,
    "x": 2662,
    "y": 557,
    "to": "r98",
    "kind": "natural",
    "sid": 0,
-   "life": 2727605
-  },
-  {
-   "id": 12181,
-   "x": 2604,
-   "y": 679,
-   "to": "r98",
-   "kind": "gate",
-   "sid": 229,
-   "life": 1000000000000
+   "life": 2581794
   },
   {
    "id": 23098,
@@ -1731,45 +1394,24 @@
    "to": "r101",
    "kind": "natural",
    "sid": 0,
-   "life": 2801005
-  },
-  {
-   "id": 37571,
-   "x": 2336,
-   "y": 830,
-   "to": "r99",
-   "kind": "gate",
-   "sid": 34314,
-   "life": 1000000000000
-  },
-  {
-   "id": 45000,
-   "x": 1004,
-   "y": 377,
-   "to": "r96",
-   "kind": "gate",
-   "sid": 42127,
-   "life": 1000000000000
-  },
-  {
-   "id": 46060,
-   "x": 1293,
-   "y": 220,
-   "to": "r98",
-   "kind": "gate",
-   "sid": 228,
-   "life": 1000000000000
+   "life": 2655194
   }
  ],
  "ruins": [
   {
-   "x": 2978,
-   "y": 906,
-   "name": "Anzoum",
+   "x": 2599,
+   "y": 670,
+   "name": "Ulliis",
    "level": 3,
-   "t": 352025
+   "t": 489150
   }
  ],
- "crates": [],
+ "crates": [
+  {
+   "x": 2590,
+   "y": 430,
+   "t": 705
+  }
+ ],
  "anoms": []
 }

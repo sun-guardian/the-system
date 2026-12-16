@@ -1,0 +1,1233 @@
+{
+ "v": 3,
+ "FL": 26,
+ "spec": {
+  "id": "r106",
+  "kind": "dimension",
+  "name": "The Drowned Expanse",
+  "blurb": "A dimension that unfolded on its own, descended from the Tidal Expanse. Here food grows back quickly, and things move fast.",
+  "blobs": 2,
+  "regrow": 0.005364521750663527,
+  "start": 0,
+  "em": 1.0166444851953196,
+  "hostile": 1,
+  "quirks": [
+   "fertile",
+   "swift"
+  ],
+  "tint": [
+   40
+  ],
+  "decay": 0.00007499081700624706,
+  "born": 4079317,
+  "gen": 6,
+  "bud": 0.88,
+  "room": 5.68,
+  "parent": "The Tidal Expanse",
+  "maker": "Feli"
+ },
+ "t": 76821,
+ "nid": 14189,
+ "cycle": 1,
+ "stab": 0.91,
+ "dying": 0,
+ "owed": 0,
+ "outbreak": 1,
+ "nl": 11,
+ "blobs": [
+  {
+   "x": 1205,
+   "y": 1637,
+   "r": 319,
+   "s": 0.78,
+   "a": 5.47,
+   "v": 0,
+   "name": "Silent Basin"
+  },
+  {
+   "x": 1498,
+   "y": 1450,
+   "r": 161,
+   "s": 1.01,
+   "a": 6.2,
+   "v": 0,
+   "name": "Velvet Shoals"
+  }
+ ],
+ "lines": [
+  {
+   "id": 2,
+   "name": "Feli",
+   "h": 123,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 0,
+   "ann": 1,
+   "place": "",
+   "k": 12512,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Feli",
+   "beh": {
+    "f": 1.67,
+    "k": 1.24,
+    "l": 1.32,
+    "h": 0.43,
+    "g": 1.65,
+    "s": -0.31,
+    "ld": 0.9,
+    "m": 0.84,
+    "t": 1.26,
+    "atk": 0.02,
+    "shr": 0.01,
+    "warn": 0.22
+   },
+   "traits": [
+    "follow",
+    "shun",
+    "restless",
+    "sprint"
+   ],
+   "pop": 19,
+   "gen": 1486,
+   "g": {
+    "h": 121,
+    "sp": 1.12,
+    "se": 51,
+    "sz": 3,
+    "so": 0.57,
+    "ag": 0.75,
+    "ge": 0.53,
+    "iq": 0.11,
+    "mu": 1.21,
+    "kt": 34,
+    "inv": 0.46,
+    "rt": 1.34,
+    "lf": 1.25
+   },
+   "br": "6Q0FBREI8fMCD/TgRevv8vnt5Sf6DeHsFeIGCA3wAu8SEuAv7gMSBe8U8OoHGe3xFRwLEg4O6+8G6NwBKw0YDcUS9A769wE/APcT7f/+BOr0C+4G/xn2/QMV7f8YHubp+vP6CBf0BxgIBP8FEPUK/BT55PoDHfX3CdkY7fn74OHoGv8H3gEZFQz7/ekW8Abx6fHn5OEH9hD9+fvp9uD86QT84vUUBfX67QL6Dxbo8fX/5wbaCxPz6/MA2fER6PcW9fwIART4ERrnBwr6AfTt",
+   "towns": {
+    "34": 6
+   },
+   "roam": 13,
+   "cx": 1142,
+   "cy": 1722
+  },
+  {
+   "id": 2138,
+   "name": "Thafere",
+   "h": 93,
+   "origin": "branch",
+   "parent": 2,
+   "born": 16000,
+   "ann": 1,
+   "place": "the Silent Basin",
+   "k": 6756,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.14,
+    "k": 1.47,
+    "l": 2.3,
+    "h": 1,
+    "g": 0.97,
+    "s": -0.49,
+    "ld": 0.9,
+    "m": 0.76,
+    "t": 1.34,
+    "atk": 0.01,
+    "shr": 0.01,
+    "warn": -0.04
+   },
+   "traits": [
+    "follow",
+    "shun",
+    "restless",
+    "sprint",
+    "timid"
+   ],
+   "pop": 2,
+   "gen": 1476,
+   "g": {
+    "h": 93,
+    "sp": 0.79,
+    "se": 53,
+    "sz": 4.85,
+    "so": 0.49,
+    "ag": 0.52,
+    "ge": 0.48,
+    "iq": 0.26,
+    "mu": 1.06,
+    "kt": 34,
+    "inv": 0.46,
+    "rt": 1.33,
+    "lf": 1.33
+   },
+   "br": "5w0BBwwL7/MFDPHkROn5+PPt5iv8+OntDOALDRbnBfASGNMg7wEVBfIW7uoHHOztEBwPCBQc7PIE3eH5LQ4XBcIE9hgA9vpEA/0T7BD7AenyEvAJ8in0AvwY7v0NIOzy+vL2BhH2AxkJBAECFPMI/RTx5PMIKPD5DOkQ6fLi4efrHvsG1AYXFwv4CeYR8wzw7+4D6PQJ9Bn99f3t9eL86gQD9vAUCP377gP4DCjm+AAE7wndCBj87QH+0PEN/foS+v8IABD7ER7rCwn4Buzq",
+   "towns": {
+    "9071": 1
+   },
+   "roam": 1,
+   "cx": 1377,
+   "cy": 1863
+  },
+  {
+   "id": 4690,
+   "name": "Drore",
+   "h": 186,
+   "origin": "branch",
+   "parent": 3856,
+   "born": 30000,
+   "ann": 1,
+   "place": "the Silent Basin",
+   "k": 5115,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.48,
+    "k": 1.73,
+    "l": 1.04,
+    "h": 1.38,
+    "g": 1.66,
+    "s": -0.44,
+    "ld": 0.68,
+    "m": 0.76,
+    "t": 1.2,
+    "atk": 0.01,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "shun",
+    "restless",
+    "sprint",
+    "follow"
+   ],
+   "pop": 3,
+   "gen": 1481,
+   "g": {
+    "h": 186,
+    "sp": 1.27,
+    "se": 38,
+    "sz": 3.16,
+    "so": 0.66,
+    "ag": 0.89,
+    "ge": 0.72,
+    "iq": 0.15,
+    "mu": 1.14,
+    "kt": 37,
+    "inv": 0.44,
+    "rt": 1.32,
+    "lf": 1.26
+   },
+   "br": "6hAKBA8k7vICDeDyRO3x9Pn84y36C+X1FOMLCQjrBPERG+Aw7QMRBe8Y7ucHF+rvDB8MEhAQ5uwB9N79IAkYDrMR8gsN8/dC/gUU6AHz/uj3EfEM/hj3DhcW7v8VHefm/Pf0CQ30AxkIAgAFEv/+/RH24/UDJusBCtUY6/f54enmEvkI3AIXExL2/ecE8QXz6+/l4+cR9hH89f3d8d7+7Pv/7fEVBvT57xf5Ghnl8vb+5AngFhn07/EC2vAd5fYX+f0KBRL7Eh7lCwj7B+zs",
+   "towns": {},
+   "roam": 3,
+   "cx": 248,
+   "cy": 1763
+  },
+  {
+   "id": 5712,
+   "name": "Ensilqua",
+   "h": 106,
+   "origin": "branch",
+   "parent": 2,
+   "born": 37000,
+   "ann": 1,
+   "place": "the Silent Basin",
+   "k": 7134,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": 0.36,
+    "k": 1.55,
+    "l": 2.32,
+    "h": 0.82,
+    "g": 0.72,
+    "s": -0.43,
+    "ld": 0.82,
+    "m": 0.79,
+    "t": 1.33,
+    "atk": 0.01,
+    "shr": 0.01,
+    "warn": 0
+   },
+   "traits": [
+    "follow",
+    "restless",
+    "sprint",
+    "timid",
+    "shun"
+   ],
+   "pop": 8,
+   "gen": 1480,
+   "g": {
+    "h": 106,
+    "sp": 0.78,
+    "se": 44,
+    "sz": 2.62,
+    "so": 0.19,
+    "ag": 0.97,
+    "ge": 0.43,
+    "iq": 0.09,
+    "mu": 1.23,
+    "kt": 35,
+    "inv": 0.47,
+    "rt": 1.36,
+    "lf": 1.32
+   },
+   "br": "5Rf/BwgK6fYHDvLkRuT49fTs5yX7DebsCOILCRnpBvIPGc8g3gYTBPMZ8OwHGvPsERkQBhId7e/75t/+LgwbBsQS9A399/pEBfIQ6Az8BOr0EfIJ8x70AQoP6QEKIerx/PP4Bgv3BR0GBQIBFvQF+Rz35fEHKvH3DOkS7Pbi5OfqHfwK2AgiFwz6B+cW9Qz07e4H6PcN9xv67vzp9+D86QgF7/IOBvP55wT5Cyfl8PgD4ArZBRny7gAB2vEJ/PkT+gAN/w/6DxztCQf3Bezm",
+   "towns": {},
+   "roam": 8,
+   "cx": 1367,
+   "cy": 1739
+  },
+  {
+   "id": 13569,
+   "name": "Thaar",
+   "h": 181,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 75821,
+   "ann": 1,
+   "place": "",
+   "k": 78353,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Thaar",
+   "beh": {
+    "f": -0.33,
+    "k": 1.15,
+    "l": 0.81,
+    "h": 0.28,
+    "g": 2.14,
+    "s": -0.31,
+    "ld": -0.48,
+    "m": 0.58,
+    "t": 0.7,
+    "atk": 0.01,
+    "shr": 0.01,
+    "warn": 0
+   },
+   "traits": [
+    "shun",
+    "patient",
+    "restless",
+    "homebody"
+   ],
+   "pop": 13,
+   "gen": 474,
+   "g": {
+    "h": 181,
+    "sp": 2.09,
+    "se": 45,
+    "sz": 4.42,
+    "so": 0.62,
+    "ag": 0.28,
+    "ge": 0.9,
+    "iq": 0.76,
+    "mu": 1.41,
+    "kt": 27,
+    "inv": 0.54,
+    "rt": 1.12,
+    "lf": 1.05
+   },
+   "br": "9fgN/wUDBwPmCOvtBxQG9v/t8wD79usc9wYI8+gA9gT0CAL7ABgG/AcGCOvx7fr6CeQF+hIL3O3wCfgEBPn2H/IT/xn8AwL9BgAIF/77//j6DxL4/+0A+xPw//cLBAgO9wYF+ArnBv0AB/MPAAIGAQb8AvjrAxQGKAv3AwX/AAr1CvD1+wP2BgkL+/8C7Qb7AAEf//QF+AcQBAMJG/r5AfoR+fkgCAH2AyAT+CMo4AMaKfcMFfL79fkUAQIHBAzs/Pr99gv56gUB7fr77Q38",
+   "towns": {},
+   "roam": 13,
+   "cx": 1645,
+   "cy": 1594
+  },
+  {
+   "id": 13629,
+   "name": "Enzo",
+   "h": 177,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 75821,
+   "ann": 1,
+   "place": "",
+   "k": 68820,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Enzo",
+   "beh": {
+    "f": -0.14,
+    "k": 1.12,
+    "l": 1.85,
+    "h": -0.46,
+    "g": 0.57,
+    "s": -0.39,
+    "ld": 0.36,
+    "m": 0.56,
+    "t": 0.79,
+    "atk": 0.01,
+    "shr": 0.01,
+    "warn": 0.07
+   },
+   "traits": [
+    "shun",
+    "timid",
+    "restless",
+    "patient",
+    "follow"
+   ],
+   "pop": 7,
+   "gen": 483,
+   "g": {
+    "h": 175,
+    "sp": 2.32,
+    "se": 40,
+    "sz": 4.68,
+    "so": 0.91,
+    "ag": 0.37,
+    "ge": 0.1,
+    "iq": 0.71,
+    "mu": 1.03,
+    "kt": 27,
+    "inv": 0.49,
+    "rt": 1.11,
+    "lf": 1.07
+   },
+   "br": "5QHy/QD/B/0EB/gICPkA+fj1+v3+5N8b7vwC0wH7Cwb3EAkDAQv8CAMUC+XkAfz8Awr69Akh0/IAAu0F/PgVBfQZBRL7BwP8/gUFEAP5AAr2Cvb48eIH/AoS7A4RBPv///P+9gvu/AXtDgAaAPkG9Ar//gIKBBHyIRYBAAgD/gb9Eu8JDgD2GQH/7+wL+wb/Bfn3BAQC/gnkChEAFv729f4H+RQF///s/CED/yMN9fv+C/YOCPQE8O3+CQX/AAP99An/7Qj6AQAK8QwDAgr5",
+   "towns": {
+    "14107": 1
+   },
+   "roam": 6,
+   "cx": 1353,
+   "cy": 1273
+  },
+  {
+   "id": 13688,
+   "name": "Fezo",
+   "h": 155,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 75821,
+   "ann": 1,
+   "place": "",
+   "k": 60915,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Fezo",
+   "beh": {
+    "f": -0.13,
+    "k": 1.93,
+    "l": 1.57,
+    "h": 1.56,
+    "g": 0.29,
+    "s": 0.12,
+    "ld": -0.24,
+    "m": 0.83,
+    "t": 0.71,
+    "atk": 0.34,
+    "shr": 0.01,
+    "warn": -0.02
+   },
+   "traits": [
+    "patient",
+    "fierce",
+    "restless"
+   ],
+   "pop": 12,
+   "gen": 479,
+   "g": {
+    "h": 153,
+    "sp": 2.25,
+    "se": 83,
+    "sz": 2.28,
+    "so": 0.47,
+    "ag": 0.14,
+    "ge": 0.91,
+    "iq": 0.74,
+    "mu": 0.93,
+    "kt": 21,
+    "inv": 0.5,
+    "rt": 1.18,
+    "lf": 1.15
+   },
+   "br": "9gIDAv4HCQ7zBe0K/xH+8gf0+h4F/Ngi9vsL1/n4BAHxCDr55wD7+/0AFfXv9QcCF/r/ASEO4vj4APcA+O0ABfACAhwCCQAD/woO/xUCEf0F7vr4/OMA9hH5/QwGCAQC9vf/4gvj/P74G/MIEQP+Cg789Pvb8w39IfkLAAP6/QH2DPoH9AX7+wHw/BkB7hkD/+4HBfr+9AYHB/YSFQP9BwP99gUBBfL3AyoJ+xcE/fb/CPoLBRTs9/AJ8Af0DPzw9QIQ/wECAQMQ6wwIA/z7",
+   "towns": {},
+   "roam": 12,
+   "cx": 1496,
+   "cy": 1364
+  },
+  {
+   "id": 13692,
+   "name": "Eseli",
+   "h": 189,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 75821,
+   "ann": 1,
+   "place": "",
+   "k": 49495,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Eseli",
+   "beh": {
+    "f": 0.19,
+    "k": 1.81,
+    "l": 1.54,
+    "h": 0.09,
+    "g": 1.04,
+    "s": -0.73,
+    "ld": -0.74,
+    "m": 0.7,
+    "t": 0.85,
+    "atk": 0.69,
+    "shr": 0,
+    "warn": 0
+   },
+   "traits": [
+    "fierce",
+    "shun",
+    "restless",
+    "patient"
+   ],
+   "pop": 1,
+   "gen": 478,
+   "g": {
+    "h": 189,
+    "sp": 1.2,
+    "se": 30,
+    "sz": 3.14,
+    "so": 0.7,
+    "ag": 0.83,
+    "ge": 0.51,
+    "iq": 0.59,
+    "mu": 1.09,
+    "kt": 25,
+    "inv": 0.49,
+    "rt": 1.11,
+    "lf": 0.96
+   },
+   "br": "6vv9BxAODRgJBOQCBALq7QDw5PoI9e4JAvgE6/kB/wHuHx/8EQX1+gQAB+vyFQr3AQgA5RoG5Pr+EfoD/u8FBfQBABD/C/77AwvvAgL2+wL8BfYG/PL6BxMR/A4JDAbw9QoLAyHk/Qv5EfgL//wVCxH+GAf6/xkPGv3z7f79/gkADO8IBfnu4AL+APEHABUA9AMEAwH9+AD77/8KFf32+wXy9wQQAPz97hsl+SkC9wH4A+8GCAgC+PoI6woC+QHz+vgG9Af78wQS7ggA9vIA",
+   "towns": {},
+   "roam": 1,
+   "cx": 1204,
+   "cy": 1406
+  },
+  {
+   "id": 13799,
+   "name": "Relun",
+   "h": 160,
+   "origin": "stranger",
+   "parent": 0,
+   "born": 75821,
+   "ann": 1,
+   "place": "",
+   "k": 118745,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "Relun",
+   "beh": {
+    "f": 0.06,
+    "k": 1.42,
+    "l": 0.91,
+    "h": 0.03,
+    "g": 0.53,
+    "s": -0.94,
+    "ld": -0.31,
+    "m": 0.82,
+    "t": 0.68,
+    "atk": 0.01,
+    "shr": 0.01,
+    "warn": -0.01
+   },
+   "traits": [
+    "shun",
+    "restless",
+    "patient"
+   ],
+   "pop": 2,
+   "gen": 474,
+   "g": {
+    "h": 160,
+    "sp": 2.48,
+    "se": 137,
+    "sz": 2.49,
+    "so": 0.45,
+    "ag": 0.34,
+    "ge": 1,
+    "iq": 0.91,
+    "mu": 1.49,
+    "kt": 30,
+    "inv": 0.45,
+    "rt": 1.11,
+    "lf": 1.03
+   },
+   "br": "3f4DDAzxCf8G+uQYGQoA+gTx9P/99PUe+/X+4P8GDQDvAhQA/xr3/PsVDuv4Bx38G+/x9BQG+/P29fP97fgICfYXEC0A/wz8A/j6/Qf8C+rxEv4A/OwC7fj2+xr6CuIH//4NExDi9QnuEvsUAgcLBgIABw8D8//kFgAE/gQDBv4FCO0I//bzAQEK/fcH3wsB8QAe/vcAAAHpAwH/FPr4B/sT9gkI9fzz+CsS7xsCAPkKCPUFDhkN/fQJAwL/9A/99gb//A3x+f753g0JAQzf",
+   "towns": {},
+   "roam": 2,
+   "cx": 956,
+   "cy": 42
+  },
+  {
+   "id": 14033,
+   "name": "Esesadro",
+   "h": 122,
+   "origin": "branch",
+   "parent": 13688,
+   "born": 75971,
+   "ann": 0,
+   "place": "the Velvet Shoals",
+   "k": 48732,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": -0.04,
+    "k": 1.79,
+    "l": 1.73,
+    "h": 1.69,
+    "g": 0.43,
+    "s": -0.1,
+    "ld": -0.26,
+    "m": 0.82,
+    "t": 0.69,
+    "atk": 0.92,
+    "shr": 0.01,
+    "warn": 0.03
+   },
+   "traits": [
+    "patient",
+    "fierce",
+    "restless"
+   ],
+   "pop": 1,
+   "gen": 478,
+   "g": {
+    "h": 122,
+    "sp": 2.42,
+    "se": 77,
+    "sz": 2.11,
+    "so": 0.44,
+    "ag": 0.06,
+    "ge": 0.87,
+    "iq": 0.62,
+    "mu": 0.89,
+    "kt": 21,
+    "inv": 0.52,
+    "rt": 1.2,
+    "lf": 1.16
+   },
+   "br": "9QECAf8GBg/zBu4Y/hH/8gb2+R4G+tgj9v8L1/r9BQHxCDn86P76+wAAFfTu9AYEFvoAASMN5Pn4APUF++7/B/AACR0CCAAG+wkPABYCEf8G7fn6+uQA9BD6/Q0GDQcD9/j+5Azj/P/4G/UIFAL+/w3+9/3c8w7+IfoK/AT5/gH1DvwG9Ab7+//x/BgB7BcE/+4HBfgA8AYGCPkRFQL+BRf/+QYABPH4AioJ+xUF/PYACfsJBBTs+PAI8gb5Df7y+AQPCAADBQAS5A4IAPr6",
+   "towns": {},
+   "roam": 1,
+   "cx": 1467,
+   "cy": 1995
+  },
+  {
+   "id": 14066,
+   "name": "Osul",
+   "h": 188,
+   "origin": "branch",
+   "parent": 13688,
+   "born": 75999,
+   "ann": 0,
+   "place": "the Silent Basin",
+   "k": 48732,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": -0.02,
+    "k": 1.61,
+    "l": 1.62,
+    "h": 0.83,
+    "g": 0.46,
+    "s": -0.05,
+    "ld": -0.38,
+    "m": 0.8,
+    "t": 0.72,
+    "atk": 0.04,
+    "shr": 0.01,
+    "warn": -0.01
+   },
+   "traits": [
+    "patient",
+    "restless"
+   ],
+   "pop": 2,
+   "gen": 477,
+   "g": {
+    "h": 188,
+    "sp": 2.11,
+    "se": 74,
+    "sz": 2.55,
+    "so": 0.31,
+    "ag": 0.27,
+    "ge": 0.88,
+    "iq": 0.86,
+    "mu": 0.94,
+    "kt": 21,
+    "inv": 0.49,
+    "rt": 1.16,
+    "lf": 1.15
+   },
+   "br": "9gIBAv0LCw7zBOwIABL99gbz+B8D+9oh9/oM1/n6BAHxCTnw7wD6/PQCFPfw9wgDFvgCAiIO4vj5APn49+0ABvAEAB0ECQAD/ggNABMBEPwE7vr3AuQE9g/6/goGAwMB9Pn/4Azi+/v2HPIIEQD/FQ389Pzh9Qz9IvoM/AP6/Qb2DvsG9QT4/ALv/RkA7hsF/O4GBvr98wULBfURFAf7BQEA9QUAA/L4AysJ+RcE/Pf+CfsMBBTr9/QJ8Qf4CPzw9P8Q+AIA+wcP9AwIAwL7",
+   "towns": {},
+   "roam": 2,
+   "cx": 673,
+   "cy": 1979
+  },
+  {
+   "id": 14095,
+   "name": "Felun",
+   "h": 121,
+   "origin": "branch",
+   "parent": 13688,
+   "born": 76015,
+   "ann": 0,
+   "place": "the Silent Basin",
+   "k": 48732,
+   "tech": [
+    "farm",
+    "road",
+    "wall",
+    "med",
+    "arch",
+    "rift",
+    "make"
+   ],
+   "src": "",
+   "beh": {
+    "f": -0.06,
+    "k": 1.81,
+    "l": 1.7,
+    "h": 1.7,
+    "g": 0.4,
+    "s": -0.07,
+    "ld": -0.24,
+    "m": 0.83,
+    "t": 0.69,
+    "atk": 0.94,
+    "shr": 0.01,
+    "warn": 0.03
+   },
+   "traits": [
+    "patient",
+    "fierce",
+    "restless"
+   ],
+   "pop": 2,
+   "gen": 478,
+   "g": {
+    "h": 119,
+    "sp": 2.47,
+    "se": 92,
+    "sz": 2.04,
+    "so": 0.5,
+    "ag": 0.06,
+    "ge": 0.84,
+    "iq": 0.69,
+    "mu": 0.91,
+    "kt": 21,
+    "inv": 0.51,
+    "rt": 1.17,
+    "lf": 1.13
+   },
+   "br": "9QQBAv4GCRDyBu4H+xL+8gX0+h8G/Nkh9P4N1vn9BQDwCDj85v/8+gABFfTv9AYFGfz9/yEO4/n5APQE+usACOcCCh0CCAAE/QoO/hQBEv4F7fr4++D+9RL5/QoFDAYD9vgA4wvj/v74HfQIEwH++wz+9Pza8hD+IvgK+wT5/gD1DvsH9gX8/QLu/RcC8BgD//AGBvkA8QUECPcQFgD9CAH+9QUABfD2ASoK+hQE/ff/B/kLAxPs9fMK8Af5DPzw9wMOBwIDBAES5A0IBPn8",
+   "towns": {},
+   "roam": 2,
+   "cx": 1329,
+   "cy": 1392
+  }
+ ],
+ "sets": [
+  {
+   "id": 34,
+   "x": 1172,
+   "y": 1648,
+   "ln": 2,
+   "h": 124,
+   "name": "Kaimar",
+   "creed": "the Burning Bright Count",
+   "store": 1,
+   "level": 5,
+   "born": 1000,
+   "cit": 6,
+   "empty": 0,
+   "r": 285,
+   "routes": [],
+   "enemy": 0,
+   "raided": 86133,
+   "bel": 0,
+   "wor": 0,
+   "truce": 72000,
+   "souls": 0,
+   "reborn": 203
+  },
+  {
+   "id": 9071,
+   "x": 1371,
+   "y": 1859,
+   "ln": 2138,
+   "h": 98,
+   "name": "Irara",
+   "creed": "the Tide Law",
+   "store": 6521,
+   "level": 5,
+   "born": 56000,
+   "cit": 1,
+   "empty": 0,
+   "r": 285,
+   "routes": [],
+   "enemy": 34,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 70000,
+   "souls": 1,
+   "reborn": 6
+  },
+  {
+   "id": 14107,
+   "x": 1229,
+   "y": 1107,
+   "ln": 13629,
+   "h": 179,
+   "name": "Velim",
+   "creed": "the First Light",
+   "store": 0,
+   "level": 1,
+   "born": 76020,
+   "cit": 1,
+   "empty": 0,
+   "r": 145,
+   "routes": [],
+   "enemy": 0,
+   "raided": 0,
+   "bel": 0,
+   "wor": 0,
+   "truce": 0,
+   "souls": 0,
+   "reborn": 0
+  }
+ ],
+ "routes": [],
+ "chron": [
+  {
+   "y": 769,
+   "t": "The Ullisil line died out after 10 years.",
+   "you": 0
+  },
+  {
+   "y": 768,
+   "t": "The Annysil line died out after 10 years.",
+   "you": 0
+  },
+  {
+   "y": 768,
+   "t": "The Keepers deleted Anir.",
+   "you": 0
+  },
+  {
+   "y": 768,
+   "t": "Saenum was abandoned. Its ruins remain.",
+   "you": 0
+  },
+  {
+   "y": 768,
+   "t": "The Keepers deleted Feos.",
+   "you": 0
+  },
+  {
+   "y": 768,
+   "t": "The Keepers deleted Fevel.",
+   "you": 0
+  },
+  {
+   "y": 767,
+   "t": "The Lios line died out after 47 years.",
+   "you": 0
+  },
+  {
+   "y": 767,
+   "t": "The Nyka line died out after 9 years.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Keepers deleted Thatha.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Keepers deleted Irlun.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Keepers deleted Lunan.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Keepers deleted Quatha.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Osos line died out after 7 years.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Keepers deleted Sasa.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Irli line died out after 7 years.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Keepers deleted Osir.",
+   "you": 0
+  },
+  {
+   "y": 766,
+   "t": "The Keepers deleted Kaar.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Milun.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Droqua.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Ensilqua line began attacking strangers on sight. Nobody taught them this.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "Keepers sealed the flaw in the Silent Basin.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Mitor.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The corruption reached Velim.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Thaos.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Nyvel.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Quavel.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Silsil.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Mian.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Keepers deleted Droen.",
+   "you": 0
+  },
+  {
+   "y": 765,
+   "t": "The Annyim line died out after 64 years.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Lunen.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Oszo.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Quazo.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Zoul.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Irve.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Drozo.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Lunve line died out after 5 years.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Velun.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Ruka.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Thafere line became skittish, fleeing at the first sign of danger.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Feve.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Torve.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Osir.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Torir.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Mive.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Thasa.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Quaese.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Fear.",
+   "you": 0
+  },
+  {
+   "y": 764,
+   "t": "The Keepers deleted Lunny.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "Arfeis was abandoned after years of raids. Its ruins remain.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Anese.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Quaen.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Ruim.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Torve.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Thaar line stopped straying far from home.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Sare.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The spirit well at Kaimar has brought back 200 souls.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Zosa.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Midro.",
+   "you": 0
+  },
+  {
+   "y": 763,
+   "t": "The Keepers deleted Torim.",
+   "you": 0
+  }
+ ],
+ "relic": null,
+ "flaws": [
+  {
+   "id": 12238,
+   "x": 1411,
+   "y": 1586,
+   "r": 55.58,
+   "hunted": 1,
+   "age": 6841,
+   "leaked": 1
+  }
+ ],
+ "rifts": [
+  {
+   "id": 1,
+   "x": 1395,
+   "y": 1348,
+   "to": "r104",
+   "kind": "natural",
+   "sid": 0,
+   "life": 2923189
+  }
+ ],
+ "ruins": [
+  {
+   "x": 1484,
+   "y": 1552,
+   "name": "Arfeis",
+   "level": 5,
+   "t": 76290
+  },
+  {
+   "x": 1524,
+   "y": 1246,
+   "name": "Saenum",
+   "level": 1,
+   "t": 76740
+  }
+ ],
+ "crates": [],
+ "anoms": []
+}
