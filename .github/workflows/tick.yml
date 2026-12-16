@@ -27,7 +27,7 @@ permissions:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write
     concurrency:
@@ -39,6 +39,15 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+
+      # Planet detail lives on the state branch, which only ever holds the latest snapshot.
+      - name: Fetch the planet snapshot
+        run: |
+          if git fetch -q --depth 1 origin state; then
+            git worktree add -q --detach state FETCH_HEAD
+          else
+            echo "No planet snapshot yet."
+          fi
 
       - name: Check who is ending the cycle
         if: ${{ inputs.new_cycle }}
@@ -55,7 +64,7 @@ jobs:
           '
 
       - name: Advance the System to now
-        run: node scripts/tick.mjs
+        run: node --max-old-space-size=6144 scripts/tick.mjs
         env:
           MSG_FILE: ${{ runner.temp }}/record.txt
           NEW_CYCLE: ${{ inputs.new_cycle && '1' || '' }}
@@ -63,11 +72,25 @@ jobs:
           # a scheduled run that finds a record younger than this leaves it to the relay
           MIN_GAP_MINUTES: ${{ github.event_name == 'schedule' && '120' || '0' }}
 
+      # The planet snapshot goes first, so the record on main never points at planets that don't exist.
+      - name: Write the planet snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -d state-out || exit 0
+          cd state-out
+          git init -q -b state
+          git config user.name "The System"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Planet snapshot for record $(node -p "require('../multiverse.json').record")"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" state
+
       - name: Write the record
         run: |
           git config user.name "The System"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A realms multiverse.json
+          git add -A
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0

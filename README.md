@@ -1,43 +1,46 @@
 # The System
 
-A living artificial-life multiverse whose realms are files in this repository.
+A living artificial-life multiverse that lives in this repository. The multiverse holds universes, every universe holds galaxies, and every galaxy holds planets where evolving peoples live, think, build, believe and travel.
 
-Every three hours, GitHub advances the System to the present: beings evolve, found towns, research, trade, raid and cross between realms. Whole realities form and collapse on their own. Each living realm is a file in [`realms/`](realms/), and there is no fixed number of them. When a new reality forms, a new file appears. When one collapses, its file is deleted. The [commit history](https://github.com/sun-guardian/the-system/commits/main) is the System's chronicle: every record is written by the System itself and says what happened.
+Every three hours, GitHub advances the System to the present: beings evolve, found towns, research, trade, raid, fly between worlds and, very rarely, sneak between universes. Whole universes form and collapse on their own. Each living universe is a file in [`universes/`](universes/), and there is no fixed number of them. When a new universe forms, a new file appears. When one collapses, its file is deleted. The [commit history](https://github.com/sun-guardian/the-system/commits/main) is the System's chronicle: every record is written by the System itself and says what happened.
 
 **Watch it:** https://sun-guardian.github.io/the-system/
 
 ## How it lives
 
 1. A scheduled workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs) every three hours, and can also be run by hand from the Actions tab.
-2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time. The last stretch of every tick is simulated being by being, so minds are born, compete and are selected in every record. That stretch is 20 years, shorter when the multiverse is crowded, so a tick takes about the same time however many realms there are.
-3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples made realities of their own, what the Keymaker did, what an Exception wrote, whether the System reloaded, how many beings are alive.
+2. The tick reads [`multiverse.json`](multiverse.json), every universe file and every planet, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time on every planet. At the end, the busiest planets that have waited longest are stepped being by being for up to 20 years, so minds are born, compete and are selected; the rest get one more stretch of unseen time.
+3. The tick writes the commit message as the record's entry in the chronicle: which universes formed or collapsed, how many ships flew between worlds, which peoples made realities of their own, what the Keymaker did, what an Exception wrote, whether the System reloaded, how many beings are alive.
 
-The page loads the latest record and forecasts forward from it to the present, so it always shows "now". The forecast is the page's own imagining. The next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
+The site has four levels of pages: the **multiverse** (every universe and the backdoors between them), a **universe** (its galaxies), a **galaxy** (its planets) and a **planet** (the live world, with its peoples, towns, chronicle and god powers). The first three show the latest record with a live clock. A planet's page loads just that planet and carries it forward from the record to the present on its own, so it always shows "now"; the next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The window onto the System: realm view, multiverse map, chronicle and god powers |
-| `engine/system.js` | The simulation, shared by the page and the tick (runs in a browser or in Node) |
+| `index.html` | The multiverse: every universe, the backdoors between them, and the multiverse chronicle |
+| `universe.html`, `galaxy.html`, `planet.html` | A universe's galaxies, a galaxy's planets, and a living planet you can watch and act on |
+| `assets/` | Styles and code shared by the pages |
+| `engine/system.js` | The simulation, shared by the pages and the tick (runs in a browser or in Node) |
 | `scripts/tick.mjs` | Advances the System to now and writes the record |
-| `multiverse.json` | The multiverse's clock, its settings, its realm list and recent chronicle |
-| `realms/*.json` | One file per living realm (each a universe of its own): its laws, places, peoples, towns, backdoors, ruins and history |
+| `multiverse.json` | The multiverse's clock, its settings, an index of its universes and recent chronicle |
+| `universes/*.json` | One file per living universe: its laws, stability, galaxies, planets (with their populations, towns and backdoors) and chronicle |
+| `planets/*.json` on the [`state`](https://github.com/sun-guardian/the-system/tree/state) branch | One file per planet that can hold life: its peoples, towns, minds and history |
 | [`guardians.json`](guardians.json) | Who may end a cycle by hand: the creator and any appointed Guardians |
 
-Realm files store each people as a population with its average genes, its average mind and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway.
+Planet files store each people as a population with its average genes, its average mind and where it lives, not every individual. Each record spans thousands of years, so no individual lives from one record to the next anyway. With hundreds of planets, that detail would swell the history by megabytes every three hours, so it lives on the `state` branch, which only ever holds the latest snapshot. The main branch keeps one small file per universe, so its history still reads as the chronicle.
 
 ## What's in it
 
 **Life and evolution**
 
-Every living thing in the System evolves, and so do its realms and faiths. The Keepers that police it aren't alive, so they don't evolve. They get upgraded.
+Every living thing in the System evolves, and so do its universes and faiths. The Keepers that police it aren't alive, so they don't evolve. They get upgraded.
 
 - **Bodies.** Each being has genes for speed, senses, size, kinship, aggression, generosity and intellect, and children inherit them with mutations.
 - **Minds.** Each being thinks with a small neural network (16 inputs, 6 hidden neurons and 15 outputs, two of which loop back as short-term memory) inherited from its parent with small mistakes. Nobody writes their behaviour. Minds that keep their owners fed and alive get passed on, so lines invent their own habits: warning calls, feeding hungry kin, following leaders, attacking or shadowing strangers, wandering, sprinting, hiding. The chronicle records each habit as it takes hold, and the multiverse hears of each one the first time it happens anywhere. Beings call out to their kin with a signal whose meaning evolves too; on the page these calls are faint white rings.
 - **Strategies.** How fast a line mutates, how much energy it gives each child, how full it must be before breeding, how long it lives (long life costs energy) and who it counts as kin are all inherited and selected.
 - **Species.** Lines branch into new species when their colours drift far enough apart, and life also sparks spontaneously in rich water.
-- **Realms.** A new realm inherits the laws of the realm it bloomed from, with variations. Its description names its parent. Every realm's laws drift over time: how fast food grows back, how readily life sparks, which quirks of physics hold, even the colour of its light.
+- **Universes.** A new universe inherits the laws of the universe it bloomed from, with variations. Its description names its parent. Every universe's laws drift over time: how fast food grows back, how readily life sparks, which quirks of physics hold, even the colour of its light.
 - **Faiths.** Creeds change as they spread from town to town and split into sects.
 - Beings also remember where they found food, avoid places where they were attacked, and tell their kin about good feeding grounds.
 
@@ -72,13 +75,15 @@ Every Keeper in service is then recalled to the System's source for reintegratio
 - Abandoned towns leave ruins that can be rebuilt.
 
 **The multiverse**
-- Three anchor realms (the Shallows, the Drift and the Ember Reach) never collapse. A fourth, hidden realm unlocks when all three relics are found.
-- Every realm is a universe of its own, sealed from the others. Pocket realities and dimensions bloom on their own, each with its own colour and laws, and eventually come apart. When one does, only beings holding keys can reach a backdoor in time; everyone else is lost.
+- **Universes, galaxies and planets.** Every universe is sealed from the others and holds galaxies of planets: an anchor universe has seven to nine galaxies, a dimension five to eight, a pocket reality one or two. Planets come in climates. Temperate, verdant, ocean, fungal, twilight, storm, desert and ice worlds can hold life, each with its own twist on its universe's laws (ocean worlds have drifting food, ice and twilight worlds are dim, storm worlds burn energy, desert worlds are fast, fungal worlds mutate). Barren rocks, gas giants and molten worlds can't. Life starts on a few planets and spreads: it sparks on its own now and then, and peoples carry it further by ship.
+- **Spaceflight.** Peoples who learn spaceflight build ships and send settlers to other planets of their galaxy, often to worlds nobody has touched. With deep spaceflight they cross to other galaxies of their universe. Ships never leave their universe: only backdoors do that.
+- Three anchor universes (the Shallows, the Drift and the Ember Reach) never collapse. A fourth, the Core, appears when all three relics are found.
+- Pocket realities and dimensions bloom on their own, each with its own colour and laws, and eventually come apart, taking every planet in them with them. When one does, only beings holding keys can reach a backdoor in time; everyone else is lost.
 - **Backdoors** are the only ways between universes, and crossing one takes a key. The System keeps its own maintenance backdoors and watches them closely.
 - **The Keymaker.** Keycraft can't be researched. Only one being ever knows it: the Keymaker, who rises very rarely (about once a real day, at most one at a time) from an exceptionally clever mind in a people that keeps archives. It makes keys one at a time and gives them to individuals, mostly its own people. Keys aren't inherited and are lost when their holder dies, so only a handful exist at once. Now and then it cuts a new backdoor, which the System watches less until it finds and seals it. When the System catches someone carrying one of its keys it may trace the key back, flag the Keymaker and send Keepers. When the Keymaker is gone, no new keys are made until another rises, long after. Only key holders, the Keymaker and an Exception can use a backdoor at all. Anyone with a key can try to sneak through, and only those the System notices have Keepers sent after them. Small, clever beings travelling alone are hardest to notice; big beings and groups are easy. Crossing is rare: a handful of expeditions a day across the whole multiverse, most of them caught.
-- There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how many temporary realms it tolerates around it. The more crowded the multiverse, the less often anything new blooms (on its own, out of torn flaws, or by worldmaking), and a realm crowded past its tolerance comes apart sooner. Both laws cost a realm stability, both are inherited by the realms it gives rise to, and both drift, so the rule of crowding evolves. The multiverse passes through busy eras and sparse ones, and the chronicle notes when the rule shifts. A safety ceiling of 20 temporary realms keeps the page and the tick fast; the rule normally keeps the count well below it.
+- There is no fixed number of universes. Every universe carries two laws of its own: how readily new universes bud from it, and how many temporary universes it tolerates around it. The more crowded the multiverse, the less often anything new blooms (on its own, out of torn flaws, or by worldmaking), and a universe crowded past its tolerance comes apart sooner. Both laws cost a universe stability, both are inherited by the universes it gives rise to, and both drift, so the rule of crowding evolves. The multiverse passes through busy eras and sparse ones, and the chronicle notes when the rule shifts. A safety ceiling of 12 temporary universes keeps the tick fast; the rule normally keeps the count well below it.
 - The System polices itself: Keepers hunt anomalies, seal flaws where physics breaks, and guard the backdoors. Corruption leaks from old flaws, and spirits of the dead return to spirit wells.
-- The multiverse map shows every universe, the backdoors between them (dashed for the System's, amber for forged, white for an Exception's), and the rare travelers crossing in real time.
+- The multiverse page shows every universe and the backdoors between them (dashed for the System's, amber for the Keymaker's, white for an Exception's). Tap a universe for its galaxies, a galaxy for its planets, and a living planet to watch it.
 
 **The Exception and cycles**
 - Very rarely the System produces a being it never meant to: an **Exception**, faster, keener and cleverer than anything before it. It writes its own code: new laws for its universe (food that never runs short, life that costs almost nothing, a universe the System can barely see), backdoors the System cannot watch, knowledge its people never earned, whole new universes, and even blind spots in the System itself. It shrugs off a god's strike and writes its way out of a collapsing universe.
@@ -105,19 +110,19 @@ GitHub may run scheduled jobs a little late when it's busy. If the repository ev
 
 ## Running it yourself
 
-- **Watch:** serve the folder with any static web server (`python3 -m http.server`) and open it. Opened straight from disk, the page can't read the record and starts a private universe instead.
-- **Tick by hand:** `node scripts/tick.mjs` (Node 18 or newer). To start over, delete `multiverse.json` and `realms/`, then tick.
+- **Watch:** check out the `state` branch into a folder named `state` (`git worktree add state state`), serve the repository with any static web server (`python3 -m http.server`) and open it.
+- **Tick by hand:** `node --max-old-space-size=6144 scripts/tick.mjs` (Node 18 or newer). It reads planets from `state/` and writes the new snapshot to `state-out/`. To start over, delete `multiverse.json` and `universes/`, then tick.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | 1–6 | Hand, Spark, Rain, Heal, Smite, Possess |
-| M | Toggle the multiverse map |
+| M | Go up to the galaxy (on a planet) |
 | Space | Pause or resume the view |
 | Arrow keys / WASD | Steer a possessed being |
 | + / − | Zoom |
-| Esc | Let go, close a panel, or leave the map |
+| Esc | Let go or close a panel |
 
 ## Influences
 

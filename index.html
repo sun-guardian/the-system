@@ -5,736 +5,106 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>The System</title>
-<meta name="claude:search" content="A shared, persistent artificial-life multiverse whose realms are files in a GitHub repository. Every few hours a scheduled job advances it: new realities become new files, collapsed ones are deleted, and the commit history is its chronicle. Visitors watch beings evolve, build towns and cross between realms, and play a god over their own view.">
+<meta name="claude:search" content="A shared, persistent artificial-life multiverse that lives in a GitHub repository. Universes hold galaxies, galaxies hold planets, and planets hold evolving peoples with minds of their own. Every few hours a scheduled job advances it and the commit history is its chronicle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#041416;--panel:rgba(5,22,24,.9);--ink:#e9f2ee;--dim:#a3bcb6;--line:rgba(233,242,238,.16);--acc:#ff8a6b;--gold:#ffd27a}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
-h2{font:600 15px/1.3 Figtree,sans-serif;margin:0 0 4px}
-.s{font-size:13px;color:var(--dim);margin:0 0 10px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<style>
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#hd{position:fixed;top:0;left:0;padding:18px max(16px,3vw);max-width:540px;pointer-events:none;text-shadow:0 1px 12px var(--bg),0 0 3px var(--bg)}
-h1{font:500 clamp(30px,4.5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
-#realms{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:10px;padding-bottom:4px;pointer-events:auto;max-width:calc(100vw - 32px);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-#realms button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:rgba(5,22,24,.75);font-size:14px;text-shadow:none}
-#realms button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#realms .gen{border-style:dashed}
-#realms .new{border-color:var(--gold);color:var(--gold)}
-#realms .dying{border-color:var(--acc);color:var(--acc)}
-#realms .dying[aria-selected=true]{background:var(--acc);color:#2b0e06}
-#hd p{margin:0 0 6px;font-size:15px;color:var(--dim);max-width:48ch}
-#hd #st,#hd #god{color:var(--ink);font-size:14px}
-#hd #latest{color:var(--gold);font-size:14px}
-#god b{display:inline-block;width:70px;height:6px;border-radius:3px;margin:0 6px 1px;vertical-align:middle;background:linear-gradient(90deg,#ff6a5a,#556 50%,#ffd27a);position:relative}
-#god i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--ink)}
-@media(max-width:640px){#hd{background:linear-gradient(rgba(4,20,22,.88) 65%,rgba(4,20,22,0));right:0;max-width:none;padding-bottom:28px}#blurb,#hint{display:none}}
-</style>
-<canvas id="cv" aria-label="A living world of glowing beings, their towns and the rifts between realms. Drag to look around."></canvas>
+<canvas id="cv" aria-label="The multiverse: every universe as a sphere of light, with the backdoors between them. Tap a universe to go inside."></canvas>
 <header id="hd">
   <h1>The System</h1>
-  <div id="realms" role="tablist" aria-label="Realms"></div>
-  <p id="blurb"></p>
+  <nav id="crumbs" aria-label="Where you are"></nav>
+  <p class="wide">The multiverse. Every sphere is a universe, sealed from the others, full of galaxies and planets. Lines are backdoors: dashes for the System's own, amber for the Keymaker's, white for an Exception's. Tap a universe to go inside.</p>
   <p id="st"></p>
-  <p id="god"></p>
   <p id="latest"></p>
-  <p id="hint"></p>
 </header>
-
-<style>
-#chron{position:fixed;top:16px;right:16px;width:min(340px,calc(100% - 32px));max-height:calc(100% - 180px);display:flex;flex-direction:column;padding:14px 16px}
-#chron[hidden]{display:none}
-.tabs{display:flex;gap:6px;margin:6px 0 8px}
-.tabs button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:14px}
-.tabs [aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#log{list-style:none;margin:0;padding:0;overflow-y:auto;font-size:14px;line-height:1.45}
-#log li{padding:7px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px}
-#log .y{color:var(--dim);font-size:13px}
-#log .you{color:var(--gold)}
-</style>
-<aside id="chron" class="panel" aria-label="Chronicle">
-  <h2>Chronicle</h2>
-  <div class="tabs" role="tablist"><button id="tabR" role="tab" aria-selected="true">This realm</button><button id="tabM" role="tab" aria-selected="false">Multiverse</button></div>
-  <p class="s" id="chd">Everything worth remembering in this realm, newest first. Nobody writes these events. They just happen.</p>
-  <ol id="log"></ol>
+<aside id="side" class="panel" aria-label="Universes and chronicle">
+  <div class="tabs" role="tablist"><button id="tabU" role="tab" aria-selected="true">Universes</button><button id="tabC" role="tab" aria-selected="false">Chronicle</button></div>
+  <ul id="ulist" class="list"></ul>
+  <ol id="log" class="log" hidden></ol>
 </aside>
-
-<style>
-#card{position:fixed;left:max(16px,3vw);bottom:var(--barh,96px);width:min(340px,calc(100% - 32px));max-height:calc(100% - var(--barh,96px) - 16px);overflow-y:auto;padding:14px 16px}
-#card[hidden]{display:none}
-#card h3{font:500 22px/1.1 Fraunces,Georgia,serif;margin:0 36px 6px 0;display:flex;align-items:center;gap:8px}
-#card p{margin:0 0 6px;font-size:14px}
-.sw{width:12px;height:12px;border-radius:50%;flex:none}
-.tr{display:grid;grid-template-columns:6.8em minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:var(--dim);margin:4px 0}
-.tr i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.tr b{display:block;height:100%;border-radius:3px}
-.btns{display:flex;gap:8px;margin-top:12px}
-.btns button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent}
-.btns .pri{background:var(--acc);color:#2b0e06;border-color:var(--acc);font-weight:600}
-.x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:10px;border:0;background:transparent;font-size:22px;line-height:1;color:var(--dim)}
-</style>
-<section id="card" class="panel" hidden aria-live="polite"></section>
-
-<style>
-#laws{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--barh,96px);width:min(420px,calc(100% - 32px));max-height:calc(100% - var(--barh,96px) - 16px);overflow-y:auto;padding:14px 16px}
-#laws[hidden]{display:none}
-.sl{margin:0 0 12px}
-.sl label{display:block;font-size:15px}
-.sl input{width:100%;accent-color:var(--acc);font-size:16px;min-height:32px}
-.sl .s{display:block;margin:0}
-#laws .dir{margin:0 0 8px;padding-left:20px;font-size:14px}
-#laws .dir li{margin:0 0 2px}
-#save{color:var(--ink)}
-#mini{position:fixed;right:16px;bottom:16px;width:180px;height:120px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:var(--bg)}
-@media(max-width:760px){#mini{display:none}}
-</style>
-<div id="laws" class="panel" hidden>
-  <h2>Laws of the System</h2>
-  <p class="s" id="save">Reading the record…</p>
-  <p class="s">Time runs on the real clock. At 1×, one real minute is 36 years and one real hour is 2,160 years. Every three hours GitHub advances the shared System to the present and saves every realm as its own file: a realm that forms gets a new file, and a realm that collapses loses its file. Pause only freezes your view.</p>
-  <p class="s"><a id="hist" hidden href="#" style="color:var(--gold)">Read the System's whole history on GitHub</a></p>
-  <div class="sl"><label for="em">Spontaneous life</label><input id="em" type="range" min="0" max="100" value="35"><span class="s">How often life sparks out of nothing where the water is rich.</span></div>
-  <div class="sl"><label for="ch">Chaos</label><input id="ch" type="range" min="0" max="100" value="35"><span class="s">At zero, every child is a perfect copy and the world stops changing. Turn it up and new lines branch off all the time.</span></div>
-  <div class="sl"><label for="or">Order</label><input id="or" type="range" min="0" max="100" value="40"><span class="s">How hard the System polices itself. High order sends Keepers after anomalies and flaws fast. At zero nothing is policed, and flaws spread.</span></div>
-  <div class="sl"><label for="ab">Abundance</label><input id="ab" type="range" min="40" max="160" value="100"><span class="s">How fast nutrients grow back.</span></div>
-  <p class="s"><b>How beings think.</b> Every being has a small mind of its own: a tiny neural network it inherits from its parent, copied with small mistakes. Nobody writes their behaviour. Minds that keep their owners fed and alive get passed on, and the rest die out, so lines slowly invent their own habits: warning calls, feeding hungry kin, following leaders, attacking strangers, wandering, hiding. When a habit takes hold the chronicle records it, and the first time anything is done anywhere the whole multiverse hears of it. Faint white rings are beings calling out to their kin. They also remember where they last found food, avoid places where they were attacked, and tell their kin about good feeding grounds.</p>
-  <p class="s"><b>Every living thing evolves.</b> Beings inherit their body, their mind, how fast they mutate, how much they give each child, when they breed, how long they live and who they count as kin. New realms inherit the laws of the realm they bloomed from, and every realm's laws drift over time. Faiths change as they spread and split into sects.</p>
-  <p class="s"><b>Universes and backdoors.</b> Every realm is a universe of its own, sealed from the others. The only ways between them are backdoors, and using one takes a key. Only one being ever knows how keys are made: the Keymaker, who rises very rarely from an exceptionally clever mind in a people that keeps archives, makes keys one at a time and gives them away, and now and then cuts a new backdoor. Keys aren't inherited and are lost when their holder dies. The System keeps maintenance backdoors and watches them closely; it watches the Keymaker's backdoors less, until it finds them and seals them. <span id="kmnow"></span> Anyone with a key can try to sneak through. Small, clever beings travelling alone are hardest to notice; big ones and groups are easy. Only those the System notices have Keepers sent after them. When a universe collapses, only those holding keys can reach a backdoor in time.</p>
-  <p class="s"><b>The Exception.</b> Very rarely the System produces a being it never meant to: an Exception, stronger and cleverer than anything before it. It writes its own code: new laws for its universe, backdoors the System cannot see, knowledge its people never earned, whole new universes, even blind spots in the System itself. The System flags it and sends Keepers, and it returns them to the source with a touch, but every one it returns teaches the System something. When an Exception is returned to the source, whether the Keepers catch it or it goes of its own accord, the System reloads into a new cycle. The chance of an Exception grows as a cycle ages. <span id="excnow"></span></p>
-  <p class="s"><b>Cycles.</b> <span id="cyc"></span></p>
-  <div class="s" id="kev"></div>
-  <p class="s"><b>Knowledge.</b> Smarter lines learn faster. Towns pool what their citizens know into research: farming, roads, walls, medicine, archives, and finally worldmaking. Keycraft can't be researched: only the Keymaker knows it.</p>
-  <p class="s"><b>The multiverse.</b> Pocket realities and dimensions bloom on their own, sometimes out of torn flaws, and every one of them eventually collapses. There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how crowded a multiverse it tolerates. The more crowded the multiverse, the less often anything new blooms, and a realm crowded past its tolerance comes apart sooner. New realms inherit these laws from the realm they bloom from, so the rule of crowding evolves. <span id="crowd"></span></p>
-  <p class="s"><b>Field guide.</b> Squares around a town are houses, pale plots are farms, a ring is a wall, a white spire is an archive. Glowing ovals are backdoors: pale steel for the System's own, amber for forged ones, ringed in red once the System has found them, white for one an Exception wrote. A being with a slow gold halo and turning marks around it is an Exception. A silver ring with a key's teeth is the Keymaker, and a small silver dot marks a being carrying one of its keys. Grey squares are ruins. Pointed beings are predators. Gold dots are trade goods. Dashed rings mark anomalies. White diamonds are Keepers, and the small number beside one is its version. A pale beam rising is a Keeper returning to the source. Shimmering rings are flaws. Red beings carry corruption. Pale motes are spirits drifting to a town's spirit well. Gold boxes fell from above. Tan lines are roads, gold dashes trade routes, red dashes raids.</p>
-  <p class="s"><b>Being a god.</b> Miracles cost faith: Spark 40, Heal 15, Smite 25, Rain a little while you pour. Faith comes from towns that believe in you. Kindness makes them love you, cruelty makes them fear you, and both count.</p>
-</div>
-<canvas id="mini" aria-label="Map of the whole realm. Tap to jump there."></canvas>
-
-<style>
-#bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:8px;border-radius:16px}
-#bar button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;white-space:nowrap}
-#bar button:hover{border-color:var(--ink)}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-#bar .seg button{border:0;border-radius:0;padding:0 12px}
-#bar .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#bar [aria-expanded=true]{border-color:var(--ink)}
-#mapb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-body.map #mini,body.map #card,body.map #god,body.map #hint,body.map #bar .seg{display:none!important}
-body.map #blurb{display:block!important}
-</style>
-<nav id="bar" class="panel" aria-label="Controls">
-  <div class="seg" role="group" aria-label="Tool">
-    <button data-t="look" aria-pressed="true">Hand</button>
-    <button data-t="spark" aria-pressed="false">Spark</button>
-    <button data-t="rain" aria-pressed="false">Rain</button>
-    <button data-t="heal" aria-pressed="false">Heal</button>
-    <button data-t="smite" aria-pressed="false">Smite</button>
-    <button data-t="possess" aria-pressed="false">Possess</button>
-  </div>
-  <button id="spd" aria-label="Simulation speed" title="1× is 36 years every real minute">1×</button>
-  <button id="play">Pause</button>
-  <button id="mapb" aria-pressed="false">Map</button>
-  <button id="lawsb" aria-expanded="false" aria-controls="laws">Laws</button>
-  <button id="chronb" aria-expanded="true" aria-controls="chron">Chronicle</button>
-</nav>
-
-<style>
-#ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,12,14,.6);padding:16px}
-#ov[hidden]{display:none}
-#ovc{width:min(480px,100%);max-height:calc(100% - 16px);overflow-y:auto;padding:22px 24px}
-#ovc h2{font:500 30px/1.1 Fraunces,Georgia,serif;margin:0 0 8px}
-#ovc p{margin:0 0 10px;color:var(--dim)}
-#ovc ul{margin:10px 0 18px;padding-left:20px}
-#ovc li{margin:5px 0}
-#ovc .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:14px 0 4px}
-#ovc .bar b{display:block;height:100%;width:0;background:var(--gold)}
-#ovc button{min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--acc);color:#2b0e06;font-weight:600}
-#sync{position:fixed;top:12px;left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--gold);color:#2b1d00;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.4)}
-#sync[hidden]{display:none}
-</style>
-<div id="ov"><div id="ovc" class="panel" role="status"><h2>Waking the System</h2><p>Reading the latest record…</p></div></div>
-<button id="sync" hidden>A new record has arrived · Show it</button>
+<div id="laws" class="panel" hidden></div>
+<nav id="bar" class="panel" aria-label="Controls"><button id="lawsb" aria-expanded="false">Laws</button><button id="sideb" aria-expanded="true">Universes</button></nav>
+<div id="tip" class="panel" hidden></div>
+<button id="sync" hidden>A new record is in. Show it</button>
+<div id="ov" hidden><div class="panel" role="dialog" aria-modal="true"></div></div>
 
 <script src="engine/system.js"></script>
+<script src="assets/site.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false}),mini=$('mini'),mctx=mini.getContext('2d');
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const {$,fmt,esc,crumbs,chronicle,yearNow,uniURL,hash,starfield}=SYS;
+const E=SystemEngine({});E.AUTH.on=false;
+const cv=$('cv'),ctx=cv.getContext('2d');let dpr=1,Wd=0,Ht=0,stars=null,meta=null,nodes=[],links=[],hover=null,t0=performance.now();
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let cur=null,glitchT=0,grab=null,hintT=0,busy=true,latest='',fxs=[];
-let run=true,speed=1,tool='look',follow=false,sel=null,fc=0,chronDirty=true,dpr=1,first=true,ctab='realm',pausedAt=0,hiddenAt=0;
-let record=null,shared=false;
-const E=SystemEngine({
-  log:(w,t)=>{if(w===cur){chronDirty=true;latest=t}},
-  mlog:t=>{chronDirty=true;latest=t},
-  realms:()=>renderRealms(),
-  transit:(a,b,k)=>{transits.push({a,b,t:-Math.random()*.25,k});if(transits.length>300)transits.shift()},
-  collapse:w=>{const gn=MP[w.id];if(gn)ghosts.push({x:gn.x,y:gn.y,r:gn.r,h:w.spec.tint[0],t:0})},
-  curGone:(w,others)=>{const to=others.filter(o=>o.spec.kind==='anchor').sort((a,b)=>b.beings.length-a.beings.length)[0]||others[0];if(to){setRealm(to.id);E.log(to,`You were thrown out of ${w.spec.name} as it collapsed.`,1);glitchT=50}},
-  glitch:n=>{glitchT=Math.max(glitchT,n)},
-  nofaith:()=>{$('hint').textContent='Not enough faith. Towns that believe in you slowly grow it.';hintT=120},
-  fx:f=>fxs.push(f)
-});
-E.AUTH.on=false; // this page only forecasts; the shared record decides when Exceptions appear or end, and when the System reloads
-const ordn=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-const {W,H,CS,FW,FH,MAXB,TPS,EPOCH,rnd,clamp,gauss,pick,LVN,ROLE,TN,knows,S,god,COST,RAD,worlds,M,relics,col,rep,year,myear,rname,live,fmt,cap1,log,mlog,placeOf,makeWorld,near,buildGrid,spark,sanctify,nudge,pay,miracle,TRAITS,kver,kname,KCAPS,KP,DIRECTIVES}=E;
-const TR=Object.fromEntries(TRAITS.map(t=>[t.id,t]));
-const traitText=L=>L&&L.traits&&L.traits.length?L.traits.map(t=>TR[t]?TR[t].label:t).join(', '):'';
-const cam={x:W/2,y:H/2,z:.4};let fitZ=.4;
-const P={sx:0,sy:0,wx:0,wy:0,steer:false,feed:false,hover:false,hsx:0,hsy:0,hx:0,hy:0,pwx:0,pwy:0};const keys=E.input.keys;
+crumbs([{label:'Multiverse'}]);
 
-/* ---------- drawing ---------- */
-const spr=Array.from({length:36},(_,i)=>{
-  const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),h=i*10+5;
-  const gr=g.createRadialGradient(16,16,0,16,16,16);
-  gr.addColorStop(0,`hsla(${h},90%,90%,1)`);gr.addColorStop(.22,`hsla(${h},75%,68%,.95)`);gr.addColorStop(.5,`hsla(${h},70%,60%,.22)`);gr.addColorStop(1,`hsla(${h},70%,60%,0)`);
-  g.fillStyle=gr;g.fillRect(0,0,32,32);return c;
-});
-const glow=stops=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);stops.forEach(([o,s])=>gr.addColorStop(o,s));g.fillStyle=gr;g.fillRect(0,0,32,32);return c};
-const corSpr=glow([[0,'rgba(40,0,0,1)'],[.3,'rgba(255,60,50,.95)'],[.55,'rgba(255,40,30,.3)'],[1,'rgba(255,40,30,0)']]);
-const soulSpr=glow([[0,'rgba(255,250,232,.95)'],[.3,'rgba(255,236,190,.45)'],[1,'rgba(255,236,190,0)']]);
-const fcv=document.createElement('canvas');fcv.width=FW;fcv.height=FH;
-const fctx=fcv.getContext('2d'),fimg=fctx.createImageData(FW,FH),fd=fimg.data;
-function paintFood(w){const f=w.food,B=w.pal.b,F=w.pal.f;for(let i=0;i<f.length;i++){const v=f[i]>1.2?1.2:f[i],j=i*4;fd[j]=B[0]+v*F[0];fd[j+1]=B[1]+v*F[1];fd[j+2]=B[2]+v*F[2];fd[j+3]=255}fctx.putImageData(fimg,0,0)}
-function render(){
-  const w=cur;if(!w)return;
-  const z=cam.z*dpr,ox=cv.width/2-cam.x*z,oy=cv.height/2-cam.y*z,iz=1/cam.z,now=performance.now();
-  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle=w.pal.out;ctx.fillRect(0,0,cv.width,cv.height);
-  ctx.setTransform(z,0,0,z,ox,oy);
-  paintFood(w);ctx.imageSmoothingEnabled=true;ctx.drawImage(fcv,0,0,W,H);
-  if(w.dying){ctx.fillStyle=`rgba(0,0,0,${clamp(.4*(1-w.stab/.12),0,.4).toFixed(2)})`;ctx.fillRect(0,0,W,H)}
-  ctx.fillStyle='rgba(200,210,205,.2)';
-  for(const r of w.ruins)for(let i=0;i<6+r.level*4;i++){const a=i*2.39996+r.x,rr=24+4*Math.sqrt(i)*(1+r.level*.15);ctx.fillRect(r.x+Math.cos(a)*rr-2.5,r.y+Math.sin(a)*rr-2.5,5,5)}
-  ctx.globalCompositeOperation='lighter';
-  for(const f of w.flaws)for(let k=0;k<5;k++){const j=REDUCE?0:6;ctx.strokeStyle=`hsla(${(w.t*2+k*70)%360},85%,72%,.5)`;ctx.lineWidth=(1.5+k*.5)*iz;ctx.beginPath();ctx.arc(f.x+(rnd()-.5)*j,f.y+(rnd()-.5)*j,f.r*(.35+k*.16),0,6.283);ctx.stroke()}
-  for(const s of w.sets){const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r);g.addColorStop(0,col(s.h,.3));g.addColorStop(1,col(s.h,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill()}
-  ctx.globalCompositeOperation='source-over';
-  const sm=new Map(w.sets.map(s=>[s.id,s]));
-  ctx.strokeStyle='rgba(214,190,140,.5)';ctx.lineWidth=Math.max(3,3.5*iz);ctx.lineCap='round';ctx.beginPath();
-  for(const[a,b]of w.routes){const A=sm.get(a),B=sm.get(b);if(A&&B&&(knows(w.lines[A.ln],'road')||knows(w.lines[B.ln],'road'))){ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y)}}
-  ctx.stroke();
-  ctx.lineWidth=2*iz;ctx.setLineDash([7*iz,9*iz]);ctx.lineDashOffset=-(w.t*.8%1000)*iz;ctx.strokeStyle='rgba(255,210,122,.55)';ctx.beginPath();
-  for(const[a,b]of w.routes){const A=sm.get(a),B=sm.get(b);if(A&&B){ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y)}}
-  ctx.stroke();
-  ctx.setLineDash([3*iz,6*iz]);ctx.strokeStyle='rgba(255,120,95,.6)';ctx.beginPath();
-  for(const s of w.sets){const e=s.enemy&&sm.get(s.enemy);if(e){ctx.moveTo(s.x,s.y);ctx.lineTo(e.x,e.y)}}
-  ctx.stroke();ctx.setLineDash([]);
-  for(const s of w.sets){
-    const L=w.lines[s.ln];
-    if(knows(L,'farm')){ctx.fillStyle='rgba(205,214,130,.16)';ctx.strokeStyle='rgba(205,214,130,.4)';ctx.lineWidth=1*iz;const n=3+s.level;for(let i=0;i<n;i++){const a=i/n*6.283+s.id,rr=s.r*.66;ctx.save();ctx.translate(s.x+Math.cos(a)*rr,s.y+Math.sin(a)*rr);ctx.rotate(a);ctx.fillRect(-10,-7,20,14);ctx.strokeRect(-10,-7,20,14);ctx.restore()}}
-    if(knows(L,'wall')&&s.level>=2){ctx.strokeStyle='rgba(233,242,238,.55)';ctx.lineWidth=Math.max(2.5,3*iz);ctx.beginPath();ctx.arc(s.x,s.y,s.r*.5,0,6.283);ctx.stroke()}
-    const nh=Math.min(42,Math.ceil(s.cit*.8)+s.level*2),hs=2.2+s.level*.35;
-    ctx.fillStyle=col(s.h,.5);ctx.strokeStyle='rgba(4,20,22,.85)';ctx.lineWidth=.8*iz;
-    for(let i=0;i<nh;i++){const a=i*2.39996+s.id,rr=22+4*Math.sqrt(i)*(1+s.level*.15),hx=s.x+Math.cos(a)*rr,hy=s.y+Math.sin(a)*rr;ctx.fillRect(hx-hs,hy-hs,hs*2,hs*2);ctx.strokeRect(hx-hs,hy-hs,hs*2,hs*2)}
-    ctx.strokeStyle=col(s.h,.9);ctx.lineWidth=1.6*iz;for(let i=0;i<s.level;i++){ctx.beginPath();ctx.arc(s.x,s.y,7+i*3,0,6.283);ctx.stroke()}
-    ctx.fillStyle=col(s.h,.95);ctx.beginPath();ctx.arc(s.x,s.y,3.5,0,6.283);ctx.fill();
-    if(knows(L,'arch')&&s.level>=3){ctx.fillStyle='#f2f7f4';ctx.strokeStyle='rgba(4,20,22,.9)';ctx.lineWidth=1*iz;ctx.beginPath();ctx.moveTo(s.x,s.y-26);ctx.lineTo(s.x+4.5,s.y-12);ctx.lineTo(s.x,s.y-8);ctx.lineTo(s.x-4.5,s.y-12);ctx.closePath();ctx.fill();ctx.stroke()}
-  }
-  // backdoors: pale steel for the System's own, amber for forged ones (ringed in red once the System
-  // has found them), white for one an Exception wrote
-  for(const r of w.rifts){
-    const to=worlds[r.to],h=to?to.spec.tint[0]:0,R=(r.kind==='natural'?12:15)*(1+(REDUCE?0:.12*Math.sin(now/300+r.id))),rim=r.kind==='exc'?'255,250,236':r.kind==='gate'?'255,196,110':'196,218,232';
-    ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(r.x,r.y,0,r.x,r.y,R*2.4);g.addColorStop(0,`hsla(${h},85%,72%,0)`);g.addColorStop(.45,r.kind==='exc'?'rgba(255,250,236,.6)':`hsla(${h},85%,72%,.45)`);g.addColorStop(1,`hsla(${h},85%,72%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(r.x,r.y,R*2.4,0,6.283);ctx.fill();
-    ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(2,6,8,.92)';ctx.beginPath();ctx.ellipse(r.x,r.y,R*.55,R,0,0,6.283);ctx.fill();ctx.strokeStyle=`rgba(${rim},.95)`;ctx.lineWidth=(r.kind==='natural'?1.8:2.6)*iz;ctx.stroke();
-    if(r.kind==='gate'&&r.seen){ctx.setLineDash([4*iz,4*iz]);ctx.strokeStyle='rgba(255,110,90,.9)';ctx.lineWidth=1.6*iz;ctx.beginPath();ctx.ellipse(r.x,r.y,R*.85,R*1.35,0,0,6.283);ctx.stroke();ctx.setLineDash([])}
-    if(r.kind==='natural'){ctx.strokeStyle=`rgba(${rim},.8)`;ctx.lineWidth=1.2*iz;ctx.beginPath();ctx.moveTo(r.x-R*.25,r.y);ctx.lineTo(r.x+R*.25,r.y);ctx.stroke()}
-  }
-  ctx.globalCompositeOperation='lighter';
-  for(const b of w.beings){const d=b.g.sz*(b.cor?5:4.2);ctx.drawImage(b.cor?corSpr:spr[(b.g.h/10|0)%36],b.x-d/2,b.y-d/2,d,d)}
-  const sd=Math.max(7,9*iz);for(const p of w.spirits){ctx.globalAlpha=p.t>600?(700-p.t)/100:1;ctx.drawImage(soulSpr,p.x-sd/2,p.y-sd/2,sd,sd)}
-  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle='rgba(255,236,230,.75)';ctx.beginPath();
-  for(const b of w.beings){if(b.g.ag<=.6)continue;const v=Math.hypot(b.vx,b.vy)||1,ux=b.vx/v,uy=b.vy/v,s=b.g.sz;ctx.moveTo(b.x+ux*s*2.3,b.y+uy*s*2.3);ctx.lineTo(b.x+ux*s*.9-uy*s*.8,b.y+uy*s*.9+ux*s*.8);ctx.lineTo(b.x+ux*s*.9+uy*s*.8,b.y+uy*s*.9-ux*s*.8);ctx.closePath()}
-  ctx.fill();
-  ctx.fillStyle='#ffd27a';ctx.beginPath();
-  for(const b of w.beings){if(b.cargo<=0)continue;const v=Math.hypot(b.vx,b.vy)||1,x=b.x-b.vx/v*b.g.sz*1.8,y=b.y-b.vy/v*b.g.sz*1.8;ctx.moveTo(x+2.2,y);ctx.arc(x,y,2.2,0,6.283)}
-  ctx.fill();
-  ctx.lineWidth=1*iz;ctx.strokeStyle='rgba(255,255,255,.16)';ctx.beginPath();
-  for(const b of w.beings){if(!(b.sig>.6))continue;const r=b.g.sz*3+(REDUCE?4:((now/40+b.id*7)%14))*iz;ctx.moveTo(b.x+r,b.y);ctx.arc(b.x,b.y,r,0,6.283)}
-  ctx.stroke();
-  ctx.lineWidth=1.2*iz;ctx.setLineDash([2*iz,3*iz]);
-  for(const b of w.beings){if(!b.anom)continue;ctx.strokeStyle=b.awake?'#ffffff':'rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(b.x,b.y,b.g.sz*2.2+3*iz,0,6.283);ctx.stroke()}
-  ctx.fillStyle='rgba(220,232,240,.95)';for(const b of w.beings){if(!b.key)continue;ctx.beginPath();ctx.arc(b.x+b.g.sz*1.3,b.y-b.g.sz*1.3,1.8*iz,0,6.283);ctx.fill()}
-  for(const b of w.beings){if(!b.km)continue;const R=b.g.sz*2.4+7*iz;ctx.save();ctx.setLineDash([]);ctx.strokeStyle='rgba(225,236,244,.95)';ctx.lineWidth=2*iz;ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.stroke();ctx.beginPath();ctx.moveTo(b.x+R,b.y);ctx.lineTo(b.x+R+9*iz,b.y);ctx.moveTo(b.x+R+5*iz,b.y);ctx.lineTo(b.x+R+5*iz,b.y+4*iz);ctx.moveTo(b.x+R+9*iz,b.y);ctx.lineTo(b.x+R+9*iz,b.y+5*iz);ctx.stroke();ctx.restore()}
-  for(const b of w.beings){
-    if(!b.exc)continue;
-    // an Exception: a hot white core, a slow gold halo and a ring of turning marks, like code being written
-    const R=b.g.sz*3+10*iz,t=REDUCE?0:now/900;ctx.save();ctx.setLineDash([]);ctx.globalCompositeOperation='lighter';
-    const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,R*3);g.addColorStop(0,'rgba(255,252,240,.95)');g.addColorStop(.25,'rgba(255,226,150,.45)');g.addColorStop(1,'rgba(255,210,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,R*3,0,6.283);ctx.fill();
-    ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(255,240,200,.95)';ctx.lineWidth=1.6*iz;
-    for(let i=0;i<12;i++){const a=t+i*.5236,r0=R*1.25,r1=R*(i%3?1.45:1.7);ctx.beginPath();ctx.moveTo(b.x+Math.cos(a)*r0,b.y+Math.sin(a)*r0);ctx.lineTo(b.x+Math.cos(a)*r1,b.y+Math.sin(a)*r1);ctx.stroke()}
-    ctx.restore();
-  }
-  ctx.setLineDash([]);
-  for(const k of w.keepers){
-    const s=Math.max(7,10*iz),a=k.ret?k.ret/60:k.inb?1-k.inb/40:1;
-    if(k.ret){const h=(60-k.ret)*7,g=ctx.createLinearGradient(k.x,k.y,k.x,k.y-h);g.addColorStop(0,`rgba(240,250,255,${.55*a})`);g.addColorStop(1,'rgba(240,250,255,0)');ctx.fillStyle=g;ctx.fillRect(k.x-2.5*iz,k.y-h,5*iz,h)}
-    ctx.save();ctx.translate(k.x,k.y-(k.ret?(60-k.ret)*.6:0));ctx.rotate(Math.atan2(k.vy,k.vx));ctx.globalAlpha=a;ctx.fillStyle='#f6faf8';ctx.strokeStyle='rgba(4,20,22,.95)';ctx.lineWidth=1.4*iz;ctx.beginPath();ctx.moveTo(s*1.7,0);ctx.lineTo(0,s*.7);ctx.lineTo(-s,0);ctx.lineTo(0,-s*.7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-    if(cam.z>1.1&&k.v&&!k.ret){ctx.globalAlpha=.8*a;ctx.fillStyle='#f6faf8';ctx.font=`600 ${11*iz}px Figtree,system-ui,sans-serif`;ctx.fillText(k.v,k.x+s*1.2,k.y-s*1.1)}
-  }
-  ctx.globalAlpha=1;
-  for(const c of w.crates){const s=Math.max(6,8*iz);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(REDUCE?0:now/900);ctx.fillStyle='#ffd27a';ctx.strokeStyle='rgba(4,20,22,.95)';ctx.lineWidth=1.5*iz;ctx.fillRect(-s,-s,s*2,s*2);ctx.strokeRect(-s,-s,s*2,s*2);ctx.restore()}
-  if(P.hover&&RAD[tool]){ctx.strokeStyle=tool==='smite'?'rgba(235,225,255,.8)':tool==='heal'?'rgba(255,210,122,.85)':tool==='rain'?'rgba(143,227,192,.85)':'rgba(255,255,255,.7)';ctx.lineWidth=1.5*iz;ctx.setLineDash([5*iz,5*iz]);ctx.beginPath();ctx.arc(P.hx,P.hy,RAD[tool],0,6.283);ctx.stroke();ctx.setLineDash([])}
-  for(let i=fxs.length-1;i>=0;i--){const f=fxs[i],p=f.t/30;ctx.strokeStyle=`rgba(${f.c},${(1-p).toFixed(2)})`;ctx.lineWidth=3*iz;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.3+.7*p),0,6.283);ctx.stroke();if(++f.t>30)fxs.splice(i,1)}
-  if(grab){ctx.strokeStyle='#ffffff';ctx.lineWidth=2*iz;ctx.beginPath();ctx.arc(grab.x,grab.y,grab.g.sz*3+5*iz,0,6.283);ctx.stroke()}
-  const rl=w.relic;
-  if(rl&&rl.found){ctx.fillStyle='rgba(255,210,122,.9)';ctx.beginPath();ctx.moveTo(rl.x,rl.y-7);ctx.lineTo(rl.x+5,rl.y);ctx.lineTo(rl.x,rl.y+7);ctx.lineTo(rl.x-5,rl.y);ctx.closePath();ctx.fill()}
-  else if(rl&&cam.z>fitZ*2.4){ctx.fillStyle=`rgba(255,230,170,${(.25+.2*Math.sin(now/400)).toFixed(2)})`;ctx.beginPath();ctx.arc(rl.x,rl.y,4,0,6.283);ctx.fill()}
-  const you=w.you&&w.beings.find(b=>b.id===w.you),sb=sel&&sel.t==='b'&&!sel.o.gone?sel.o:null;
-  ctx.lineWidth=2*iz;
-  if(sb&&sb!==you){ctx.strokeStyle='#ff8a6b';ctx.beginPath();ctx.arc(sb.x,sb.y,sb.g.sz*2.6+4*iz,0,6.283);ctx.stroke()}
-  if(you){ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(you.x,you.y,you.g.sz*2.6+4*iz,0,6.283);ctx.stroke()}
-  if(sel&&sel.t==='s'&&!sel.o.gone){ctx.strokeStyle='#ff8a6b';ctx.beginPath();ctx.arc(sel.o.x,sel.o.y,12+sel.o.level*3,0,6.283);ctx.stroke()}
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3.5*dpr;ctx.strokeStyle='rgba(4,20,22,.9)';
-  const lab=(t,x,y,c,sz=13)=>{if(x<-120||y<-40||x>cv.width+120||y>cv.height+40)return;ctx.font=`600 ${sz*dpr}px Figtree,system-ui,sans-serif`;ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)};
-  for(const s of w.sets){const x=s.x*z+ox,y=s.y*z+oy+46*z+14*dpr;lab(s.name,x,y,'#e9f2ee');if(cam.z>.6)lab(LVN[s.level],x,y+14*dpr,'#a3bcb6',12)}
-  if(cam.z>.65)for(const r of w.rifts){const to=worlds[r.to];if(to)lab(`${r.kind==='natural'?'Backdoor':r.kind==='gate'?'Forged backdoor':"An Exception's backdoor"} to ${to.spec.name}`,r.x*z+ox,r.y*z+oy+30*z+14*dpr,`hsl(${to.spec.tint[0]},80%,80%)`,12)}
-  if(cam.z>.8)for(const r of w.ruins)lab(`ruins of ${r.name}`,r.x*z+ox,r.y*z+oy,'rgba(200,210,205,.8)',12);
-  if(you)lab('You',you.x*z+ox,you.y*z+oy-(you.g.sz*2.6+10)*z-6*dpr,'#ffffff');
-  else if(sb)lab(sb.name,sb.x*z+ox,sb.y*z+oy-(sb.g.sz*2.6+10)*z-6*dpr,'#ff8a6b');
-  if(w.dying&&!REDUCE&&rnd()<.02)glitchT=Math.max(glitchT,6);
-  if(glitchT>0){glitchT--;if(!REDUCE)for(let k=0;k<5;k++){const y=rnd()*cv.height|0,h=(4+rnd()*26)*dpr|0,dx=(rnd()-.5)*40*dpr|0;ctx.drawImage(cv,0,y,cv.width,h,dx,y,cv.width,h)}}
-}
-function drawMini(){
-  const w=cur;if(!w)return;const mw=mini.width,mh=mini.height,k=mw/W;
-  mctx.imageSmoothingEnabled=true;mctx.drawImage(fcv,0,0,mw,mh);
-  mctx.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<w.beings.length;i+=2){const b=w.beings[i];if(!b.cor)mctx.fillRect(b.x*k,b.y*k,dpr,dpr)}
-  mctx.fillStyle='#ff4a3a';for(const b of w.beings)if(b.cor)mctx.fillRect(b.x*k-dpr/2,b.y*k-dpr/2,dpr*2,dpr*2);
-  for(const s of w.sets){mctx.fillStyle=col(s.h);mctx.beginPath();mctx.arc(s.x*k,s.y*k,(1.5+s.level*.6)*dpr,0,6.283);mctx.fill()}
-  for(const r of w.rifts){const to=worlds[r.to];mctx.strokeStyle=to?`hsl(${to.spec.tint[0]},85%,75%)`:'#fff';mctx.lineWidth=1.5*dpr;mctx.beginPath();mctx.arc(r.x*k,r.y*k,3*dpr,0,6.283);mctx.stroke()}
-  const vw=innerWidth/cam.z,vh=innerHeight/cam.z;mctx.strokeStyle='#ff8a6b';mctx.lineWidth=1.5*dpr;mctx.strokeRect((cam.x-vw/2)*k,(cam.y-vh/2)*k,vw*k,vh*k);
-}
-
-/* ---------- multiverse map ---------- */
-let view='realm',mapHover=null,mapObs=[],mapObsT=0;const MP={},transits=[],ghosts=[];
-const TK={col:'255,210,122',anom:'255,255,255',esc:'255,138,107',mig:'201,227,255',you:'255,255,255'};
-const starC=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');for(let i=0;i<280;i++){g.fillStyle=`rgba(220,240,235,${(.12+rnd()*.5).toFixed(2)})`;const z=rnd()<.08?1.8:.9;g.fillRect(rnd()*512,rnd()*512,z,z)}return c})();
-let starP=null;
-function thumb(w){
-  if(!w.th){w.th=document.createElement('canvas');w.th.width=FW;w.th.height=FH;w.thx=w.th.getContext('2d');w.thi=w.thx.createImageData(FW,FH)}
-  const d=w.thi.data,f=w.food,B=w.pal.b,F=w.pal.f;
-  for(let i=0;i<f.length;i++){const v=f[i]>1.2?1.2:f[i],j=i*4;d[j]=B[0]+v*F[0]*1.3;d[j+1]=B[1]+v*F[1]*1.3;d[j+2]=B[2]+v*F[2]*1.3;d[j+3]=255}
-  const g=w.thx;g.putImageData(w.thi,0,0);g.globalCompositeOperation='lighter';
-  g.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<w.beings.length;i+=3){const b=w.beings[i];g.fillRect(b.x/CS,b.y/CS,.9,.9)}
-  for(const s of w.sets){g.fillStyle=col(s.h,.95);g.beginPath();g.arc(s.x/CS,s.y/CS,1.2+s.level*.55,0,6.283);g.fill()}
-  g.globalCompositeOperation='source-over';
-}
-function mapEdges(){
-  const E=new Map();
-  for(const w of live())for(const r of w.rifts){const o=worlds[r.to];if(!o||o.gone)continue;const k=w.id<r.to?w.id+'|'+r.to:r.to+'|'+w.id;const e=E.get(k)||{a:w.id<r.to?w.id:r.to,b:w.id<r.to?r.to:w.id,n:0,gate:0,exc:0};e.n++;if(r.kind==='gate')e.gate++;if(r.kind==='exc')e.exc++;E.set(k,e)}
-  return[...E.values()];
-}
-function curve(A,B,key){const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))|0;const bend=(h&1?1:-1)*d*.12;return{cx:mx-dy/d*bend,cy:my+dx/d*bend}}
-const qpt=(A,C,B,t)=>({x:(1-t)*(1-t)*A.x+2*(1-t)*t*C.cx+t*t*B.x,y:(1-t)*(1-t)*A.y+2*(1-t)*t*C.cy+t*t*B.y});
-function mapStep(dt){
-  const ws=live();if(!ws.length)return;
-  if(performance.now()-mapObsT>400){
-    mapObsT=performance.now();
-    const box=els=>{const rs=els.filter(e=>e&&!e.hidden&&e.getClientRects().length).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);if(!rs.length)return null;return{l:Math.min(...rs.map(r=>r.left))-6,t:Math.min(...rs.map(r=>r.top))-6,r:Math.max(...rs.map(r=>r.right))+6,b:Math.max(...rs.map(r=>r.bottom))+6}};
-    mapObs=[box([$('hd').querySelector('h1'),$('realms'),$('blurb'),$('st'),$('latest')]),box([$('bar')]),$('chron').hidden?null:box([$('chron')])].filter(Boolean);
-  }
-  const chW=!$('chron').hidden&&innerWidth>=760?372:0,x0=12,x1=innerWidth-12-chW,y0=12,y1=innerHeight-12;
-  const hdB=mapObs[0]?mapObs[0].b:0,barT=mapObs[1]?mapObs[1].t:innerHeight;
-  const ph=innerWidth<640,hdR=mapObs[0]?mapObs[0].r:0,cx=(innerWidth>=760?Math.max(x0,hdR*.45):x0)/2+x1/2,cy=(Math.max(y0,ph?hdB:0)+Math.min(y1,barT))/2+(ph?0:innerHeight*.04),sc=Math.min(x1-x0,Math.min(y1,barT)-Math.max(y0,ph?hdB:0));
-  const base=clamp(sc/26,9,26),LB=ph?30:52,HW=ph?44:66,anchors=ws.filter(w=>w.spec.kind==='anchor');
-  for(const w of ws)if(!MP[w.id]){const host=w.rifts.map(r=>MP[r.to]).find(Boolean);MP[w.id]={x:host?host.x+(rnd()-.5)*60:cx+(rnd()-.5)*sc*.3,y:host?host.y+(rnd()-.5)*60:cy+(rnd()-.5)*sc*.3,vx:0,vy:0,born:performance.now()}}
-  for(const id in MP)if(!worlds[id]||worlds[id].gone)delete MP[id];
-  const N=ws.map(w=>[w,MP[w.id]]);
-  for(const[w,n]of N)n.r=base*(w.spec.kind==='anchor'?1.1:.85)+Math.min(base*.6,Math.sqrt(w.beings.length)*base*.02);
-  const want=(a,b)=>a.r+b.r+base*1.4+(ph?46:56);
-  for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){
-    const a=N[i][1],b=N[j][1];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.1){dx=rnd()-.5;dy=rnd()-.5;d=.5}
-    const f=(d<want(a,b)*1.25?(want(a,b)*1.25-d)*.04:0)+base*base*4/(d*d);
-    a.vx-=dx/d*f;a.vy-=dy/d*f;b.vx+=dx/d*f;b.vy+=dy/d*f;
-  }
-  for(const e of mapEdges()){const a=MP[e.a],b=MP[e.b];if(!a||!b)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-want(a,b)*1.4)*.003;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f}
-  anchors.forEach((w,i)=>{const n=MP[w.id],a=-Math.PI/2+i/anchors.length*6.283,hx=cx+Math.cos(a)*sc*.14,hy=cy+Math.sin(a)*sc*.11;n.vx+=(hx-n.x)*.006;n.vy+=(hy-n.y)*.006});
-  for(const[w,n]of N){n.vx+=(cx-n.x)*.002;n.vy+=(cy-n.y)*.002;n.vx*=.8;n.vy*=.8;n.x+=n.vx;n.y+=n.vy}
-  for(let it=0;it<3;it++){
-    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i][1],b=N[j][1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=want(a,b)*.9;if(d<m){const k=(m-d)/2;a.x-=dx/d*k;a.y-=dy/d*k;b.x+=dx/d*k;b.y+=dy/d*k}}
-    for(const[w,n]of N){
-      const hw=Math.max(n.r,HW);for(const o of mapObs){const l=o.l-hw,r=o.r+hw,t=o.t-n.r-LB,bt=o.b+n.r;if(n.x>l&&n.x<r&&n.y>t&&n.y<bt){const pl=n.x-l,pr=r-n.x,pt=n.y-t,pb=bt-n.y,m=Math.min(pl,pr,pt,pb);if(m===pl)n.x=l;else if(m===pr)n.x=r;else if(m===pt)n.y=t;else n.y=bt}}
-      n.x=clamp(n.x,x0+hw,x1-hw);n.y=clamp(n.y,y0+n.r+4,y1-n.r-LB);
-    }
-  }
-  for(let i=transits.length-1;i>=0;i--){transits[i].t+=dt/1.8;if(transits[i].t>1)transits.splice(i,1)}
-  for(let i=ghosts.length-1;i>=0;i--){ghosts[i].t+=dt;if(ghosts[i].t>1.6)ghosts.splice(i,1)}
-}
-function mapHit(x,y){for(const w of live()){const n=MP[w.id];if(n&&(n.x-x)**2+(n.y-y)**2<(n.r+6)**2)return w.id}return null}
-function renderMap(){
-  const now=performance.now();
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-  ctx.fillStyle='#03100f';ctx.fillRect(0,0,innerWidth,innerHeight);
-  if(!starP)starP=ctx.createPattern(starC,'repeat');ctx.fillStyle=starP;ctx.fillRect(0,0,innerWidth,innerHeight);
-  const ws=live(),E=mapEdges();
-  for(const e of E){
-    const A=MP[e.a],B=MP[e.b];if(!A||!B)continue;const C=curve(A,B,e.a+e.b),ha=worlds[e.a].spec.tint[0],hb=worlds[e.b].spec.tint[0];
-    const g=ctx.createLinearGradient(A.x,A.y,B.x,B.y);g.addColorStop(0,`hsla(${ha},80%,72%,.55)`);g.addColorStop(1,`hsla(${hb},80%,72%,.55)`);
-    const nat=e.n-e.gate-e.exc;
-    if(nat){ctx.strokeStyle=g;ctx.lineWidth=1.1+Math.min(3,nat)*.4;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke()}
-    if(e.gate){ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,196,110,.85)';ctx.lineWidth=1.4+e.gate*.5;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke()}
-    if(e.exc){ctx.setLineDash([]);ctx.strokeStyle='rgba(255,250,236,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(C.cx,C.cy,B.x,B.y);ctx.stroke()}
-  }
-  ctx.setLineDash([]);
-  ctx.globalCompositeOperation='lighter';
-  for(const t of transits){
-    if(t.t<0)continue;const A=MP[t.a],B=MP[t.b];if(!A||!B)continue;
-    const k=t.a<t.b?t.a+t.b:t.b+t.a,C=curve(t.a<t.b?A:B,t.a<t.b?B:A,k),pt=qpt(t.a<t.b?A:B,C,t.a<t.b?B:A,t.a<t.b?t.t:1-t.t);
-    const g=ctx.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,7);g.addColorStop(0,`rgba(${TK[t.k]},1)`);g.addColorStop(1,`rgba(${TK[t.k]},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(pt.x,pt.y,7,0,6.283);ctx.fill();
-    if(t.k==='you'){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pt.x,pt.y,10,0,6.283);ctx.stroke()}
-  }
-  for(const gh of ghosts){
-    const p=gh.t/1.6,a=1-p;ctx.strokeStyle=`hsla(${gh.h},85%,72%,${a.toFixed(2)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(gh.x,gh.y,Math.max(1,gh.r*(1-p*1.2)),0,6.283);ctx.stroke();
-    ctx.fillStyle=`hsla(${gh.h},85%,75%,${a.toFixed(2)})`;for(let i=0;i<16;i++){const ang=i/16*6.283+gh.h,d=gh.r*(.4+p*2.2);ctx.fillRect(gh.x+Math.cos(ang)*d-1.5,gh.y+Math.sin(ang)*d-1.5,3,3)}
-  }
-  ctx.globalCompositeOperation='source-over';
-  ctx.textAlign='center';ctx.lineJoin='round';
-  for(const w of ws){
-    const n=MP[w.id];if(!n)continue;
-    const grow=clamp((now-n.born)/1500,0,1),r=n.r*(REDUCE?1:.2+.8*(1-(1-grow)**3)),h=w.spec.tint[0],jit=w.dying&&!REDUCE?(rnd()-.5)*3:0,x=n.x+jit,y=n.y;
-    const g=ctx.createRadialGradient(x,y,r*.6,x,y,r*1.9);g.addColorStop(0,`hsla(${h},80%,60%,.35)`);g.addColorStop(1,`hsla(${h},80%,60%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.9,0,6.283);ctx.fill();
-    if(w.th){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(w.th,x-r*1.5,y-r,r*3,r*2);if(w.dying){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.restore()}
-    else{ctx.fillStyle=`hsl(${h},45%,14%)`;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()}
-    ctx.strokeStyle=`hsla(${h},80%,75%,.9)`;ctx.lineWidth=w.spec.kind==='anchor'?2.5:1.5;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();
-    if(w.spec.kind==='anchor'){ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r+4,0,6.283);ctx.stroke()}
-    else{ctx.strokeStyle=w.dying?`rgba(255,138,107,${(.6+.4*Math.sin(now/150)).toFixed(2)})`:'rgba(233,242,238,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+5,-Math.PI/2,-Math.PI/2+6.283*clamp(w.stab,0,1));ctx.stroke()}
-    if(w===cur){ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,r+10,0,6.283);ctx.stroke();ctx.setLineDash([])}
-    if(mapHover===w.id){ctx.strokeStyle='#ff8a6b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r+13,0,6.283);ctx.stroke()}
-    if(grow<1&&!REDUCE){ctx.strokeStyle=`hsla(${h},90%,80%,${(1-grow).toFixed(2)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+grow*60,0,6.283);ctx.stroke()}
-    const lab=(t,yy,c,sz,wt=600)=>{ctx.font=`${wt} ${sz}px Figtree,system-ui,sans-serif`;ctx.lineWidth=3.5;ctx.strokeStyle='rgba(3,16,15,.92)';ctx.strokeText(t,x,yy);ctx.fillStyle=c;ctx.fillText(t,x,yy)};
-    lab(w.spec.name,y+r+20,'#e9f2ee',13);
-    if(innerWidth<640)continue;
-    lab(`${fmt(w.beings.length)} beings · ${w.sets.length} ${w.sets.length===1?'town':'towns'}`,y+r+35,'#a3bcb6',12,400);
-    lab(w.spec.kind==='anchor'?'anchor realm':w.dying?'collapsing':`${w.spec.kind==='pocket'?'pocket reality':'dimension'} · ${Math.max(0,Math.round(w.stab*100))}% stable`,y+r+49,w.dying?'#ff8a6b':'#a3bcb6',12,400);
+function resize(){dpr=Math.min(2,devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;cv.width=Wd*dpr;cv.height=Ht*dpr;stars=starfield(Wd,Ht,Math.round(Wd*Ht/2600));document.documentElement.style.setProperty('--barh',($('bar').offsetHeight+24)+'px');layout()}
+// a stable layout: universes are placed by a few hundred steps of springs and repulsion, seeded from their ids
+function layout(){
+  if(!meta)return;const U=meta.universes||[];const side=$('side').hidden||innerWidth<=700?0:Math.min(380,innerWidth*.32);
+  const hb=$('hd').getBoundingClientRect(),area={x0:24,y0:Math.min(Ht*.45,hb.bottom+10),x1:Wd-side-24,y1:Ht-110};
+  const cx=(area.x0+area.x1)/2,cy=(area.y0+area.y1)/2,R=Math.min(area.x1-area.x0,area.y1-area.y0)*.38;
+  const maxPop=Math.max(1,...U.map(u=>u.pop));
+  const k=Math.max(.45,Math.min(1,Math.sqrt((area.x1-area.x0)*(area.y1-area.y0)/(U.length||1))/190));
+  nodes=U.map((u,i)=>{const a=hash(u.id)*6.283,rr=R*(.3+.7*hash(u.id+'r'));return{u,x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,vx:0,vy:0,r:Math.max(10,Math.min(64,14+Math.sqrt(u.pop/maxPop)*50+(u.kind==='anchor'?6:0))*k),k}});
+  const byId=Object.fromEntries(nodes.map(n=>[n.u.id,n]));
+  links=[];const seen=new Set();for(const n of nodes)for(const [to,k] of Object.entries(n.u.links||{})){const m=byId[to];if(!m)continue;const key=[n.u.id,to].sort().join('|');if(seen.has(key))continue;seen.add(key);links.push({a:n,b:m,k})}
+  for(let it=0;it<400;it++){
+    for(const a of nodes)for(const b of nodes){if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1,min=a.r+b.r+70*a.k;if(d<min){const f=(min-d)/d*.5;a.vx+=dx*f*.5;a.vy+=dy*f*.5}}
+    for(const l of links){const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)||1,f=(d-260)/d*.01;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
+    for(const n of nodes){n.vx+=(cx-n.x)*.002;n.vy+=(cy-n.y)*.002;n.x+=n.vx;n.y+=n.vy;n.vx*=.6;n.vy*=.6;n.x=Math.max(area.x0+n.r,Math.min(area.x1-n.r,n.x));n.y=Math.max(area.y0+n.r,Math.min(area.y1-n.r-18,n.y))}
   }
 }
-function setView(v){
-  if(v===view)return;view=v;document.body.classList.toggle('map',v==='map');
-  $('mapb').setAttribute('aria-pressed',v==='map');
-  if(v==='map'){sel=null;follow=false;buildCard();if(grab){grab.held=false;grab=null}ctab='multi';$('tabM').setAttribute('aria-selected','true');$('tabR').setAttribute('aria-selected','false');$('blurb').textContent='Each realm is a sealed universe. Tap one to step inside. Lines are backdoors: dashes for the System, amber dots forged, white an Exception. Lights are the rare few who cross.';cv.style.cursor='default';for(const w of live())thumb(w)}
-  else{ctab='realm';$('tabR').setAttribute('aria-selected','true');$('tabM').setAttribute('aria-selected','false');$('blurb').textContent=cur.spec.blurb;setTool(tool)}
-  chronDirty=true;status();
-}
-
-/* ---------- interface ---------- */
-const tr=(n,id,v,c)=>`<div class="tr"><span>${n}</span><i><b ${id?`id="${id}"`:''} style="width:${Math.round(clamp(v,0,1)*100)}%;background:${c}"></b></i></div>`;
-function buildCard(){
-  const c=$('card');if(!sel){c.hidden=true;return}
-  c.hidden=false;const o=sel.o;
-  // keep the card clear of the realm buttons, which wrap onto more rows as realms multiply
-  c.style.maxHeight=Math.max(180,innerHeight-$('realms').getBoundingClientRect().bottom-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||96)-12)+'px';
-  if(sel.t==='b'){
-    const g=o.g,h=col(g.h);
-    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${h}"></span><span id="cn"></span></h3><p class="s" id="cm"></p>${tr('Energy','ce',0,'var(--gold)')}${tr('Speed','',(g.sp-.5)/2.1,h)}${tr('Senses','',(g.se-30)/140,h)}${tr('Size','',(g.sz-2)/5,h)}${tr('Kinship','',g.so,h)}${tr('Intellect','',g.iq||0,'#c9e3ff')}${tr('Aggression','',g.ag,'var(--acc)')}${tr('Generosity','',g.ge,h)}<p class="s" id="ck" style="margin-top:8px"></p><p class="s" id="cev"></p><p class="s" id="cg"></p><p class="s" id="ca"></p><div class="btns" id="cb"><button data-a="follow" id="cf"></button><button data-a="poss" id="cp" class="pri"></button></div>`;
-  }else{
-    c.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button><h3><span class="sw" style="background:${col(o.h)}"></span><span id="cn"></span></h3><p class="s" id="cm"></p><p id="cs"></p><p class="s" id="cev"></p><p id="cbld"></p><p id="cr"></p><p id="cw" style="color:var(--acc)"></p>`;
+function draw(now){
+  const t=(now-t0)/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#03100f';ctx.fillRect(0,0,Wd,Ht);if(stars)ctx.drawImage(stars,0,0);
+  for(const l of links){
+    const {a,b,k}=l,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,bend=(hash(a.u.id+b.u.id)<.5?-1:1)*d*.12,qx=mx-dy/d*bend,qy=my+dx/d*bend;
+    const kinds=[...new Set(k.split(''))];
+    kinds.forEach((kk,i)=>{ctx.save();ctx.lineWidth=kk==='e'?2:1.4;ctx.strokeStyle=kk==='e'?'rgba(255,250,236,.85)':kk==='g'?'rgba(255,196,110,.85)':'rgba(190,214,230,.45)';ctx.setLineDash(kk==='n'?[5,6]:kk==='g'?[2,4]:[]);ctx.beginPath();ctx.moveTo(a.x,a.y+i*3);ctx.quadraticCurveTo(qx,qy+i*3,b.x,b.y+i*3);ctx.stroke();ctx.restore()});
   }
-  updateCard();
-}
-function updateCard(){
-  if(!sel||$('card').hidden)return;const o=sel.o,w=cur;
-  if(sel.t==='b'){
-    const L=w.lines[o.ln],s=o.set&&w.sets.find(x=>x.id===o.set),yours=w.you===o.id;
-    $('cn').textContent=o.name+(yours?' (you)':'');
-    $('cm').textContent=o.gone?`${o.name} is gone: ${o.gone}.`:`${o.cor?'Corrupted. ':''}${o.exc?`The ${ordn(o.exc)} Exception. The System made it, but not on purpose, and it writes its own code. ${o.flag?'The System has flagged it. ':''}`:''}${o.km?`The Keymaker: the only being alive who knows how keys are made. It has made ${fmt(M.km?M.km.keys:0)} keys and cut ${fmt(M.km?M.km.doors:0)} backdoors. ${o.flag?'The System has traced its keys back to it. ':''}`:''}${o.key?'Carries one of the Keymaker\'s keys. ':''}${o.flag&&!o.exc&&!o.km?'Caught crossing between universes. Keepers are hunting it. ':''}${o.anom?(o.awake?'An awake anomaly. ':'An anomaly. '):''}Generation ${o.gen+1} of the ${L?L.name:'lost'} line · ${s?`${ROLE[o.role]||'a citizen'} of ${s.name}`:'a wanderer'}${o.goal==='raid'?', out raiding':o.goal==='trade'?', carrying trade goods':o.goal==='rift'?', heading for a rift':''}`;
-    $('ce').style.width=Math.round(clamp(o.e/(rep(o.g)*1.5),0,1)*100)+'%';
-    $('ck').textContent=L&&L.tech.length?`Its line knows ${L.tech.map(t=>TN[t]).join(', ')}.`:'Its line has not learned anything yet.';
-    const tt=traitText(L);$('cev').textContent=o.exc&&M.exc&&M.exc.acts.length?`What it has written: ${M.exc.acts.slice(0,4).join('; ')}.`:tt?`Its line has evolved to: ${tt}.`:'No new behaviour has taken hold in its line yet. Its mind still changes a little with every child.';
-    const gg=o.g;$('cg').textContent=`Inherited strategy: gives ${Math.round((gg.inv||.42)*100)}% of its energy to each child, breeds at ${Math.round((gg.rt||1)*100)}% of the usual threshold, lives ${(gg.lf||1).toFixed(2)}× as long, mutates ${(gg.mu||1).toFixed(2)}× as fast.`;
-    $('ca').textContent=`${Math.floor(o.age/100)} years old · ${o.kids} ${o.kids===1?'child':'children'} · ${o.kills} ${o.kills===1?'kill':'kills'}`;
-    $('cb').hidden=!!o.gone;
-    $('cf').textContent=follow?'Stop following':'Follow';$('cf').setAttribute('aria-pressed',follow);
-    $('cp').textContent=yours?'Let go':'Possess';
-  }else{
-    const L=w.lines[o.ln],sm=new Map(w.sets.map(s=>[s.id,s]));
-    $('cn').textContent=o.name;
-    $('cm').textContent=o.gone?`${o.name} was abandoned.`:`A ${LVN[o.level]} of the ${L?L.name:'vanished'} line, keeping ${o.creed}. Founded in year ${Math.floor(o.born/100)+1}.`;
-    {const tt=traitText(L);$('cev').textContent=tt?`Its people have evolved to: ${tt}.`:''}
-    $('cs').textContent=`${o.cit} citizens · ${Math.round(o.store)} in store · ${Math.round((o.bel||0)*100)}% believe in you${o.level>=3?` · ${o.reborn||0} reborn at its spirit well`:''}`;
-    const gt=w.rifts.find(r=>r.kind==='gate'&&r.sid===o.id),bl=[];
-    if(knows(L,'farm'))bl.push('farms');if(knows(L,'road'))bl.push('roads');if(knows(L,'wall')&&o.level>=2)bl.push('walls');if(knows(L,'arch')&&o.level>=3)bl.push('an archive');if(o.level>=3)bl.push('a spirit well');if(gt&&worlds[gt.to])bl.push(`a forged backdoor to ${worlds[gt.to].spec.name}${gt.seen?', which the System has found':''}`);
-    $('cbld').textContent=bl.length?`It has ${bl.join(', ')}.`:'It is only huts so far.';
-    const tp=o.routes.map(id=>sm.get(id)?.name).filter(Boolean);
-    $('cr').textContent=tp.length?`Trades with ${tp.join(', ')}.`:'No trade partners yet.';
-    const by=w.sets.filter(s=>s.enemy===o.id).map(s=>s.name),at=o.enemy&&sm.get(o.enemy);
-    $('cw').textContent=[at?`Raiding ${at.name}.`:'',by.length?`Raided by ${by.join(', ')}.`:''].join(' ').trim();
+  for(const n of nodes){
+    const u=n.u,h=u.tint?u.tint[0]:180,pulse=REDUCE?0:Math.sin(t*.8+hash(u.id)*6)*.06;
+    const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*2.2);g.addColorStop(0,`hsla(${h},80%,70%,${.55+pulse})`);g.addColorStop(.45,`hsla(${h},80%,50%,.22)`);g.addColorStop(1,`hsla(${h},80%,40%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,n.r*2.2,0,6.283);ctx.fill();
+    ctx.fillStyle=`hsla(${h},45%,8%,.92)`;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.283);ctx.fill();
+    // a few galaxies inside, as tiny spirals of light
+    for(let i=0;i<Math.min(9,u.galaxies);i++){const a=hash(u.id+i)*6.283,rr=n.r*.65*Math.sqrt(hash(u.id+'g'+i)),gx=n.x+Math.cos(a)*rr,gy=n.y+Math.sin(a)*rr,s=2+n.r*.06,rot=t*.15*(i%2?1:-1);ctx.fillStyle=`hsla(${(h+i*25)%360},70%,80%,.85)`;for(let j=0;j<10;j++){const aa=rot+j*.9,r2=j*s*.18;ctx.beginPath();ctx.arc(gx+Math.cos(aa)*r2,gy+Math.sin(aa)*r2,Math.max(.6,1.4-j*.08),0,6.283);ctx.fill()}}
+    ctx.lineWidth=u===(hover&&hover.u)?2.5:1.4;ctx.strokeStyle=u.dying?'#ff8a6b':`hsla(${h},70%,75%,.9)`;ctx.setLineDash(u.kind==='pocket'?[4,4]:[]);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.283);ctx.stroke();ctx.setLineDash([]);
+    if(u.kind!=='anchor'){ctx.strokeStyle='rgba(233,242,238,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,-1.571,-1.571+6.283*Math.max(0,Math.min(1,u.stab)));ctx.stroke()}
+    if(u.exc){ctx.strokeStyle='rgba(255,226,150,.95)';ctx.lineWidth=1.5;for(let i=0;i<10;i++){const a=t*.6+i*.628;ctx.beginPath();ctx.moveTo(n.x+Math.cos(a)*(n.r+9),n.y+Math.sin(a)*(n.r+9));ctx.lineTo(n.x+Math.cos(a)*(n.r+14),n.y+Math.sin(a)*(n.r+14));ctx.stroke()}}
+    const narrow=Wd<=700;ctx.font=`600 ${narrow?13:14}px Figtree,system-ui,sans-serif`;const lw=ctx.measureText(u.name).width,lx=Math.max(lw/2+6,Math.min(Wd-lw/2-6,n.x));ctx.textAlign='center';ctx.fillStyle='#e9f2ee';ctx.shadowColor='#03100f';ctx.shadowBlur=6;ctx.fillText(u.name,lx,n.y+n.r+18);
+    if(!narrow){ctx.font='12px Figtree,system-ui,sans-serif';ctx.fillStyle='#a3bcb6';ctx.fillText(`${u.galaxies} galaxies · ${u.living} living worlds`,lx,n.y+n.r+34)}
+    if(u.dying){ctx.font='12px Figtree,system-ui,sans-serif';ctx.fillStyle='#ff8a6b';ctx.fillText('coming apart',lx,n.y+n.r+(narrow?33:49))}ctx.shadowBlur=0;
   }
+  $('st').textContent=meta?`Cycle ${meta.cycle||1} · multiverse year ${fmt(yearNow(meta))} · ${(meta.universes||[]).length} universes · ${fmt((meta.universes||[]).reduce((a,u)=>a+u.living,0))} living worlds · ${fmt((meta.universes||[]).reduce((a,u)=>a+u.pop,0))} beings`:'';
+  requestAnimationFrame(draw);
 }
-function lawsKeepers(){
-  const v=kver(),sig=kname(v)+'|'+(M.kh||[]).length;if(lawsKeepers.sig===sig)return;lawsKeepers.sig=sig;
-  const pc=x=>Math.round(x*100)+'%',caps=v.caps.map(c=>KCAPS.find(k=>k.id===c)).filter(Boolean),hist=(M.kh||[]).slice(0,4);
-  $('kev').innerHTML=`<p class="s"><b>Keepers.</b> Keepers are the System's own programs, not living things. They don't eat, breed or die, and they follow their directives exactly:</p>`+
-    `<ol class="dir">${DIRECTIVES.map(d=>`<li>${d}.</li>`).join('')}</ol>`+
-    `<p class="s">The System keeps a record of how every task ends. When too many go wrong, it writes a new version aimed at what failed, recalls every Keeper in service to its source for reintegration, and sends out the new version in their place.</p>`+
-    `<p class="s"><b>In service: Keeper ${kname(v)}</b>, since multiverse year ${fmt(Math.floor(v.since/100)+1)}. ${caps.length?`Capabilities: ${caps.map(c=>c.name).join(', ')}.`:'No added capabilities yet.'} ${cap1(KP.sp[0])} ${pc(v.sp)}, ${KP.reach[0]} ${pc(v.reach)}, ${KP.lim[0]} ${fmt(Math.round(18*v.lim))} years, ${KP.pack[0]} ${pc(v.pack)}.</p>`+
-    (hist.length?`<p class="s">Release notes:</p><ul class="dir">${hist.map(h=>`<li>Keeper ${h.v} (year ${fmt(h.y+1)}): ${h.note}.</li>`).join('')}</ul>`:'');
-}
-function status(){
-  const w=cur;if(!w)return;
-  const a=god.align,title=a>.35?'They call you the Gentle Hand':a<-.35?'They call you the Burning Hand':'Nobody here knows what you are yet';
-  $('god').innerHTML=`Faith ${Math.floor(god.faith)}<b title="Cruel to kind"><i style="left:calc(${((a+1)/2*100).toFixed(1)}% - 2px)"></i></b>${title}`;
-  if(hintT>0&&(hintT-=10)<=0)$('hint').textContent=HINTS[tool];
-  $('save').textContent=recordNote();
-  if(!$('laws').hidden){lawsKeepers();const km=E.kmFind();$('kmnow').textContent=km&&km.b?`Right now the Keymaker is ${km.b.name}, in ${rname(km.w)}, with ${fmt(M.km.keys)} keys made so far${M.km.flag?'. The System is hunting it':''}.`:'Right now there is no Keymaker, so no new keys are being made.';const ex=E.excFind();$('excnow').textContent=ex&&ex.b?`Right now ${ex.b.name}, the ${ordn(ex.b.exc)} Exception, is loose in ${rname(ex.w)}.`:(M.exh&&M.exh.length?`The last one, ${M.exh[0].name}, ${M.exh[0].how==='corrected'?'was caught by the Keepers':'went of its own accord'} after ${fmt(M.exh[0].years)} years.`:'None has appeared yet.');$('cyc').textContent=`This is cycle ${M.cycle||1}. Only the System's creator, ${guardians.creator}, or a Guardian the creator appoints can end a cycle by hand. ${guardians.guardians.length?`Appointed Guardians: ${guardians.guardians.join(', ')}.`:'No Guardian has been appointed.'}${(M.cycles||[]).length?` Earlier cycles: ${M.cycles.slice(-3).map(c=>`cycle ${c.n} lasted ${fmt(c.years)} years and ended ${c.auto?`when ${c.by} returned to the source`:`by ${c.by}'s hand`}`).join('; ')}.`:''}`;const m=E.crowdMean(),G=live().filter(o=>o.spec.kind!=='anchor').length,sp=w.spec;$('crowd').textContent=`Right now ${G} temporary ${G===1?'realm is':'realms are'} alive, and realms tolerate about ${Math.round(m.room)} on average. ${cap1(rname(w))} buds new realms ${E.rg(sp,'bud').toFixed(2)}× as readily as the first realms did and tolerates about ${Math.round(E.rg(sp,'room'))}.`}
-  if(view==='map'){const L=live();$('st').textContent=`Cycle ${M.cycle||1} · Multiverse year ${fmt(myear())} · ${L.length} realms · ${fmt(L.reduce((t,o)=>t+o.beings.length,0))} beings · ${fmt(L.reduce((t,o)=>t+o.sets.length,0))} towns · ${mapEdges().length} links`;$('latest').textContent=latest;return}
-  const st=w.spec.kind==='anchor'?'':w.dying?' · collapsing':` · stability ${Math.max(0,Math.round(w.stab*100))}%`;
-  $('st').textContent=`${w.cycle>1?`Cycle ${w.cycle} · `:''}Year ${fmt(year(w))} · ${fmt(w.beings.length)} beings · ${w.nl} lines · ${w.sets.length} settlements · ${w.routes.length} routes${st}${run?'':' · view paused'}`;
-  $('latest').textContent=latest;
-}
-function renderChron(){
-  const list=ctab==='realm'?cur.chron:M.chron;
-  $('log').innerHTML=list.slice(0,90).map(e=>`<li class="${e.you?'you':''}"><span class="y">${ctab==='realm'?'Yr':'MY'} ${fmt(e.y)}</span><span>${e.t}</span></li>`).join('');
-  $('chd').textContent=ctab==='realm'?`Everything worth remembering in ${rname(cur)}, newest first. Nobody writes these events. They just happen.`:`Births, collapses and crossings across the whole multiverse, by multiverse year. It is now year ${fmt(myear())}, with ${live().length} realms alive.${view==='map'?' On the map, each world is sized by how many live there, and the ring around a young realm shows how stable it still is.':''}`;
-}
-let realmSig='';
-// soft edges on the realm row show when more realms are scrolled out of sight
-function realmFade(){const R=$('realms'),l=R.scrollLeft>2,r=R.scrollLeft+R.clientWidth<R.scrollWidth-2;R.style.webkitMaskImage=R.style.maskImage=l||r?`linear-gradient(90deg,${l?'transparent':'#000'},#000 ${l?36:0}px,#000 calc(100% - ${r?36:0}px),${r?'transparent':'#000'})`:''}
-$('realms').addEventListener('scroll',realmFade,{passive:true});
-$('realms').addEventListener('wheel',e=>{const R=$('realms');if(R.scrollWidth>R.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){R.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
-function renderRealms(){
-  if(!cur)return;
-  const sig=cur.id+'|'+live().map(w=>w.id+(w.dying?'!':'')+(relics[w.id]?'*':'')).join(',');
-  if(sig===realmSig)return;realmSig=sig;const keep=$('realms').scrollLeft;
-  $('realms').innerHTML=live().map(w=>`<button role="tab" data-k="${w.id}" aria-selected="${cur===w}" class="${w.spec.kind!=='anchor'?'gen':''}${w.id==='core'?' new':''}${w.dying?' dying':''}" title="${w.spec.kind==='anchor'?'An anchor realm. It will never collapse.':w.spec.kind==='pocket'?'A pocket reality':'A dimension'}">${w.spec.name}${relics[w.id]?' ✦':''}</button>`).join('');
-  const R=$('realms'),b=R.querySelector('[aria-selected=true]');R.scrollLeft=keep;
-  if(b&&(b.offsetLeft<R.scrollLeft||b.offsetLeft+b.offsetWidth>R.scrollLeft+R.clientWidth))R.scrollLeft=b.offsetLeft-R.clientWidth/2+b.offsetWidth/2;
-  realmFade();
-}
-const HINTS={look:'Drag empty water to look around, or grab a being and fling it. Scroll or pinch to zoom. Tap anything to inspect it.',spark:'Tap to spark a brand-new line of life. Costs 40 faith.',rain:'Hold and drag to pour nutrients. Costs a little faith while you pour.',heal:'Tap to heal every being in the circle and burn out corruption. Costs 15 faith.',smite:'Tap to strike down everything in the circle. Costs 25 faith, and they will fear you for it.',possess:'Tap a being to slip inside it. Then hold and drag, or use the arrow keys, to steer. Nobody in here can tell.'};
-function setTool(t){
-  tool=t;for(const b of document.querySelectorAll('#bar .seg button'))b.setAttribute('aria-pressed',b.dataset.t===t);
-  cv.style.cursor={look:'grab',spark:'crosshair',rain:'cell',heal:'crosshair',smite:'crosshair',possess:'pointer'}[t];$('hint').textContent=HINTS[t];hintT=0;
-}
-function setRealm(id){
-  const w=worlds[id];if(!w)return;
-  if(grab){grab.held=false;grab=null}
-  acc+=E.settle(w);
-  cur=w;E.setCur(w);sel=null;follow=false;P.steer=false;buildGrid(w);buildCard();
-  cam.x=W/2;cam.y=H/2;cam.z=fitZ;
-  if(innerWidth<760&&w.blobs.length){const b=w.blobs.reduce((a,c)=>c.s*c.r>a.s*a.r?c:a);cam.z=Math.max(fitZ,innerWidth/1100);cam.x=b.x;cam.y=b.y;clampCam()}
-  $('blurb').textContent=w.spec.blurb;latest=w.chron[0]?w.chron[0].t:'';renderRealms();chronDirty=true;status();
-}
-function possess(b){
-  const w=cur;if(w.you&&w.you!==b.id){const o=w.beings.find(x=>x.id===w.you);if(o)log(w,`You let go of ${o.name}.`,1)}
-  w.you=b.id;follow=true;sel={t:'b',o:b};buildCard();
-  log(w,`You slipped inside ${b.name} of the ${w.lines[b.ln]?.name||'lost'} line. Nobody here can tell.`,1);
-  if(tool!=='possess')setTool('possess');
-}
-function release(){const w=cur;if(!w.you)return;const o=w.beings.find(x=>x.id===w.you);w.you=0;P.steer=false;if(o)log(w,`You let go of ${o.name}. It carries on as if nothing happened.`,1);updateCard()}
-const toWorld=(sx,sy)=>[(sx-innerWidth/2)/cam.z+cam.x,(sy-innerHeight/2)/cam.z+cam.y];
-function clampCam(){cam.z=clamp(cam.z,fitZ*.9,4);cam.x=clamp(cam.x,0,W);cam.y=clamp(cam.y,0,H)}
-function pickB(wx,wy){let best=null,bd=(16/cam.z+3)**2;for(const b of cur.beings){const d=(b.x-wx)**2+(b.y-wy)**2;if(d<bd){bd=d;best=b}}return best}
-function pickS(wx,wy){let best=null,bd=(16/cam.z+12)**2;for(const s of cur.sets){const d=(s.x-wx)**2+(s.y-wy)**2;if(d<bd){bd=d;best=s}}return best}
-function resize(){
-  dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);
-  mini.width=180*dpr;mini.height=120*dpr;
-  fitZ=Math.min(innerWidth/W,innerHeight/H);if(first){cam.z=fitZ;first=false}
-  clampCam();
-  document.documentElement.style.setProperty('--barh',($('bar').offsetHeight+28)+'px');
-}
-function overlay(html){const o=$('ov');if(html==null){o.hidden=true;return}$('ovc').innerHTML=html;o.hidden=false}
-function dur(ms){const m=Math.round(ms/60000);if(m<1)return`${Math.round(ms/1000)} seconds`;if(m<60)return`${m} minute${m===1?'':'s'}`;const h=Math.floor(m/60),mm=m%60;if(h<48)return`${h} hour${h===1?'':'s'}${mm?`, ${mm} minute${mm===1?'':'s'}`:''}`;const d=Math.floor(h/24);return`${d} days, ${h%24} hours`}
-
-/* ---------- input ---------- */
-const ptrs=new Map();let drag=null,pinch=null;
-cv.addEventListener('pointerdown',e=>{
-  if(busy)return;
-  if(view==='map'){const id=mapHit(e.clientX,e.clientY);if(id){setRealm(id);setView('realm')}return}
-  cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:cam.z};drag=null;P.steer=P.feed=false;if(grab){grab.held=false;grab=null}return}
-  drag={sx:e.clientX,sy:e.clientY,x0:cam.x,y0:cam.y,moved:false};
-  P.sx=e.clientX;P.sy=e.clientY;[P.wx,P.wy]=toWorld(P.sx,P.sy);
-  if(tool==='spark'){if(pay('spark')){spark(cur,P.wx,P.wy,true);sanctify(cur,P.wx,P.wy,400,.03);nudge(.01);fxs.push({x:P.wx,y:P.wy,r:40,t:0,c:'255,255,255'})}}
-  else if(tool==='rain')P.feed=true;
-  else if(tool==='heal'||tool==='smite')miracle(cur,tool,P.wx,P.wy);
-  else if(tool==='possess'){const b=pickB(P.wx,P.wy);if(b&&b.id!==cur.you)possess(b);else if(cur.you)P.steer=true}
-  else{const b=pickB(P.wx,P.wy);if(b){grab=b;b.held=true;b.fly=0;b.tvx=b.tvy=0;P.pwx=P.wx;P.pwy=P.wy}cv.style.cursor='grabbing'}
-});
-cv.addEventListener('pointermove',e=>{
-  if(view==='map'){mapHover=mapHit(e.clientX,e.clientY);cv.style.cursor=mapHover?'pointer':'default';return}
-  P.hsx=e.clientX;P.hsy=e.clientY;P.hover=e.pointerType==='mouse'||ptrs.has(e.pointerId);
-  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];cam.z=pinch.z*(Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);clampCam();return}
-  if(!drag)return;
-  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;
-  P.sx=e.clientX;P.sy=e.clientY;
-  if(tool==='look'&&drag.moved&&!grab){cam.x=drag.x0-dx/cam.z;cam.y=drag.y0-dy/cam.z;follow=false;clampCam()}
-});
-cv.addEventListener('pointerleave',()=>{P.hover=false});
-const up=e=>{
-  if(view==='map'){ptrs.delete(e.pointerId);return}
-  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
-  if(e.pointerType!=='mouse')P.hover=false;
-  if(grab){
-    const b=grab;grab=null;b.held=false;
-    if(drag&&!drag.moved){sel={t:'b',o:b};buildCard()}
-    else{const v=Math.hypot(b.tvx,b.tvy);if(v>2.5){const k=Math.min(1,14/v),s=v*k;b.vx=b.tvx*k;b.vy=b.tvy*k;b.fly=Math.round(8+s*2.5);b.land=s>6?s*6:0;if(s>6){nudge(-.02);sanctify(cur,b.x,b.y,350,.03)}}}
-  }else if(tool==='look'&&drag&&!drag.moved&&cur){const[wx,wy]=toWorld(e.clientX,e.clientY);const s=pickS(wx,wy);sel=s?{t:'s',o:s}:null;follow=false;buildCard()}
-  drag=null;P.feed=false;P.steer=false;if(tool==='look')cv.style.cursor='grab';
-};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();if(view==='map')return;const[wx,wy]=toWorld(e.clientX,e.clientY);cam.z*=Math.exp(-e.deltaY*.0015);clampCam();cam.x=wx-(e.clientX-innerWidth/2)/cam.z;cam.y=wy-(e.clientY-innerHeight/2)/cam.z;clampCam()},{passive:false});
-mini.addEventListener('pointerdown',e=>{const r=mini.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*W;cam.y=(e.clientY-r.top)/r.height*H;follow=false;clampCam()});
-$('bar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
-$('realms').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&cur&&!busy){if(b.dataset.k!==cur.id)setRealm(b.dataset.k);setView('realm')}});
-$('mapb').onclick=()=>setView(view==='map'?'realm':'map');
-$('card').addEventListener('click',e=>{
-  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-  if(a==='close'){sel=null;follow=false;buildCard()}
-  else if(a==='follow'){follow=!follow;updateCard()}
-  else if(a==='poss'&&sel&&sel.t==='b'&&!sel.o.gone){if(cur.you===sel.o.id)release();else possess(sel.o)}
-});
-$('ov').addEventListener('click',e=>{if(e.target.id==='ovok')overlay(null)});
-$('tabR').onclick=()=>{ctab='realm';$('tabR').setAttribute('aria-selected','true');$('tabM').setAttribute('aria-selected','false');chronDirty=true};
-$('tabM').onclick=()=>{ctab='multi';$('tabM').setAttribute('aria-selected','true');$('tabR').setAttribute('aria-selected','false');chronDirty=true};
-const SPEEDS=[1,2,4,8];
-$('spd').onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%4];$('spd').textContent=speed+'×'};
-$('play').onclick=()=>{
-  if(run){run=false;pausedAt=Date.now();$('play').textContent='Resume'}
-  else{run=true;$('play').textContent='Pause';const ms=Date.now()-pausedAt;pausedAt=0;forecast(ms,'While your view was paused',true)}
-  status();
-};
-$('lawsb').onclick=()=>{const p=$('laws');p.hidden=!p.hidden;$('lawsb').setAttribute('aria-expanded',!p.hidden)};
-$('chronb').onclick=()=>{const p=$('chron');p.hidden=!p.hidden;$('chronb').setAttribute('aria-expanded',!p.hidden)};
-$('em').oninput=e=>{S.emerge=e.target.value/100};
-$('ch').oninput=e=>{S.chaos=e.target.value/100};
-$('ab').oninput=e=>{S.fert=e.target.value/100};
-$('or').oninput=e=>{S.order=e.target.value/100};
-for(const id of ['em','ch','ab','or'])$(id).addEventListener('change',()=>{
-  if(!cur||cur.t-cur.deja<150)return;cur.deja=cur.t;glitchT=24;
-  log(cur,`The laws of ${rname(cur)} shifted. Every being felt it at once, like a moment repeating.`);
-});
-addEventListener('keydown',e=>{
-  if(e.target!==document.body||e.metaKey||e.ctrlKey||e.altKey||busy)return;
-  const k=e.key.toLowerCase();
-  if(cur.you&&['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'].includes(k)){keys.add(k);e.preventDefault();return}
-  if(k===' '){e.preventDefault();$('play').click()}
-  else if(k==='m')setView(view==='map'?'realm':'map');
-  else if(k==='escape'&&view==='map')setView('realm');
-  else if(k==='escape'){if(cur.you)release();else{sel=null;follow=false;buildCard()}}
-  else if(k>='1'&&k<='6')setTool(['look','spark','rain','heal','smite','possess'][+k-1]);
-  else if(k==='+'||k==='='){cam.z*=1.25;clampCam()}
-  else if(k==='-'){cam.z/=1.25;clampCam()}
-});
-addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-addEventListener('blur',()=>keys.clear());
+const hit=(x,y)=>nodes.find(n=>(n.x-x)**2+(n.y-y)**2<(n.r+8)**2);
+cv.addEventListener('pointermove',e=>{const n=hit(e.clientX,e.clientY);hover=n||null;cv.style.cursor=n?'pointer':'default';const tp=$('tip');if(!n){tp.hidden=true;return}const u=n.u;tp.innerHTML=`<b>${esc(u.name)}</b>${u.kind==='anchor'?'An anchor universe: it never collapses.':u.kind==='pocket'?'A pocket reality.':'A dimension.'} ${u.galaxies} galaxies, ${u.planets} planets, ${u.living} with life, ${fmt(u.pop)} beings, ${fmt(u.towns)} towns${u.great?`, ${u.great} great cities`:''}.${u.kind!=='anchor'?` ${Math.round(u.stab*100)}% stable.`:''}${u.exc?' An Exception is loose here.':''}${u.km?' The Keymaker lives here.':''}`;tp.hidden=false;tp.style.left=Math.min(e.clientX+14,innerWidth-280)+'px';tp.style.top=Math.min(e.clientY+14,innerHeight-120)+'px'});
+cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;hover=null});
+cv.addEventListener('click',e=>{const n=hit(e.clientX,e.clientY);if(n)location.href=uniURL(n.u.id)});
+function setTab(t){$('tabU').setAttribute('aria-selected',t==='u');$('tabC').setAttribute('aria-selected',t==='c');$('ulist').hidden=t!=='u';$('log').hidden=t!=='c'}
+$('tabU').onclick=()=>setTab('u');$('tabC').onclick=()=>setTab('c');
+$('lawsb').onclick=()=>{const l=$('laws'),o=l.hidden;l.hidden=!o;$('lawsb').setAttribute('aria-expanded',o)};
+$('sideb').onclick=()=>{const s=$('side'),o=s.hidden;s.hidden=!o;$('sideb').setAttribute('aria-expanded',o);layout()};
 addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now()}
-  else if(hiddenAt&&!busy){const ms=Date.now()-hiddenAt;hiddenAt=0;if(run)forecast(ms,'While you were away',true)}
-});
-
-/* ---------- loop ---------- */
-let last=performance.now(),acc=0;
-function frame(now){
-  requestAnimationFrame(frame);
-  const dt=Math.min(250,Math.max(0,now-last));last=now;
-  if(busy||!cur){if(cur)render();return}
-  const w=cur,tf=Math.max(.2,dt*TPS*(run?speed:1)/1000);
-  if(grab&&(grab.dead||grab.crossed||!grab.held))grab=null;
-  if(P.steer||P.feed||grab)[P.wx,P.wy]=toWorld(P.sx,P.sy);
-  E.input.wx=P.wx;E.input.wy=P.wy;E.input.steer=P.steer;
-  if(P.hover)[P.hx,P.hy]=toWorld(P.hsx,P.hsy);
-  if(grab){grab.tvx=grab.tvx*.5+(P.wx-P.pwx)/tf*.5;grab.tvy=grab.tvy*.5+(P.wy-P.pwy)/tf*.5;P.pwx=P.wx;P.pwy=P.wy;grab.x=clamp(P.wx,4,W-4);grab.y=clamp(P.wy,4,H-4)}
-  let steps=0;
-  if(run){
-    acc=Math.min(acc+dt*TPS*speed/1000,Math.max(TPS*speed*2,acc));
-    const t0=performance.now();
-    while(acc>=1&&performance.now()-t0<40){acc--;if(P.feed)E.rain(w,P.wx,P.wy);E.stepWorld(w);steps++;if(cur!==w)break}
-  }else if(P.feed)E.rain(w,P.wx,P.wy);
-  if(steps)E.afterSteps(steps);
-  const jmp=E.takeJump();
-  if(jmp){
-    const j=jmp;
-    if(worlds[j.id]){setRealm(j.id);const nb=cur.beings.find(b=>b.id===j.bid);if(nb){cur.you=nb.id;follow=true;sel={t:'b',o:nb};buildCard();setTool('possess');log(cur,`You rode ${nb.name} across. You're in ${rname(cur)} now.`,1)}glitchT=30}
-  }
-  if(follow&&sel&&sel.t==='b'&&!sel.o.gone){cam.x+=(sel.o.x-cam.x)*.15;cam.y+=(sel.o.y-cam.y)*.15;clampCam()}
-  if(view==='map'){mapStep(dt/1000);renderMap();const lv=live();if(lv.length&&fc%6===0)thumb(lv[(fc/6|0)%lv.length])}else render();
-  if(++fc%10===0){if(view==='realm')drawMini();updateCard();status()}
-  if(fc%30===0)renderRealms();
-  if(chronDirty){renderChron();chronDirty=false}
+function show(m){
+  meta=m;E.restoreMeta(m);
+  $('ulist').innerHTML=(m.universes||[]).slice().sort((a,b)=>b.pop-a.pop).map(u=>`<li><a href="${uniURL(u.id)}"><span class="dot" style="background:hsl(${u.tint?u.tint[0]:180},70%,65%)"></span><span>${esc(u.name)}<small>${u.kind==='anchor'?'anchor':u.kind==='pocket'?'pocket reality':'dimension'} · ${u.galaxies} galaxies · ${u.living} living worlds${u.dying?' · coming apart':''}</small></span><span class="n">${fmt(u.pop)}</span></a></li>`).join('');
+  chronicle($('log'),m.mchron,'MY');
+  const it=(m.notes&&m.notes.items)||[];$('latest').textContent=m.mchron&&m.mchron[0]?m.mchron[0].t:'';
+  $('laws').innerHTML=SYS.lawsHTML();SYS.fillLaws(m,E);
+  layout();
 }
-
-
-/* ---------- the shared record ---------- */
-const repoUrl=(()=>{const h=location.hostname;if(h.endsWith('.github.io')){const o=h.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0];if(o&&r)return`https://github.com/${o}/${r}`}return''})();
-async function fetchJSON(u){const r=await fetch(u+(u.includes('?')?'&':'?')+'v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-async function loadRecord(){
-  const meta=await fetchJSON('multiverse.json');
-  const realms={};
-  await Promise.all((meta.order||[]).map(async id=>{const f=meta.files&&meta.files[id];if(f)try{realms[id]=await fetchJSON('realms/'+encodeURIComponent(f))}catch(e){}}));
-  return{meta,realms};
-}
-function dur(ms){const m=Math.round(ms/60000);if(m<1)return`${Math.max(1,Math.round(ms/1000))} seconds`;if(m<60)return`${m} minute${m===1?'':'s'}`;const h=Math.floor(m/60),mm=m%60;if(h<48)return`${h} hour${h===1?'':'s'}${mm?`, ${mm} minute${mm===1?'':'s'}`:''}`;const d=Math.floor(h/24);return`${d} days, ${h%24} hours`}
-function recordNote(){
-  if(!shared)return"This is a private universe: the shared record couldn't be reached, so nothing here is saved.";
-  return`This is the shared System. GitHub last wrote its record ${dur(Date.now()-record.savedAt)} ago (record ${fmt(record.record||1)}, multiverse year ${fmt(Math.floor((record.mt||0)/100)+1)}). Everything since then is this page's own forecast, and the next record decides what really happened. Your miracles and settings only shape your view.`;
-}
-async function forecast(ms,title,quiet){
-  const total=Math.round(ms/1000*TPS);
-  if(total<1200){acc+=total;return null}
-  busy=true;const yt=total/100;let done=0,lastT=0;
-  const prog=()=>overlay(`<h2>${title}</h2><p>${dur(ms)} of real time to account for. The System is working out ${fmt(yt)} years.</p><div class="bar"><b style="width:${(done/total*100).toFixed(1)}%"></b></div><p>Year ${fmt(done/100)} of ${fmt(yt)}</p>`);
-  prog();
-  for(const d of E.advanceIter(total)){done=d;if(performance.now()-lastT>60){prog();lastT=performance.now();await sleep(0)}}
-  const A=E.endAway();transits.length=0;ghosts.length=0;
-  if(!cur||cur.gone)setRealm(live()[0].id);else{E.setCur(cur);buildGrid(cur)}
-  busy=false;chronDirty=true;realmSig='';renderRealms();status();
-  if(quiet){if(ms<120000)overlay(null);else showSummary(title,`${dur(ms)} passed. In the System, that was ${fmt(yt)} years.`,E.highlights(A))}
-  return A;
-}
-function showSummary(title,lead,items,more){overlay(`<h2>${title}</h2><p>${lead}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>${more||''}<button id="ovok">Into the System</button>`);$('ovok').focus()}
-function syncSliders(){$('em').value=S.emerge*100;$('ch').value=S.chaos*100;$('ab').value=S.fert*100;$('or').value=S.order*100}
-function begin(){busy=false;setRealm(cur.id);setTool('look');realmSig='';renderRealms();chronDirty=true;status()}
-let guardians={creator:'sun-guardian',guardians:[]};
-fetch('guardians.json?'+Date.now()).then(r=>r.ok?r.json():null).then(g=>{if(g&&g.creator)guardians={creator:g.creator,guardians:g.guardians||[]};lawsKeepers.sig=''}).catch(()=>{});
-async function adopt(meta,realms,title){
-  record=meta;shared=true;sel=null;
-  cur=E.restoreAll(meta,realms,true);syncSliders();begin();
-  const ms=Math.max(0,Date.now()-meta.savedAt);
-  const A=await forecast(ms,title);
-  const n=meta.notes||{},items=[];
-  let lead;
-  if((meta.record||1)<=1)lead=`The System began ${dur(ms)} ago, when GitHub wrote its first record. Its realms are files, and every few hours a new record moves them forward.`;
-  else{lead=`GitHub wrote the latest record ${dur(ms)} ago. It covered ${n.real||'a few hours'} of real time, which was ${fmt(n.years||0)} years in the System:`;items.push(...(n.items||[]).slice(0,7))}
-  const more=A?`<p>Since then, this page has forecast another ${fmt(ms/1000*TPS/100)} years on its own: ${E.highlights(A).slice(0,2).join(' ')}</p>`:'';
-  showSummary('The System',lead,items,more);
-}
-async function checkRecord(){if(!shared||busy||!record)return;try{const m=await fetchJSON('multiverse.json');if(m.savedAt>record.savedAt)$('sync').hidden=false}catch(e){}}
-$('sync').onclick=async()=>{
-  $('sync').hidden=true;
-  try{overlay('<h2>Reading the new record</h2><p>Loading every realm…</p>');const{meta,realms}=await loadRecord();await adopt(meta,realms,'Reading the new record')}
-  catch(e){overlay(null)}
-};
-async function start(){
-  resize();
-  if(innerWidth<760){$('chron').hidden=true;$('chronb').setAttribute('aria-expanded','false')}
-  if(repoUrl){$('hist').href=repoUrl+'/commits/main';$('hist').hidden=false}
-  requestAnimationFrame(frame);
-  try{const{meta,realms}=await loadRecord();await adopt(meta,realms,'Catching up with the System')}
-  catch(e){
-    console.warn('No shared record',e);shared=false;cur=E.fresh();syncSliders();begin();
-    showSummary('No record found',"This page couldn't reach the System's shared record, so it started a private universe that disappears when you leave. Open it from its GitHub Pages address to see the shared one.",[]);
-  }
-  setInterval(checkRecord,5*60*1000);
-}
-start();
+(async()=>{
+  if(innerWidth<=700){$('side').hidden=true;$('sideb').setAttribute('aria-expanded','false')}
+  resize();requestAnimationFrame(draw);await SYS.loadGuardians();
+  try{const m=await SYS.loadMeta();show(m);SYS.watchRecord(m,()=>location.reload());
+    const n=m.notes||{};if(n.items&&n.items.length&&!sessionStorage.getItem('seen'+m.record)){sessionStorage.setItem('seen'+m.record,1);SYS.overlay(`<h2>${n.real?`Since the last record: ${esc(n.real)}`:'The latest record'}</h2><p class="s">${n.years?`${fmt(n.years)} years passed in the System.`:''} Record ${fmt(m.record||0)}.</p><ul>${n.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><button class="go">Look around</button>`)}
+  }catch(e){$('st').textContent='The record could not be reached. Try again in a moment.';console.warn(e)}
+})();
 }
 </script>
 </body>

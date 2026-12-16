@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>A galaxy · The System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A galaxy: its planets around a bright core. Tap a living planet to go there."></canvas>
+<header id="hd">
+  <h1><a href="index.html">The System</a></h1>
+  <nav id="crumbs" aria-label="Where you are"></nav>
+  <p id="blurb" class="wide"></p>
+  <p id="st"></p>
+  <div id="others" class="chips" aria-label="Other galaxies in this universe"></div>
+</header>
+<aside id="side" class="panel" aria-label="Planets in this galaxy">
+  <h2>Planets</h2>
+  <p class="s">Tap a living world to watch it. Worlds with a livable climate can hold life; barren rocks, gas giants and molten worlds can't.</p>
+  <ul id="plist" class="list"></ul>
+</aside>
+<div id="laws" class="panel" hidden></div>
+<nav id="bar" class="panel" aria-label="Controls"><a id="upb" href="index.html">Universe</a><button id="lawsb" aria-expanded="false">Laws</button><button id="sideb" aria-expanded="true">Planets</button></nav>
+<div id="tip" class="panel" hidden></div>
+<button id="sync" hidden>A new record is in. Show it</button>
+
+<script src="engine/system.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+const {$,fmt,esc,crumbs,yearNow,galURL,uniURL,planetURL,hash,starfield,param,CLIMCOL,CLIMNAME}=SYS;
+const E=SystemEngine({});E.AUTH.on=false;
+const cv=$('cv'),ctx=cv.getContext('2d');let dpr=1,Wd=0,Ht=0,stars=null,meta=null,U=null,G=null,pts=[],hover=null,cx=0,cy=0,R=0,FL=.7,t0=performance.now();
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches,uid=param('u'),gid=param('g');
+const HAB=new Set(['temperate','verdant','ocean','fungal','twilight','storm','desert','ice']);
+function resize(){dpr=Math.min(2,devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;cv.width=Wd*dpr;cv.height=Ht*dpr;stars=starfield(Wd,Ht,Math.round(Wd*Ht/1800));document.documentElement.style.setProperty('--barh',($('bar').offsetHeight+24)+'px');layout()}
+function layout(){
+  if(!G)return;const side=$('side').hidden||innerWidth<=700?0:Math.min(380,innerWidth*.32);
+  const hb=$('hd').getBoundingClientRect(),x0=30,y0=Math.min(Ht*.5,hb.bottom+20),x1=Wd-side-30,y1=Ht-110;cx=(x0+x1)/2;cy=(y0+y1)/2;FL=(y1-y0)>(x1-x0)*1.1?1.15:.7;R=Math.min(x1-x0,(y1-y0)/FL)*.46;
+  const ps=U.planets.filter(P=>P.g===G.id);
+  pts=ps.map(P=>({P,x:0,y:0,r:5+P.size*6+(P.pop?Math.min(8,Math.sqrt(P.pop)/8):0)}));
+}
+function draw(now){
+  const t=(now-t0)/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#03100f';ctx.fillRect(0,0,Wd,Ht);if(stars)ctx.drawImage(stars,0,0);
+  if(G){
+    const h=G.hue,rot=REDUCE?0:t*.02*G.spin;
+    const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.5);cg.addColorStop(0,`hsla(${h},80%,88%,.8)`);cg.addColorStop(.3,`hsla(${h},70%,60%,.25)`);cg.addColorStop(1,`hsla(${h},70%,40%,0)`);ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,R*.5,0,6.283);ctx.fill();
+    for(let a=0;a<G.arms;a++)for(let i=0;i<120;i++){const f=i/120,ang=G.tilt+rot+a*6.283/G.arms+f*4.6,rr=R*(.06+f*.98),j=hash(gid+a+'.'+i)-.5;ctx.fillStyle=`hsla(${(h+j*50+360)%360},70%,${72+j*18}%,${.45*(1-f*.5)})`;ctx.beginPath();ctx.arc(cx+Math.cos(ang)*rr+j*R*.06,cy+Math.sin(ang)*rr*FL+j*R*.05,Math.max(.6,1.6-f),0,6.283);ctx.fill()}
+    const placed=[];
+    for(const p of pts.slice().sort((a,b)=>(b.P.pop||0)-(a.P.pop||0))){
+      const P=p.P,a=P.ang+rot*(1.6-P.orbit),rr=R*(.16+P.orbit*.84);p.x=cx+Math.cos(a)*rr;p.y=cy+Math.sin(a)*rr*FL;
+      const col=CLIMCOL[P.clim]||'#ccc',alive=P.pop>0;
+      if(alive){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r*3,0,6.283);ctx.fill()}
+      ctx.fillStyle=col;ctx.globalAlpha=HAB.has(P.clim)?1:.55;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(3,16,15,.35)';ctx.beginPath();ctx.arc(p.x+p.r*.35,p.y-p.r*.2,p.r*.85,0,6.283);ctx.fill();
+      if(P.clim==='gas'){ctx.strokeStyle='rgba(255,230,190,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*1.7,p.r*.45,.3,0,6.283);ctx.stroke()}
+      if(P.great){ctx.strokeStyle='rgba(255,210,122,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,6.283);ctx.stroke()}
+      if(P.exc){ctx.strokeStyle='rgba(255,240,200,.95)';ctx.lineWidth=1.4;for(let i=0;i<8;i++){const q=t*.7+i*.785;ctx.beginPath();ctx.moveTo(p.x+Math.cos(q)*(p.r+7),p.y+Math.sin(q)*(p.r+7));ctx.lineTo(p.x+Math.cos(q)*(p.r+11),p.y+Math.sin(q)*(p.r+11));ctx.stroke()}}
+      if(p===hover){ctx.strokeStyle='#e9f2ee';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r+6,0,6.283);ctx.stroke()}
+      const ly=p.y+p.r+16,clash=placed.some(q=>Math.abs(q.x-p.x)<70&&Math.abs(q.y-ly)<28);
+      if((alive||p===hover||pts.length<=10)&&(!clash||p===hover)){placed.push({x:p.x,y:ly});ctx.font=`${alive?'600 ':''}13px Figtree,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle=alive?'#e9f2ee':'#a3bcb6';ctx.shadowColor='#03100f';ctx.shadowBlur=6;ctx.fillText(P.name,p.x,p.y+p.r+16);if(alive){ctx.font='12px Figtree,system-ui,sans-serif';ctx.fillStyle='#a3bcb6';ctx.fillText(`${fmt(P.pop)} beings`,p.x,p.y+p.r+31)}ctx.shadowBlur=0}
+    }
+    if(meta){const liv=pts.filter(p=>p.P.pop>0);$('st').textContent=`Multiverse year ${fmt(yearNow(meta))} · ${pts.length} planets · ${liv.length} with life · ${fmt(liv.reduce((a,p)=>a+p.P.pop,0))} beings · ${fmt(liv.reduce((a,p)=>a+(p.P.towns||0),0))} towns`}
+  }
+  requestAnimationFrame(draw);
+}
+const hit=(x,y)=>pts.slice().sort((a,b)=>a.r-b.r).find(p=>(p.x-x)**2+(p.y-y)**2<(p.r+8)**2);
+function describe(P){return`${CLIMNAME[P.clim]?`A ${CLIMNAME[P.clim]} world`:'A world'}${HAB.has(P.clim)?'':', where nothing can live'}.${P.pop?` ${fmt(P.pop)} beings of ${P.lines} ${P.lines===1?'people':'peoples'} in ${fmt(P.towns)} towns${P.great?`, ${P.great} of them great cities`:''}.`:HAB.has(P.clim)?' No life yet.':''}${P.top&&P.top.length?' Largest peoples: '+P.top.map(L=>`the ${esc(L.name)}`).join(', ')+'.':''}${P.exc?' An Exception is here.':''}${P.km?' The Keymaker is here.':''}`}
+cv.addEventListener('pointermove',e=>{const p=hit(e.clientX,e.clientY);hover=p||null;cv.style.cursor=p&&HAB.has(p.P.clim)?'pointer':'default';const tp=$('tip');if(!p){tp.hidden=true;return}tp.innerHTML=`<b>${esc(p.P.name)}</b>${describe(p.P)}`;tp.hidden=false;tp.style.left=Math.min(e.clientX+14,innerWidth-280)+'px';tp.style.top=Math.min(e.clientY+14,innerHeight-140)+'px'});
+cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;hover=null});
+cv.addEventListener('click',e=>{const p=hit(e.clientX,e.clientY);if(p&&HAB.has(p.P.clim))location.href=planetURL(U.id,p.P.id)});
+$('lawsb').onclick=()=>{const l=$('laws'),o=l.hidden;l.hidden=!o;$('lawsb').setAttribute('aria-expanded',o)};
+$('sideb').onclick=()=>{const s=$('side'),o=s.hidden;s.hidden=!o;$('sideb').setAttribute('aria-expanded',o);layout()};
+addEventListener('resize',resize);
+(async()=>{
+  if(innerWidth<=700){$('side').hidden=true;$('sideb').setAttribute('aria-expanded','false')}
+  resize();requestAnimationFrame(draw);await SYS.loadGuardians();
+  try{
+    meta=await SYS.loadMeta();E.restoreMeta(meta);U=await SYS.loadUniverse(meta,uid);G=U.galaxies.find(g=>g.id===gid);if(!G)throw new Error('gone');
+    const gname=G.name.replace(/^the /,'The ');document.title=`${gname} · The System`;
+    crumbs([{label:'Multiverse',href:'index.html'},{label:U.spec.name,href:uniURL(U.id)},{label:gname}]);$('upb').href=uniURL(U.id);
+    $('blurb').textContent=`A galaxy in ${U.spec.name.replace(/^The /,'the ')}, with ${G.arms} spiral arms.`;
+    $('others').innerHTML=U.galaxies.map(g=>`<a href="${galURL(U.id,g.id)}"${g.id===gid?' aria-current="page"':''}>${esc(g.name.replace(/^the /,'The '))}</a>`).join('');
+    const ps=U.planets.filter(P=>P.g===G.id).sort((a,b)=>(b.pop||0)-(a.pop||0)||(HAB.has(b.clim)-HAB.has(a.clim)));
+    $('plist').innerHTML=ps.map(P=>{const inner=`<span class="dot" style="background:${CLIMCOL[P.clim]||'#ccc'}"></span><span>${esc(P.name)}<small>${CLIMNAME[P.clim]||P.clim}${P.pop?` · ${P.lines} ${P.lines===1?'people':'peoples'} · ${fmt(P.towns)} towns${P.great?` · ${P.great} great`:''}`:HAB.has(P.clim)?' · no life yet':''}</small></span><span class="n">${P.pop?fmt(P.pop):''}</span>`;return`<li>${HAB.has(P.clim)?`<a href="${planetURL(U.id,P.id)}">${inner}</a>`:`<div class="row">${inner}</div>`}</li>`}).join('');
+    $('laws').innerHTML=SYS.lawsHTML();SYS.fillLaws(meta,E);
+    layout();SYS.watchRecord(meta,()=>location.reload());
+  }catch(e){$('st').textContent=String(e.message||e).includes('gone')?'This galaxy is gone: its universe collapsed.':'The record could not be reached. Try again in a moment.';crumbs([{label:'Multiverse',href:'index.html'},{label:'A lost galaxy'}]);console.warn(e)}
+})();
+}
+</script>
+</body>
+</html>
