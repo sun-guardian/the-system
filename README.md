@@ -10,7 +10,7 @@ Every three hours, GitHub advances the System to the present: beings evolve, fou
 
 1. A scheduled workflow ([`.github/workflows/tick.yml`](.github/workflows/tick.yml)) runs [`scripts/tick.mjs`](scripts/tick.mjs) every three hours, and can also be run by hand from the Actions tab.
 2. The tick reads [`multiverse.json`](multiverse.json) and every realm file, works out everything that happened since the last record (at the real-time rate, three hours is 6,480 years), and writes the result back. Most of that span is played out as fast unseen time. The last stretch of every tick is simulated being by being, so minds are born, compete and are selected in every record. That stretch is 20 years, shorter when the multiverse is crowded, so a tick takes about the same time however many realms there are.
-3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples learned keycraft or made realities of their own, what an Exception wrote, whether the System reloaded, how many beings are alive.
+3. The tick writes the commit message as the record's entry in the chronicle: which realms formed or collapsed, which peoples made realities of their own, what the Keymaker did, what an Exception wrote, whether the System reloaded, how many beings are alive.
 
 The page loads the latest record and forecasts forward from it to the present, so it always shows "now". The forecast is the page's own imagining. The next record decides what really happened. When a new record arrives while you're watching, the page offers to show it.
 
@@ -50,11 +50,12 @@ Keepers are the System's own programs. They don't eat, breed or die, and they fo
 1. Delete every anomaly the System notices.
 2. Delete anyone caught crossing between universes.
 3. Seal every forged backdoor.
-4. Correct every Exception.
-5. Delete every being that carries corruption.
-6. Seal every flaw that grows too wide.
-7. Never touch a being that keeps the laws.
-8. When a task is done or its time runs out, return to the source.
+4. Delete the Keymaker.
+5. Correct every Exception.
+6. Delete every being that carries corruption.
+7. Seal every flaw that grows too wide.
+8. Never touch a being that keeps the laws.
+9. When a task is done or its time runs out, return to the source.
 
 The System keeps a record of how every task ends: caught, outrun, outlasted the pursuit limit, escaped through a backdoor, woke before it was caught, a flaw that did damage before it was sealed, or a Keeper an Exception returned to the source. Once enough failures have built up (and at most every 6,000 years, about 2¾ real hours), the System writes a new Keeper version aimed at the commonest failure:
 
@@ -66,14 +67,15 @@ Every Keeper in service is then recalled to the System's source for reintegratio
 **Civilization**
 - Kin who gather found settlements, where citizens take roles as builders, gatherers, traders or wardens.
 - Towns grow from camps to great cities, trade along routes, raid rivals, make peace and spread their creeds.
-- Research unlocks, in order: farming, roads, walls, medicine, archives, keycraft (making keys to the backdoors between universes), and worldmaking (folding a new reality into being).
-- Towns show their infrastructure: houses, farm plots, walls, archive spires, spirit wells and, for peoples who know keycraft, forged backdoors.
+- Research unlocks, in order: farming, roads, walls, medicine, archives, and worldmaking (folding a new reality into being).
+- Towns show their infrastructure: houses, farm plots, walls, archive spires, spirit wells and sometimes a backdoor the Keymaker cut.
 - Abandoned towns leave ruins that can be rebuilt.
 
 **The multiverse**
 - Three anchor realms (the Shallows, the Drift and the Ember Reach) never collapse. A fourth, hidden realm unlocks when all three relics are found.
 - Every realm is a universe of its own, sealed from the others. Pocket realities and dimensions bloom on their own, each with its own colour and laws, and eventually come apart. When one does, only beings holding keys can reach a backdoor in time; everyone else is lost.
-- **Backdoors** are the only ways between universes, and crossing one takes a key. The System keeps its own maintenance backdoors and watches them closely. Peoples who learn keycraft sometimes forge their own; the System watches those less, until it finds them and sends Keepers to seal them. Any crossing the System catches is a violation, and Keepers go after whoever came through. Crossing is rare: a handful of expeditions a day across the whole multiverse, most of them caught.
+- **Backdoors** are the only ways between universes, and crossing one takes a key. The System keeps its own maintenance backdoors and watches them closely.
+- **The Keymaker.** Keycraft can't be researched. Only one being ever knows it: the Keymaker, who rises very rarely (about once a real day, at most one at a time) from an exceptionally clever mind in a people that keeps archives. It makes keys one at a time and gives them to individuals, mostly its own people. Keys aren't inherited and are lost when their holder dies, so only a handful exist at once. Now and then it cuts a new backdoor, which the System watches less until it finds and seals it. When the System catches someone carrying one of its keys it may trace the key back, flag the Keymaker and send Keepers. When the Keymaker is gone, no new keys are made until another rises, long after. Only key holders, the Keymaker and an Exception can use a backdoor at all. Anyone with a key can try to sneak through, and only those the System notices have Keepers sent after them. Small, clever beings travelling alone are hardest to notice; big beings and groups are easy. Crossing is rare: a handful of expeditions a day across the whole multiverse, most of them caught.
 - There is no fixed number of realms. Every realm carries two laws of its own: how readily new realms bud from it, and how many temporary realms it tolerates around it. The more crowded the multiverse, the less often anything new blooms (on its own, out of torn flaws, or by worldmaking), and a realm crowded past its tolerance comes apart sooner. Both laws cost a realm stability, both are inherited by the realms it gives rise to, and both drift, so the rule of crowding evolves. The multiverse passes through busy eras and sparse ones, and the chronicle notes when the rule shifts. A safety ceiling of 20 temporary realms keeps the page and the tick fast; the rule normally keeps the count well below it.
 - The System polices itself: Keepers hunt anomalies, seal flaws where physics breaks, and guard the backdoors. Corruption leaks from old flaws, and spirits of the dead return to spirit wells.
 - The multiverse map shows every universe, the backdoors between them (dashed for the System's, amber for forged, white for an Exception's), and the rare travelers crossing in real time.
