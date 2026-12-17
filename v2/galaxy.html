@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Ryan Yorke">
 <title>A galaxy · The System</title>
+<meta name="claude:search" content="A 3D view of one galaxy in The System, a spiral, elliptical, irregular or dwarf galaxy drawn from its stars, with the star systems kept in detail marked on it. You turn it, read its stars, gas and black hole, and tap a star system to enter it.">
 <link rel="stylesheet" href="assets/v2.css">
 <link rel="icon" href="data:,">
 </head>
@@ -137,7 +138,7 @@ function panels() {
   if (seenMerged.length) $('stage').textContent = 'The galaxy you followed has merged into this one.';
   document.title = `${G.name} · The System`; $('title').textContent = G.name;
   V2.tabs({ o: { tab: 'tO', pane: 'pO' }, s: { tab: 'tS', pane: 'pS' }, c: { tab: 'tC', pane: 'pC' } });
-  panels();
+  panels(); status();
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
   const g = CV.galaxyNear(G, phone ? 26000 : 60000, Cosmos.censusOf(U.laws, U.t, G)); rd = g.rd;
   cloud = view.points(g);

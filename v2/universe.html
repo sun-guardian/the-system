@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Ryan Yorke">
 <title>A universe · The System</title>
+<meta name="claude:search" content="A 3D view of one universe in The System: its cosmic web of filaments and voids, with every galaxy drawn as a cloud of stars. You turn and zoom it, replay it from the big bang, and tap a galaxy to enter it. Like a cosmological simulation or a 3D star map.">
 <link rel="stylesheet" href="assets/v2.css">
 <link rel="icon" href="data:,">
 </head>
@@ -138,7 +139,8 @@ function labels(S) {
   for (const [id, el] of labelEls) if (!seen.has(id)) { el.remove(); labelEls.delete(id) }
 }
 function status(year) {
-  const forming = galList.filter(g => g.forming).length, gal = U.galaxies.length + forming;
+  let forming = 0; for (let i = U.next; i < U.seeds.length && U.seeds[i][3] <= year; i++) forming++;
+  const gal = U.galaxies.length + forming;
   let sys = 0, hab = 0; for (const G of U.galaxies) for (const S of G.systems) { sys++; for (const p of S.planets) if (!p.gone && p.hab) hab++ }
   const stars = U.galaxies.reduce((a, G) => a + Cosmos.censusOf(U.laws, U.t, G).alive, 0);
   $('st').textContent = replay ? `Replaying: ${years(year)} after the big bang` : `${years(year)} after the big bang · ${gal} galax${gal === 1 ? 'y' : 'ies'}${U.seeds.length - U.next - forming > 0 ? `, ${U.seeds.length - U.next - forming} still gathering` : ''} · ${big(stars)} stars · ${sys} star systems in detail · ${hab} world${hab === 1 ? '' : 's'} where life could begin`;
@@ -190,8 +192,8 @@ function panels() {
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name }]);
   V2.previewBar(); V2.sidePanel();
   V2.tabs({ g: { tab: 'tG', pane: 'pG' }, c: { tab: 'tC', pane: 'pC' }, h: { tab: 'tH', pane: 'pH' }, l: { tab: 'tL', pane: 'pL' } });
-  panels();
-  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
+  panels(); status(V2.yearNow(meta));
+  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); setInterval(() => status(V2.yearNow(meta)), 1000); return }
   F = Cosmos.makeField(U.seed);
   webObj = view.points(CV.web(U, F, phone ? 14000 : 34000));
   buildGalaxies(V2.yearNow(meta));

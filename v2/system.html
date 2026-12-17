@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Ryan Yorke">
 <title>A star system · The System</title>
+<meta name="claude:search" content="A 3D view of one star system in The System: its star or star pair, planets on their orbits, moons, rings, asteroid belts and comets, and the band where water can stay liquid. You watch the worlds orbit and tap a planet to read about it. Like an orrery.">
 <link rel="stylesheet" href="assets/v2.css">
 <link rel="icon" href="data:,">
 </head>
@@ -192,7 +193,7 @@ function panels() {
   if (!S) { $('st').textContent = 'The Source no longer keeps this star system in detail.'; return }
   document.title = `${S.name} · The System`; $('title').textContent = S.name;
   tabSet = V2.tabs({ p: { tab: 'tP', pane: 'pP' }, o: { tab: 'tO', pane: 'pO' }, c: { tab: 'tC', pane: 'pC' } });
-  panels();
+  panels(); status();
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
   build();
   // frame the planets (comets swing much further out; zoom out to follow them)
