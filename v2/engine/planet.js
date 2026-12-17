@@ -94,6 +94,32 @@ function sampler(p, ageGyr) {
   };
 }
 const dirOf = (lat, lon) => [Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon)];
+// the latitude and longitude of a direction (the reverse of dirOf)
+const latLonOf = d => [Math.asin(clamp(d[1], -1, 1)), Math.atan2(-d[2], d[0])];
+
+// ---------- detail finer than a world's map holds, for a close look at one part of it
+// The map is drawn from the terrain at a few hundred points around the world; a close look samples the same
+// terrain much more finely and adds rougher ground at each smaller scale (strongest in the mountains), as
+// many scales as the look can show. Octave o has features about R/(128·2^o) across.
+function detailer(p) {
+  const N = Noise(seedOf(p) ^ 0x51ab);
+  return function (x, y, z, octaves, rugged) {
+    let s = 0, a = .011, f = 128;
+    for (let o = 0; o < octaves; o++) {
+      const n = N.n3(x * f + o * 7.1, y * f, z * f);
+      s += a * (n * (1 - rugged) + rugged * 1.6 * (.35 - Math.abs(n)));
+      a *= .55; f *= 2;
+    }
+    return s;
+  };
+}
+// a terrain value as a height in km, placed exactly the way the map places its own points
+function kmOf(m, h) {
+  if (m.share > 0 && (m.share >= .999 || h <= m.sea)) return -(m.sea - h) / Math.max(1e-6, m.sea - m.hmin) * m.deepKm;
+  const x = (h - m.sea) / m.rise; return x * x * m.peakKm;
+}
+// the temperature at a point, the way the map works it out (before and after its nudge)
+function tempAt(m, lat, lon, km) { return C.localTemp(m.T, m.tilt, m.locked, lat, lon) - m.lapse * (Math.max(0, km) - m.ref) + m.nudge }
 
 // ---------- a map of the world: height, sea, ice, temperature, rivers and lakes on a latitude-longitude grid
 function map(p, S, ageGyr, W, H) {
@@ -139,7 +165,7 @@ function map(p, S, ageGyr, W, H) {
     nudge = clamp(nudge, -NUDGE, NUDGE);
   }
   for (let k = 0; k < n; k++) { temp[k] += nudge; ice[k] = (wet || p.type === 'icy') && temp[k] < C.ICE_T ? 1 : 0 }
-  const out = { W, H, h, km, ocean, temp, ice, lat, area, sea, share, wet, peakKm, deepKm, nudge, icy: p.type === 'icy' };
+  const out = { W, H, h, km, ocean, temp, ice, lat, area, sea, share, wet, peakKm, deepKm, nudge, icy: p.type === 'icy', f, hmin, rise, lapse, ref, T: p.T, tilt: p.tilt, locked: p.locked };
   if (wet && share < .999) rivers(out, p);
   stats(out, p);
   return out;
@@ -202,50 +228,63 @@ function stats(m, p) {
 
 // ---------- colours of a lifeless world (life will add its own in the next stage)
 const PALETTES = [[92, 88, 84], [150, 84, 60], [166, 140, 104], [96, 76, 60], [120, 112, 100]];
-function colors(m, p, S) {
-  const { W, H, km, ocean, ice, temp } = m, n = W * H, out = new Uint8ClampedArray(n * 4), rng = new C.RNG(seedOf(p) ^ 0x7a11);
+// the colours of one point of a world's surface. The same painter colours the whole map and any close look
+// at one part of it, so the two always agree.
+function painter(m, p, S) {
+  const rng = new C.RNG(seedOf(p) ^ 0x7a11);
   const N = Noise(seedOf(p) ^ 0x2222), wetWorld = m.wet, dryRed = !wetWorld && p.type === 'rock';
   const rock = dryRed ? (rng.chance(.6) ? PALETTES[1] : PALETTES[2]) : PALETTES[rng.pick([0, 3, 4])];
   // craters: airless worlds keep every scar; thick air burns up most of what falls, and seas and weather wear the rest away
   const craters = [], solid = p.type !== 'gas' && p.type !== 'icegiant' && p.climate !== 'molten', airless = solid && p.atm === 'thin', dryAir = solid && !airless && !wetWorld && p.type === 'rock';
   if (airless || dryAir) { const c = clamp(12 + (p.hits || 0) * 3 + Math.round((S ? (S.age || 0) : 0) / 2e8), 12, 90) * (airless ? 1 : .2); for (let i = 0; i < c; i++) { const d = unit(rng), r = (Math.pow(rng.next(), 3) * .16 + .01) * (airless ? 1 : .5); craters.push([d, r, Math.cos(1.15 * r)]) } }
-  const set = (k, r, g, b, a) => { out[k * 4] = r; out[k * 4 + 1] = g; out[k * 4 + 2] = b; out[k * 4 + 3] = a };
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const k = j * W + i, lat = m.lat[j], lon = (-180 + (i + .5) * 360 / W) * Math.PI / 180, d = dirOf(lat, lon), e = km[k];
+  // out: RGBA bytes; k: which pixel; d: the point's direction; e: height in km; t: temperature; grain (0-1):
+  // how much fine texture to add for a close look (none at all on the map); eb: the height that decides where
+  // beaches are (a close look passes the map's smoother height, so beaches keep to the shore)
+  return function paint(out, k, d, e, t, ocean, ice, lake, grain, eb) {
+    const set = (r, g, b, a) => { out[k * 4] = r; out[k * 4 + 1] = g; out[k * 4 + 2] = b; out[k * 4 + 3] = a };
     // colours follow how far up the land is between the shore and the highest peaks (most land lies low in
     // kilometres, but it still runs from beach to lowland to highland in between)
     const up = e > 0 ? Math.sqrt(e / m.peakKm) : 0;
-    const tex = N.fbm(d[0] * 9, d[1] * 9, d[2] * 9, 4);
+    let tex = N.fbm(d[0] * 9, d[1] * 9, d[2] * 9, 4);
+    if (grain > 0) tex += grain * (.16 * N.n3(d[0] * 160, d[1] * 160, d[2] * 160) + .08 * N.n3(d[0] * 610, d[1] * 610, d[2] * 610));
     if (p.climate === 'molten') {
-      // a crust of cooling rock over glowing lava in every low place
-      // lava pools in the lowlands and runs in cracks through the crust
+      // a crust of cooling rock, with lava pooled in the lowest places and running in cracks through the crust
       const crack = Math.abs(N.n3(d[0] * 7, d[1] * 7, d[2] * 7) + .5 * N.n3(d[0] * 15, d[1] * 15, d[2] * 15)) < .05, lava = crack || up * m.peakKm < m.peakKm * .05 + tex * 1.2;
-      if (lava) set(k, 255, 120 + 60 * tex, 30, 255); else { const v = 34 + 20 * tex; set(k, v + 6, v, v - 2, 0) }
-      continue;
+      if (lava) set(255, 120 + 60 * tex, 30, 255); else { const v = 34 + 20 * tex; set(v + 6, v, v - 2, 0) }
+      return;
     }
-    if (p.type === 'icy' && ice[k]) {
+    if (p.type === 'icy' && ice) {
       // a shell of ice, cracked by the tides of the giant it circles
       const crack = Math.abs(N.n3(d[0] * 14, d[1] * 14, d[2] * 14)) < .025;
-      if (crack) set(k, 150, 130, 115, 0); else { const v = 205 + 30 * tex; set(k, v - 8, v, v + 12, 0) }
-      continue;
+      if (crack) set(150, 130, 115, 0); else { const v = 205 + 30 * tex; set(v - 8, v, v + 12, 0) }
+      return;
     }
-    if (ocean[k] || (m.lake && m.lake[k])) {
-      if (ice[k]) { set(k, 222, 233, 244, 0); continue }
+    if (ocean || lake) {
+      if (ice) { set(222, 233, 244, 0); return }
       const dep = clamp(-e / 4, 0, 1), hot = p.climate === 'hot';
       const sh = hot ? [56, 98, 104] : [44, 118, 158], dp = hot ? [24, 52, 64] : [8, 30, 82];
-      set(k, sh[0] + (dp[0] - sh[0]) * dep, sh[1] + (dp[1] - sh[1]) * dep, sh[2] + (dp[2] - sh[2]) * dep, 255);
-      continue;
+      set(sh[0] + (dp[0] - sh[0]) * dep, sh[1] + (dp[1] - sh[1]) * dep, sh[2] + (dp[2] - sh[2]) * dep, 255);
+      return;
     }
-    if (ice[k]) { const v = 232 + 18 * tex; set(k, v, v + 4, v + 10, 0); continue }
+    if (ice) { const v = 232 + 18 * tex; set(v, v + 4, v + 10, 0); return }
     // bare ground: rock, lighter on the heights, sand by the shore and in hot dry places
     let c = rock.slice(); const hi = clamp(up, 0, 1);
     c = c.map(v => v * (.85 + .3 * hi) + 30 * hi);
-    if (wetWorld && up * m.peakKm < .15) c = [194, 178, 132];
-    if (temp[k] > 300 && !wetWorld && p.type === 'rock') c = [c[0] * .5 + 105, c[1] * .5 + 80, c[2] * .5 + 48];
+    // the beach fades into the land behind it, rather than stopping at a line
+    if (wetWorld) { const ub = eb == null ? up : eb > 0 ? Math.sqrt(eb / m.peakKm) : 0, b = clamp((.18 - ub * m.peakKm) / .06, 0, 1); if (b > 0) c = [c[0] + (194 - c[0]) * b, c[1] + (178 - c[1]) * b, c[2] + (132 - c[2]) * b] }
+    if (t > 300 && !wetWorld && p.type === 'rock') c = [c[0] * .5 + 105, c[1] * .5 + 80, c[2] * .5 + 48];
     if (p.climate === 'scorched') c = [168 + 20 * tex, 110 + 15 * tex, 70];
+    if ((wetWorld || p.type === 'icy') && t < C.ICE_T + 3) { const sn = clamp((C.ICE_T + 3 - t) / 3, 0, 1) * .8, v = 232 + 18 * tex; c = [c[0] + (v - c[0]) * sn, c[1] + (v + 4 - c[1]) * sn, c[2] + (v + 10 - c[2]) * sn] }
     let shade = 1 + .22 * tex;
     for (const [cd, r, cosR] of craters) { const dot = cd[0] * d[0] + cd[1] * d[1] + cd[2] * d[2]; if (dot < cosR) continue; const dd = Math.acos(clamp(dot, -1, 1)) / r; shade *= dd < .85 ? .82 : dd < 1 ? 1.18 : 1.06 }
-    set(k, c[0] * shade, c[1] * shade, c[2] * shade, 0);
+    set(c[0] * shade, c[1] * shade, c[2] * shade, 0);
+  };
+}
+function colors(m, p, S) {
+  const { W, H, km, ocean, ice, temp } = m, out = new Uint8ClampedArray(W * H * 4), paint = painter(m, p, S);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i, d = dirOf(m.lat[j], (-180 + (i + .5) * 360 / W) * Math.PI / 180);
+    paint(out, k, d, km[k], temp[k], ocean[k], ice[k], m.lake && m.lake[k], 0);
   }
   return out;
 }
@@ -286,5 +325,5 @@ function clouds(p, W, H) {
   return out;
 }
 
-return { Noise, seedOf, radiusOf, EARTH_KM, NUDGE, driftOf, plates, sampler, dirOf, map, colors, giantColors, clouds, cloudCover, neighbours };
+return { Noise, seedOf, radiusOf, EARTH_KM, NUDGE, LAPSE, latLonOf, detailer, kmOf, tempAt, painter, driftOf, plates, sampler, dirOf, map, colors, giantColors, clouds, cloudCover, neighbours };
 });

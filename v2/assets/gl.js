@@ -100,17 +100,24 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vo;
-uniform sampler2D tex; uniform vec3 L, eye, tint, shallow, deep; uniform float mode, detail; uniform vec4 rim;
+uniform sampler2D tex; uniform vec3 L, eye, tint, shallow, deep; uniform float mode, detail, alpha; uniform vec4 rim;
+// a square of the surface drawn by a close look instead (centre, two sides, and the tangent of its half-width)
+uniform vec3 clipC, clipE1, clipE2; uniform float clipT;
+// a close look's slope of the ground at every pixel (rgb: the way the ground faces, in the world's frame; a: how
+// much of it to use), so ridges and valleys catch the light more finely than the mesh's points allow
+uniform sampler2D nmap; uniform float useN; uniform mat4 Mn;
 float hash(vec3 q){ q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
 float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
 void main(){
+  if (clipT > 0.0) { vec3 q = normalize(vo); float c = dot(q, clipC); if (c > 0.0) { vec3 s = q / c; if (max(abs(dot(s, clipE1)), abs(dot(s, clipE2))) < clipT * 0.998) discard; } }
   vec4 t = texture2D(tex, vuv);
   if (mode > 3.5) t = vec4(tint, 0.0);
   vec3 N = normalize(vn), Vd = normalize(eye - vw);
+  if (useN > 0.5) { vec4 nm = texture2D(nmap, vuv); vec3 nw = normalize((Mn * vec4(nm.rgb * 2.0 - 1.0, 0.0)).xyz); N = normalize(mix(N, nw, nm.a)); }
   float d = dot(N, L), day = smoothstep(-0.1, 0.25, d);
-  if (mode > 2.5 && mode < 3.5) { float a = t.a * (0.2 + 0.8 * day); gl_FragColor = vec4(t.rgb * (0.06 + 0.94 * max(d, 0.0)) * a, a); return; }
+  if (mode > 2.5 && mode < 3.5) { float a = t.a * (0.2 + 0.8 * day) * alpha; gl_FragColor = vec4(t.rgb * (0.06 + 0.94 * max(d, 0.0)) * a, a); return; }
   vec3 col = t.rgb;
   if (detail > 0.0) { float n = noise(vo * 90.0) * 0.6 + noise(vo * 300.0) * 0.4; col *= 1.0 + detail * (n - 0.5); }
   // rocky worlds keep the height of the ground in alpha (sea level at one half): the coast is drawn
@@ -186,32 +193,39 @@ function View(canvas, opts) {
     for (const k of ['p', 'd', 'c', 's']) if (pts.a[k] >= 0) gl.disableVertexAttribArray(pts.a[k]);
     gl.depthMask(true);
   };
-  // textures: RGBA pixels (alpha kept exactly as given), repeating around the globe
-  view.texture = function (data, w, h) {
+  // textures: RGBA pixels (alpha kept exactly as given), repeating around the globe (or, with edge: true,
+  // stopping at their edges, for a patch)
+  view.texture = function (data, w, h, edge) {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     const pot = (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
     if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, pot ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, pot && !edge ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   };
+  view.freeTexture = function (t) { if (t) gl.deleteTexture(t) };
+  const blank = view.texture(new Uint8Array([128, 128, 255, 0]), 1, 1);
   // a mesh: positions, normals, texture coordinates and triangles
   view.mesh = function (m) {
     const mk = (arr, type) => { const b = gl.createBuffer(); gl.bindBuffer(type || gl.ARRAY_BUFFER, b); gl.bufferData(type || gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b };
-    return { p: mk(m.p), n: mk(m.n), uv: mk(m.uv), idx: mk(m.idx, gl.ELEMENT_ARRAY_BUFFER), count: m.idx.length };
+    return { p: mk(m.p), n: mk(m.n), uv: mk(m.uv), idx: mk(m.idx, gl.ELEMENT_ARRAY_BUFFER), count: m.idx.length, free() { for (const k of ['p', 'n', 'uv', 'idx']) gl.deleteBuffer(this[k]) } };
   };
   // u: { model, R, tex, mode, L (towards the star), rim [r,g,b,a], detail, tint }
   view.drawMesh = function (o, u) {
     gl.useProgram(glb.p); gl.enable(gl.DEPTH_TEST);
     if (u.mode === 3) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false) } else { gl.disable(gl.BLEND); gl.depthMask(true) }
     gl.uniformMatrix4fv(glb.u.V, false, V); gl.uniformMatrix4fv(glb.u.P, false, P); gl.uniformMatrix4fv(glb.u.Mo, false, u.model || I16);
-    gl.uniform1f(glb.u.R, u.R || 1); gl.uniform1f(glb.u.mode, u.mode || 0); gl.uniform1f(glb.u.detail, u.detail || 0);
+    gl.uniform1f(glb.u.R, u.R || 1); gl.uniform1f(glb.u.mode, u.mode || 0); gl.uniform1f(glb.u.detail, u.detail || 0); gl.uniform1f(glb.u.alpha, u.alpha != null ? u.alpha : 1);
+    const cl = u.clip; gl.uniform1f(glb.u.clipT, cl ? cl.tanH : 0);
+    if (cl) { gl.uniform3f(glb.u.clipC, cl.c[0], cl.c[1], cl.c[2]); gl.uniform3f(glb.u.clipE1, cl.e1[0], cl.e1[1], cl.e1[2]); gl.uniform3f(glb.u.clipE2, cl.e2[0], cl.e2[1], cl.e2[2]) }
     const L = u.L || [1, 0, 0], e = cam.eye(); gl.uniform3f(glb.u.L, L[0], L[1], L[2]); gl.uniform3f(glb.u.eye, e[0], e[1], e[2]);
     const t = u.tint || [1, 1, 1]; gl.uniform3f(glb.u.tint, t[0], t[1], t[2]);
     const r = u.rim || [0, 0, 0, 0]; gl.uniform4f(glb.u.rim, r[0], r[1], r[2], r[3]);
     const sh = u.shallow || [.17, .46, .62], dp = u.deep || [.03, .12, .32]; gl.uniform3f(glb.u.shallow, sh[0], sh[1], sh[2]); gl.uniform3f(glb.u.deep, dp[0], dp[1], dp[2]);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, u.nmap || blank); gl.uniform1i(glb.u.nmap, 1); gl.uniform1f(glb.u.useN, u.nmap ? 1 : 0);
+    gl.uniformMatrix4fv(glb.u.Mn, false, u.model || I16);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, u.tex || null); gl.uniform1i(glb.u.tex, 0);
     bind(glb.a.p, o.p, 3); bind(glb.a.nrm, o.n, 3); bind(glb.a.uv, o.uv, 2);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.idx); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_SHORT, 0);

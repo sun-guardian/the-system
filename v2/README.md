@@ -15,8 +15,9 @@ This folder is the next version of The System, built on the `reimagine` branch. 
 
 - `engine/cosmos.js` also keeps each world's climate as time passes: the star's light (which brightens as the star ages), ice that reflects that light away, air that holds heat in, and rain and rock that slowly pull the air toward a mild climate. Worlds freeze over and thaw, have ice ages and volcanic eras, become locked facing their star, lose their air if they are small, and boil if their star grows too bright. Each world keeps its story and a short history of its warmth and ice.
 - `engine/planet.js`: each world's geography, built the same way every time from the world itself: drifting plates that raise mountains, trenches and rifts where they meet, seas that fill the lowest ground until they hold the world's water, rivers and lakes, and ice wherever it is cold enough. The ice on the map matches the ice the climate counts.
-- `planet.html`: a world as a globe you can turn, with day and night, seasons, clouds, moons and rings, plus a flat map and its climate history. Reached from a star system with "Visit".
-- `assets/planet-view.js`: turns a world's geography into the globe and the map.
+- `planet.html`: a world as a globe you can turn, with day and night, seasons, clouds, moons and rings, plus a flat map and its climate history. Reached from a star system with "Visit". Zoom in and the part of the world in view is drawn again, finer: the terrain is sampled more closely and rougher ground is added at each smaller scale, with rivers, lakes, coasts and snowlines redrawn to match. It is built a slice at a time so the page keeps moving, and fades into the globe at its edges so there is no seam. Mountains are drawn twice as tall as they are (at most 0.4% of the radius), and time slows as you come close.
+- `assets/planet-view.js`: turns a world's geography into the globe, the map and those close looks.
+- In a star system, choosing a planet (on the screen or from the list) brings the camera to it and keeps it in view as it orbits, until you move the view yourself.
 
 To test the engine: `node v2/tests/cosmos.test.js`. To test geography: `node v2/tests/planet.test.js`.
 To build a preview with snapshots at several ages: `node v2/scripts/preview.mjs v2/data`, then serve the `v2` folder.

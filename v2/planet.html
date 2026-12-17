@@ -17,7 +17,7 @@
   <h1 id="title">A world</h1>
   <p id="st">Opening the record…</p>
   <p id="stage"></p>
-  <p class="wide">Drag to turn the world, pinch or scroll to zoom down to its surface. Mountains are drawn taller than they are, so you can see them; day, night and the seasons are sped up.</p>
+  <p class="wide">Drag to turn the world, pinch or scroll to zoom down to its surface: the closer you look, the finer the detail. Mountains are drawn twice as tall as they are; day, night and the seasons are sped up, and slow down as you come close.</p>
 </header>
 <aside id="side">
   <button id="closeb" aria-label="Close the panel">×</button>
@@ -45,7 +45,10 @@ const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let meta, U, G, S, p, m, view, ctl, globe, cloudMesh, tex, cloudTex, ringObj, starObj, moonMesh, spin = !REDUCE, showClouds = true, clock = 0, lastT = performance.now(), lastDom = 0, hdBottom = 0;
 const cap = s => s[0].toUpperCase() + s.slice(1), clamp = C.clamp;
-let white = null;
+let white = null, baseTex = null, look = null, building = null;
+// close looks: once you are near enough, the part of the world in view is drawn again, finer
+const LOOK = { size: phone ? 512 : 768, verts: phone ? 97 : 129, budget: phone ? 6 : 8, maxNeed: .6 };
+let frameMs = 16;   // how long frames are taking (a running average)
 const climateName = q => (V2.CLIMATE[q.climate] || ['world'])[0];
 const article = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
 const giant = () => p.type === 'gas' || p.type === 'icegiant';
@@ -66,18 +69,62 @@ function spinAngle() {
   return clock * 2 * Math.PI / (24 * Math.sqrt(Math.max(1, p.day) / 24));
 }
 const rimFor = () => giant() ? [.85, .85, .9, .25] : p.atm === 'thin' || p.climate === 'molten' ? [.6, .6, .65, .08] : p.climate === 'scorched' && p.atm === 'crushing' ? [1, .8, .45, .6] : p.water >= .004 && !p.runaway ? [.35, .6, 1, .7] : [.85, .65, .45, .35];
+// vectors
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l] };
+const angle3 = (a, b) => Math.acos(clamp(dot3(a, b), -1, 1));
+// the part of the world on screen: the point in the middle of the view, and how far from it the screen's
+// corners reach (in the world's own turning frame, so it can be drawn on the world)
+function viewNeed(angle) {
+  const cam = view.cam, E = cam.eye(), T = cam.target, W = view.W, H = view.H, f = norm3([T[0] - E[0], T[1] - E[1], T[2] - E[2]]);
+  const r = norm3([-f[2], 0, f[0]]), u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const ty = Math.tan(cam.fov / 2), tx = ty * W / H, eL = Math.hypot(...E);
+  const ray = (px, py) => { const x = (2 * px / W - 1) - 2 * view.shift.x / W, y = (1 - 2 * py / H) + 2 * view.shift.y / H; return norm3([f[0] + r[0] * x * tx + u[0] * y * ty, f[1] + r[1] * x * tx + u[1] * y * ty, f[2] + r[2] * x * tx + u[2] * y * ty]) };
+  const hit = d => { const b = dot3(E, d), disc = b * b - (eL * eL - 1); if (disc < 0) return null; const t = -b - Math.sqrt(disc); return t > 0 ? norm3([E[0] + d[0] * t, E[1] + d[1] * t, E[2] + d[2] * t]) : null };
+  const mid = hit(ray(W / 2 + view.shift.x, H / 2 + view.shift.y)) || norm3(E), toHorizon = angle3(mid, norm3(E)) + Math.acos(clamp(1 / eL, -1, 1));
+  let half = 0;
+  for (const [px, py] of [[0, 0], [W, 0], [0, H], [W, H], [W / 2, 0], [W / 2, H], [0, H / 2], [W, H / 2]]) { const h = hit(ray(px, py)); half = Math.max(half, h ? angle3(mid, h) : toHorizon) }
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return { c: [c * mid[0] - s * mid[2], mid[1], s * mid[0] + c * mid[2]], half: Math.min(half, toHorizon) * 1.1 };
+}
+// the sharp part of a close look reaches this far from its middle
+const sharpOf = L => Math.atan((1 - PV.EDGE) * L.tanH);
+const covers = (L, need) => !!L && angle3(L.c, need.c) + need.half <= sharpOf(L) && need.half >= sharpOf(L) * .55;
+function updateLook(angle) {
+  if (!m || giant() || !baseTex) return;
+  const need = viewNeed(angle);
+  if (need.half > LOOK.maxNeed) { if (look) look.on = false; building = null; return }
+  if (look) look.on = true;
+  // a new place to look at gets a quick, coarser close look first (a quarter of the work), then the full one;
+  // each one's sharp part covers the view, with room to spare for turning and drifting
+  if (!covers(look, need)) { if (!covers(building, need)) building = PV.closeLook(m, p, S, baseTex, need.c, Math.atan(Math.tan(Math.min(1.2, need.half * 1.15)) / (1 - PV.EDGE)), LOOK.size / 2, LOOK.verts) }
+  else if (look.quick) { if (!building || building.size !== LOOK.size || building.c !== look.c) building = PV.closeLook(m, p, S, baseTex, look.c, Math.atan(look.tanH), LOOK.size, LOOK.verts) }
+  else { building = null; return }
+  // work on it for part of each frame: more when frames are slow anyway, so slower devices still get there
+  if (building.step(clamp(frameMs * .45, LOOK.budget, 40))) {
+    const r = building.result, nl = { mesh: view.mesh(r.mesh), tex: view.texture(r.rgba, r.W, r.H, true), nmap: view.texture(r.nmap, r.W, r.H, true), c: building.c, e1: building.e1, e2: building.e2, tanH: building.tanH, quick: building.size < LOOK.size, on: true };
+    if (look) { look.mesh.free(); view.freeTexture(look.tex); view.freeTexture(look.nmap) }
+    look = nl; building = null;
+  }
+}
 function frame(now) {
-  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (spin) clock += dt;
+  // time slows as you come close, so the ground doesn't race past (and a close look can keep up)
+  frameMs = frameMs * .9 + Math.min(250, now - lastT) * .1;
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (spin) clock += dt * clamp((view.cam.dist - 1) / 2.9, .03, 1);
   view.cam.tick(now); ctl.tick(now); layoutShift();
-  const L = sunDir(), model = GLKit.rotY(spinAngle()), rim = rimFor();
+  const angle = spinAngle(), L = sunDir(), model = GLKit.rotY(angle), rim = rimFor();
+  updateLook(angle);
   view.begin([.006, .02, .022]);
   view.drawPoints(starObj, { k: 1, minS: 1, maxS: 3 });
   // the star itself, far off in the direction its light comes from
   const st = S.star, sc = CosmosView.starColor(st);
   view.drawBillboards([{ p: L.map(v => v * 120), r: 14, c: [sc[0], sc[1], sc[2], .7], kind: 1 }, { p: L.map(v => v * 120), r: 3, c: sc.concat(1), kind: 3 }, { p: [0, 0, 0], r: giant() ? 1.12 : 1.18, c: [rim[0], rim[1], rim[2], rim[3] * .5], kind: 1 }]);
-  view.drawMesh(globe, { model, tex, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: p.climate === 'hot' ? [.22, .38, .41] : [.17, .46, .62], deep: p.climate === 'hot' ? [.09, .2, .25] : [.03, .12, .32] });
-  // clouds float above the tallest (exaggerated) mountains, which rise at most 1.4% of the radius
-  if (cloudMesh && showClouds) view.drawMesh(cloudMesh, { model: GLKit.mul(GLKit.rotY(clock * .015), model), R: 1.02, tex: cloudTex, mode: 3, L });
+  const surf = { model, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: p.climate === 'hot' ? [.22, .38, .41] : [.17, .46, .62], deep: p.climate === 'hot' ? [.09, .2, .25] : [.03, .12, .32] };
+  const close = look && look.on ? look : null;
+  view.drawMesh(globe, Object.assign({ tex, clip: close }, surf));
+  if (close) view.drawMesh(close.mesh, Object.assign({ tex: close.tex, nmap: close.nmap }, surf));
+  // clouds float just above the tallest (raised) mountains, which rise at most 0.4% of the radius, and thin
+  // out as you come close so you can see the ground beneath
+  if (cloudMesh && showClouds) view.drawMesh(cloudMesh, { model: GLKit.mul(GLKit.rotY(clock * .015), model), R: 1.008, tex: cloudTex, mode: 3, L, alpha: clamp((view.cam.dist - 1.1) / .8, .25, 1) });
   // rings lie around the equator (the world's tilt shows in how its star swings north and south)
   if (ringObj) view.drawPoints(ringObj, { k: 1, minS: 1, maxS: 4, depth: true });
   // moons, each on its own circle around the world
@@ -162,10 +209,10 @@ function climatePane() {
   if (!giant()) m = PL.map(p, S, age, 512, 256);
   overview(); mapPane(); climatePane(); status();
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
-  globe = view.mesh(PV.sphere(m, phone ? 192 : 256, phone ? 96 : 128));
+  globe = view.mesh(PV.sphere(m, phone ? 192 : 256, phone ? 96 : 128, p));
   if (giant()) tex = view.texture(PL.giantColors(p, 512, 256), 512, 256);
-  else if (p.climate === 'molten') { const sf = PV.surface(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H) }
-  else { const sf = PV.globeTexture(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H) }
+  else if (p.climate === 'molten') { const sf = PV.surface(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H); baseTex = sf }
+  else { const sf = PV.globeTexture(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H); baseTex = sf }
   if (PL.cloudCover(p) > 0) { const cw = phone ? 512 : 1024; cloudMesh = view.mesh(PV.sphere(null, 128, 64)); cloudTex = view.texture(PL.clouds(p, cw, cw / 2), cw, cw / 2) } else $('cloudb').hidden = true;
   if (p.rings) ringObj = view.points(PV.rings(p, phone ? 5000 : 12000));
   starObj = view.points(PV.stars(phone ? 900 : 1800, PL.seedOf(p)));
@@ -173,7 +220,7 @@ function climatePane() {
   // start looking mostly at the day side
   // on a tall, narrow screen, start further back so the whole world fits across
   const fitW = Math.min(1, (innerWidth / innerHeight) / .9);
-  Object.assign(view.cam, { dist: (giant() ? 6 : 3.9) / fitW, yaw: Math.PI / 2 - .7, pitch: .25, min: giant() ? 1.6 : 1.28, max: 40, far: 500 });
+  Object.assign(view.cam, { dist: (giant() ? 6 : 3.9) / fitW, yaw: Math.PI / 2 - .7, pitch: .25, min: giant() ? 1.6 : 1.08, max: 40, far: 500 });
   ctl = GLKit.Controls($('cv'), view.cam, {});
   addEventListener('resize', () => view.resize());
   $('spinb').onclick = () => { spin = !spin; $('spinb').setAttribute('aria-pressed', spin); $('spinb').textContent = spin ? 'Turning' : 'Still' };

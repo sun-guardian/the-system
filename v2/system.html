@@ -41,7 +41,7 @@
 const { $, esc, big, years, fmt } = V2, CV = CosmosView, C = Cosmos;
 const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let meta, U, G, S, view, ctl, orbits, belts = [], rings = new Map(), hz = null, disk = null, clock = 0, lastT = performance.now(), moving = !REDUCE, hover = null, chosen = null, labelEls = new Map(), hdBottom = 0, lastDom = 0;
+let meta, U, G, S, view, ctl, orbits, belts = [], rings = new Map(), hz = null, disk = null, clock = 0, lastT = performance.now(), moving = !REDUCE, hover = null, chosen = null, follow = null, followAt = null, labelEls = new Map(), hdBottom = 0, lastDom = 0;
 const planets = () => S.planets.filter(p => !p.gone);
 const climate = p => (V2.CLIMATE[p.climate] || ['world', [.6, .6, .6]]);
 const starWords = st => st.st === 'remnant' ? { wd: 'a white dwarf', ns: 'a neutron star', bh: 'a black hole' }[st.rem] : st.st === 'giant' ? (st.m > 8 ? 'a red supergiant' : 'a red giant') : { O: 'a blue-white giant star', B: 'a blue star', A: 'a white star', F: 'a yellow-white star', G: 'a yellow star', K: 'an orange star', M: 'a red dwarf' }[st.cls];
@@ -89,7 +89,15 @@ function cometPt(o, ang) { const r = CV.disp(o.a * (1 - o.e * o.e) / (1 + o.e * 
 function planetPos(p) { return orbitPt(p, clock * CV.angSpeed(p, S.star) + p.ph * 2.7) }
 function frame(now) {
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (moving) clock += dt;
+  // keep a chosen planet in view as it orbits: the camera flies to where it is now, then rides along with it,
+  // until the viewer moves the view somewhere else themselves
+  if (follow) {
+    const cam = view.cam;
+    if (cam.fly) cam.fly.to = planetPos(follow);
+    else if (followAt && Math.hypot(cam.target[0] - followAt[0], cam.target[1] - followAt[1], cam.target[2] - followAt[2]) > 1e-6 * (1 + Math.hypot(...followAt))) follow = followAt = null;
+  }
   view.cam.tick(now); ctl.tick(now); layoutShift();
+  if (follow && !view.cam.fly) { followAt = planetPos(follow); view.cam.target = followAt.slice() }
   view.begin([.008, .03, .03]);
   if (hz) view.drawPoints(hz, { k: 1, minS: 1, maxS: 30 });
   for (const b of belts) view.drawPoints(b, { k: 1, minS: 1, maxS: 6 });
@@ -158,13 +166,15 @@ function planetCard(p) {
     ${p.rings ? '<dt>Rings</dt><dd>yes</dd>' : ''}${p.hits ? `<dt>Impacts</dt><dd>${p.hits} great impacts so far</dd>` : ''}
   </dl>${p.hab ? '<p>This is a world where life could begin: liquid water, a mild sky and the right elements. Whether it does is up to chance.</p>' : ''}<p><a class="btn" href="${V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id })}">Visit ${esc(p.name)}</a></p>`;
 }
+// choose a planet: its card opens, and the camera goes to it and keeps it in view
+function focusOn(p) { if (!p) return; choose(p); follow = p; followAt = null; view.cam.flyTo(planetPos(p), Math.max(3, CV.planetRadius(p) * 14)) }
 function choose(p) { chosen = p; $('pcard').innerHTML = p ? planetCard(p) : ''; if (p) { $('side').hidden = false; tabSet('p'); $('pcard').scrollIntoView({ block: 'nearest' }) } }
 let tabSet;
 function panels() {
   const st = S.star, life = st.life, age = U.t - S.born;
   const none = st.st === 'remnant' && st.rem === 'bh' ? 'Nothing circles this black hole but its disk of gas, and comets from the far belt.' : 'No planets circle this star.';
   $('plist').innerHTML = planets().length ? planets().map(p => `<li><button data-p="${p.id}"><span class="dot" style="background:${V2.rgb(climate(p)[1])}"></span><span>${esc(p.name)}<small>${climate(p)[0]}${p.hab ? ' · life could begin here' : ''}</small></span><span class="n">${p.type === 'gas' || p.type === 'icegiant' ? '' : fmt(p.T - 273) + ' °C'}</span></button></li>`).join('') : `<p>${none}</p>`;
-  for (const b of $('plist').querySelectorAll('button')) b.onclick = () => choose(S.planets.find(p => p.id === b.dataset.p));
+  for (const b of $('plist').querySelectorAll('button')) b.onclick = () => { const p = S.planets.find(p => p.id === b.dataset.p); if (view) focusOn(p); else choose(p) };
   const lost = S.planets.filter(p => p.gone);
   $('pO').innerHTML = `<dl class="facts">
     <dt>Star</dt><dd>${cap(starWords(st))}${st.st === 'main' ? ` (class ${st.cls})` : ''}</dd>
@@ -200,7 +210,7 @@ function panels() {
   const far = Math.max(8, ...planets().map(p => CV.disp(p.a * (1 + p.e))), S.comp && S.comp.a >= 1 ? CV.disp(S.comp.a) : 0, ...S.belts.filter(b => b.kind === 'asteroids').map(b => CV.disp(b.a1)));
   Object.assign(view.cam, { dist: far * (phone ? 2.4 : 1.75), yaw: .5, pitch: .5, min: .5, max: far * 14 });
   ctl = GLKit.Controls($('cv'), view.cam, {
-    onTap: (x, y) => { const p = pick(x, y); if (p) { choose(p); view.cam.flyTo(planetPos(p), Math.max(3, CV.planetRadius(p) * 14)) } },
+    onTap: (x, y) => { const p = pick(x, y); if (p) focusOn(p) },
     onHover: (x, y) => { const p = pick(x, y); hover = p; $('cv').style.cursor = p ? 'pointer' : 'grab'; const t = $('tip'); if (!p) { t.hidden = true; return } t.innerHTML = `<b>${esc(p.name)}</b>${cap(climate(p)[0])}${p.hab ? ', where life could begin' : ''}.`; t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 100) + 'px' },
     onLeave: () => { hover = null; $('tip').hidden = true },
   });
