@@ -19,9 +19,9 @@
 
    The engine plugs into the cosmos engine (Cosmos.use) and steps each world after its climate. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./cosmos.js'), require('./planet.js'));
-  else root.Life = factory(root.Cosmos, root.Planet);
-})(typeof self !== 'undefined' ? self : this, function (C, P) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./cosmos.js'), require('./planet.js'), require('./minds.js'));
+  else root.Life = factory(root.Cosmos, root.Planet, root.Minds);
+})(typeof self !== 'undefined' ? self : this, function (C, P, Mi) {
 'use strict';
 const clamp = C.clamp, MYR = 1e6, GYR = 1e9;
 const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000;
@@ -285,6 +285,7 @@ function make(api) {
   // the gone are remembered: kept as a branch of the tree of life while they still matter to it
   function die(W, s, why) {
     W.sp = W.sp.filter(x => x !== s); W.died++;
+    if (s.mind && W.civ) for (const P0 of W.civ.peoples) if (P0.sp === s.id && !P0.gone) { P0.gone = Math.round(yr()); P0.how = 'died with their kind'; P0.pop = 0; for (const t of W.civ.towns) if (t.people === P0.id && !t.gone) { t.gone = P0.gone; t.was = 'abandoned' } }
     W.rec.push({ id: s.id, name: s.name, par: s.par, born: s.born, died: Math.round(yr()), kind: s.kind, hab: s.hab, size: s.size, why: why || '' , note: s.note || '' });
   }
   function prune(W) {
@@ -337,6 +338,27 @@ function make(api) {
     for (const s of W.sp.slice()) { if (isMicrobe(s) && W.sp.filter(x => x.kind === s.kind).length <= 1) continue; if (rng.chance(clamp(sev * exposed(s), 0, .98))) { die(W, s, why); lost++ } }
     if (lost && W.sp.length) W.recover = Math.round(yr() + 30 * MYR);
     return { lost, before };
+  }
+
+  // ---- everything a world's minds may see and do
+  function ctxOf(U, G, S, p, W, rng) {
+    const ctx = {
+      U, G, S, p, W, rng, sub: null,
+      now: () => ctx.sub != null ? ctx.sub : yr(),
+      say: (t, big) => { W.chron.unshift({ y: Math.round(ctx.now()), t }); if (W.chron.length > 80) W.chron.pop(); if (big) api.plog(p, t) },
+      slog: t => api.slog(U, S, t),
+      first: (key, t, kind, toM) => api.first(U, key, t, kind, toM),
+      species: id => W.sp.find(s => s.id === id),
+      temps: r => tempsOf(W, p, r),
+      cells: () => W._cells || (W._cells = unruns(W.cells, RW * RH)),
+      regionWord,
+      // a thinking kind whose peoples are all gone is gone from the world
+      extinct: (id, how) => { const s = W.sp.find(x => x.id === id); if (s) die(W, s, how) },
+      nearestStar: () => { let best = null, bd = Infinity; for (const O of G.systems) { if (O === S || O.star.st === 'remnant') continue; const d = Math.hypot(O.pos[0] - S.pos[0], O.pos[1] - S.pos[1], O.pos[2] - S.pos[2]); if (d < bd) { bd = d; best = O } } return best ? { id: best.id, name: best.name } : null },
+      // ships that reach another star meet any minds living there
+      meet: (to, P0) => { const O = G.systems.find(x => x.id === to.id); if (!O) return; for (const q of O.planets) { const V = worlds[keyOf(U, q)]; if (V && V.civ && !V.dead) { const them = V.civ.peoples.find(x => !x.gone); if (!them) continue; W.civ.met.push(them.id); ctx.say(`Ships of the ${P0.name} reached ${q.name}, around ${O.name}, and met the ${them.name}: minds from another world.`, true); api.first(U, 'met', `For the first time, minds from two worlds met: the ${P0.name} of ${p.name} and the ${them.name} of ${q.name}.`, 'met', true) } } },
+    };
+    return ctx;
   }
 
   // ---- one step of a living world
@@ -411,8 +433,13 @@ function make(api) {
       if (!s.regs.length || s.ab <= 1e-12) { die(W, s, 'nowhere left to live'); continue }
       const risk = (isMicrobe(s) ? .0005 : isProducer(s) ? .002 : .004) + (rare < 1e-4 ? .05 : rare < 1e-3 ? .01 : 0);
       // the last few of a world's producers of each food, and the last of each kind of simple cell, hold on
-      const holds = (isProducer(s) && W.sp.filter(x => isProducer(x) && poolOf(x) === poolOf(s)).length <= 2) || (isMicrobe(s) && W.sp.filter(x => x.kind === s.kind).length <= 1);
+      const holds = !!s.mind || (isProducer(s) && W.sp.filter(x => isProducer(x) && poolOf(x) === poolOf(s)).length <= 2) || (isMicrobe(s) && W.sp.filter(x => x.kind === s.kind).length <= 1);
       if (!holds && rng.chance(1 - Math.exp(-risk * dm))) { die(W, s, 'outcompeted'); continue }
+      // where minds hunt and farm, great beasts dwindle
+      if (W.civ && isAnimal(s) && !s.mind && s.hab !== 'sea' && s.size > 1.3) {
+        const press = W.civ.peoples.filter(x => !x.gone && !x.sea).reduce((a, x) => a + Math.sqrt(x.pop / 1e6) * (x.know.includes('engines') ? 3 : x.know.includes('farming') ? 1 : .3), 0);
+        if (press > 0 && rng.chance(1 - Math.exp(-30 * press * dm))) { const by = W.civ.peoples.filter(x => !x.gone && !x.sea).sort((a, b) => b.pop - a.pop)[0]; die(W, s, `hunted out by the ${by.name}`); say(W, `The last of the ${s.name} were hunted out by the ${by.name}.`, p, false); continue }
+      }
       // splitting
       const room = isMicrobe(s) ? clamp(1 - microbes / MICROBE_CAP, 0, 1) : isProducer(s) ? clamp(1 - plants / PLANT_CAP, 0, 1) : clamp(1 - (animals - plants) / (CAP - PLANT_CAP), 0, 1), rate = (isMicrobe(s) ? .003 : .02) * room * boom;
       if (W.stage >= ST.CELLS && rate > 0 && rng.chance(1 - Math.exp(-rate * dm))) { const k = split(U, S, p, W, rng, s); if (k) notable(U, G, S, p, W, k) }
@@ -425,7 +452,7 @@ function make(api) {
         const handy = s.limbs === 't' || s.limbs === 'l2' || ((s.limbs === 'l4' || s.limbs === 'l6') && s.hab !== 'sea');
         s.hands = r3(clamp(s.hands + (handy ? .003 * (s.brain - .3) : -.002) * dm + .003 * rng.gauss() * Math.sqrt(dm), 0, 1));
         s.social = r2(clamp(s.social + .002 * rng.gauss() * Math.sqrt(dm), 0, 1));
-        if (!s.mind && s.brain >= MIND.brain && s.hands >= MIND.hands && s.social >= MIND.social) mind(U, G, S, p, W, s);
+        if (!s.mind && s.brain >= MIND.brain && s.hands >= MIND.hands && s.social >= MIND.social) mind(U, G, S, p, W, s, rng);
       }
     }
     // when there are too many, the least of them give way
@@ -440,6 +467,7 @@ function make(api) {
     // and no animal stays where nothing makes food
     const fed = new Set(); for (const s of W.sp) if (isProducer(s)) for (const id of s.regs) fed.add(id);
     for (const s of W.sp.slice()) { if (isProducer(s)) continue; s.regs = s.regs.filter(id => fed.has(id)); if (!s.regs.length) die(W, s, 'nowhere left to live') }
+    if (W.civ) { Mi.step(ctxOf(U, G, S, p, W, rng), now); p.civG = W.civ.warmed ? r2(W.civ.warmed) : 0 }
     if (Math.floor(now / (50 * MYR)) !== Math.floor((now - dt) / (50 * MYR))) prune(W);
     W.rs = rng.s;
     summarise(S, p, W);
@@ -475,12 +503,14 @@ function make(api) {
     if (isProducer(s) && s.hab !== 'sea' && s.size >= 1.2 && !n.trees) { n.trees = s.id; s.note = 'first trees'; say(W, `The first trees rose on ${p.name}: forests of ${pigmentWord(W.pig)} leaves spread over the land.`, p, false) }
   }
   // a species becomes able to think about its own thoughts
-  function mind(U, G, S, p, W, s) {
+  function mind(U, G, S, p, W, s, rng) {
     s.mind = Math.round(yr()); s.note = 'thinking minds';
     const firstHere = W.stage < ST.MINDS; W.stage = ST.MINDS;
     say(W, `On ${p.name}, the ${s.name} began to think about their own thoughts${firstHere ? `: the first minds of ${p.name}` : `, the ${W.sp.filter(x => x.mind).length === 2 ? 'second' : 'next'} kind of mind there`}.`, p, true);
     api.slog(U, S, `Minds arose on ${p.name}: the ${s.name}.`);
     if (api.first(U, 'minds', `For the first time, minds arose: the ${s.name} of ${p.name}, in ${G.name}, began to think about their own thoughts.`, 'minds', true)) api.slowClock(2, { u: U.id, g: G.id, s: S.id, p: p.id, name: p.name, species: s.name });
+    // and they begin to live as peoples
+    Mi.begin(ctxOf(U, G, S, p, W, rng), s);
   }
 
   function end(U, S, p, W) {
@@ -493,6 +523,7 @@ function make(api) {
   function summarise(S, p, W) {
     const land = W._pools ? W._pools.land : 0, landArea = W.regions.filter(r => r.kind !== 'sea').reduce((a, r) => a + r.area, 0);
     p.life = { s: W.stage, since: W.since, o2: r2(W.o2), n: W.sp.length, pig: W.pig, cover: r2(landArea > 0 ? clamp(land / landArea * 1.4, 0, 1) : 0), sea: W.stage >= ST.SUN ? 1 : 0, minds: W.sp.filter(s => s.mind).length };
+    if (W.civ) p.life.civ = Mi.summary(W.civ);
   }
 
   // ---- the hook: every world, every step
@@ -544,5 +575,5 @@ function looks(W, now) {
   return { pig: W.pig, cells, cover, trees, kinds: W.regions.map(r => r.kind), avg: landArea ? covered / landArea : 0, sea: W.stage >= ST.SUN && !W.dead, mats: W.stage >= ST.SUN && W.stage < ST.LAND, RW, RH };
 }
 const plugin = C.use({ make });
-return { plugin, ST, STAGE_NAMES, KIND, MIND, looks, unruns, describe, phrase, poolOf, regionWord, brainWord, limbWord, pigmentWord, sizeWord, plantForm, isProducer, isMicrobe, isAnimal, regionsOf };
+return { plugin, Minds: Mi, ST, STAGE_NAMES, KIND, MIND, looks, unruns, describe, phrase, poolOf, regionWord, brainWord, limbWord, pigmentWord, sizeWord, plantForm, isProducer, isMicrobe, isAnimal, regionsOf };
 });

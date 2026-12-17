@@ -39,8 +39,8 @@ const { $, esc, big, years, real } = V2;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = $('cv'), ctx = cv.getContext('2d');
 let meta, W = 0, H = 0, dpr = 1, t0 = performance.now(), view = null, hover = null, drag = null, lastDom = 0, threads = [];
-const NAMES = { bang: 'The big bang', stars: 'First stars', sn: 'First stars die', bh: 'First black hole', galaxy: 'First galaxy', quasar: 'First quasar', merger: 'First collision', bhmerge: 'Black holes merge', rocky: 'First rocky world', hab: 'First world fit for life', galaxies: 'All galaxies formed', ocean: 'First ocean world', life: 'First life', minds: 'First minds' };
-const COLORS = { bang: '#fffaf0', stars: '#ffd27a', sn: '#ff9a6b', bh: '#c9a0ff', galaxy: '#7fe0d0', quasar: '#ffe8a0', merger: '#9fd0ff', bhmerge: '#c9a0ff', rocky: '#d9a878', hab: '#7dffb0', galaxies: '#7fe0d0', ocean: '#6fb0ff', life: '#7dffb0', minds: '#ffc46e' };
+const NAMES = { bang: 'The big bang', stars: 'First stars', sn: 'First stars die', bh: 'First black hole', galaxy: 'First galaxy', quasar: 'First quasar', merger: 'First collision', bhmerge: 'Black holes merge', rocky: 'First rocky world', hab: 'First world fit for life', galaxies: 'All galaxies formed', ocean: 'First ocean world', life: 'First life', minds: 'First minds', space: 'First into space', starship: 'First ship to the stars', met: 'Minds of two worlds meet' };
+const COLORS = { bang: '#fffaf0', stars: '#ffd27a', sn: '#ff9a6b', bh: '#c9a0ff', galaxy: '#7fe0d0', quasar: '#ffe8a0', merger: '#9fd0ff', bhmerge: '#c9a0ff', rocky: '#d9a878', hab: '#7dffb0', galaxies: '#7fe0d0', ocean: '#6fb0ff', life: '#7dffb0', minds: '#ffc46e', space: '#ffffff', starship: '#ffe8a0', met: '#ff8a6b' };
 
 // in-world year at a real moment, through the clock's stages
 function yearAt(ms) {

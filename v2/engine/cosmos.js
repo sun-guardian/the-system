@@ -582,7 +582,7 @@ function create() {
     const solid = p.type === 'rock' || p.type === 'icy';
     let ice = p.ice || 0, T = 0;
     for (let i = 0; i < 6; i++) {
-      T = eqTemp(S, p, ice) + (solid ? (p.g || 0) + (p.eraG || 0) + (p.lifeG || 0) : 0);
+      T = eqTemp(S, p, ice) + (solid ? (p.g || 0) + (p.eraG || 0) + (p.lifeG || 0) + (p.civG || 0) : 0);
       const want = p.type === 'icy' ? (T > 273 ? 0 : 1) : p.type === 'rock' && wet(p) ? iceShare(T, p.tilt, p.locked) : 0;
       ice += (want - ice) * .5;
     }

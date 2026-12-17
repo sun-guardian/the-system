@@ -21,11 +21,13 @@
 </header>
 <aside id="side">
   <button id="closeb" aria-label="Close the panel">×</button>
-  <div class="tabs" role="tablist"><button id="tO" role="tab">This world</button><button id="tM" role="tab">Map</button><button id="tC" role="tab">Climate</button><button id="tL" role="tab">Life</button></div>
+  <div class="tabs" role="tablist"><button id="tO" role="tab">This world</button><button id="tM" role="tab">Map</button><button id="tC" role="tab">Climate</button><button id="tL" role="tab">Life</button><button id="tP" role="tab" hidden>Peoples</button><button id="tV" role="tab" hidden>Lives</button></div>
   <div class="pane" id="pO"></div>
   <div class="pane" id="pM"></div>
   <div class="pane" id="pC"></div>
   <div class="pane" id="pL"></div>
+  <div class="pane" id="pP"></div>
+  <div class="pane" id="pV"></div>
 </aside>
 <button class="btn" id="sideb">This world</button>
 <div id="tools"><button class="btn" id="spinb" aria-pressed="true">Turning</button><button class="btn" id="cloudb" aria-pressed="true">Clouds</button></div>
@@ -35,6 +37,7 @@
 <div id="nogl" hidden></div>
 <script src="engine/cosmos.js"></script>
 <script src="engine/planet.js"></script>
+<script src="engine/minds.js"></script>
 <script src="engine/life.js"></script>
 <script src="assets/v2.js"></script>
 <script src="assets/gl.js"></script>
@@ -132,6 +135,7 @@ function frame(now) {
   const close = look && look.on ? look : null;
   view.drawMesh(globe, Object.assign({ tex, clip: close }, surf));
   if (close) view.drawMesh(close.mesh, Object.assign({ tex: close.tex, nmap: close.nmap }, surf));
+  if (townPts.length) view.drawBillboards(townGlows(model, L));
   // clouds float just above the tallest (raised) mountains, which rise at most 0.4% of the radius, and thin
   // out as you come close so you can see the ground beneath
   if (cloudMesh && showClouds) view.drawMesh(cloudMesh, { model: GLKit.mul(GLKit.rotY(clock * .015), model), R: 1.008, tex: cloudTex, mode: 3, L, alpha: clamp((view.cam.dist - 1.1) / .8, .25, 1) });
@@ -142,6 +146,7 @@ function frame(now) {
     const d = (giant() ? 3 : 2.6) + i * (giant() ? 1.2 : 1.6), a = clock * .35 / (1 + i * .7) + i * 2.3, r = clamp(mo.r || .1, .05, .45) * (giant() ? .5 : 1);
     view.drawMesh(moonMesh, { model: GLKit.translate(d * Math.cos(a), d * .08 * Math.sin(a), -d * Math.sin(a)), R: r, tex: white, mode: 4, tint: mo.ocean ? [.82, .88, .95] : [.62, .6, .58], L, detail: .15 });
   });
+  if (townPts.length) townLabels();
   if (now - lastDom > 1000) { lastDom = now; status() }
   requestAnimationFrame(frame);
 }
@@ -156,7 +161,7 @@ function status() {
 // ---- life
 const lifeNow = () => !!(W && !W.dead && W.sp && W.sp.length);
 const LIFE_SHORT = ['', 'simple cells live here', 'cells living on light', 'simple life in oxygen air', 'complex cells live here', 'creatures fill its seas', 'life covers its land', 'minds live here'];
-const lifeShort = () => LIFE_SHORT[W.stage] || 'life lives here';
+const lifeShort = () => civ && civPop() ? `${V2.big(civPop())} thinking beings live here` : LIFE_SHORT[W.stage] || 'life lives here';
 // colours for the kinds of living things, in the tree and the food web
 function lifeColour(n) { if (LF.isMicrobe(n)) return '#8fa7a2'; if (LF.isProducer(n)) return V2.rgb(W.pig.map(v => Math.min(1, (v * 1.35 + 30) / 255))); if (n.mind) return '#ffc46e'; return { sea: '#62acd9', shore: '#5fc7b4', land: '#d9b26a', air: '#e3e6f2' }[n.hab] || '#cfd8d5' }
 // the tree of life: each line a kind of life, from when it arose to when it died out (or now), joined to the
@@ -214,7 +219,7 @@ function lifePane() {
     ${W.sp.some(LF.isAnimal) ? `<h3>Who eats whom</h3><div class="svgbox" tabindex="0" role="button" aria-label="Enlarge who eats whom">${webSvg()}</div><p class="note">Lines run from food to the creatures that eat it, where they live in the same places. Click to enlarge.</p>` : ''}
     ${living ? `<h3>Living now</h3>${living}` : ''}
     ${gone ? `<h3>Gone</h3><ul class="species">${gone}</ul>` : ''}`;
-  V2.chronicle($('lchron'), W.chron || [], { empty: 'Nothing has happened here yet.' });
+  V2.chronicle($('lchron'), W.chron || [], { empty: 'Nothing has happened here yet.', when: civ ? y => y >= civT0() ? yearOf(y) : years(y) : null });
   // a diagram opens large over the whole page when clicked, and closes when clicked again (or on Escape)
   for (const b of el.querySelectorAll('.svgbox')) {
     const open = () => {
@@ -224,6 +229,130 @@ function lifePane() {
     };
     b.onclick = open; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } };
   }
+}
+// ---- minds: their peoples, towns and notable lives
+let civ = null, townPts = [], hoverTown = null;
+const MI = window.Minds, labelEls = new Map();
+const livePeoples = () => civ.peoples.filter(P => !P.gone);
+const civPop = () => livePeoples().reduce((a, P) => a + P.pop, 0);
+const peopleById = id => civ.peoples.find(P => P.id === id);
+const civT0 = () => civ.t0 || Math.min(...civ.peoples.map(P => P.born));
+// the calendar of this world's minds: years counted from when they arose
+const yearOf = y => `Year ${fmt(Math.max(0, y - civT0()))}`;
+function hueRgb(h, s, l) {
+  s = s == null ? .62 : s; l = l == null ? .64 : l; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  return [0, 8, 4].map(n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
+}
+const swatch = P => `<i class="sw" style="background:${V2.rgb(hueRgb(P ? P.hue : 40))}"></i>`;
+// towns sit on the coarse grid of the world's regions; each is drawn a little off it, the same way each time
+function townsOf() {
+  townPts = civ ? civ.towns.filter(t => !t.gone).map(t => {
+    const j = ((t.id * 2654435761) >>> 0) / 4294967296, k = ((t.id * 40503 + 12345) % 65536) / 65536;
+    return { t, P: peopleById(t.people), d: PL.dirOf((t.lat + (j - .5) * 2) * Math.PI / 180, (t.lon + (k - .5) * 2.5) * Math.PI / 180), q: null, on: false };
+  }) : [];
+}
+// how brightly a people's towns shine at night: firelight at first, then lamps, then whole lit cities
+const lightOf = P => !P ? .3 : P.know.includes('power') ? 1 : P.know.includes('engines') ? .8 : P.know.includes('metal') ? .6 : P.know.includes('farming') ? .45 : .3;
+// each town: a dot in its people's colour by day, a warm light by night; about the same size on screen however
+// close you are (only the towns on the side facing you)
+function townGlows(model, L) {
+  const E = view.cam.eye(), h = clamp(view.cam.dist - 1, .004, 3), out = [];
+  for (const T of townPts) {
+    const d = T.d, q = [0, 1, 2].map(i => (model[i] * d[0] + model[4 + i] * d[1] + model[8 + i] * d[2]) * 1.003);
+    T.q = q; T.on = dot3(q, E) > dot3(q, q);
+    if (!T.on) continue;
+    // how squarely it faces you: towns low on the horizon fade, rather than glow off the world's edge
+    const v = [E[0] - q[0], E[1] - q[1], E[2] - q[2]], face = clamp(dot3(q, v) / Math.hypot(...v) / Math.hypot(...q) * 5, 0, 1);
+    const s = clamp(.45 + (Math.log10(Math.max(10, T.t.pop)) - 2) * .16, .45, 1.6), r = h * .011 * s, night = clamp(.2 - dot3(q, L) * 3 / 1.003, 0, 1), lit = night * lightOf(T.P) * face;
+    if (lit > .02) { out.push({ p: q, r: r * 1.3, c: [1, .7, .35, lit * .3], kind: 1 }); out.push({ p: q, r: r * .3, c: [1, .88, .62, Math.min(1, lit * 1.2)], kind: 5 }) }
+    if (night < .98) out.push({ p: q, r: r * (T === hoverTown ? .55 : .36), c: hueRgb(T.P ? T.P.hue : 40, .75, .68).concat((1 - night) * face), kind: 5 });
+  }
+  return out;
+}
+// names of the biggest towns in view, once you are close enough to tell them apart
+function townLabels() {
+  const seen = new Set();
+  if (view.cam.dist < 2.4 || hoverTown) {
+    const want = townPts.filter(T => T.on && (view.cam.dist < 2.4 || T === hoverTown)).sort((a, b) => (b === hoverTown) - (a === hoverTown) || b.t.pop - a.t.pop), boxes = [], max = phone ? 5 : 10;
+    for (const T of want) {
+      if (seen.size >= max) break;
+      const pr = view.project(T.q); if (!pr || pr.x < 30 || pr.x > view.W - 30 || pr.y < hdBottom || pr.y > view.H - 24) continue;
+      const w = T.t.name.length * 4 + 8, bx = [pr.x - w, pr.y + 6, pr.x + w, pr.y + 24];
+      if (boxes.some(b => b[0] < bx[2] && bx[0] < b[2] && b[1] < bx[3] && bx[1] < b[3])) continue; boxes.push(bx);
+      let el = labelEls.get(T.t.id); if (!el) { el = document.createElement('span'); el.textContent = T.t.name; $('labels').appendChild(el); labelEls.set(T.t.id, el) }
+      el.style.left = pr.x + 'px'; el.style.top = (pr.y + 7) + 'px'; el.className = T === hoverTown ? 'big' : ''; seen.add(T.t.id);
+    }
+  }
+  for (const [id, el] of labelEls) if (!seen.has(id)) { el.remove(); labelEls.delete(id) }
+}
+function pickTown(x, y) {
+  let best = null, bd = (phone ? 22 : 14) ** 2;
+  for (const T of townPts) { if (!T.on) continue; const pr = view.project(T.q); if (!pr) continue; const d = (pr.x - x) ** 2 + (pr.y - y) ** 2; if (d < bd) { bd = d; best = T } }
+  return best;
+}
+function townTip(T, x, y) {
+  const tp = $('tip'); hoverTown = T;
+  if (!T) { tp.hidden = true; return }
+  const t = T.t, P = T.P, inst = Object.entries(t.inst || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => MI.INST[k] ? MI.INST[k].names[n - 1] : '').filter(Boolean);
+  tp.innerHTML = `<b>${esc(t.name)}</b>${cap(article(MI.townWord(t.pop)))} of the ${esc(P ? P.name : 'unknown')}, ${V2.big(t.pop)} ${t.pop === 1 ? 'being' : 'beings'}. Founded in ${yearOf(t.founded)}.${inst.length ? ` It has ${inst.join(', ')}.` : ''}`;
+  tp.hidden = false; tp.style.left = Math.min(innerWidth - 290, x + 14) + 'px'; tp.style.top = Math.min(innerHeight - 120, y + 14) + 'px';
+}
+const ROLE = { leader: 'leader', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', founder: 'founder', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage' };
+const FIRST_WORDS = { crossing: 'first crossing to new lands', faith: 'first faith', warm: 'their engines begin to warm the world', clean: 'first turn to cleaner power', starship: 'first ship to reach another star' };
+function firstWord(k) { return FIRST_WORDS[k] || (MI.KN[k] ? MI.KN[k].name : k) }
+function peoplesPane() {
+  const el = $('pP'); if (!civ) { el.innerHTML = ''; return }
+  const now = V2.yearNow(meta), name = esc(p.name), live = livePeoples().sort((a, b) => b.pop - a.pop), pop = civPop();
+  const kinds = [...new Set(civ.peoples.map(P => P.sp))].map(id => (W.sp.find(s => s.id === id) || W.rec.find(s => s.id === id) || {}).name).filter(Boolean);
+  const towns = civ.towns.filter(t => !t.gone), best = live.slice().sort((a, b) => b.know.length - a.know.length)[0];
+  const lead = live.length ? `${live.length === 1 ? 'One people lives' : `${live.length} peoples live`} here now, ${V2.big(pop)} beings in all, in ${towns.length} ${towns.length === 1 ? 'town' : 'towns and cities'}. The furthest along have come to the age of <b>${esc(MI.ageOf(best))}</b>.` : 'Every one of its peoples is gone.';
+  const warm = civ.warmed >= .3 ? ` Their engines have warmed ${name} by about ${civ.warmed.toFixed(1)} °C.` : '';
+  const rows = [['Beings', `${V2.big(pop)}, in ${live.length} ${live.length === 1 ? 'people' : 'peoples'}${civ.peoples.length > live.length ? `; ${fmt(civ.peoples.length - live.length)} more are remembered, now gone` : ''}`], ['Towns', `${towns.length}${towns.length ? `, the largest ${esc(towns.slice().sort((a, b) => b.pop - a.pop)[0].name)}` : ''}`], ['Faiths', civ.faiths.length ? `${civ.faiths.length}` : 'none yet'], ['Wars', `${civ.wars.filter(w => !w.to).length} now`]];
+  // where their settlements beyond this world are: on other worlds of this system, or around other stars
+  const placeOf = o => { if (o.world) { const q = S.planets.find(x => x.id === o.world); return `${esc(o.name)}${q && q.name !== o.name ? ` on ${esc(q.name)}` : ''}` } const T = G.systems.find(x => x.id === o.star); return `a ship's company around ${esc(T ? T.name : o.name)}` };
+  if (civ.outposts.length) rows.push(['Beyond their world', civ.outposts.map(o => `${placeOf(o)}${o.pname ? ` (the ${esc(o.pname)})` : ''}`).join('; ')]);
+  const firsts = Object.entries(civ.firsts || {}).sort((a, b) => a[1] - b[1]).map(([k, y]) => `<li><span class="y">${yearOf(y)}</span><span>${esc(cap(firstWord(k)))}</span></li>`).join('');
+  const peopleItem = P => {
+    const L = civ.beings.find(b => b.id === P.leader), F = civ.faiths.find(f => f.id === P.faith), ts = civ.towns.filter(t => t.people === P.id && !t.gone).sort((a, b) => b.pop - a.pop);
+    const foes = civ.wars.filter(w => !w.to && (w.a === P.id || w.b === P.id)).map(w => peopleById(w.a === P.id ? w.b : w.a)).filter(Boolean);
+    const vals = MI.valueWords(P.cult, 2);
+    return `<li>${swatch(P)}<b>${esc(P.name)}</b> ${V2.big(P.pop)}${P.sea ? ', of the sea' : ''}; the age of ${esc(MI.ageOf(P))}${vals.length ? `; ${esc(vals.join(' and '))}` : ''}${F ? `; they keep ${esc(F.name)}` : ''}${L ? `; led by ${esc(L.name)}` : ''}${ts.length ? `; ${ts.length === 1 ? 'one town' : `${ts.length} towns`}, the largest ${esc(ts[0].name)}` : ''}${foes.length ? `; <b>at war</b> with the ${foes.map(Q => esc(Q.name)).join(' and the ')}` : ''}.</li>`;
+  };
+  const faith = F => { const n = civ.peoples.filter(P => !P.gone && P.faith === F.id).length, by = civ.lives.concat(civ.beings).find(b => b.id === F.founder); return `<li><b>${esc(F.name)}</b>, a faith of ${esc(F.god)}, ${by ? `founded by ${esc(by.name)} ` : ''}in ${yearOf(F.born)}; ${n ? `kept by ${n === 1 ? 'one people' : `${n} peoples`}` : 'no longer kept'}. It teaches: ${F.tenets.map(t => esc(t.t)).join('; ')}. Its rite: ${esc(F.rite)}.</li>` };
+  const pn = id => { const P = peopleById(id); return P ? esc(P.name) : 'a people now forgotten' };
+  const war = w => `<li><span class="y">${yearOf(w.from)}${w.to && w.to - w.from >= 5 ? `–${fmt(w.to - civT0())}` : ''}</span><span>The ${pn(w.a)} against the ${pn(w.b)}${!w.to ? ': still fought' : w.how === 'peace' ? ': ended in peace' : w.how === 'conquest' ? `: the ${pn(w.win)} conquered their foes` : w.how === 'victory' ? `: won by the ${pn(w.win)}` : ': ended when one side was gone'}.</span></li>`;
+  const gone = civ.peoples.filter(P => P.gone).sort((a, b) => b.gone - a.gone).slice(0, 10).map(P => `<li>${swatch(P)}<b>${esc(P.name)}</b> ${esc(P.how || 'are gone')}, in ${yearOf(P.gone)}.</li>`).join('');
+  el.innerHTML = `<p>Minds arose on ${name} ${years(Math.max(0, now - civT0()))} ago, among the ${esc(kinds.join(' and the ') || 'beings of this world')}. ${lead}${warm}</p>
+    <p class="note">Years here are counted from when minds arose: it is now about ${yearOf(now)}.</p>
+    <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <h3>Their story</h3><div id="mchron"></div>
+    ${live.length ? `<h3>Peoples</h3><ul class="species">${live.map(peopleItem).join('')}</ul>` : ''}
+    ${civ.faiths.length ? `<h3>Faiths</h3><ul class="species">${civ.faiths.slice().sort((a, b) => a.born - b.born).map(faith).join('')}</ul>` : ''}
+    ${firsts ? `<h3>What they have learned, and when</h3><ul class="chron">${firsts}</ul>` : ''}
+    ${civ.wars.length ? `<h3>Wars</h3><ul class="chron">${civ.wars.slice().sort((a, b) => (!b.to) - (!a.to) || b.from - a.from).slice(0, 12).map(war).join('')}</ul>` : ''}
+    ${gone ? `<h3>Peoples now gone</h3><ul class="species">${gone}</ul>` : ''}`;
+  // the latest of their story, and the rest (as far back as it is kept) when asked for
+  V2.chronicle($('mchron'), civ.chron.slice(0, 20), { when: yearOf, empty: 'Nothing has happened among them yet.' });
+  if (civ.chron.length > 20) { const d = document.createElement('details'); d.className = 'more'; d.innerHTML = `<summary>${civ.chron.length - 20} earlier lines</summary><div></div>`; $('mchron').appendChild(d); V2.chronicle(d.lastChild, civ.chron.slice(20), { when: yearOf }) }
+}
+// a notable being's life: who they were, what they valued, what their mind learned to favour, and what they did
+function lifeItem(b, now) {
+  const P = peopleById(b.people), end = b.died || b.left || now, age = Math.max(0, Math.round(end - b.born)), vals = MI.valueWords(b.mind.v, 3), lean = MI.leaning(b.mind);
+  const span = `${yearOf(b.born)} – ${b.died || b.left ? fmt(end - civT0()) : 'now'}`;
+  const deeds = (b.deeds || []).map(d => `<li><span class="y">${yearOf(d.y)}</span><span>${esc(cap(d.t))}${d.n > 1 ? ` (${d.n === 2 ? 'twice' : `${d.n} times`})` : ''}</span></li>`).join('');
+  const last = (b.deeds || [])[(b.deeds || []).length - 1];
+  const ending = b.died && !(last && last.y === b.died) ? `<li><span class="y">${yearOf(b.died)}</span><span>${b.how === 'with their people' ? 'Was lost with their people' : 'Died'}</span></li>` : !b.died && b.left ? `<li><span class="y">${yearOf(b.left)}</span><span>From here on, remembered only among their people</span></li>` : '';
+  return `<details><summary>${swatch(P)}<b>${esc(b.name)}</b>, ${esc(ROLE[b.role] || b.role)} of the ${esc(b.pname)} <span class="r">${span}${b.died ? `, aged ${age}` : b.left ? '' : `, ${age} years old`}</span></summary>
+    <p>${vals.length ? `${esc(cap(vals.join(', ')))}. ` : ''}Their mind leans to ${esc(lean)}${b.mind.xp ? `, learned from ${fmt(b.mind.xp)} ${b.mind.xp === 1 ? 'choice' : 'choices'} and how they turned out` : ''}.</p>
+    <ol>${deeds}${ending}</ol></details>`;
+}
+function livesPane() {
+  const el = $('pV'); if (!civ) { el.innerHTML = ''; return }
+  const now = V2.yearNow(meta), living = civ.beings.slice().sort((a, b) => (b.fame || 0) - (a.fame || 0)), past = civ.lives.slice().sort((a, b) => (b.fame || 0) - (a.fame || 0)).slice(0, 40);
+  el.innerHTML = `<p>Most beings here are followed only as peoples and families. The ones remembered by name are the notable few: leaders, prophets, inventors, explorers, healers, warriors and traders. Each has a mind of its own: the values it grew up with, which its life can change, and a way of choosing that it learns from how its choices turn out.</p>
+    ${living.length ? `<h3>Living now</h3><div class="lives">${living.map(b => lifeItem(b, now)).join('')}</div>` : ''}
+    ${past.length ? `<h3>Remembered</h3><div class="lives">${past.map(b => lifeItem(b, now)).join('')}</div><p class="note">The most remembered ${past.length === 1 ? 'life' : `${past.length} lives`}, out of all who have lived here.</p>` : ''}
+    <p class="note">Years are counted from when minds arose on ${esc(p.name)}. Click a name to read their life.</p>`;
 }
 function overview() {
   const R = PL.radiusOf(p), Rkm = R * PL.EARTH_KM, g = p.mass / (R * R), yr = Math.sqrt(Math.pow(p.a, 3) / Math.max(.08, S.star.m)), st = m ? m.stats : null;
@@ -248,6 +377,8 @@ function overview() {
   rows.push(['Tides', tides], ['Moons', (p.moons || []).length ? (p.moons || []).map(mo => esc(mo.name) + (mo.ocean ? ' (an ocean under ice)' : '')).join(', ') + (p.small ? `, and ${p.small} small ones` : '') : 'none']);
   if (p.hits) rows.push(['Impacts', `${p.hits} great impacts so far`]);
   if (W) rows.push(['Life', lifeNow() ? `${esc(LF.STAGE_NAMES[W.stage])}, ${W.sp.length} kind${W.sp.length === 1 ? '' : 's'} (see Life)` : 'it had life once, but it has died out']);
+  if (civ) rows.push(['Minds', civPop() ? `${V2.big(civPop())} beings in ${livePeoples().length} ${livePeoples().length === 1 ? 'people' : 'peoples'}, the furthest along in the age of ${esc(MI.ageOf(livePeoples().sort((a, b) => b.know.length - a.know.length)[0]))} (see Peoples and Lives)` : 'they lived here once, and are gone (see Peoples)']);
+  if (p.outposts && p.outposts.length) rows.push(['Settled from afar', p.outposts.map(o => `${esc(o.name)}, by the ${esc(o.people)} of ${esc(o.from)}`).join('; ')]);
   $('pO').innerHTML = `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <p>${lifeNow() ? `Life lives here: ${esc(LF.STAGE_NAMES[W.stage])}. Its story, its kinds of life and who eats whom are under Life.` : W && W.dead ? 'Life once lived here, and died out. What is remembered of it is under Life.' : p.hab ? 'This is a world where life could begin: liquid water, air to hold it, and a living star. Whether it does is up to chance.' : giant() ? 'A giant has no ground to stand on; life as we know it could only start on its moons.' : 'Life could not begin here as things are now.'}</p>`;
 }
@@ -285,7 +416,8 @@ function climatePane() {
   if (!p) { $('st').textContent = 'The Source no longer keeps this world in detail.'; return }
   document.title = `${p.name} · The System`; $('title').textContent = p.name;
   if (p.gone) { $('st').textContent = p.gone === 'swallowed' ? `${p.name} is gone: its star swelled and swallowed it.` : p.gone === 'flung' ? `${p.name} was flung out of its system and now drifts between the stars.` : `${p.name} is gone: destroyed when its star exploded.`; return }
-  V2.tabs({ o: { tab: 'tO', pane: 'pO' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' }, l: { tab: 'tL', pane: 'pL' } });
+  const panes = { o: { tab: 'tO', pane: 'pO' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' }, l: { tab: 'tL', pane: 'pL' }, pe: { tab: 'tP', pane: 'pP' }, v: { tab: 'tV', pane: 'pV' } };
+  const showPane = V2.tabs(panes);
   status(); $('st').textContent += ' · shaping the world…';
   // let the page paint, then build the world
   await new Promise(r => setTimeout(r, 30));
@@ -293,7 +425,11 @@ function climatePane() {
   if (!giant()) m = PL.map(p, S, age, 512, 256);
   if (p.life && LF) { try { W = await V2.loadWorld(U.id, p.id) } catch (e) { W = null } }
   if (m && W && lifeNow() && W.stage >= LF.ST.SUN) m.life = LF.looks(W, V2.yearNow(meta));
-  overview(); mapPane(); climatePane(); lifePane(); status();
+  civ = W && W.civ && MI ? W.civ : null;
+  if (civ) { $('tP').hidden = $('tV').hidden = false; townsOf(); document.querySelector('#hd .wide').textContent += ` Towns show as dots in the colour of their people by day and as lights at night: ${phone ? 'tap' : 'point at'} one to see it.` }
+  overview(); mapPane(); climatePane(); lifePane(); peoplesPane(); livesPane(); status();
+  if (civ && V2.param('tab') === 'peoples') showPane('pe');
+  if (civ && V2.param('tab') === 'lives') showPane('v');
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
   seaColours();
   globe = view.mesh(PV.sphere(m, phone ? 192 : 256, phone ? 96 : 128, p));
@@ -310,6 +446,14 @@ function climatePane() {
   Object.assign(view.cam, { dist: (giant() ? 6 : 3.9) / fitW, yaw: Math.PI / 2 - .7, pitch: .25, min: giant() ? 1.6 : 1.08, max: 40, far: 500 });
   // turning and zooming go by the height above the world, so close up a small drag is a small move
   ctl = GLKit.Controls($('cv'), view.cam, { surface: 1 });
+  // pointing at a town (or tapping one) names it
+  if (civ) {
+    let downAt = null;
+    $('cv').addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) townTip(pickTown(e.clientX, e.clientY), e.clientX, e.clientY); else if (e.buttons) townTip(null) });
+    $('cv').addEventListener('pointerleave', () => townTip(null));
+    $('cv').addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY] });
+    $('cv').addEventListener('pointerup', e => { if (e.pointerType !== 'mouse' && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 8) townTip(pickTown(e.clientX, e.clientY), e.clientX, e.clientY) });
+  }
   addEventListener('resize', () => view.resize());
   $('spinb').onclick = () => { spin = !spin; $('spinb').setAttribute('aria-pressed', spin); $('spinb').textContent = spin ? 'Turning' : 'Still' };
   $('cloudb').onclick = () => { showClouds = !showClouds; $('cloudb').setAttribute('aria-pressed', showClouds) };

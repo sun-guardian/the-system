@@ -85,7 +85,7 @@ function crumbs(items) {
 }
 function chronicle(el, items, opts) {
   opts = opts || {};
-  el.innerHTML = (items || []).length ? `<ul class="chron">${items.map(c => `<li><span class="y">${c.y < 1 ? 'The beginning' : years(c.y)}</span><span>${esc(c.t)}</span></li>`).join('')}</ul>` : `<p>${opts.empty || 'Nothing has happened here yet.'}</p>`;
+  el.innerHTML = (items || []).length ? `<ul class="chron">${items.map(c => `<li><span class="y">${opts.when ? esc(opts.when(c.y)) : c.y < 1 ? 'The beginning' : years(c.y)}</span><span>${esc(c.t)}</span></li>`).join('')}</ul>` : `<p>${opts.empty || 'Nothing has happened here yet.'}</p>`;
 }
 function tabs(map) {
   const keys = Object.keys(map);

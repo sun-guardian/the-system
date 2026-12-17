@@ -154,6 +154,14 @@ function pick(x, y) {
   for (const p of planets()) { const pr = view.project(planetPos(p)); if (!pr) continue; const r = Math.max(18, CV.planetRadius(p) * view.scaleAt(pr.w) + 6), d = Math.hypot(pr.x - x, pr.y - y); if (d < r && d < bd) { bd = d; best = p } }
   return best;
 }
+// thinking beings on a world, and settlements they have made on others
+function minds(p) {
+  const c = p.life && p.life.civ, out = [];
+  if (c && c.peoples) out.push(`<p>Minds live here: ${V2.big(c.pop)} beings in ${c.peoples} ${c.peoples === 1 ? 'people' : 'peoples'}, the furthest along in the age of ${esc(c.age)}${c.outposts ? `. They have settled ${c.outposts} ${c.outposts === 1 ? 'place' : 'places'} beyond their world` : ''}. Their peoples and lives are on its own page.</p>`);
+  else if (c) out.push('<p>Minds lived here once. Their peoples are gone.</p>');
+  if (p.outposts && p.outposts.length) out.push(`<p>Settled from afar: ${p.outposts.map(o => `${esc(o.name)}, by the ${esc(o.people)} of ${esc(o.from)}`).join('; ')}.</p>`);
+  return out.join('');
+}
 function planetCard(p) {
   const [name] = climate(p), T = p.T - 273, earths = p.mass;
   return `<h3>${esc(p.name)}</h3><p>${cap(name.replace(/^/, /^[aeiou]/.test(name) ? 'an ' : 'a '))}, ${p.a.toFixed(p.a < 1 ? 2 : 1)} times as far from its star as Earth is from the Sun.</p><dl class="facts">
@@ -164,7 +172,7 @@ function planetCard(p) {
     <dt>Day</dt><dd>${p.day.toFixed(0)} hours</dd><dt>Tilt</dt><dd>${p.tilt.toFixed(0)}°${p.tilt > 15 ? ', strong seasons' : ''}</dd>
     <dt>Moons</dt><dd>${(p.moons || []).length ? (p.moons || []).map(m => esc(m.name) + (m.ocean ? ' (an ocean under ice)' : '')).join(', ') : 'none'}${p.small ? `, and ${p.small} small ones` : ''}</dd>
     ${p.rings ? '<dt>Rings</dt><dd>yes</dd>' : ''}${p.hits ? `<dt>Impacts</dt><dd>${p.hits} great impacts so far</dd>` : ''}
-  </dl>${V2.alive(p) ? `<p>Life lives here: ${V2.lifeWord(p)}, for ${years(Math.max(0, V2.yearNow(meta) - p.life.since))}, with ${p.life.n} kind${p.life.n === 1 ? '' : 's'} of life. Its story is on its own page.</p>` : p.life && p.life.dead ? '<p>Life once lived here, and died out.</p>' : p.hab ? '<p>This is a world where life could begin: liquid water, a mild sky and the right elements. Whether it does is up to chance.</p>' : ''}<p><a class="btn" href="${V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id })}">Visit ${esc(p.name)}</a></p>`;
+  </dl>${V2.alive(p) ? `<p>Life lives here: ${V2.lifeWord(p)}, for ${years(Math.max(0, V2.yearNow(meta) - p.life.since))}, with ${p.life.n} kind${p.life.n === 1 ? '' : 's'} of life. Its story is on its own page.</p>` : p.life && p.life.dead ? '<p>Life once lived here, and died out.</p>' : p.hab ? '<p>This is a world where life could begin: liquid water, a mild sky and the right elements. Whether it does is up to chance.</p>' : ''}${minds(p)}<p><a class="btn" href="${V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id })}">Visit ${esc(p.name)}</a></p>`;
 }
 // choose a planet: its card opens, and the camera goes to it and keeps it in view
 function focusOn(p) { if (!p) return; choose(p); follow = p; followAt = null; view.cam.flyTo(planetPos(p), Math.max(3, CV.planetRadius(p) * 14)) }

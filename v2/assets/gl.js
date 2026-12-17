@@ -39,7 +39,8 @@ void main(){
 }`;
 const LN_VS = `attribute vec3 p; attribute vec4 c; uniform mat4 V, P, Mo; varying vec4 vc; void main(){ gl_Position = P * V * Mo * vec4(p, 1.0); vc = c; }`;
 const LN_FS = `precision mediump float; varying vec4 vc; void main(){ gl_FragColor = vec4(vc.rgb * vc.a, vc.a); }`;
-// billboards: lit spheres (kind 0), soft glows (kind 1), dark holes with a rim (kind 2), glowing stars (kind 3), rings (kind 4)
+// billboards: lit spheres (kind 0), soft glows (kind 1), dark holes with a rim (kind 2), glowing stars (kind 3), rings (kind 4),
+// small soft-edged dots (kind 5)
 const BB_VS = `
 attribute vec3 ctr; attribute vec2 cor; attribute float rad; attribute vec4 c; attribute float kind;
 uniform mat4 V, P;
@@ -74,10 +75,14 @@ void main(){
     if (r2 > 1.0) discard;
     float mu = sqrt(1.0 - r2);
     gl_FragColor = vec4(vc.rgb * (0.55 + 0.45 * pow(mu, 0.6)) + vec3(0.25) * pow(mu, 4.0), 1.0);
-  } else {
+  } else if (vk < 4.5) {
     float ring = smoothstep(0.62, 0.72, r2) * (1.0 - smoothstep(0.85, 1.0, r2));
     if (ring <= 0.0) discard;
     gl_FragColor = vec4(vc.rgb * ring * vc.a, ring * vc.a);
+  } else {
+    float a = (1.0 - smoothstep(0.5, 1.0, r2)) * vc.a;
+    if (a <= 0.0) discard;
+    gl_FragColor = vec4(vc.rgb * a, a);
   }
 }`;
 

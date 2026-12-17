@@ -87,3 +87,14 @@ canvas#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-ac
 .species li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--dim);line-height:1.4}
 .species b{color:var(--ink);font-weight:600}
 .mindtag{display:inline-block;background:var(--gold);color:#03100f;border-radius:999px;padding:0 7px;font-size:11px;font-weight:600}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.lives{margin:0;padding:0}
+.lives details{border-bottom:1px solid var(--line);padding:7px 0 7px 14px;font-size:13.5px;color:var(--dim)}
+.lives summary{cursor:pointer;line-height:1.4;list-style-position:outside}
+.lives summary b{color:var(--ink);font-weight:600}
+.lives summary .r{color:var(--faint);font-size:12.5px}
+.lives p{margin:6px 0 4px;font-size:13px}
+.lives ol{list-style:none;margin:4px 0 2px;padding:0}
+.lives ol li{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:3px 0;font-size:13px}
+.lives ol .y{color:var(--faint);font-size:12px}
+.pane details.more summary{cursor:pointer;color:var(--dim);font-size:13.5px;padding:8px 0}
