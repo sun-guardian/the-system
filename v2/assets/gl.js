@@ -1,0 +1,244 @@
+/* A small WebGL kit for The System's 3D views: point clouds, lines, lit spheres and glows, an orbit
+   camera that works with a mouse or fingers, and projection for picking and labels.
+   Authored by Ryan Yorke. */
+(function () {
+'use strict';
+
+// ---------- matrices (column-major, like WebGL expects)
+function persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]) }
+function lookAt(e, c, u) {
+  let z0 = e[0] - c[0], z1 = e[1] - c[1], z2 = e[2] - c[2], l = Math.hypot(z0, z1, z2) || 1; z0 /= l; z1 /= l; z2 /= l;
+  let x0 = u[1] * z2 - u[2] * z1, x1 = u[2] * z0 - u[0] * z2, x2 = u[0] * z1 - u[1] * z0; l = Math.hypot(x0, x1, x2) || 1; x0 /= l; x1 /= l; x2 /= l;
+  const y0 = z1 * x2 - z2 * x1, y1 = z2 * x0 - z0 * x2, y2 = z0 * x1 - z1 * x0;
+  return new Float32Array([x0, y0, z0, 0, x1, y1, z1, 0, x2, y2, z2, 0, -(x0 * e[0] + x1 * e[1] + x2 * e[2]), -(y0 * e[0] + y1 * e[1] + y2 * e[2]), -(z0 * e[0] + z1 * e[1] + z2 * e[2]), 1]);
+}
+function mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s } return o }
+function rotY(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]) }
+
+// ---------- shaders (GLSL ES 1.00, so they run on WebGL 1 and 2)
+const PTS_VS = `
+attribute vec3 p; attribute vec3 d; attribute vec4 c; attribute float s;
+uniform mat4 V, P, Mo; uniform float k, D, S, minS, maxS, amul;
+varying vec4 vc;
+void main(){
+  vec4 e = V * Mo * vec4((p + D * d) * S, 1.0);
+  gl_Position = P * e;
+  float z = max(0.0001, -e.z), ps = s * k / z;
+  vc = c; vc.a *= amul;
+  if (ps < minS) { vc.a *= ps / minS; ps = minS; }
+  gl_PointSize = min(ps, maxS);
+}`;
+const PTS_FS = `
+precision mediump float;
+varying vec4 vc; uniform float hard;
+void main(){
+  vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q);
+  if (r > 1.0) discard;
+  float a = mix(exp(-r * 3.5), 1.0 - smoothstep(0.55, 1.0, r), hard) * vc.a;
+  gl_FragColor = vec4(vc.rgb * a, a);
+}`;
+const LN_VS = `attribute vec3 p; attribute vec4 c; uniform mat4 V, P, Mo; varying vec4 vc; void main(){ gl_Position = P * V * Mo * vec4(p, 1.0); vc = c; }`;
+const LN_FS = `precision mediump float; varying vec4 vc; void main(){ gl_FragColor = vec4(vc.rgb * vc.a, vc.a); }`;
+// billboards: lit spheres (kind 0), soft glows (kind 1), dark holes with a rim (kind 2), glowing stars (kind 3), rings (kind 4)
+const BB_VS = `
+attribute vec3 ctr; attribute vec2 cor; attribute float rad; attribute vec4 c; attribute float kind;
+uniform mat4 V, P;
+varying vec2 q; varying vec4 vc; varying float vk; varying vec3 vctr;
+void main(){
+  vec4 e = V * vec4(ctr, 1.0); e.xy += cor * rad; gl_Position = P * e;
+  q = cor; vc = c; vk = kind; vctr = (V * vec4(ctr, 1.0)).xyz;
+}`;
+const BB_FS = `
+precision mediump float;
+varying vec2 q; varying vec4 vc; varying float vk; varying vec3 vctr;
+uniform vec3 light;
+void main(){
+  float r2 = dot(q, q);
+  if (vk < 0.5) {
+    if (r2 > 1.0) discard;
+    vec3 n = vec3(q, sqrt(1.0 - r2));
+    vec3 L = normalize(light - vctr);
+    float lam = max(dot(n, L), 0.0);
+    float rim = pow(1.0 - n.z, 3.0) * 0.5;
+    vec3 col = vc.rgb * (0.06 + 0.94 * lam) + vc.rgb * rim * lam;
+    gl_FragColor = vec4(col, 1.0);
+  } else if (vk < 1.5) {
+    if (r2 > 1.0) discard;
+    float a = exp(-r2 * 4.0) * vc.a;
+    gl_FragColor = vec4(vc.rgb * a, a);
+  } else if (vk < 2.5) {
+    if (r2 > 1.0) discard;
+    float edge = smoothstep(0.55, 0.62, r2) * (1.0 - smoothstep(0.62, 1.0, r2));
+    gl_FragColor = vec4(vc.rgb * edge * vc.a, r2 < 0.6 ? 1.0 : edge * vc.a);
+  } else if (vk < 3.5) {
+    if (r2 > 1.0) discard;
+    float mu = sqrt(1.0 - r2);
+    gl_FragColor = vec4(vc.rgb * (0.55 + 0.45 * pow(mu, 0.6)) + vec3(0.25) * pow(mu, 4.0), 1.0);
+  } else {
+    float ring = smoothstep(0.62, 0.72, r2) * (1.0 - smoothstep(0.85, 1.0, r2));
+    if (ring <= 0.0) discard;
+    gl_FragColor = vec4(vc.rgb * ring * vc.a, ring * vc.a);
+  }
+}`;
+
+function compile(gl, vs, fs) {
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const a = {}, u = {}, na = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES), nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < na; i++) { const n = gl.getActiveAttrib(p, i).name; a[n] = gl.getAttribLocation(p, n) }
+  for (let i = 0; i < nu; i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n) }
+  return { p, a, u };
+}
+
+// ---------- the renderer
+function View(canvas, opts) {
+  opts = opts || {};
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: !!opts.keep }) || canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: !!opts.keep });
+  if (!gl) throw new Error('WebGL is not available on this device.');
+  const pts = compile(gl, PTS_VS, PTS_FS), ln = compile(gl, LN_VS, LN_FS), bb = compile(gl, BB_VS, BB_FS);
+  const maxPt = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64;
+  const cam = new Camera();
+  const I16 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  let W = 1, H = 1, dpr = 1, V = null, P = null, PV = null;
+  const view = { gl, cam, canvas, maxPt, shift: { x: 0, y: 0 }, get W() { return W }, get H() { return H }, get dpr() { return dpr } };
+
+  view.resize = function () {
+    dpr = Math.min(opts.maxDpr || 2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  view.begin = function (bg) {
+    bg = bg || [.012, .055, .05];
+    gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const m = cam.matrices(W, H); V = m.V; P = m.P;
+    // shift the picture so the scene sits in the middle of the space the panels leave free
+    P[8] -= 2 * view.shift.x / W; P[9] += 2 * view.shift.y / H;
+    PV = mul(P, V);
+  };
+  // a buffer of points: positions (3 per point), optional displacement (3), colours (4, 0-1), sizes (1)
+  view.points = function (data) {
+    const n = data.p.length / 3, mk = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b };
+    const o = { n, p: mk(data.p), d: mk(data.d || new Float32Array(n * 3)), c: mk(data.c), s: mk(data.s), D: 0, S: 1, model: I16, hard: 0, visible: true, k: data.k || 1 };
+    o.update = (key, arr) => { gl.bindBuffer(gl.ARRAY_BUFFER, o[key]); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW) };
+    o.free = () => ['p', 'd', 'c', 's'].forEach(k => gl.deleteBuffer(o[k]));
+    return o;
+  };
+  const bind = (loc, buf, size) => { if (loc === undefined || loc < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0) };
+  view.drawPoints = function (o, u) {
+    if (!o.visible || !o.n) return; u = u || {};
+    gl.useProgram(pts.p); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniformMatrix4fv(pts.u.V, false, V); gl.uniformMatrix4fv(pts.u.P, false, P); gl.uniformMatrix4fv(pts.u.Mo, false, u.model || o.model);
+    gl.uniform1f(pts.u.k, (u.k || o.k) * H * dpr / (2 * Math.tan(cam.fov / 2)));
+    gl.uniform1f(pts.u.D, u.D != null ? u.D : o.D); gl.uniform1f(pts.u.S, u.S != null ? u.S : o.S);
+    gl.uniform1f(pts.u.minS, (u.minS || 1.2) * dpr); gl.uniform1f(pts.u.maxS, Math.min(maxPt, (u.maxS || 48) * dpr)); gl.uniform1f(pts.u.hard, u.hard != null ? u.hard : o.hard); gl.uniform1f(pts.u.amul, u.amul != null ? u.amul : 1);
+    bind(pts.a.p, o.p, 3); bind(pts.a.d, o.d, 3); bind(pts.a.c, o.c, 4); bind(pts.a.s, o.s, 1);
+    gl.drawArrays(gl.POINTS, 0, o.n);
+    for (const k of ['p', 'd', 'c', 's']) if (pts.a[k] >= 0) gl.disableVertexAttribArray(pts.a[k]);
+  };
+  // lines: pairs of points (gl.LINES), colours per point
+  view.lines = function (p, c) {
+    const mk = arr => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b };
+    return { n: p.length / 3, p: mk(p), c: mk(c), model: I16, free() { gl.deleteBuffer(this.p); gl.deleteBuffer(this.c) } };
+  };
+  view.drawLines = function (o, u) {
+    if (!o.n) return; u = u || {};
+    gl.useProgram(ln.p); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniformMatrix4fv(ln.u.V, false, V); gl.uniformMatrix4fv(ln.u.P, false, P); gl.uniformMatrix4fv(ln.u.Mo, false, u.model || o.model);
+    bind(ln.a.p, o.p, 3); bind(ln.a.c, o.c, 4); gl.drawArrays(u.strip ? gl.LINE_STRIP : gl.LINES, 0, o.n);
+    gl.disableVertexAttribArray(ln.a.p); gl.disableVertexAttribArray(ln.a.c);
+  };
+  // billboards, rebuilt each frame (there are only ever a few dozen): {p:[x,y,z], r, c:[r,g,b,a], kind}
+  const bbBuf = { ctr: gl.createBuffer(), cor: gl.createBuffer(), rad: gl.createBuffer(), c: gl.createBuffer(), kind: gl.createBuffer() };
+  view.drawBillboards = function (list, light) {
+    if (!list.length) return;
+    // far ones first, so near spheres cover far glows
+    const dist = b => { const e = cam.eye(); return (b.p[0] - e[0]) ** 2 + (b.p[1] - e[1]) ** 2 + (b.p[2] - e[2]) ** 2 };
+    list = list.slice().sort((a, b) => dist(b) - dist(a));
+    const n = list.length * 6, ctr = new Float32Array(n * 3), cor = new Float32Array(n * 2), rad = new Float32Array(n), col = new Float32Array(n * 4), kind = new Float32Array(n);
+    const C = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+    list.forEach((b, i) => { for (let v = 0; v < 6; v++) { const j = i * 6 + v; ctr.set(b.p, j * 3); cor.set(C[v], j * 2); rad[j] = b.r; col.set(b.c, j * 4); kind[j] = b.kind || 0 } });
+    const up = (k, a) => { gl.bindBuffer(gl.ARRAY_BUFFER, bbBuf[k]); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW) };
+    up('ctr', ctr); up('cor', cor); up('rad', rad); up('c', col); up('kind', kind);
+    gl.useProgram(bb.p); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniformMatrix4fv(bb.u.V, false, V); gl.uniformMatrix4fv(bb.u.P, false, P);
+    const L = light || [0, 0, 0], le = [V[0] * L[0] + V[4] * L[1] + V[8] * L[2] + V[12], V[1] * L[0] + V[5] * L[1] + V[9] * L[2] + V[13], V[2] * L[0] + V[6] * L[1] + V[10] * L[2] + V[14]];
+    gl.uniform3f(bb.u.light, le[0], le[1], le[2]);
+    bind(bb.a.ctr, bbBuf.ctr, 3); bind(bb.a.cor, bbBuf.cor, 2); bind(bb.a.rad, bbBuf.rad, 1); bind(bb.a.c, bbBuf.c, 4); bind(bb.a.kind, bbBuf.kind, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, n);
+    for (const k of ['ctr', 'cor', 'rad', 'c', 'kind']) gl.disableVertexAttribArray(bb.a[k]);
+  };
+  // where a point in space lands on screen (CSS pixels), and how far it is from the camera
+  view.project = function (p, model) {
+    let x = p[0], y = p[1], z = p[2];
+    if (model) { const m = model; const X = m[0] * x + m[4] * y + m[8] * z + m[12], Y = m[1] * x + m[5] * y + m[9] * z + m[13], Z = m[2] * x + m[6] * y + m[10] * z + m[14]; x = X; y = Y; z = Z }
+    const m = PV, cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+    if (cw <= 0) return null;
+    return { x: (cx / cw * .5 + .5) * W, y: (1 - (cy / cw * .5 + .5)) * H, w: cw };
+  };
+  // pixels per unit of size at a distance (for picking radii and label offsets)
+  view.scaleAt = w => H / (2 * Math.tan(cam.fov / 2)) / Math.max(1e-6, w);
+  view.resize();
+  return view;
+}
+
+// ---------- the camera: orbits a target
+function Camera() { this.target = [0, 0, 0]; this.dist = 100; this.yaw = .7; this.pitch = .35; this.fov = 50 * Math.PI / 180; this.min = .01; this.max = 1e6; this.fly = null }
+Camera.prototype.eye = function () { const t = this.target, c = Math.cos(this.pitch); return [t[0] + this.dist * c * Math.sin(this.yaw), t[1] + this.dist * Math.sin(this.pitch), t[2] + this.dist * c * Math.cos(this.yaw)] };
+Camera.prototype.matrices = function (W, H) { return { V: lookAt(this.eye(), this.target, [0, 1, 0]), P: persp(this.fov, W / H, this.dist * .002, this.dist * 50 + 10) } };
+Camera.prototype.flyTo = function (target, dist, ms) { this.fly = { t0: performance.now(), ms: ms || 1100, from: this.target.slice(), to: target.slice(), d0: this.dist, d1: dist != null ? dist : this.dist } };
+Camera.prototype.tick = function (now) {
+  const f = this.fly; if (!f) return false;
+  const a = Math.min(1, (now - f.t0) / f.ms), e = a < .5 ? 2 * a * a : 1 - Math.pow(-2 * a + 2, 2) / 2;
+  for (let i = 0; i < 3; i++) this.target[i] = f.from[i] + (f.to[i] - f.from[i]) * e;
+  this.dist = Math.exp(Math.log(f.d0) + (Math.log(f.d1) - Math.log(f.d0)) * e);
+  if (a >= 1) this.fly = null; return true;
+};
+
+// ---------- controls: drag to turn, wheel or pinch to zoom, two fingers to move, tap to pick
+function Controls(canvas, cam, o) {
+  o = o || {};
+  const ptrs = new Map(); let lastPinch = 0, lastMid = null, down = null, vy = 0, vp = 0, idle = performance.now();
+  canvas.style.touchAction = 'none';
+  // move the target in the screen's plane, so the scene follows the fingers
+  const pan = (dx, dy) => {
+    const s = cam.dist * 2 * Math.tan(cam.fov / 2) / (canvas.clientHeight || 1), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const right = [cy, 0, -sy], up = [-sy * sp, cp, -cy * sp];
+    for (let i = 0; i < 3; i++) cam.target[i] += (-right[i] * dx + up[i] * dy) * s;
+  };
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 }; idle = performance.now(); cam.fly = null; vy = vp = 0 });
+  canvas.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) { if (o.onHover) o.onHover(e.clientX, e.clientY); return }
+    const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; idle = performance.now();
+    if (down) down.moved += Math.abs(dx) + Math.abs(dy);
+    if (ptrs.size === 1) {
+      if (e.shiftKey || e.button === 2) pan(dx, dy);
+      else { vy = -dx * .006; vp = dy * .006; cam.yaw += vy; cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + vp)) }
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], dist = Math.hypot(a.x - b.x, a.y - b.y), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (lastPinch) cam.dist = Math.max(cam.min, Math.min(cam.max, cam.dist * lastPinch / dist));
+      if (lastMid) pan(mid.x - lastMid.x, mid.y - lastMid.y);
+      lastPinch = dist; lastMid = mid;
+    }
+  });
+  const up = e => {
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) { lastPinch = 0; lastMid = null }
+    if (down && ptrs.size === 0) { if (down.moved < 8 && performance.now() - down.t < 500 && o.onTap) o.onTap(e.clientX, e.clientY); down = null }
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', e => { if (!ptrs.size && o.onLeave) o.onLeave() });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.fly = null; idle = performance.now(); cam.dist = Math.max(cam.min, Math.min(cam.max, cam.dist * Math.exp(e.deltaY * .0012))) }, { passive: false });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  return {
+    // gentle drift after letting go, and a slow turn when nobody's touching it
+    tick(now) {
+      if (!ptrs.size) { cam.yaw += vy; cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + vp)); vy *= .92; vp *= .92 }
+      if (o.auto && now - idle > 6000 && !cam.fly && !ptrs.size) cam.yaw += o.auto;
+    },
+    busy: () => ptrs.size > 0,
+  };
+}
+
+window.GLKit = { View, Camera, Controls, mul, rotY, persp, lookAt };
+})();

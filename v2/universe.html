@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Ryan Yorke">
+<title>A universe · The System</title>
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="cv" aria-label="A 3D view of the universe and its galaxies"></canvas>
+<div id="labels"></div>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1 id="title">A universe</h1>
+  <p id="st">Opening the record…</p>
+  <p id="stage"></p>
+  <p class="wide" id="blurb">Each cloud of light is a galaxy. The faint threads are the cosmic web, the matter that galaxies gather from. Drag to turn, pinch or scroll to zoom, and tap a galaxy to go in.</p>
+</header>
+<aside id="side">
+  <button id="closeb" aria-label="Close the panel">×</button>
+  <div class="tabs" role="tablist">
+    <button id="tG" role="tab">Galaxies</button><button id="tC" role="tab">Chronicle</button><button id="tH" role="tab">History</button><button id="tL" role="tab">Laws</button>
+  </div>
+  <div class="pane" id="pG"><ul class="list" id="glist"></ul></div>
+  <div class="pane" id="pC"></div>
+  <div class="pane" id="pH"></div>
+  <div class="pane" id="pL"></div>
+</aside>
+<button class="btn" id="sideb">Galaxies</button>
+<div id="tools"><button class="btn" id="replay">Watch it from the big bang</button><button class="btn" id="webb" aria-pressed="true">Cosmic web</button></div>
+<div id="tip" hidden></div>
+<div id="credit">Authored by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<div id="nogl" hidden></div>
+<script src="engine/cosmos.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/gl.js"></script>
+<script src="assets/cosmos-view.js"></script>
+<script>
+{
+const { $, esc, big, years, real, mass } = V2, CV = CosmosView;
+const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let meta, U, view, ctl, F, webObj, galObj = null, galList = [], formingKey = '', hover = null, replay = null, showWeb = true, lastDom = 0, labelEls = new Map();
+
+const rateWords = st => st.rate >= 1e8 ? `${years(st.rate * 3600)} pass every real hour` : st.rate >= 1 ? `${years(st.rate * 3600)} pass every real hour` : `${(st.rate * 60).toFixed(0)} years pass every real minute`;
+
+// the galaxies to draw: those in the record, plus any whose time has come since the record was made
+function buildGalaxies(year) {
+  const out = { p: [], c: [], s: [] }; galList = [];
+  for (const G of U.galaxies) { const rd = CV.galaxySmall(G, out); galList.push({ G, p: [G.x + G.vx * dtGyr(year), G.y + G.vy * dtGyr(year), G.z + G.vz * dtGyr(year)], rd }) }
+  for (let i = U.next; i < U.seeds.length && U.seeds[i][3] <= year; i++) {
+    const s = U.seeds[i], pos = Cosmos.webPos(U, F, [s[0], s[1], s[2]], s[3]);
+    const G = { x: pos[0], y: pos[1], z: pos[2], coh: [], gas: Math.pow(10, s[4]), sfr: 0, shape: { kind: 'irregular', n: [0, 1, 0], seed: i, ell: 1, bulge: 0 } };
+    const rd = CV.galaxySmall(G, out, true); galList.push({ G, p: pos, rd, forming: true, born: s[3] });
+  }
+  if (galObj) galObj.free();
+  galObj = view.points({ p: new Float32Array(out.p), c: new Float32Array(out.c), s: new Float32Array(out.s) });
+}
+const dtGyr = year => Math.max(0, year - U.t) / 1e9;
+
+// ---------- the replay: from the big bang to now in under a minute
+let rep = null;
+function startReplay() {
+  if (REDUCE) return;
+  const to = V2.yearNow(meta);
+  const n = U.seeds.length, p = new Float32Array(n * 3), c = new Float32Array(n * 4), s = new Float32Array(n);
+  rep = { p, c, s, obj: view.points({ p, c, s }) };
+  replay = { t0: performance.now(), ms: 50000, to };
+  $('replay').textContent = 'Stop the replay';
+}
+function stopReplay() { replay = null; if (rep) { rep.obj.free(); rep = null } $('replay').textContent = 'Watch it from the big bang' }
+function replayGalaxies(year) {
+  const n = U.seeds.length, q = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const sd = U.seeds[i], on = year >= sd[3] ? Math.min(1, (year - sd[3]) / 2e8) : 0;
+    q[0] = sd[0]; q[1] = sd[1]; q[2] = sd[2]; const w = Cosmos.webPos(U, F, q, year);
+    rep.p[i * 3] = w[0]; rep.p[i * 3 + 1] = w[1]; rep.p[i * 3 + 2] = w[2];
+    const m = Math.pow(10, sd[4] - 9), hot = Cosmos.clamp((year - sd[3]) / 1.5e9, 0, 1);
+    rep.c.set([.75 + .25 * (1 - hot), .8, 1, on * .9], i * 4); rep.s[i] = .35 + .5 * Math.cbrt(m);
+  }
+  rep.obj.update('p', rep.p); rep.obj.update('c', rep.c); rep.obj.update('s', rep.s);
+}
+
+// ---------- drawing
+const BG = [.012, .05, .047];
+function frame(now) {
+  const wall = Date.now();
+  let year = V2.yearNow(meta, wall);
+  // the replay lingers on the first moments, when the web is forming, then speeds up
+  if (replay) { const f = (now - replay.t0) / replay.ms; if (f >= 1) stopReplay(); else year = replay.to * Math.pow(f, 2.2) }
+  view.cam.tick(now); ctl.tick(now);
+  const D = Cosmos.growth(U, year), S = Cosmos.expansion(year);
+  layoutShift(); view.begin(BG);
+  // the flash of the big bang fades into a dark age; the web lights up when the first stars ignite,
+  // and dims a little once galaxies have gathered, so they stand out against it
+  const bb = [], fire = Math.exp(-year / 1.5e7), firstLight = U.seeds.length ? U.seeds[0][3] * .45 : 1e8;
+  if (fire > .01) bb.push({ p: [0, 0, 0], r: Math.max(Cosmos.UR * S * 1.8, 5), c: [1, .75 + .2 * fire, .5 + .45 * fire, .95 * fire], kind: 1 });
+  const lit = year < firstLight ? .22 + .78 * fire : Math.min(1, .22 + (year - firstLight) / 1e8);
+  if (showWeb) view.drawPoints(webObj, { D, S, k: 1, minS: 1, maxS: 5, amul: lit * (1 - .45 * Cosmos.clamp((year - 5e8) / 2e9, 0, 1)) });
+  view.drawBillboards(bb);
+  if (replay) { replayGalaxies(year); view.drawPoints(rep.obj, { S, k: 1, minS: 1.4, maxS: 30, hard: .3 }) }
+  else {
+    // galaxies that have formed since the record was made fade in on time
+    const key = U.seeds.slice(U.next).filter(s => s[3] <= year).length;
+    if (key !== formingKey) { formingKey = key; buildGalaxies(year) }
+    view.drawPoints(galObj, { S, k: 1, minS: .9, maxS: 40 });
+  }
+  labels(S);
+  if (now - lastDom > 500) { lastDom = now; status(year) }
+  requestAnimationFrame(frame);
+}
+// keep the universe in the middle of the space the header and panel leave free
+let hdBottom = 0;
+function layoutShift() {
+  hdBottom = $('hd').getBoundingClientRect().bottom;
+  const side = $('side'), sw = side.hidden ? 0 : side.getBoundingClientRect().width + 16;
+  const phoneSide = innerWidth <= 700;
+  view.shift.x = phoneSide ? 0 : -sw / 2;
+  view.shift.y = Math.min(hdBottom, innerHeight * .4) / 2 - (phoneSide && !side.hidden ? side.getBoundingClientRect().height / 2 : 0);
+}
+// names on the biggest galaxies, and on the one under the pointer
+function labels(S) {
+  const want = replay ? [] : galList.filter(g => !g.forming).sort((a, b) => b.rd - a.rd).slice(0, phone ? 6 : 12);
+  if (hover && !want.includes(hover)) want.push(hover);
+  const seen = new Set(), boxes = [];
+  for (const g of want) {
+    const pr = view.project([g.p[0] * S, g.p[1] * S, g.p[2] * S]); if (!pr || pr.x < 0 || pr.y < 0 || pr.x > view.W || pr.y > view.H) continue;
+    const off = g.rd * S * view.scaleAt(pr.w) * 1.4 + 6, y = pr.y + off, w = 8 * g.G.name.length;
+    if (g !== hover && (y < hdBottom + 8 || pr.x - w / 2 < 4 || pr.x + w / 2 > view.W - 4)) continue;
+    if (g !== hover && boxes.some(b => Math.abs(b[0] - pr.x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < 18)) continue;
+    boxes.push([pr.x, y, w]);
+    let el = labelEls.get(g.G.id); if (!el) { el = document.createElement('span'); el.textContent = g.G.name; $('labels').appendChild(el); labelEls.set(g.G.id, el) }
+    el.style.left = pr.x + 'px'; el.style.top = y + 'px'; el.className = g === hover ? 'big' : ''; seen.add(g.G.id);
+  }
+  for (const [id, el] of labelEls) if (!seen.has(id)) { el.remove(); labelEls.delete(id) }
+}
+function status(year) {
+  const forming = galList.filter(g => g.forming).length, gal = U.galaxies.length + forming;
+  let sys = 0, hab = 0; for (const G of U.galaxies) for (const S of G.systems) { sys++; for (const p of S.planets) if (!p.gone && p.hab) hab++ }
+  const stars = U.galaxies.reduce((a, G) => a + Cosmos.censusOf(U.laws, U.t, G).alive, 0);
+  $('st').textContent = replay ? `Replaying: ${years(year)} after the big bang` : `${years(year)} after the big bang · ${gal} galax${gal === 1 ? 'y' : 'ies'}${U.seeds.length - U.next - forming > 0 ? `, ${U.seeds.length - U.next - forming} still gathering` : ''} · ${big(stars)} stars · ${sys} star systems in detail · ${hab} world${hab === 1 ? '' : 's'} where life could begin`;
+  const st = V2.stageOf(meta); $('stage').textContent = `${st.label}: ${rateWords(st)}.`;
+}
+
+// ---------- pointing at things
+function pick(x, y) {
+  const S = Cosmos.expansion(V2.yearNow(meta)); let best = null, bd = 1e9;
+  for (const g of galList) {
+    const pr = view.project([g.p[0] * S, g.p[1] * S, g.p[2] * S]); if (!pr) continue;
+    const r = Math.max(16, g.rd * S * view.scaleAt(pr.w) * 1.6), d = Math.hypot(pr.x - x, pr.y - y);
+    if (d < r && d < bd) { bd = d; best = g }
+  }
+  return best;
+}
+function tipFor(g) {
+  if (g.forming) return `<b>A galaxy gathering</b>Gas is falling together here and its first stars are lighting. It formed ${years(V2.yearNow(meta) - g.born)} ago.`;
+  const G = g.G, c = Cosmos.censusOf(U.laws, U.t, G), kind = { spiral: 'A spiral galaxy', elliptical: 'An elliptical galaxy', irregular: 'An irregular galaxy', dwarf: 'A dwarf galaxy' }[G.shape.kind];
+  return `<b>${esc(G.name)}</b>${kind}: ${big(c.alive)} stars, ${G.sfr >= .05 ? `forming new stars at ${(G.sfr).toFixed(G.sfr < 1 ? 2 : 1)} Suns' worth a year` : 'hardly forming any new stars now'}.${G.mergers ? ` It has merged with ${G.mergers} other galax${G.mergers === 1 ? 'y' : 'ies'}.` : ''}${G.systems.length ? ` ${G.systems.length} star system${G.systems.length === 1 ? '' : 's'} known in detail.` : ''}`;
+}
+
+// ---------- the side panel
+function panels() {
+  const rows = U.galaxies.map(G => ({ G, c: Cosmos.censusOf(U.laws, U.t, G) })).sort((a, b) => b.c.alive - a.c.alive);
+  $('glist').innerHTML = rows.map(({ G, c }) => `<li><a href="${V2.link('galaxy.html', { u: U.id, g: G.id })}"><span class="dot" style="background:${V2.rgb(CV.mix(CV.OLD, CV.YOUNG, CV.youth(G)))}"></span><span>${esc(G.name)}<small>${G.shape.kind} · ${G.systems.length} system${G.systems.length === 1 ? '' : 's'} in detail</small></span><span class="n">${big(c.alive)} stars</span></a></li>`).join('');
+  V2.chronicle($('pC'), U.chron);
+  // history: new stars and heavy elements over time
+  const h = U.hist;
+  $('pH').innerHTML = `<p>How fast new stars have formed across the universe, and how its stars and heavy elements have built up.</p><canvas class="chart" id="chart" width="700" height="300"></canvas><div class="key"><span><i style="background:#7fe0d0"></i>New stars a year</span><span><i style="background:#ffc46e"></i>Stars alive</span><span><i style="background:#ff8a6b"></i>Heavy elements</span></div>
+    <h3>Where the matter is</h3><dl class="facts" id="matter"></dl>`;
+  const cv = $('chart'), x = cv.getContext('2d');
+  if (h.length > 1) {
+    const T = h[h.length - 1][0], line = (k, col) => { const max = Math.max(...h.map(r => r[k])) || 1; x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); h.forEach((r, i) => { const X = 10 + r[0] / T * 680, Y = 285 - r[k] / max * 260; i ? x.lineTo(X, Y) : x.moveTo(X, Y) }); x.stroke() };
+    line(3, '#7fe0d0'); line(8, '#ffc46e'); line(6, '#ff8a6b');
+    x.fillStyle = '#a3bcb6'; x.font = '22px system-ui'; x.fillText('big bang', 10, 298); x.textAlign = 'right'; x.fillText(years(T * 1e9), 690, 298);
+  }
+  let gas = 0, stars = 0, rem = 0, bh = 0; for (const G of U.galaxies) { gas += G.gas; stars += CV.living(G); rem += G.rem; bh += G.bh }
+  const tot = gas + stars + rem + bh + U.igm.gas, pc = v => (v / tot * 100).toFixed(1) + '%';
+  $('matter').innerHTML = `<dt>Between galaxies</dt><dd>${pc(U.igm.gas)}</dd><dt>Gas in galaxies</dt><dd>${pc(gas)}</dd><dt>Living stars</dt><dd>${pc(stars)}</dd><dt>Dead stars</dt><dd>${pc(rem)}</dd><dt>Giant black holes</dt><dd>${pc(bh)}</dd>`;
+  $('pL').innerHTML = `<p>${esc(U.name)}'s laws were set by chance at its big bang. They don't drift on their own; only a One could change them.</p>` + Object.entries(Cosmos.LAWS).map(([k, L]) => { const v = U.laws[k]; return `<div class="law"><b>${L.name}: ${v.toFixed(2)}×</b><span>${L.what}. ${Math.abs(v - 1) < .05 ? 'About as in our own universe.' : v > 1 ? `${L.more[0].toUpperCase() + L.more.slice(1)} than ours.` : `${L.less[0].toUpperCase() + L.less.slice(1)} than ours.`}</span></div>` }).join('');
+}
+
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; console.warn(e); return }
+  const uid = V2.param('u') || meta.universes[0];
+  try { U = await V2.loadUniverse(uid) } catch (e) { $('st').textContent = 'That universe is not in the record.'; return }
+  document.title = `${U.name} · The System`; $('title').textContent = U.name;
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name }]);
+  V2.previewBar(); V2.sidePanel();
+  V2.tabs({ g: { tab: 'tG', pane: 'pG' }, c: { tab: 'tC', pane: 'pC' }, h: { tab: 'tH', pane: 'pH' }, l: { tab: 'tL', pane: 'pL' } });
+  panels();
+  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
+  F = Cosmos.makeField(U.seed);
+  webObj = view.points(CV.web(U, F, phone ? 14000 : 34000));
+  buildGalaxies(V2.yearNow(meta));
+  Object.assign(view.cam, { dist: phone ? 150 : 115, yaw: .6, pitch: .42, min: 1.5, max: 420 });
+  ctl = GLKit.Controls($('cv'), view.cam, {
+    auto: REDUCE ? 0 : .0007,
+    onTap: (x, y) => { const g = pick(x, y); if (g && !g.forming) location.href = V2.link('galaxy.html', { u: U.id, g: g.G.id }); else if (g) { $('tip').innerHTML = tipFor(g); $('tip').hidden = false } },
+    onHover: (x, y) => { const g = pick(x, y); hover = g; $('cv').style.cursor = g && !g.forming ? 'pointer' : 'grab'; const t = $('tip'); if (!g) { t.hidden = true; return } t.innerHTML = tipFor(g); t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 140) + 'px' },
+    onLeave: () => { hover = null; $('tip').hidden = true },
+  });
+  addEventListener('resize', () => view.resize());
+  $('replay').onclick = () => replay ? stopReplay() : startReplay();
+  $('webb').onclick = () => { showWeb = !showWeb; $('webb').setAttribute('aria-pressed', showWeb) };
+  if (REDUCE) $('replay').hidden = true;
+  requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>

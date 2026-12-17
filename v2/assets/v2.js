@@ -1,0 +1,107 @@
+/* Shared helpers for The System's pages: the record, the live clock, words and numbers.
+   Authored by Ryan Yorke. */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const param = k => new URLSearchParams(location.search).get(k);
+
+// ---------- numbers and time in words
+function fmt(n) { n = Math.round(n); return n.toLocaleString('en-US') }
+function big(n) {
+  const a = Math.abs(n);
+  if (a >= 1e12) return (n / 1e12).toFixed(a >= 1e13 ? 0 : 1).replace(/\.0$/, '') + ' trillion';
+  if (a >= 1e9) return (n / 1e9).toFixed(a >= 1e10 ? 0 : 1).replace(/\.0$/, '') + ' billion';
+  if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + ' million';
+  return fmt(n);
+}
+// a span of in-world years, in words
+function years(y) {
+  y = Math.max(0, Math.round(y)); const f = (v, d) => String(+v.toFixed(d));
+  if (y >= 1e9) return f(y / 1e9, y >= 1e10 ? 1 : 2) + ' billion years';
+  if (y >= 1e6) return f(y / 1e6, y >= 1e8 ? 0 : 1) + ' million years';
+  return fmt(y) + (y === 1 ? ' year' : ' years');
+}
+// a year as a date in the world: "4.21 billion years after the big bang"
+const when = y => y < 1 ? 'the big bang' : years(y) + ' in';
+// real time, in words
+function real(ms) {
+  const m = Math.abs(ms) / 60000;
+  if (m < 1) return 'under a minute'; if (m < 90) return `${Math.round(m)} minute${Math.round(m) === 1 ? '' : 's'}`;
+  const h = m / 60; if (h < 36) return `${Math.round(h * 10) / 10} hours`.replace('.0 ', ' ');
+  return `${Math.round(h / 24 * 10) / 10} days`.replace('.0 ', ' ');
+}
+const mass = m => m >= 1e6 ? `${big(m)} Suns` : m >= 2 ? `${fmt(m)} Suns` : m.toFixed(2).replace(/0$/, '') + ' Suns';
+
+// ---------- the record
+// Pages read the record from data/. A preview carries several snapshots (data/index.json); the
+// page shows the one named by ?at=, and treats it as if it had just been saved.
+let base = 'data/', previewList = null, label = '';
+async function getJSON(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json() }
+async function loadMeta() {
+  try { previewList = await getJSON('data/index.json') } catch (e) { previewList = null }
+  if (previewList && previewList.snapshots && previewList.snapshots.length) {
+    const at = param('at'), snap = previewList.snapshots.find(s => s.at === at) || previewList.snapshots[previewList.default || previewList.snapshots.length - 1];
+    label = snap.at; base = `data/${snap.at}/`;
+  }
+  const meta = await getJSON(base + 'multiverse.json');
+  if (meta.preview) shift(meta);
+  return meta;
+}
+// a preview snapshot behaves as if it had just been saved: every real time moves forward together
+function shift(meta) {
+  const k = 'shift:' + label; let saved = Date.now();
+  try { saved = +sessionStorage.getItem(k) || saved; sessionStorage.setItem(k, saved) } catch (e) {}
+  const off = saved - meta.savedAt;
+  meta.savedAt += off; meta.launched += off; for (const m of meta.marks || []) m.real += off;
+}
+const loadUniverse = id => getJSON(base + `universes/${id}.json`);
+// links between pages keep the preview snapshot
+const link = (page, q) => { const p = new URLSearchParams(q || {}); if (label && previewList) p.set('at', label); const s = p.toString(); return page + (s ? '?' + s : '') };
+
+// ---------- the clock: the year now, carried forward from the record on the real clock
+function yearNow(meta, at) {
+  const st = (meta.stages || [])[meta.stage || 0]; const rate = st ? st.rate : 1e9 / 3600;
+  return meta.year + Math.max(0, ((at || Date.now()) - meta.savedAt) / 1000) * rate;
+}
+const stageOf = meta => (meta.stages || [])[meta.stage || 0] || { label: '' };
+
+// ---------- page furniture
+function crumbs(items) {
+  const el = $('crumbs'); if (!el) return;
+  el.innerHTML = items.map((c, i) => (i ? '<span class="sep">›</span>' : '') + (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('');
+}
+function chronicle(el, items, opts) {
+  opts = opts || {};
+  el.innerHTML = (items || []).length ? `<ul class="chron">${items.map(c => `<li><span class="y">${c.y < 1 ? 'The beginning' : years(c.y)}</span><span>${esc(c.t)}</span></li>`).join('')}</ul>` : `<p>${opts.empty || 'Nothing has happened here yet.'}</p>`;
+}
+function tabs(map) {
+  const keys = Object.keys(map);
+  const set = k => { for (const j of keys) { $(map[j].tab).setAttribute('aria-selected', j === k); $(map[j].pane).hidden = j !== k } };
+  for (const k of keys) $(map[k].tab).onclick = () => set(k);
+  set(keys[0]); return set;
+}
+function sidePanel() {
+  const side = $('side'), b = $('sideb'), c = $('closeb');
+  if (innerWidth <= 700) side.hidden = true;
+  if (b) b.onclick = () => { side.hidden = false };
+  if (c) c.onclick = () => { side.hidden = true };
+}
+function previewBar() {
+  const el = $('preview'); if (!el || !previewList) return;
+  el.hidden = false;
+  const page = location.pathname.split('/').pop() || 'index.html';
+  el.innerHTML = `<span>Preview of the new System. Show the universe at:</span>` + previewList.snapshots.map(s => { const p = new URLSearchParams(location.search); p.set('at', s.at); return `<a href="${page}?${p}"${s.at === label ? ' aria-current="true"' : ''}>${esc(s.label)}</a>` }).join('');
+  document.documentElement.style.setProperty('--barh', el.offsetHeight + 'px');
+}
+function noGL(msg) { const n = $('nogl'); if (n) { n.hidden = false; n.textContent = msg || 'This view needs WebGL, which this browser has turned off.' } }
+
+// colour helpers
+const rgb = (c, a) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a == null ? 1 : a})`;
+const CLIMATE = {
+  gas: ['gas giant', [.86, .72, .52]], icegiant: ['ice giant', [.55, .8, .9]], ocean: ['ocean world', [.16, .42, .86]], temperate: ['temperate world', [.3, .62, .5]],
+  desert: ['desert world', [.85, .68, .42]], hot: ['steaming world', [.78, .62, .5]], ice: ['ice world', [.82, .9, .97]], barren: ['barren rock', [.55, .53, .5]], molten: ['molten world', [1, .42, .16]], scorched: ['scorched world', [.6, .3, .2]],
+};
+
+window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
+})();

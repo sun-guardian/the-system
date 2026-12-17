@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Ryan Yorke">
+<title>A star system · The System</title>
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="cv" aria-label="A 3D view of a star system"></canvas>
+<div id="labels"></div>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1 id="title">A star system</h1>
+  <p id="st">Opening the record…</p>
+  <p id="stage"></p>
+  <p class="wide">Distances are squeezed and orbits sped up so every world fits and you can watch them move. The faint green band is where water can stay liquid. Tap a planet to read about it.</p>
+</header>
+<aside id="side">
+  <button id="closeb" aria-label="Close the panel">×</button>
+  <div class="tabs" role="tablist"><button id="tP" role="tab">Planets</button><button id="tO" role="tab">The star</button><button id="tC" role="tab">Chronicle</button></div>
+  <div class="pane" id="pP"><ul class="list" id="plist"></ul><div id="pcard"></div></div>
+  <div class="pane" id="pO"></div>
+  <div class="pane" id="pC"></div>
+</aside>
+<button class="btn" id="sideb">Planets</button>
+<div id="tools"><button class="btn" id="moveb" aria-pressed="true">Orbiting</button></div>
+<div id="tip" hidden></div>
+<div id="credit">Authored by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<div id="nogl" hidden></div>
+<script src="engine/cosmos.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/gl.js"></script>
+<script src="assets/cosmos-view.js"></script>
+<script>
+{
+const { $, esc, big, years, fmt } = V2, CV = CosmosView, C = Cosmos;
+const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let meta, U, G, S, view, ctl, orbits, belts = [], rings = new Map(), hz = null, disk = null, clock = 0, lastT = performance.now(), moving = !REDUCE, hover = null, chosen = null, labelEls = new Map(), hdBottom = 0, lastDom = 0;
+const planets = () => S.planets.filter(p => !p.gone);
+const climate = p => (V2.CLIMATE[p.climate] || ['world', [.6, .6, .6]]);
+const starWords = st => st.st === 'remnant' ? { wd: 'a white dwarf', ns: 'a neutron star', bh: 'a black hole' }[st.rem] : st.st === 'giant' ? (st.m > 8 ? 'a red supergiant' : 'a red giant') : { O: 'a blue-white giant star', B: 'a blue star', A: 'a white star', F: 'a yellow-white star', G: 'a yellow star', K: 'an orange star', M: 'a red dwarf' }[st.cls];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const translate = (p, tilt) => { const c = Math.cos(tilt), s = Math.sin(tilt); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, p[0], p[1], p[2], 1]) };
+
+function layoutShift() {
+  hdBottom = $('hd').getBoundingClientRect().bottom;
+  const side = $('side'), sw = side.hidden ? 0 : side.getBoundingClientRect().width + 16;
+  view.shift.x = innerWidth <= 700 ? 0 : -sw / 2;
+  view.shift.y = Math.min(hdBottom, innerHeight * .4) / 2 - (innerWidth <= 700 && !side.hidden ? side.getBoundingClientRect().height / 2 : 0);
+}
+// a ring of points: belts, the band where water stays liquid, a giant's rings, a black hole's disk
+function ringPoints(r0, r1, n, col, thick, size, seed) {
+  const rng = C.rngFor('ring', S.id, seed), p = new Float32Array(n * 3), c = new Float32Array(n * 4), s = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const r = r0 + (r1 - r0) * rng.next(), a = rng.next() * 6.2832; p.set([r * Math.cos(a), rng.gauss() * thick, r * Math.sin(a)], i * 3); c.set([col[0], col[1], col[2], col[3] * (.5 + .5 * rng.next())], i * 4); s[i] = size * (.6 + rng.next()) }
+  return view.points({ p, c, s });
+}
+function build() {
+  // orbit paths
+  const lp = [], lc = [];
+  for (const p of planets()) {
+    const col = p.hab ? [.45, 1, .7, .45] : [.7, .82, .8, .22];
+    for (let i = 0; i < 128; i++) { const a = orbitPt(p, i / 128 * 6.2832), b = orbitPt(p, (i + 1) / 128 * 6.2832); lp.push(...a, ...b); lc.push(...col, ...col) }
+  }
+  // comets: long, stretched orbits that swing in close to the star
+  S.cometOrbits = [];
+  const out = S.belts.find(b => b.kind === 'comets');
+  for (let k = 0; k < (S.comets || 0); k++) {
+    const rng = C.rngFor('comet', S.id, k), a = (out ? out.a0 : S.snow * 3) * rng.range(.6, 1.1), e = rng.range(.82, .95), w = rng.next() * 6.2832, inc = rng.range(-25, 25);
+    const orb = { a, e, ph: w, inc, period: Math.sqrt(a * a * a / Math.max(.1, S.star.m)) };
+    S.cometOrbits.push(orb);
+    for (let i = 0; i < 160; i++) { const A = cometPt(orb, i / 160 * 6.2832), B = cometPt(orb, (i + 1) / 160 * 6.2832); lp.push(...A, ...B); lc.push(.6, .8, 1, .12, .6, .8, 1, .12) }
+  }
+  if (S.comp && S.comp.a >= 1) for (let i = 0; i < 128; i++) { const r = CV.disp(S.comp.a), a = i / 128 * 6.2832, b = (i + 1) / 128 * 6.2832; lp.push(r * Math.cos(a), 0, r * Math.sin(a), r * Math.cos(b), 0, r * Math.sin(b)); lc.push(1, .8, .6, .2, 1, .8, .6, .2) }
+  orbits = view.lines(new Float32Array(lp), new Float32Array(lc));
+  // belts and the band where water can stay liquid
+  for (const b of S.belts) belts.push(ringPoints(CV.disp(b.a0), CV.disp(b.a1), b.kind === 'asteroids' ? 1400 : 1800, b.kind === 'asteroids' ? [.75, .66, .55, .55] : [.55, .7, 1, .35], b.kind === 'asteroids' ? .15 : .9, .1, b.kind));
+  if (S.star.st !== 'remnant' && S.hz) hz = ringPoints(CV.disp(S.hz[0]), CV.disp(S.hz[1]), 900, [.3, 1, .55, .09], .02, .35, 'hz');
+  if (S.star.st === 'remnant' && S.star.rem === 'bh') disk = ringPoints(.7, 2.2, 1600, [1, .6, .3, .7], .03, .09, 'disk');
+  for (const p of planets()) if (p.rings) { const r = CV.planetRadius(p); rings.set(p.id, ringPoints(r * 1.4, r * (1.6 + p.rings), 900, [.85, .78, .65, .6], .005, .03, p.id)) }
+}
+const orbitPt = (p, ang) => CV.orbitAt(p, ang);
+function cometPt(o, ang) { const r = CV.disp(o.a * (1 - o.e * o.e) / (1 + o.e * Math.cos(ang))), x = r * Math.cos(ang + o.ph), z = r * Math.sin(ang + o.ph), i = o.inc * Math.PI / 180; return [x, z * Math.sin(i), z * Math.cos(i)] }
+function planetPos(p) { return orbitPt(p, clock * CV.angSpeed(p, S.star) + p.ph * 2.7) }
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (moving) clock += dt;
+  view.cam.tick(now); ctl.tick(now); layoutShift();
+  view.begin([.008, .03, .03]);
+  if (hz) view.drawPoints(hz, { k: 1, minS: 1, maxS: 30 });
+  for (const b of belts) view.drawPoints(b, { k: 1, minS: 1, maxS: 6 });
+  view.drawLines(orbits);
+  const bb = [], st = S.star, sr = CV.starRadius(st), sc = CV.starColor(st);
+  // the star, or what's left of it
+  let starAt = [0, 0, 0], compAt = null;
+  if (S.comp) {
+    const ca = clock * 2 * Math.PI / (S.comp.a < 1 ? 4 : 40), r = CV.disp(S.comp.a), m1 = st.m, m2 = S.comp.m;
+    if (S.comp.a < 1) { const k = r * 2.2; starAt = [-Math.cos(ca) * k * m2 / (m1 + m2), 0, -Math.sin(ca) * k * m2 / (m1 + m2)]; compAt = [Math.cos(ca) * k * m1 / (m1 + m2), 0, Math.sin(ca) * k * m1 / (m1 + m2)] }
+    else compAt = [Math.cos(ca) * r, 0, Math.sin(ca) * r];
+  }
+  if (st.st === 'remnant' && st.rem === 'bh') { if (disk) view.drawPoints(disk, { k: 1, minS: 1, maxS: 8, model: GLKit.rotY(clock * .8) }); bb.push({ p: starAt, r: sr, c: [1, .6, .3, 1], kind: 2 }) }
+  else { bb.push({ p: starAt, r: sr * 4.5, c: [sc[0], sc[1], sc[2], .55], kind: 1 }); bb.push({ p: starAt, r: sr, c: sc.concat(1), kind: 3 }) }
+  if (compAt) { const c2 = C.starRGB(S.comp.T), r2 = CV.starRadius({ m: S.comp.m, st: 'main' }); bb.push({ p: compAt, r: r2 * 4, c: [c2[0], c2[1], c2[2], .5], kind: 1 }); bb.push({ p: compAt, r: r2, c: c2.concat(1), kind: 3 }) }
+  // planets, their moons, and comets with tails pointing away from the star
+  for (const p of planets()) {
+    const pos = planetPos(p), r = CV.planetRadius(p), col = climate(p)[1];
+    bb.push({ p: pos, r, c: col.concat(1), kind: 0 });
+    if (p.climate === 'molten') bb.push({ p: pos, r: r * 2, c: [1, .45, .2, .35], kind: 1 });
+    if (p === chosen) bb.push({ p: pos, r: r * 1.8, c: [1, 1, 1, .9], kind: 4 });
+    (p.moons || []).forEach((m, i) => { const mr = r * (2.3 + i * 1.1), ma = clock * (1.6 / (1 + i * .6)) + i * 2.1; bb.push({ p: [pos[0] + mr * Math.cos(ma), pos[1] + mr * .15 * Math.sin(ma), pos[2] + mr * Math.sin(ma)], r: Math.max(.04, r * .22 * (m.r / .25)), c: m.ocean ? [.75, .85, .95, 1] : [.7, .68, .64, 1], kind: 0 }) });
+    const ring = rings.get(p.id); if (ring) view.drawPoints(ring, { k: 1, minS: 1, maxS: 4, model: translate(pos, p.tilt * Math.PI / 180) });
+  }
+  for (const o of S.cometOrbits) {
+    // tails come from starlight, so a comet near a dead star barely has one
+    const M = clock * 2 * Math.PI / (8 * Math.sqrt(o.period)), E = M + o.e * Math.sin(M + o.e * Math.sin(M)), ang = 2 * Math.atan2(Math.sqrt(1 + o.e) * Math.sin(E / 2), Math.sqrt(1 - o.e) * Math.cos(E / 2)), pos = cometPt(o, ang), d = Math.hypot(...pos) || 1, heat = C.clamp(25 / d, 0, 1) * (st.st === 'remnant' ? .15 : 1);
+    bb.push({ p: pos, r: .12 + .3 * heat, c: [.8, .9, 1, .9], kind: 1 });
+    for (let k = 1; k <= 6; k++) bb.push({ p: pos.map(v => v + v / d * k * heat * 1.4), r: (.25 + k * .15) * heat, c: [.55, .75, 1, .35 * heat * (1 - k / 7)], kind: 1 });
+  }
+  if (st.st === 'remnant' && st.rem === 'ns') { const a = clock * 9, beam = [Math.cos(a) * 30, 12, Math.sin(a) * 30]; bb.push({ p: beam, r: 2, c: [.6, .75, 1, .25], kind: 1 }); bb.push({ p: beam.map(v => -v), r: 2, c: [.6, .75, 1, .25], kind: 1 }) }
+  view.drawBillboards(bb, starAt);
+  labels();
+  if (now - lastDom > 1000) { lastDom = now; status() }
+  requestAnimationFrame(frame);
+}
+function labels() {
+  const seen = new Set();
+  for (const p of planets()) {
+    const pos = planetPos(p), pr = view.project(pos); if (!pr || pr.x < 0 || pr.x > view.W || pr.y < hdBottom || pr.y > view.H) continue;
+    if (phone && !p.hab && p !== hover && p !== chosen && planets().length > 6) continue;
+    let el = labelEls.get(p.id); if (!el) { el = document.createElement('span'); el.textContent = p.name; $('labels').appendChild(el); labelEls.set(p.id, el) }
+    el.style.left = pr.x + 'px'; el.style.top = (pr.y + CV.planetRadius(p) * view.scaleAt(pr.w) + 6) + 'px'; el.className = p === hover || p === chosen ? 'big' : ''; seen.add(p.id);
+  }
+  for (const [id, el] of labelEls) if (!seen.has(id)) { el.remove(); labelEls.delete(id) }
+}
+function status() {
+  const st = S.star, pl = planets(), age = U.t - S.born + (V2.yearNow(meta) - meta.year);
+  $('st').textContent = `${cap(starWords(st))}${S.comp ? ' with a companion star' : ''} · ${pl.length ? `${pl.length} planet${pl.length === 1 ? '' : 's'}` : 'no planets'}${pl.some(p => p.hab) ? ` · ${pl.filter(p => p.hab).length} where life could begin` : ''} · ${years(Math.max(0, age))} old`;
+  $('stage').textContent = `In ${G.name}, ${years(V2.yearNow(meta))} after the big bang.`;
+}
+function pick(x, y) {
+  let best = null, bd = 1e9;
+  for (const p of planets()) { const pr = view.project(planetPos(p)); if (!pr) continue; const r = Math.max(18, CV.planetRadius(p) * view.scaleAt(pr.w) + 6), d = Math.hypot(pr.x - x, pr.y - y); if (d < r && d < bd) { bd = d; best = p } }
+  return best;
+}
+function planetCard(p) {
+  const [name] = climate(p), T = p.T - 273, earths = p.mass;
+  return `<h3>${esc(p.name)}</h3><p>${cap(name.replace(/^/, /^[aeiou]/.test(name) ? 'an ' : 'a '))}, ${p.a.toFixed(p.a < 1 ? 2 : 1)} times as far from its star as Earth is from the Sun.</p><dl class="facts">
+    <dt>Surface</dt><dd>${p.type === 'gas' || p.type === 'icegiant' ? 'no surface: a deep, stormy atmosphere' : `about ${fmt(T)} °C`}</dd>
+    <dt>Mass</dt><dd>${earths < 10 ? earths.toFixed(2) : fmt(earths)} Earths</dd>
+    <dt>Air</dt><dd>${{ thin: 'thin', thick: 'thick', crushing: 'crushing', deep: 'deep and endless' }[p.atm] || '—'}</dd>
+    <dt>Water</dt><dd>${p.water >= .05 ? 'covered by oceans' : p.water >= .004 ? (T > 0 ? 'seas and lakes' : 'locked in ice') : p.type === 'gas' ? 'only as vapour' : 'almost none'}</dd>
+    <dt>Day</dt><dd>${p.day.toFixed(0)} hours</dd><dt>Tilt</dt><dd>${p.tilt.toFixed(0)}°${p.tilt > 15 ? ', strong seasons' : ''}</dd>
+    <dt>Moons</dt><dd>${(p.moons || []).length ? (p.moons || []).map(m => esc(m.name) + (m.ocean ? ' (an ocean under ice)' : '')).join(', ') : 'none'}${p.small ? `, and ${p.small} small ones` : ''}</dd>
+    ${p.rings ? '<dt>Rings</dt><dd>yes</dd>' : ''}${p.hits ? `<dt>Impacts</dt><dd>${p.hits} great impacts so far</dd>` : ''}
+  </dl>${p.hab ? '<p>This is a world where life could begin: liquid water, a mild sky and the right elements. Whether it does is up to chance.</p>' : ''}`;
+}
+function choose(p) { chosen = p; $('pcard').innerHTML = p ? planetCard(p) : ''; if (p) { $('side').hidden = false; tabSet('p'); $('pcard').scrollIntoView({ block: 'nearest' }) } }
+let tabSet;
+function panels() {
+  const st = S.star, life = st.life, age = U.t - S.born;
+  const none = st.st === 'remnant' && st.rem === 'bh' ? 'Nothing circles this black hole but its disk of gas, and comets from the far belt.' : 'No planets circle this star.';
+  $('plist').innerHTML = planets().length ? planets().map(p => `<li><button data-p="${p.id}"><span class="dot" style="background:${V2.rgb(climate(p)[1])}"></span><span>${esc(p.name)}<small>${climate(p)[0]}${p.hab ? ' · life could begin here' : ''}</small></span><span class="n">${p.type === 'gas' || p.type === 'icegiant' ? '' : fmt(p.T - 273) + ' °C'}</span></button></li>`).join('') : `<p>${none}</p>`;
+  for (const b of $('plist').querySelectorAll('button')) b.onclick = () => choose(S.planets.find(p => p.id === b.dataset.p));
+  const lost = S.planets.filter(p => p.gone);
+  $('pO').innerHTML = `<dl class="facts">
+    <dt>Star</dt><dd>${cap(starWords(st))}${st.st === 'main' ? ` (class ${st.cls})` : ''}</dd>
+    <dt>Mass</dt><dd>${st.m.toFixed(2)} Suns</dd>
+    ${st.st !== 'remnant' ? `<dt>Brightness</dt><dd>${st.L >= 10 ? fmt(st.L) : st.L.toFixed(st.L < .1 ? 3 : 2)} Suns</dd><dt>Surface</dt><dd>${fmt(st.T)} K</dd>` : ''}
+    <dt>Age</dt><dd>${years(age)}</dd>
+    <dt>Life</dt><dd>${st.st === 'main' ? `it will shine for about ${years(Math.max(0, life - age))} more` : st.st === 'giant' ? 'swollen at the end of its life' : `it died ${years(U.t - S.dead)} ago`}</dd>
+    <dt>Heavy elements</dt><dd>${(S.Z / C.Z_SUN).toFixed(2)}× the Sun's share${S.Z < C.Z_ROCK ? ': too few for rocky worlds' : ''}</dd>
+    ${S.comp ? `<dt>Companion</dt><dd>${starWords(S.comp)}, ${S.comp.m.toFixed(2)} Suns, ${S.comp.a < 1 ? 'in a tight embrace' : `${fmt(S.comp.a)} times Earth's distance away`}</dd>` : ''}
+    <dt>Belts</dt><dd>${S.belts.length ? S.belts.map(b => b.kind === 'asteroids' ? 'an asteroid belt' : 'a far belt of comets').join(', ') : 'none'}</dd>
+    ${lost.length ? `<dt>Lost worlds</dt><dd>${lost.map(p => `${esc(p.name)} (${p.gone})`).join(', ')}</dd>` : ''}
+  </dl>`;
+  V2.chronicle($('pC'), S.chron);
+}
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  const uid = V2.param('u') || meta.universes[0];
+  try { U = await V2.loadUniverse(uid) } catch (e) { $('st').textContent = 'That universe is not in the record.'; return }
+  let gid = V2.param('g'); for (let i = 0; U.merged[gid] && i < 50; i++) gid = U.merged[gid];
+  G = U.galaxies.find(x => x.id === gid);
+  // a system may have moved galaxy in a merger; look everywhere
+  S = G && G.systems.find(x => x.id === V2.param('s'));
+  if (!S) for (const g of U.galaxies) { const f = g.systems.find(x => x.id === V2.param('s')); if (f) { S = f; G = g; break } }
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, G ? { label: G.name, href: V2.link('galaxy.html', { u: U.id, g: G.id }) } : { label: 'Galaxy' }, { label: S ? S.name : 'Star system' }]);
+  V2.previewBar(); V2.sidePanel();
+  if (!S) { $('st').textContent = 'The Source no longer keeps this star system in detail.'; return }
+  document.title = `${S.name} · The System`; $('title').textContent = S.name;
+  tabSet = V2.tabs({ p: { tab: 'tP', pane: 'pP' }, o: { tab: 'tO', pane: 'pO' }, c: { tab: 'tC', pane: 'pC' } });
+  panels();
+  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
+  build();
+  // frame the planets (comets swing much further out; zoom out to follow them)
+  const far = Math.max(8, ...planets().map(p => CV.disp(p.a * (1 + p.e))), S.comp && S.comp.a >= 1 ? CV.disp(S.comp.a) : 0, ...S.belts.filter(b => b.kind === 'asteroids').map(b => CV.disp(b.a1)));
+  Object.assign(view.cam, { dist: far * (phone ? 2.4 : 1.75), yaw: .5, pitch: .5, min: .5, max: far * 14 });
+  ctl = GLKit.Controls($('cv'), view.cam, {
+    onTap: (x, y) => { const p = pick(x, y); if (p) { choose(p); view.cam.flyTo(planetPos(p), Math.max(3, CV.planetRadius(p) * 14)) } },
+    onHover: (x, y) => { const p = pick(x, y); hover = p; $('cv').style.cursor = p ? 'pointer' : 'grab'; const t = $('tip'); if (!p) { t.hidden = true; return } t.innerHTML = `<b>${esc(p.name)}</b>${cap(climate(p)[0])}${p.hab ? ', where life could begin' : ''}.`; t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 100) + 'px' },
+    onLeave: () => { hover = null; $('tip').hidden = true },
+  });
+  addEventListener('resize', () => view.resize());
+  $('moveb').onclick = () => { moving = !moving; $('moveb').setAttribute('aria-pressed', moving); $('moveb').textContent = moving ? 'Orbiting' : 'Paused' };
+  if (REDUCE) { $('moveb').setAttribute('aria-pressed', false); $('moveb').textContent = 'Paused' }
+  status(); requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Ryan Yorke">
+<meta name="description" content="The System: a living multiverse, watched in real time. Authored by Ryan Yorke.">
+<title>The System</title>
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="cv" aria-label="The multiverse as threads through time"></canvas>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1>The System</h1>
+  <p id="st">Opening the record…</p>
+  <p id="stage"></p>
+  <p class="wide">Every universe is a thread through time. It begins where its universe began, branches where a new universe is made from it, and ends only if a universe is destroyed. Drag or scroll to move through time, and tap a thread to enter its universe.</p>
+</header>
+<aside id="side">
+  <button id="closeb" aria-label="Close the panel">×</button>
+  <div class="tabs" role="tablist"><button id="tU" role="tab">Universes</button><button id="tC" role="tab">Chronicle</button><button id="tA" role="tab">How it works</button></div>
+  <div class="pane" id="pU"><ul class="list" id="ulist"></ul></div>
+  <div class="pane" id="pC"></div>
+  <div class="pane" id="pA"></div>
+</aside>
+<button class="btn" id="sideb">Universes</button>
+<div id="tools"><button class="btn" id="nowb">Back to now</button><button class="btn" id="allb">All of time</button></div>
+<div id="tip" hidden></div>
+<div id="credit">Authored by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<script src="engine/cosmos.js"></script>
+<script src="assets/v2.js"></script>
+<script>
+{
+const { $, esc, big, years, real } = V2;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = $('cv'), ctx = cv.getContext('2d');
+let meta, W = 0, H = 0, dpr = 1, t0 = performance.now(), view = null, hover = null, drag = null, lastDom = 0, threads = [];
+const NAMES = { bang: 'The big bang', stars: 'First stars', sn: 'First stars die', bh: 'First black hole', galaxy: 'First galaxy', quasar: 'First quasar', merger: 'First collision', bhmerge: 'Black holes merge', rocky: 'First rocky world', hab: 'First world fit for life', galaxies: 'All galaxies formed', ocean: 'First ocean world', life: 'First life', minds: 'First minds' };
+const COLORS = { bang: '#fffaf0', stars: '#ffd27a', sn: '#ff9a6b', bh: '#c9a0ff', galaxy: '#7fe0d0', quasar: '#ffe8a0', merger: '#9fd0ff', bhmerge: '#c9a0ff', rocky: '#d9a878', hab: '#7dffb0', galaxies: '#7fe0d0', ocean: '#6fb0ff', life: '#7dffb0', minds: '#ffc46e' };
+
+// in-world year at a real moment, through the clock's stages
+function yearAt(ms) {
+  const st = meta.stages, b = [meta.firstLife ? meta.firstLife.year : Infinity, meta.firstMinds ? meta.firstMinds.year : Infinity];
+  let left = Math.max(0, ms - meta.launched) / 1000, y = 0;
+  for (let s = 0; s < 3; s++) { const cap = s < 2 ? b[s] - y : Infinity, span = Math.min(left * st[s].rate, cap); y += span; left -= span / st[s].rate; if (left <= 1e-9) break }
+  return y;
+}
+// the view: which stretch of real time is on screen
+function fit(all) {
+  const now = Date.now(), span = Math.max(60000, now - meta.launched);
+  view = { a: meta.launched - span * (all ? .2 : .06), b: now + span * .12 };
+}
+// time runs across the space the panel leaves free
+let Wv = 1;
+const freeWidth = () => { const side = $('side'); return side.hidden || innerWidth <= 700 ? W : Math.max(200, side.getBoundingClientRect().left - 12) };
+const X = ms => (ms - view.a) / (view.b - view.a) * Wv;
+const T = x => view.a + x / Wv * (view.b - view.a);
+function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr }
+function threadY() {
+  const hd = $('hd').getBoundingClientRect().bottom, side = $('side'), phone = innerWidth <= 700, bottom = phone && !side.hidden ? side.getBoundingClientRect().top : H - 90;
+  return Math.max(hd + 140, (hd + bottom) / 2);
+}
+function draw(nowP) {
+  const t = (nowP - t0) / 1000, now = Date.now();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#03100f'; ctx.fillRect(0, 0, W, H);
+  Wv = freeWidth(); const right = Wv;
+  const y0 = threadY(), xNow = X(now), xL = X(meta.launched);
+  // the clock's stages, as soft bands behind the thread
+  const stages = [{ from: meta.launched, to: meta.firstLife ? meta.launched + (meta.firstLife.real - meta.launched) : now, col: 'rgba(150,120,255,', label: meta.stages[0].label }];
+  for (const s of stages) { const a = Math.max(0, X(s.from)), b = Math.min(right, X(s.to)); if (b > a) { const g = ctx.createLinearGradient(0, y0 - 125, 0, y0 + 125); g.addColorStop(0, s.col + '0)'); g.addColorStop(.5, s.col + '.07)'); g.addColorStop(1, s.col + '0)'); ctx.fillStyle = g; ctx.fillRect(a, y0 - 125, b - a, 250); ctx.fillStyle = 'rgba(190,170,255,.6)'; ctx.font = '12px Figtree,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText(s.label.toUpperCase(), a + 8, y0 - 112) } }
+  // time ticks: real time below, the world's years above them
+  ctx.strokeStyle = 'rgba(163,188,182,.12)'; ctx.fillStyle = '#6f8a84'; ctx.font = '12px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 1;
+  const span = view.b - view.a, steps = [60e3, 300e3, 900e3, 1800e3, 3600e3, 7200e3, 21600e3, 43200e3, 86400e3, 172800e3, 604800e3], step = steps.find(s => span / s < Math.max(3, W / 140)) || 604800e3;
+  for (let k = Math.ceil((view.a - meta.launched) / step); ; k++) {
+    const ms = meta.launched + k * step, x = X(ms); if (x > right) break; if (ms < meta.launched || ms > now) continue;
+    ctx.beginPath(); ctx.moveTo(x, y0 + 80); ctx.lineTo(x, y0 + 88); ctx.stroke();
+    ctx.fillText(k === 0 ? 'launch' : '+' + real(k * step).replace(' minutes', ' min'), x, y0 + 103); ctx.fillText(k === 0 ? 'year 0' : years(yearAt(ms)).replace(' years', ' yrs'), x, y0 + 118);
+  }
+  // the threads
+  threads = []; const boxes = [];
+  for (const id of meta.universes) {
+    const s = (meta.summaries || []).find(u => u.id === id) || { name: id }, a = Math.max(-20, xL), b = Math.min(right, xNow), y = y0;
+    threads.push({ id, s, a, b, y });
+    if (b <= a) continue;
+    const strands = [[2.2, 0, 'rgba(127,224,208,.9)', 2], [5, 2.1, 'rgba(127,224,208,.35)', 1.2], [5, 4.2, 'rgba(201,160,255,.35)', 1.2]];
+    for (const [w, a2] of [[16, .05], [8, .1]]) { ctx.strokeStyle = `rgba(127,224,208,${a2})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a, y); ctx.lineTo(b, y); ctx.stroke() }
+    for (const [amp, ph, col, lw] of strands) {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+      for (let x = a; x <= b; x += 4) { const yy = y + Math.sin(x * .025 + ph - (REDUCE ? 0 : t * .8)) * amp * Math.min(1, (x - a) / 60); x === a ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy) }
+      ctx.stroke();
+    }
+    // light flowing along the thread toward now
+    if (!REDUCE) for (let k = 0; k < 24; k++) { const f = ((t * .06 + k / 24) % 1), x = a + (b - a) * f; ctx.fillStyle = `rgba(233,242,238,${.5 * Math.sin(f * Math.PI)})`; ctx.beginPath(); ctx.arc(x, y + Math.sin(x * .025 - t * .8) * 2, 1.6, 0, 6.283); ctx.fill() }
+    // the living tip
+    if (xNow <= right) { const pulse = REDUCE ? .6 : .5 + .5 * Math.sin(t * 2.4), g = ctx.createRadialGradient(b, y, 0, b, y, 26); g.addColorStop(0, `rgba(255,250,236,${.6 + .3 * pulse})`); g.addColorStop(1, 'rgba(127,224,208,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b, y, 26, 0, 6.283); ctx.fill() }
+    // the universe's name sits just before its thread begins, or at the left edge once you've scrolled on
+    ctx.font = '600 15px Figtree,system-ui,sans-serif'; const nw = Math.max(ctx.measureText(s.name).width, 120), nx = a > nw + 24 ? a - nw - 14 : 8, ny = a > nw + 24 ? y + 5 : y - 30;
+    ctx.fillStyle = '#e9f2ee'; ctx.textAlign = 'left'; ctx.fillText(s.name, nx, ny);
+    ctx.fillStyle = '#a3bcb6'; ctx.font = '12.5px Figtree,system-ui,sans-serif'; ctx.fillText(`the anchor · cycle ${s.cycle || 1}`, nx, ny + 16);
+    boxes.push([nx - 4, ny - 16, nx + nw + 4, ny + 20]);
+  }
+  // milestones along the thread, labelled where there's room
+  const marks = (meta.marks || []).filter(m => m.real <= now);
+  ctx.font = '12.5px Figtree,system-ui,sans-serif';
+  marks.forEach((m, i) => {
+    const x = X(m.real), th = threads.find(q => q.id === (m.u || meta.universes[0])) || threads[0]; if (!th || x < -10 || x > right + 10) return;
+    const col = COLORS[m.k] || '#e9f2ee', r = m === hover ? 6 : m.k === 'bang' ? 6 : 4;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, th.y, r, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#03100f'; ctx.lineWidth = 2; ctx.stroke();
+    const label = NAMES[m.k] || m.k, w = ctx.measureText(label).width + 8;
+    for (const dy of [-46, 36, -62, 52, -78, 68]) {
+      const box = [x - w / 2, th.y + dy - 12, x + w / 2, th.y + dy + 4];
+      if (box[0] < 0 || box[2] > right || boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      boxes.push(box); ctx.strokeStyle = 'rgba(163,188,182,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, th.y + (dy < 0 ? -r : r)); ctx.lineTo(x, th.y + dy + (dy < 0 ? 4 : -12)); ctx.stroke();
+      ctx.fillStyle = m === hover ? '#e9f2ee' : col; ctx.textAlign = 'center'; ctx.fillText(label, x, th.y + dy); break;
+    }
+  });
+  // now
+  if (xNow <= right) { ctx.strokeStyle = 'rgba(255,196,110,.5)'; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(xNow, y0 - 120); ctx.lineTo(xNow, y0 + 90); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ffc46e'; ctx.textAlign = 'center'; ctx.font = '600 13px Figtree,system-ui,sans-serif'; ctx.fillText('now', xNow, y0 - 126) }
+  if (nowP - lastDom > 1000) { lastDom = nowP; status() }
+  requestAnimationFrame(draw);
+}
+function status() {
+  const now = Date.now(), y = V2.yearNow(meta), st = V2.stageOf(meta);
+  $('st').textContent = `Cycle ${meta.cycle} · ${meta.universes.length} universe${meta.universes.length === 1 ? '' : 's'} · ${years(y)} since the big bang · launched ${real(now - meta.launched)} ago`;
+  $('stage').textContent = `${st.label}: ${st.rate >= 1 ? `${years(st.rate * 3600)} pass every real hour` : `${Math.round(st.rate * 60)} years pass every real minute`}.`;
+}
+// pointing and dragging
+function markAt(x, y) { let best = null, bd = 14; const th = threads[0]; if (!th) return null; for (const m of meta.marks || []) { const d = Math.hypot(X(m.real) - x, th.y - y); if (d < bd) { bd = d; best = m } } return best }
+function threadAt(x, y) { return threads.find(th => x >= th.a - 10 && x <= th.b + 30 && Math.abs(y - th.y) < 24) }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, a: view.a, b: view.b, moved: 0 } });
+cv.addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); const k = (drag.b - drag.a) / W; view.a = drag.a - dx * k; view.b = drag.b - dx * k; return }
+  const m = markAt(e.clientX, e.clientY), th = !m && threadAt(e.clientX, e.clientY); hover = m; const tp = $('tip');
+  cv.style.cursor = m || th ? 'pointer' : 'grab';
+  if (m) { tp.innerHTML = `<b>${esc(NAMES[m.k] || m.k)}</b>${esc(m.t)}<br>${m.y < 1 ? 'At the very start' : years(m.y) + ' after the big bang'}, ${real(Date.now() - m.real)} ago in real time.`; tp.hidden = false }
+  else if (th) { tp.innerHTML = `<b>${esc(th.s.name)}</b>The anchor universe: ${th.s.galaxies} galaxies${th.s.forming ? `, ${th.s.forming} still gathering` : ''}, ${big(th.s.stars)} stars. Tap to enter it.`; tp.hidden = false }
+  else tp.hidden = true;
+  tp.style.left = Math.min(e.clientX + 14, innerWidth - 290) + 'px'; tp.style.top = Math.min(e.clientY + 14, innerHeight - 140) + 'px';
+});
+cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.moved < 6) { const th = threadAt(e.clientX, e.clientY); if (th && !markAt(e.clientX, e.clientY)) location.href = V2.link('universe.html', { u: th.id }); else { const m = markAt(e.clientX, e.clientY); if (m) { hover = m; cv.dispatchEvent(new PointerEvent('pointermove', { clientX: e.clientX, clientY: e.clientY })) } } } });
+cv.addEventListener('wheel', e => { e.preventDefault(); const at = T(e.clientX), k = Math.exp(e.deltaY * .0015), a = at - (at - view.a) * k, b = at + (view.b - at) * k; if (b - a > 20000) { view.a = a; view.b = b } }, { passive: false });
+addEventListener('resize', resize);
+$('nowb').onclick = () => { const span = view.b - view.a, now = Date.now(); view.b = now + span * .14; view.a = view.b - span };
+$('allb').onclick = () => fit(true);
+function panels() {
+  $('ulist').innerHTML = (meta.summaries || []).map(s => `<li><a href="${V2.link('universe.html', { u: s.id })}"><span class="dot" style="background:#7fe0d0"></span><span>${esc(s.name)}<small>the anchor · ${s.galaxies} galaxies${s.forming ? `, ${s.forming} gathering` : ''} · ${s.systems} star systems in detail · ${s.hab} worlds where life could begin</small></span><span class="n">${big(s.stars)} stars</span></a></li>`).join('');
+  V2.chronicle($('pC'), meta.chron);
+  const st = meta.stages;
+  $('pA').innerHTML = `<h3>The System</h3><p>The System is the whole simulation, the grand architect above everything in it. It began with a big bang: nothing but raw, chaotic code and the matter it makes. Each universe is run by its own Source.</p>
+  <h3>The clock</h3><p>Time runs on the real clock, in stages. While the cosmos forms, ${years(st[0].rate * 3600)} pass every real hour. Once life appears, time slows so it can build up. Once minds exist, it runs at ${Math.round(st[2].rate * 60)} years a real minute.</p>
+  <h3>Threads</h3><p>Each universe is a thread. For now there is only the anchor. No universe forms on its own: a new one comes only if a One, working with the Source, chooses to make it.</p>
+  <h3>Watching</h3><p>You stand outside the System, as its creator. For now the pages are for watching only.</p>`;
+}
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  V2.crumbs([{ label: 'Multiverse' }]);
+  V2.previewBar(); V2.sidePanel();
+  V2.tabs({ u: { tab: 'tU', pane: 'pU' }, c: { tab: 'tC', pane: 'pC' }, a: { tab: 'tA', pane: 'pA' } });
+  panels(); resize(); fit(true); status(); requestAnimationFrame(draw);
+})();
+}
+</script>
+</body>
+</html>
