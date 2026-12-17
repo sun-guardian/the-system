@@ -221,7 +221,8 @@ function climatePane() {
   // on a tall, narrow screen, start further back so the whole world fits across
   const fitW = Math.min(1, (innerWidth / innerHeight) / .9);
   Object.assign(view.cam, { dist: (giant() ? 6 : 3.9) / fitW, yaw: Math.PI / 2 - .7, pitch: .25, min: giant() ? 1.6 : 1.08, max: 40, far: 500 });
-  ctl = GLKit.Controls($('cv'), view.cam, {});
+  // turning and zooming go by the height above the world, so close up a small drag is a small move
+  ctl = GLKit.Controls($('cv'), view.cam, { surface: 1 });
   addEventListener('resize', () => view.resize());
   $('spinb').onclick = () => { spin = !spin; $('spinb').setAttribute('aria-pressed', spin); $('spinb').textContent = spin ? 'Turning' : 'Still' };
   $('cloudb').onclick = () => { showClouds = !showClouds; $('cloudb').setAttribute('aria-pressed', showClouds) };

@@ -292,13 +292,21 @@ Camera.prototype.tick = function (now) {
 };
 
 // ---------- controls: drag to turn, wheel or pinch to zoom, two fingers to move, tap to pick
+// o.surface: the radius of a world the camera circles (its centre is the target). Then turning and zooming go
+// by the camera's height above that surface: dragging moves the ground under the pointer about as far as the
+// pointer moves, and each step of zoom changes the height by the same share, however close you are.
 function Controls(canvas, cam, o) {
   o = o || {};
-  const ptrs = new Map(); let lastPinch = 0, lastMid = null, down = null, vy = 0, vp = 0, idle = performance.now();
+  // vy, vp: how fast the view is turning (radians a millisecond), from the last moments of a drag
+  const ptrs = new Map(); let lastPinch = 0, lastMid = null, down = null, vy = 0, vp = 0, idle = performance.now(), lastMove = 0, lastTick = performance.now();
   canvas.style.touchAction = 'none';
+  const height = () => Math.max(1e-4, cam.dist - (o.surface || 0)), perPx = () => 2 * Math.tan(cam.fov / 2) / (canvas.clientHeight || 1);
+  // how far one pixel of dragging turns the camera
+  const turn = () => o.surface ? Math.min(.006, 1.2 * height() * perPx()) : .006;
+  const zoomBy = f => { cam.dist = o.surface ? o.surface + height() * f : cam.dist * f; cam.dist = Math.max(cam.min, Math.min(cam.max, cam.dist)) };
   // move the target in the screen's plane, so the scene follows the fingers
   const pan = (dx, dy) => {
-    const s = cam.dist * 2 * Math.tan(cam.fov / 2) / (canvas.clientHeight || 1), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const s = (o.surface ? height() : cam.dist) * perPx(), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     const right = [cy, 0, -sy], up = [-sy * sp, cp, -cy * sp];
     for (let i = 0; i < 3; i++) cam.target[i] += (-right[i] * dx + up[i] * dy) * s;
   };
@@ -309,26 +317,34 @@ function Controls(canvas, cam, o) {
     if (down) down.moved += Math.abs(dx) + Math.abs(dy);
     if (ptrs.size === 1) {
       if (e.shiftKey || e.button === 2) pan(dx, dy);
-      else { vy = -dx * .006; vp = dy * .006; cam.yaw += vy; cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + vp)) }
+      else {
+        const k = turn(), now = performance.now(), dt = Math.max(4, Math.min(100, now - (lastMove || now - 16))), a = Math.min(1, dt / 50);
+        cam.yaw -= dx * k; cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + dy * k));
+        vy += (-dx * k / dt - vy) * a; vp += (dy * k / dt - vp) * a; lastMove = now;
+      }
     } else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()], dist = Math.hypot(a.x - b.x, a.y - b.y), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      if (lastPinch) cam.dist = Math.max(cam.min, Math.min(cam.max, cam.dist * lastPinch / dist));
+      if (lastPinch) zoomBy(lastPinch / dist);
       if (lastMid) pan(mid.x - lastMid.x, mid.y - lastMid.y);
       lastPinch = dist; lastMid = mid;
     }
   });
   const up = e => {
     ptrs.delete(e.pointerId); if (ptrs.size < 2) { lastPinch = 0; lastMid = null }
+    // letting go after holding still leaves the view where it is; a quick flick glides on briefly
+    if (!ptrs.size && performance.now() - lastMove > 70) vy = vp = 0;
+    if (!ptrs.size) lastMove = 0;
     if (down && ptrs.size === 0) { if (down.moved < 8 && performance.now() - down.t < 500 && o.onTap) o.onTap(e.clientX, e.clientY); down = null }
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', e => { if (!ptrs.size && o.onLeave) o.onLeave() });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.fly = null; idle = performance.now(); cam.dist = Math.max(cam.min, Math.min(cam.max, cam.dist * Math.exp(e.deltaY * .0012))) }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.fly = null; idle = performance.now(); zoomBy(Math.exp(e.deltaY * (o.surface ? .0016 : .0012))) }, { passive: false });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   return {
     // gentle drift after letting go, and a slow turn when nobody's touching it
     tick(now) {
-      if (!ptrs.size) { cam.yaw += vy; cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + vp)); vy *= .92; vp *= .92 }
+      const dt = Math.min(100, now - lastTick); lastTick = now;
+      if (!ptrs.size && (vy || vp)) { cam.yaw += vy * dt; cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + vp * dt)); const d = Math.pow(.9, dt / 16.7); vy *= d; vp *= d; if (Math.abs(vy) + Math.abs(vp) < 1e-7) vy = vp = 0 }
       if (o.auto && now - idle > 6000 && !cam.fly && !ptrs.size) cam.yaw += o.auto;
     },
     busy: () => ptrs.size > 0,
