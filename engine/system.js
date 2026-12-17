@@ -171,12 +171,22 @@ const uname=U=>U?U.spec.name.replace(/^The /,'the '):'nowhere';
 const wname=w=>{const U=w&&univ[w.u];return U?`${w.spec.name} in ${uname(U)}`:(w?w.spec.name:'nowhere')};
 const uworlds=U=>U.planets.map(P=>worlds[P.id]).filter(w=>w&&!w.gone);
 const uspec=w=>(univ[w.u]||w).spec;
+// Older records worded the crowding law as if a universe held other universes, and still called
+// universes realms. Their chronicles are reworded as they're read back.
+const REWORD=[
+  [/it now tolerates a more crowded multiverse, about (\d+) temporary universes/g,'it now holds steady until more than about $1 temporary universes exist alongside it'],
+  [/it now tolerates a less crowded multiverse, about (\d+) temporary universes/g,'it now starts to strain once more than about $1 temporary universes exist alongside it'],
+  [/Universes now tolerate about (\d+) temporary universes around them, (up|down) from (\d+)/g,'A universe now holds steady until more than about $1 temporary universes exist alongside it, $2 from $3'],
+  [/new realms now bloom (more|less) readily than they did: ([\d.]+)× the rate of the first realms/g,'new universes now form $1 readily than they did: $2× the rate of the first universes'],
+];
+function reword(ch){for(const e of ch||[])if(e&&typeof e.t==='string')for(const [a,b] of REWORD)e.t=e.t.replace(a,b);return ch||[]}
 function ulog(U,t){U.chron.unshift({y:Math.floor(U.t/100)+1,t});if(U.chron.length>80)U.chron.pop()}
 // ---------- crowding ----------
-// There is no fixed number of realms. Each realm carries two laws of its own: bud, how readily new
-// realms bloom from it, and room, how many temporary realms it tolerates around it. The more crowded
-// the multiverse, the less often anything new blooms, and a realm crowded past its tolerance comes
-// apart sooner. Both laws cost a realm stability, both are inherited by the realms it gives rise to,
+// There is no fixed number of universes. Each universe carries two laws of its own: bud, how readily
+// new universes bud from it, and room, how many temporary universes can exist alongside it before it
+// strains. The more crowded the multiverse, the less often anything new blooms, and a universe
+// crowded past its room comes apart sooner. Both laws cost a universe stability, both are inherited
+// by the universes it gives rise to,
 // and both drift, so the rule itself evolves: lineages whose laws suit the multiverse leave more heirs.
 const R0={bud:1,room:6};
 const rg=(sp,k)=>sp&&sp[k]!=null?sp[k]:R0[k];
@@ -185,8 +195,8 @@ const strain=(sp,G)=>(.5+.5*rg(sp,'bud')**2)*(.4+.6*(rg(sp,'room')/R0.room)**2)*
 function crowdMean(){const L=ulive();const m={bud:0,room:0};for(const U of L){m.bud+=rg(U.spec,'bud')/L.length;m.room+=rg(U.spec,'room')/L.length}return m}
 function crowdCheck(){
   const m=crowdMean(),b=M.cb||(M.cb={...m});
-  if(Math.abs(m.room-b.room)>=1.5&&(m.room>b.room*1.25||m.room<b.room/1.25)){mlog(`The rule of crowding has shifted. Universes now tolerate about ${Math.round(m.room)} temporary universes around them, ${m.room>b.room?'up':'down'} from ${Math.round(b.room)}.`);b.room=m.room}
-  if(m.bud>b.bud*1.4||m.bud<b.bud/1.4){mlog(`Across the multiverse, new realms now bloom ${m.bud>b.bud?'more':'less'} readily than they did: ${R2(m.bud)}× the rate of the first realms.`);b.bud=m.bud}
+  if(Math.abs(m.room-b.room)>=1.5&&(m.room>b.room*1.25||m.room<b.room/1.25)){mlog(`The rule of crowding has shifted. A universe now holds steady until more than about ${Math.round(m.room)} temporary universes exist alongside it, ${m.room>b.room?'up':'down'} from ${Math.round(b.room)}.`);b.room=m.room}
+  if(m.bud>b.bud*1.4||m.bud<b.bud/1.4){mlog(`Across the multiverse, new universes now form ${m.bud>b.bud?'more':'less'} readily than they did: ${R2(m.bud)}× the rate of the first universes.`);b.bud=m.bud}
 }
 const fmt=n=>Math.round(n).toLocaleString();
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
@@ -376,7 +386,7 @@ function driftLaws(U){
   else if(r<.56){const k=pick(qs);if(sp.quirks.includes(k)){sp.quirks=sp.quirks.filter(x=>x!==k);what=`it is no longer true that ${QUIRKS[k]}`}else{sp.quirks=[...sp.quirks,k];what=`now ${QUIRKS[k]}`}}
   else if(r<.66){sp.em=clamp((sp.em||1)*Math.exp(gauss()*.25),.5,4);what='life now sparks '+(rnd()<.5?'more':'less')+' readily'}
   else if(r<.73){const o=rg(sp,'bud');sp.bud=R2(clamp(o*Math.exp(gauss()*.2),.25,3));what=sp.bud>o?'new universes now bud from it more readily':'new universes now bud from it less readily'}
-  else if(r<.8){const o=rg(sp,'room');sp.room=R2(clamp(o*Math.exp(gauss()*.15),2,24));what=sp.room>o?`it now tolerates a more crowded multiverse, about ${Math.round(sp.room)} temporary universes`:`it now tolerates a less crowded multiverse, about ${Math.round(sp.room)} temporary universes`}
+  else if(r<.8){const o=rg(sp,'room');sp.room=R2(clamp(o*Math.exp(gauss()*.15),2,24));what=sp.room>o?`it now holds steady until more than about ${Math.round(sp.room)} temporary universes exist alongside it`:`it now starts to strain once more than about ${Math.round(sp.room)} temporary universes exist alongside it`}
   else{sp.tint=[((sp.tint[0]+gauss()*25)+360)%360|0];what='even its light has changed colour'}
   sp.blurb=(sp.blurb||'').replace(/ Here [^]*$/,'').replace(/\.$/,'')+'.'+(sp.quirks.length?' Here '+sp.quirks.map(qtext).join(', and ')+'.':'');
   syncUniverse(U);
@@ -1262,7 +1272,7 @@ function packRealm(w,lite){
 function fitPack(w){let d=packRealm(w);if(JSON.stringify(d).length>240000)d=packRealm(w,true);return d}
 function unpackRealm(d0){
   const d=JSON.parse(JSON.stringify(d0)),w=makeWorld(d.spec,[],d.cycle||1,true);
-  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:d.owed||0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],lines:d.lines||{},sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:d.chron||[],relic:d.relic||null,faiths:d.faiths||{},flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
+  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:d.owed||0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],lines:d.lines||{},sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:reword(d.chron),relic:d.relic||null,faiths:d.faiths||{},flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
   for(const id in w.lines){const L=w.lines[id];L.tech=L.tech||[];L.k=L.k||0;L.alive=0}
   if(d.food){const u=b64d(d.food);for(let i=0;i<u.length&&i<w.food.length;i++)w.food[i]=u[i]/255*1.6}
   calcFert(w);
@@ -1288,7 +1298,7 @@ function packUniverse(U){
       return{...P,pop:bs.length,lines:Object.values(w.lines).filter(L=>L.alive>0).length,towns:w.sets.length,great:w.sets.filter(s=>s.level>=5).length,tech,top:top(w),doors:w.rifts.filter(r=>worlds[r.to]).map(r=>({to:r.to,u:worlds[r.to].u,kind:r.kind})),exc:bs.some(b=>b.exc)?1:0,km:bs.some(b=>b.km)?1:0}})};
 }
 function unpackUniverse(d){
-  const U={id:d.id,spec:d.spec,stab:d.stab??1,dying:d.dying||0,gone:0,t:d.t||0,pn:d.pn||((d.planets||[]).length+1),chron:d.chron||[],galaxies:d.galaxies||[],
+  const U={id:d.id,spec:d.spec,stab:d.stab??1,dying:d.dying||0,gone:0,t:d.t||0,pn:d.pn||((d.planets||[]).length+1),chron:reword(d.chron),galaxies:d.galaxies||[],
     planets:(d.planets||[]).map(({pop,lines,towns,great,tech,top,doors,exc,km,...P})=>P)};
   univ[U.id]=U;return U;
 }
@@ -1296,7 +1306,7 @@ function packMeta(){return{v:2,savedAt:Date.now(),god:{faith:Math.round(god.fait
 
 
 /* ---------- state, compact realm files, time ---------- */
-function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...(m.mchron||[]));M.order.length=0;M.firsts=[...(m.firsts||[])];M.ki={ok:0,...(m.ki||{})};M.kh=(m.kh||[]).map(h=>({...h}));M.cb=m.cb?{...m.cb}:null;M.excN=m.excN||0;M.excLast=m.excLast||0;M.exh=m.exh||[];M.blind=m.blind||0;M.reload=m.reload||null;M.cycle=m.cycle||1;M.cycles=m.cycles||[];M.exc=m.exc?{...m.exc,acts:[...(m.exc.acts||[])]}:null;M.km=m.km?{...m.km}:null;M.kmN=m.kmN||0;M.kmLast=m.kmLast||0;
+function restoreMeta(m){Object.assign(S,m.S||{});Object.assign(god,m.god||{});F.unlocked=!!m.unlocked;for(const k in relics)delete relics[k];Object.assign(relics,m.relics||{});M.t=m.mt||0;M.nid=m.mnid||1;M.chron.length=0;M.chron.push(...reword(m.mchron));M.order.length=0;M.firsts=[...(m.firsts||[])];M.ki={ok:0,...(m.ki||{})};M.kh=(m.kh||[]).map(h=>({...h}));M.cb=m.cb?{...m.cb}:null;M.excN=m.excN||0;M.excLast=m.excLast||0;M.exh=m.exh||[];M.blind=m.blind||0;M.reload=m.reload||null;M.cycle=m.cycle||1;M.cycles=m.cycles||[];M.exc=m.exc?{...m.exc,acts:[...(m.exc.acts||[])]}:null;M.km=m.km?{...m.km}:null;M.kmN=m.kmN||0;M.kmLast=m.kmLast||0;
   if(m.kv)M.kv={...m.kv,caps:[...(m.kv.caps||[])]};
   else{M.kv=K0();if(m.kp){M.kconv=1;M.kh.unshift({v:'1.0',y:Math.floor(M.t/100),note:'the System stopped breeding its Keepers and rewrote them as its own programs',why:''})}}
   lastYear=Math.floor(M.t/100)}
@@ -1388,7 +1398,7 @@ function packLite(w){
 }
 function unpackLite(d0){
   const d=JSON.parse(JSON.stringify(d0)),w=makeWorld(d.spec,[],d.cycle||1,true);w.u=d.u||(d.spec&&d.spec.u)||'';w.lastExact=d.lastExact||0;
-  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:d.chron||[],relic:d.relic||null,faiths:d.faiths||{},flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
+  Object.assign(w,{t:d.t||0,nid:d.nid||1,stab:d.stab??1,dying:d.dying||0,owed:0,outbreak:d.outbreak||0,nl:d.nl||0,blobs:d.blobs||[],sets:(d.sets||[]).map(s=>({...s,routes:s.routes||[],sg:0,sa:0,si:0})),routes:d.routes||[],chron:reword(d.chron),relic:d.relic||null,faiths:d.faiths||{},flaws:d.flaws||[],rifts:d.rifts||[],ruins:d.ruins||[],crates:d.crates||[]});
   calcFert(w);
   const MB={};
   for(const L of d.lines||[]){L.g=GO(L.g);if(typeof L.tech==='number'){const m=L.tech;L.tech=TECH.filter((T,i)=>m&(1<<i)).map(T=>T.id)}}
