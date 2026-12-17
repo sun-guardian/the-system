@@ -3,10 +3,11 @@ name: Tick
 # Advance the System to now and record what happened, every few minutes.
 #
 # Two things start a tick:
-# - The relay: every tick, however it was started, ends by booking the next one. The relay waits
-#   PACE_MINUTES after its tick finished (set below; 15 gives a record about every 16 minutes), then
-#   starts the next tick, unless another tick has made a record since this one finished; then that
-#   tick's relay carries on instead. The wait runs on a GitHub machine that sits idle meanwhile.
+# - The relay: every tick, however it was started, ends by booking the next one. The wait happens in
+#   GitHub's queue through the "relay" environment's wait timer, so no machine sits idle, and the
+#   timer sets the pace: a 15-minute timer gives a record about every 17 minutes. When the wait is
+#   over, the relay starts the next tick, unless another tick has made a record since this one
+#   finished; then that tick's relay carries on instead.
 # - GitHub's own schedule, once an hour, as a backup. It's best-effort and often late or skipped,
 #   and it only does anything if no record has been made for 45 minutes.
 #
@@ -133,31 +134,13 @@ jobs:
     needs: tick
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 5
+    # The relay environment's wait timer sets the pace. Waiting doesn't use a runner.
+    environment: relay
     permissions:
       contents: read
       actions: write
-    env:
-      PACE_MINUTES: 15
     steps:
-      - name: Wait
-        id: wait
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          done=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.name == "tick") | .completedAt' 2>/dev/null || true)
-          if [ -n "$done" ] && [ "${done#0001}" = "$done" ]; then
-            finished=$(date -d "$done" +%s)
-          else
-            finished=$(date +%s)
-          fi
-          echo "finished=$finished" >> "$GITHUB_OUTPUT"
-          left=$(( finished + PACE_MINUTES * 60 - $(date +%s) ))
-          if [ "$left" -gt 0 ]; then
-            echo "Waiting $(( left / 60 )) minutes before the next tick."
-            sleep "$left"
-          fi
-
       - uses: actions/checkout@v6
         with:
           ref: main
@@ -165,10 +148,14 @@ jobs:
       - name: Start the next tick
         env:
           GH_TOKEN: ${{ github.token }}
-          FINISHED: ${{ steps.wait.outputs.finished }}
         run: |
           saved=$(node -p "Math.floor((require('./multiverse.json').savedAt || 0) / 1000)")
-          finished=${FINISHED:-0}
+          done=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.name == "tick") | .completedAt' 2>/dev/null || true)
+          if [ -n "$done" ] && [ "${done#0001}" = "$done" ]; then
+            finished=$(date -d "$done" +%s)
+          else
+            finished=$(( $(date +%s) - 600 ))
+          fi
           if [ "$saved" -gt "$finished" ]; then
             echo "A record was made after this run's tick finished, so another tick is already carrying on. Standing down."
             exit 0
