@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": 1797514261082,
+ "savedAt": 1797515236452,
  "god": {
   "faith": 999,
   "align": 0
@@ -277,44 +277,6 @@
   "r167.p39",
   "r167.p40",
   "r167.p41",
-  "r169.p1",
-  "r169.p2",
-  "r169.p3",
-  "r169.p4",
-  "r169.p5",
-  "r169.p6",
-  "r169.p9",
-  "r169.p10",
-  "r169.p11",
-  "r169.p12",
-  "r169.p17",
-  "r169.p19",
-  "r169.p20",
-  "r169.p21",
-  "r169.p22",
-  "r169.p23",
-  "r169.p26",
-  "r169.p27",
-  "r169.p29",
-  "r169.p30",
-  "r169.p31",
-  "r169.p32",
-  "r169.p33",
-  "r169.p34",
-  "r169.p35",
-  "r169.p36",
-  "r169.p37",
-  "r169.p38",
-  "r169.p39",
-  "r169.p41",
-  "r169.p43",
-  "r169.p44",
-  "r169.p46",
-  "r169.p47",
-  "r169.p50",
-  "r169.p51",
-  "r169.p52",
-  "r169.p54",
   "r175.p1",
   "r175.p2",
   "r175.p3",
@@ -451,56 +413,6 @@
   "r177.p69",
   "r177.p70",
   "r177.p72",
-  "r178.p1",
-  "r178.p2",
-  "r178.p3",
-  "r178.p4",
-  "r178.p5",
-  "r178.p6",
-  "r178.p7",
-  "r178.p10",
-  "r178.p12",
-  "r178.p13",
-  "r178.p14",
-  "r178.p16",
-  "r178.p17",
-  "r178.p18",
-  "r178.p19",
-  "r178.p20",
-  "r178.p21",
-  "r178.p22",
-  "r178.p24",
-  "r178.p25",
-  "r178.p26",
-  "r178.p27",
-  "r178.p28",
-  "r178.p29",
-  "r178.p30",
-  "r178.p31",
-  "r178.p32",
-  "r178.p33",
-  "r178.p37",
-  "r178.p39",
-  "r178.p40",
-  "r178.p41",
-  "r178.p42",
-  "r178.p44",
-  "r178.p45",
-  "r178.p46",
-  "r178.p47",
-  "r178.p48",
-  "r178.p49",
-  "r178.p50",
-  "r178.p52",
-  "r178.p53",
-  "r178.p54",
-  "r178.p56",
-  "r178.p57",
-  "r178.p58",
-  "r178.p60",
-  "r178.p62",
-  "r178.p63",
-  "r178.p64",
   "r179.p2",
   "r179.p3",
   "r179.p4",
@@ -660,7 +572,10 @@
   "r182.p42",
   "r182.p44",
   "r182.p46",
-  "r182.p47"
+  "r182.p47",
+  "r183.p1",
+  "r183.p2",
+  "r183.p3"
  ],
  "uorder": [
   "shallows",
@@ -668,621 +583,520 @@
   "ember",
   "core",
   "r167",
-  "r169",
   "r175",
   "r176",
   "r177",
-  "r178",
   "r179",
   "r180",
   "r181",
-  "r182"
+  "r182",
+  "r183"
  ],
- "mt": 8949049,
- "mnid": 183,
+ "mt": 9007571,
+ "mnid": 184,
  "mchron": [
   {
-   "y": 89491,
-   "t": "The laws of the Tidal Bloom shifted: food now grows back more slowly.",
+   "y": 90056,
+   "t": "The Lisilmi line of Droim in the Vesper Vault learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Runy line flew from Zomi to Kony in the Core, across the dark between galaxies.",
+   "y": 90056,
+   "t": "The Velsa line of Ruli in the Tidal Fold learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Vequaos line flew from Immi to Torul in the Ashen Vault.",
+   "y": 90056,
+   "t": "The Silqua line of Iros in the Amber Veil learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Vequaos line of Immi in the Ashen Vault learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "The Oszo line of Likoqua in the Vesper Vault learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Iraran line of Irsa in the Amber Veil learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "The Nydrore line of Antha in the Vesper Vault learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Rumi line of Ulim in the Tidal Bloom learned to cross the dark between galaxies.",
+   "y": 90056,
+   "t": "The Imar line of Kavear in the Vesper Garden learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Ullun line of Eselun in the Vesper Vault learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "Settlers of the Nyan line flew from Nythaul to Imre in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Rure line flew from Midroqua to Esekosa in the Vesper Vault, across the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Iman line flew from Osim to Velve in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Liny line flew from Artor to Mian in the Glass Sea, across the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Veltor line flew from Zomi to Miir in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Thaarar line of Imka in the Glass Sea learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "Settlers of the Thaese line flew from Lunkoos to Anarre in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Oslun line of Rere in the Glass Sea learned to cross the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Ruvere line flew from Kathasa to Velosli in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Imtor line of Feen in the Silver Garden learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "Settlers of the Liir line flew from Miru to Velve in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Ruvel line of Esedrony in the Silver Garden learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "Settlers of the Anos line flew from Nyru to Torim in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Silim line of Velnymi in the Vesper Garden learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "Settlers of the Mizoar line flew from Rereny to Nytor in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Feir line flew from Nythaul to Anarre in the Core, across the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Nyar line flew from Velmi to Ruli in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Esefe line flew from Kami to Esequa in the Core, across the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Imese line flew from Ruanlun to Enfe in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Koliru line flew from Torulese to Arquaen in the Core, across the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Irese line flew from Zovelmi to Liese in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Zoka line flew from Animan to Esequa in the Core, across the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Anul line flew from Imul to Droen in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Irny line flew from Envel to Droar in the Core, across the dark between galaxies.",
+   "y": 90056,
+   "t": "Settlers of the Kozo line flew from Nyru to Oska in the Shallows, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Quareru line of Enan in the Core learned worldmaking. They can fold new universes into being.",
+   "y": 90056,
+   "t": "Settlers of the Reny line flew from Arsilim to Envel in the Shallows, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Velliny line flew from Eseirul to Quaqua in the Ember Reach, across the dark between galaxies.",
+   "y": 90056,
+   "t": "The laws of the Tidal Fold shifted: it is no longer true that life burns through energy.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Liarre line flew from Quaqua to Sillun in the Ember Reach, across the dark between galaxies.",
+   "y": 90056,
+   "t": "The laws of the Vesper Vault shifted: food now grows back faster.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Ulkavel line flew from Quafe to Nytor in the Ember Reach, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Anruen line of Retorru in the Lumen Mire learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Droir line flew from Velsil to Veim in the Ember Reach, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Anruen line of Retorru in the Lumen Mire learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Eseese line flew from Fetor to Milun in the Drift, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Kasami line of Retorru in the Lumen Mire learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Velko line flew from Toros to Oszo in the Drift, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Kasami line of Retorru in the Lumen Mire learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Enmi line of Torul in the Drift learned worldmaking. They can fold new universes into being.",
+   "y": 89915,
+   "t": "The Velsa line of Ruli in the Tidal Fold learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Eseen line of Vedro in the Drift learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "The Vequaos line of Torul in the Ashen Vault learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Arka line flew from Lika to Arsilim in the Shallows, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Osre line of Zofe in the Amber Veil learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Irli line flew from Irzo to Envel in the Shallows, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Osre line of Zofe in the Amber Veil learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Thave line flew from Envel to Zoiman in the Shallows, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Silqua line of Iros in the Amber Veil learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Zoli line flew from Imzo to Esethator in the Shallows, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Nydrore line of Antha in the Vesper Vault learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Eseosvel line flew from Aranlun to Saar in the Shallows, across the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Litor line flew from Nyquaen to Fesil in the Endless Sea, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "Settlers of the Miminy line flew from Torvel to Irtha in the Shallows, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Sazoka line of Artor in the Glass Sea learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The laws of the Ashen Vault shifted: food now grows back faster.",
+   "y": 89915,
+   "t": "The Fequako line of Reru in the Glass Sea learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The laws of the Amber Veil shifted: now things move fast.",
+   "y": 89915,
+   "t": "The Imosim line of Fedro in the Vesper Garden learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The Shattered Reach collapsed after 12,381 years, taking 78 planets with it. 56,601 beings were lost.",
+   "y": 89915,
+   "t": "The Silim line of Velnymi in the Vesper Garden learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89471,
-   "t": "The laws of the Silver Garden shifted: food now grows back faster.",
+   "y": 89915,
+   "t": "Settlers of the Silanny line flew from Ular to Animan in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Kany line flew from Rulios to Vesiltor in the Ashen Vault, across the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Osvel line flew from Mian to Lunzo in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Zoan line of Imsilmi in the Amber Veil learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Thafe line flew from Saqua to Lunimos in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Zoan line of Imsilmi in the Amber Veil learned worldmaking. They can fold new universes into being.",
+   "y": 89915,
+   "t": "Settlers of the Osveese line flew from Kazo to Enan in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Kare line of Imsilmi in the Amber Veil learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Thakalun line flew from Velve to Vesasil in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Enre line of Enir in the Amber Veil learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Drolun line flew from Lunzo to Esetor in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Droos line flew from Irsa to Ostha in the Amber Veil, across the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Feli line flew from Lunkoos to Drozo in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Nysil line of Kako in the Amber Veil learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Komi line flew from Vequa to Animan in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Drosa line of Sadro in the Tidal Bloom learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Kavel line flew from Ansil to Anremi in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Reantor line of Sadro in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
+   "y": 89915,
+   "t": "Settlers of the Silsa line flew from Drosilul to Nytor in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Thazoen line of Anre in the Tidal Bloom learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Mivel line flew from Reny to Nyveen in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Thazoen line of Anre in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
+   "y": 89915,
+   "t": "Settlers of the Feeselun line flew from Imtor to Velar in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Rumi line of Ulim in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
+   "y": 89915,
+   "t": "Settlers of the Osliir line flew from Saanfe to Sasil in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Reru line of Drodrony in the Tidal Bloom learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Drofe line flew from Tordro to Fetha in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Imzo line of Kosil in the Tidal Bloom learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Zorequa line flew from Toros to Thave in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Imzo line of Kosil in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
+   "y": 89915,
+   "t": "Settlers of the Nyfeko line flew from Silka to Lundro in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Silim line of Imsa in the Vesper Vault learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Anlunli line flew from Nyveen to Velar in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Esere line flew from Thave to Sasako in the Endless Sea, across the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Enos line flew from Nylunvel to Fetor in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Mikako line of Koen in the Endless Sea learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "The Nyan line of Vedro in the Drift learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Lunmi line of Mian in the Glass Sea learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "Settlers of the Quaveko line flew from Velar to Liese in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Imquaul line of Velnymi in the Vesper Garden learned to cross the dark between galaxies.",
+   "y": 89915,
+   "t": "The laws of the Lumen Mire shifted: food now grows back more slowly.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Ruve line flew from Arlun to Sildro in the Core, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The Tidal Bloom collapsed after 5,257 years, taking 64 planets with it. 29,289 beings were lost.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Osenos line flew from Droar to Vesaim in the Core, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The laws of the Vesper Vault shifted: it now starts to strain once more than about 7 temporary universes exist alongside it.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Enan line flew from Anar to Imre in the Core, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The laws of the Ember Reach shifted: food now grows back faster.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Anresa line flew from Miru to Arlun in the Core, across the dark between galaxies.",
+   "y": 89915,
+   "t": "The laws of the Drift shifted: now things move fast.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Relun line flew from Miru to Zomi in the Core, across the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Enirul line flew from Ruka to Irka in the Lumen Mire, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Rutha line flew from Velossil to Drosilul in the Ember Reach, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Enirul line of Ruka in the Lumen Mire learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Ankatha line flew from Tordro to Rure in the Drift, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Torre line of Kako in the Amber Veil learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Torossil line flew from Droen to Silru in the Drift, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Osfe line of Kako in the Amber Veil learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Endroen line flew from Enfe to Sadrore in the Drift, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Reantor line of Anremi in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Rekoim line flew from Quaul to Silka in the Drift, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Zozo line of Kosil in the Tidal Bloom learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Nysa line flew from Nydro to Silka in the Drift, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Zozo line of Kosil in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "Settlers of the Quare line flew from Arese to Thave in the Shallows, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Lunsa line of Kosil in the Tidal Bloom learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The laws of the Tidal Fold shifted: food now grows back more slowly.",
+   "y": 89774,
+   "t": "The Lunsa line of Kosil in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The Tidal Bloom began to collapse.",
+   "y": 89774,
+   "t": "Settlers of the Satortha line flew from Mian to Imrure in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The laws of the Core shifted: it now holds steady until more than about 4 temporary universes exist alongside it.",
+   "y": 89774,
+   "t": "Settlers of the Vezoqua line flew from Esequa to Rudro in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89325,
-   "t": "The laws of the Shallows shifted: food now grows back faster.",
+   "y": 89774,
+   "t": "Settlers of the Imen line flew from Vesasil to Kami in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Kany line of Rulios in the Ashen Vault learned to cross the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Enzo line flew from Kazo to Esetor in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Zomi line flew from Kako to Zoeseny in the Amber Veil.",
+   "y": 89774,
+   "t": "Settlers of the Likoan line flew from Kafe to Esetor in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Kare line of Imsilmi in the Amber Veil learned worldmaking. They can fold new universes into being.",
+   "y": 89774,
+   "t": "Settlers of the Nyko line flew from Anarre to Zomi in the Core, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Koqua line flew from Saanen to Kator in the Amber Veil, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Quareru line of Enan in the Core learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Nysil line of Kako in the Amber Veil learned worldmaking. They can fold new universes into being.",
+   "y": 89774,
+   "t": "Settlers of the Thavelmi line flew from Eseirul to Thafe in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Oszozo line flew from Lunli to Fequaul in the Amber Veil, across the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Kaulko line flew from Silvesil to Quaqua in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Reantor line flew from Sadro to Anremi in the Tidal Bloom.",
+   "y": 89774,
+   "t": "Settlers of the Kasilos line flew from Sillun to Zodroka in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Drosa line of Sadro in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
+   "y": 89774,
+   "t": "Settlers of the Ostha line flew from Kanyim to Rereny in the Ember Reach, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Imlun line flew from Drodrony to Koir in the Tidal Bloom.",
+   "y": 89774,
+   "t": "Settlers of the Drolun line flew from Oszo to Velsa in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Reru line of Drodrony in the Tidal Bloom learned worldmaking. They can fold new universes into being.",
+   "y": 89774,
+   "t": "Settlers of the Eseveir line flew from Oszo to Kosil in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Ruarre line of Imsa in the Vesper Vault learned to cross the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Ruquatha line flew from Dromiko to Ulsilli in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Velen line of Koen in the Endless Sea learned worldmaking. They can fold new universes into being.",
+   "y": 89774,
+   "t": "Settlers of the Saim line flew from Thave to Torul in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Irmi line flew from Reir to Feli in the Glass Sea, across the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Quavelir line flew from Ruli to Torim in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Oslun line of Rere in the Glass Sea learned worldmaking. They can fold new universes into being.",
+   "y": 89774,
+   "t": "Settlers of the Kony line flew from Fetor to Dromiko in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Imsilese line of Liarar in the Shattered Reach learned to cross the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Lunrean line flew from Anar to Torim in the Drift, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "The Retor line of Eseim in the Shattered Reach learned to cross the dark between galaxies.",
+   "y": 89774,
+   "t": "The Enmi line of Torul in the Drift learned to cross the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Anko line flew from Fear to Kafe in the Core, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The Nyan line of Vedro in the Drift learned worldmaking. They can fold new universes into being.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Osulka line flew from Osim to Torulese in the Core, across the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Ulvelru line flew from Irzo to Eseosqua in the Shallows, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Silru line flew from Velosli to Arquaen in the Core, across the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Zoenre line flew from Thaeseve to Lunka in the Shallows, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Zolun line flew from Feli to Kazo in the Core, across the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Koenli line flew from Esezo to Eseosqua in the Shallows, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Osul line flew from Enan to Enli in the Core, across the dark between galaxies.",
+   "y": 89774,
+   "t": "Settlers of the Zoulan line flew from Esezo to Drovel in the Shallows, across the dark between galaxies.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Kasil line flew from Arosan to Kathasa in the Core, across the dark between galaxies.",
+   "y": 89774,
+   "t": "A new pocket reality bloomed into being: The Glass Spiral, born of the Drift and heir to its laws, with 1 galaxy and 3 planets. Here the food drifts on slow tides, and food grows back quickly, and everything sees poorly.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Andro line flew from Sildro to Thafe in the Ember Reach, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The laws of the Tidal Bloom shifted: now children rarely resemble their parents.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Torir line flew from Femimi to Arlun in the Ember Reach, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The laws of the Vesper Vault shifted: it now holds steady until more than about 7 temporary universes exist alongside it.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Silultha line flew from Ansil to Veim in the Ember Reach, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The laws of the Vesper Garden shifted: new universes now bud from it less readily.",
    "you": 0
   },
   {
-   "y": 89180,
-   "t": "Settlers of the Iranny line flew from Quafe to Rere in the Ember Reach, across the dark between galaxies.",
+   "y": 89774,
+   "t": "The laws of the Ember Reach shifted: food now grows back more slowly.",
    "you": 0
   }
  ],
  "firsts": [
-  "ship:Kodro:drift",
-  "ship:Enthair:ember",
-  "ship:Koos:ember",
-  "ship:Sator:ember",
-  "ship:Anqua:ember",
-  "ship:Fetha:ember",
-  "ship:Sileseos:core",
-  "ship:Feirko:core",
-  "ship:Ulnyvel:core",
-  "ship:Kasilar:core",
-  "ship:Mili:r167",
-  "ship:Zoli:r169",
-  "ship:Droquaar:r173",
-  "ship:Zoir:r177",
-  "ship:Fequa:shallows",
-  "ship:Enos:shallows",
-  "ship:Torimko:drift",
-  "ship:Zorequa:drift",
-  "ship:Vedro:drift",
-  "ship:Anrequa:drift",
-  "ship:Silqua:drift",
-  "ship:Feeselun:drift",
-  "ship:Nyzo:core",
-  "ship:Nyko:core",
-  "ship:Eseir:core",
-  "ship:Envel:core",
-  "ship:Irimese:core",
-  "ship:Kasil:r167",
-  "ship:Sair:r167",
-  "ship:Lian:r167",
-  "ship:Vetor:r167",
-  "ship:Zosaos:r171",
-  "ship:Silkare:r172",
-  "ship:Lunka:r173",
-  "ship:Thaenim:r176",
-  "ship:Limi:r179",
-  "ship:Droanim:shallows",
-  "ship:Thator:shallows",
-  "ship:Mivelun:shallows",
-  "ship:Imese:drift",
-  "ship:Kore:drift",
-  "ship:Nyulfe:drift",
-  "ship:Silsa:ember",
-  "ship:Drolitha:ember",
-  "ship:Sathafe:ember",
-  "ship:Eseli:core",
-  "ship:Silosmi:core",
-  "ship:Resilfe:r171",
-  "ship:Ruthave:r171",
-  "ship:Quali:r177",
-  "ship:Ulvel:r177",
-  "ship:Silir:shallows",
-  "ship:Fere:drift",
-  "ship:Irquaqua:drift",
-  "ship:Torul:drift",
-  "ship:Arquaul:drift",
-  "ship:Anen:ember",
-  "ship:Kavel:ember",
-  "ship:Osese:core",
-  "ship:Ulan:core",
-  "ship:Nyan:core",
-  "ship:Eseanny:r171",
-  "ship:Anul:r178",
-  "ship:Anese:core",
-  "ship:Misil:shallows",
-  "ship:Velmi:shallows",
-  "ship:Drony:shallows",
-  "ship:Ulka:drift",
-  "ship:Retor:drift",
-  "ship:Lunfe:drift",
-  "ship:Femi:core",
-  "ship:Ultor:core",
-  "ship:Velsaan:core",
-  "ship:Lisa:core",
-  "ship:Kaen:core",
-  "ship:Osveese:core",
-  "ship:Imen:core",
-  "ship:Velir:core",
-  "ship:Silarese:core",
-  "ship:Anli:core",
-  "ship:Rutorre:core",
-  "ship:Esezo:r167",
-  "ship:Endro:r171",
-  "ship:Anvelese:r171",
-  "ship:Limi:r177",
-  "ship:Korure:r179",
-  "ship:Thaim:shallows",
-  "ship:Reos:shallows",
-  "ship:Reny:shallows",
-  "ship:Arese:drift",
-  "ship:Lunlunir:drift",
-  "ship:Irese:drift",
-  "ship:Esetor:drift",
-  "ship:Nyfeko:drift",
-  "ship:Quaru:drift",
-  "ship:Reirre:drift",
-  "ship:Fedro:drift",
-  "ship:Misa:ember",
-  "ship:Veir:ember",
-  "ship:Osim:core",
   "ship:Nyre:core",
   "ship:Arostor:core",
   "ship:Anul:core",
@@ -1573,7 +1387,81 @@
   "ship:Liny:r175",
   "ship:Rure:r177",
   "ship:Vequaos:r180",
-  "ship:Runy:core"
+  "ship:Runy:core",
+  "ship:Vean:shallows",
+  "ship:Velkatha:shallows",
+  "ship:Resil:shallows",
+  "ship:Nytor:shallows",
+  "ship:Irlivel:drift",
+  "ship:Quave:drift",
+  "ship:Silrusa:drift",
+  "ship:Lunkoen:drift",
+  "ship:Osdro:drift",
+  "ship:Velan:drift",
+  "ship:Lunfe:drift",
+  "ship:Thatha:ember",
+  "ship:Saos:ember",
+  "ship:Koli:core",
+  "ship:Vean:core",
+  "ship:Imfesa:core",
+  "ship:Rezo:core",
+  "ship:Limi:r179",
+  "ship:Zoulan:shallows",
+  "ship:Koenli:shallows",
+  "ship:Zoenre:shallows",
+  "ship:Ulvelru:shallows",
+  "ship:Lunrean:drift",
+  "ship:Kony:drift",
+  "ship:Quavelir:drift",
+  "ship:Saim:drift",
+  "ship:Ruquatha:drift",
+  "ship:Eseveir:drift",
+  "ship:Drolun:drift",
+  "ship:Ostha:ember",
+  "ship:Kasilos:ember",
+  "ship:Kaulko:ember",
+  "ship:Thavelmi:ember",
+  "ship:Nyko:core",
+  "ship:Likoan:core",
+  "ship:Enzo:core",
+  "ship:Imen:core",
+  "ship:Vezoqua:core",
+  "ship:Satortha:core",
+  "ship:Enirul:r182",
+  "ship:Quaveko:drift",
+  "ship:Enos:drift",
+  "ship:Anlunli:drift",
+  "ship:Nyfeko:drift",
+  "ship:Zorequa:drift",
+  "ship:Drofe:drift",
+  "ship:Osliir:drift",
+  "ship:Feeselun:drift",
+  "ship:Mivel:drift",
+  "ship:Silsa:ember",
+  "ship:Kavel:ember",
+  "ship:Komi:core",
+  "ship:Feli:core",
+  "ship:Drolun:core",
+  "ship:Thakalun:core",
+  "ship:Osveese:core",
+  "ship:Thafe:core",
+  "ship:Osvel:core",
+  "ship:Silanny:core",
+  "ship:Litor:r176",
+  "ship:Reny:shallows",
+  "ship:Kozo:shallows",
+  "ship:Anul:drift",
+  "ship:Irese:drift",
+  "ship:Imese:drift",
+  "ship:Nyar:drift",
+  "ship:Mizoar:ember",
+  "ship:Anos:ember",
+  "ship:Liir:core",
+  "ship:Ruvere:core",
+  "ship:Thaese:core",
+  "ship:Veltor:core",
+  "ship:Iman:core",
+  "ship:Nyan:core"
  ],
  "kv": {
   "maj": 5,
@@ -1591,7 +1479,10 @@
   "since": 8218978
  },
  "ki": {
-  "ok": 0
+  "ok": 1124,
+  "timeout": 15,
+  "late": 2,
+  "outrun": 1
  },
  "kh": [
   {
@@ -1688,15 +1579,14 @@
   "ember": "the-ember-reach.json",
   "core": "the-core.json",
   "r167": "the-vesper-garden.json",
-  "r169": "the-silver-garden.json",
   "r175": "the-glass-sea.json",
   "r176": "the-endless-sea.json",
   "r177": "the-vesper-vault.json",
-  "r178": "the-tidal-bloom.json",
   "r179": "the-amber-veil.json",
   "r180": "the-ashen-vault.json",
   "r181": "the-tidal-fold.json",
-  "r182": "the-lumen-mire.json"
+  "r182": "the-lumen-mire.json",
+  "r183": "the-glass-spiral.json"
  },
  "universes": [
   {
@@ -1705,19 +1595,18 @@
    "file": "the-shallows.json",
    "kind": "anchor",
    "tint": [
-    247
+    196
    ],
    "stab": 1,
    "dying": 0,
-   "t": 4792911,
+   "t": 4851433,
    "galaxies": 7,
    "planets": 68,
    "living": 51,
-   "pop": 44853,
-   "towns": 911,
-   "great": 116,
+   "pop": 44608,
+   "towns": 910,
+   "great": 119,
    "links": {
-    "r169": "n",
     "r177": "n"
    },
    "room": 5.24,
@@ -1736,16 +1625,15 @@
    ],
    "stab": 1,
    "dying": 0,
-   "t": 4792911,
+   "t": 4851433,
    "galaxies": 7,
    "planets": 77,
    "living": 63,
-   "pop": 73087,
-   "towns": 1232,
-   "great": 146,
+   "pop": 73129,
+   "towns": 1231,
+   "great": 158,
    "links": {
-    "core": "n",
-    "r178": "n"
+    "r183": "n"
    },
    "room": 7.25,
    "bud": 0.74,
@@ -1763,13 +1651,13 @@
    ],
    "stab": 1,
    "dying": 0,
-   "t": 4792911,
+   "t": 4851433,
    "galaxies": 7,
    "planets": 68,
    "living": 50,
-   "pop": 58016,
-   "towns": 821,
-   "great": 72,
+   "pop": 57872,
+   "towns": 839,
+   "great": 79,
    "links": {},
    "room": 4.09,
    "bud": 0.54,
@@ -1783,17 +1671,17 @@
    "file": "the-core.json",
    "kind": "anchor",
    "tint": [
-    327
+    321
    ],
    "stab": 1,
    "dying": 0,
-   "t": 4792911,
+   "t": 4851433,
    "galaxies": 8,
    "planets": 81,
    "living": 62,
-   "pop": 72471,
-   "towns": 1284,
-   "great": 195,
+   "pop": 72593,
+   "towns": 1296,
+   "great": 202,
    "links": {},
    "room": 3.67,
    "bud": 0.88,
@@ -1809,54 +1697,26 @@
    "tint": [
     236
    ],
-   "stab": 0.0509,
+   "stab": 0.0161,
    "dying": 1,
-   "t": 1420559,
+   "t": 1479081,
    "galaxies": 5,
    "planets": 41,
    "living": 31,
-   "pop": 26524,
-   "towns": 250,
+   "pop": 26566,
+   "towns": 256,
    "great": 31,
    "links": {
-    "r175": "n",
-    "r180": "n"
+    "r180": "n",
+    "ember": "n"
    },
    "room": 9.04,
-   "bud": 0.52,
+   "bud": 0.44,
    "parent": "The Endless Reach",
    "exc": 0,
    "km": 0,
-   "sa": 0.000058612436640023875,
+   "sa": 0.00005506911553332218,
    "rm": 9.04
-  },
-  {
-   "id": "r169",
-   "name": "The Silver Garden",
-   "file": "the-silver-garden.json",
-   "kind": "dimension",
-   "tint": [
-    302
-   ],
-   "stab": 0.0002,
-   "dying": 1,
-   "t": 1272878,
-   "galaxies": 6,
-   "planets": 54,
-   "living": 38,
-   "pop": 40873,
-   "towns": 284,
-   "great": 83,
-   "links": {
-    "shallows": "n"
-   },
-   "room": 5.52,
-   "bud": 0.54,
-   "parent": "The Shallows",
-   "exc": 0,
-   "km": 0,
-   "sa": 0.00005531672905411037,
-   "rm": 5.52
   },
   {
    "id": "r175",
@@ -1866,15 +1726,15 @@
    "tint": [
     236
    ],
-   "stab": 0.183,
+   "stab": 0.147,
    "dying": 0,
-   "t": 1090563,
+   "t": 1149085,
    "galaxies": 7,
    "planets": 71,
    "living": 53,
-   "pop": 29275,
-   "towns": 278,
-   "great": 84,
+   "pop": 29444,
+   "towns": 281,
+   "great": 88,
    "links": {},
    "room": 7.01,
    "bud": 0.54,
@@ -1892,15 +1752,15 @@
    "tint": [
     218
    ],
-   "stab": 0.5076,
+   "stab": 0.471,
    "dying": 0,
-   "t": 680913,
+   "t": 739435,
    "galaxies": 5,
    "planets": 46,
-   "living": 28,
-   "pop": 15850,
-   "towns": 87,
-   "great": 33,
+   "living": 34,
+   "pop": 18219,
+   "towns": 110,
+   "great": 40,
    "links": {},
    "room": 9.56,
    "bud": 0.48,
@@ -1918,54 +1778,26 @@
    "tint": [
     218
    ],
-   "stab": 0.1335,
-   "dying": 0,
-   "t": 615369,
+   "stab": 0.0594,
+   "dying": 1,
+   "t": 673891,
    "galaxies": 8,
    "planets": 72,
    "living": 49,
-   "pop": 35030,
-   "towns": 140,
-   "great": 62,
+   "pop": 39023,
+   "towns": 151,
+   "great": 80,
    "links": {
+    "r179": "n",
     "shallows": "n"
    },
-   "room": 5.86,
+   "room": 6.51,
    "bud": 0.59,
    "parent": "The Shallows",
    "exc": 0,
    "km": 0,
-   "sa": 0.00008889370275877406,
-   "rm": 5.86
-  },
-  {
-   "id": "r178",
-   "name": "The Tidal Bloom",
-   "file": "the-tidal-bloom.json",
-   "kind": "dimension",
-   "tint": [
-    289
-   ],
-   "stab": 0.0726,
-   "dying": 1,
-   "t": 483281,
-   "galaxies": 7,
-   "planets": 64,
-   "living": 28,
-   "pop": 26736,
-   "towns": 104,
-   "great": 44,
-   "links": {
-    "ember": "n",
-    "drift": "n"
-   },
-   "room": 8.07,
-   "bud": 0.73,
-   "parent": "The Drift",
-   "exc": 0,
-   "km": 0,
-   "sa": 0.0001672636296631077,
-   "rm": 8.07
+   "sa": 0.00010114524059982753,
+   "rm": 6.51
   },
   {
    "id": "r179",
@@ -1975,18 +1807,18 @@
    "tint": [
     217
    ],
-   "stab": 0.4496,
+   "stab": 0.3622,
    "dying": 0,
-   "t": 371017,
+   "t": 429539,
    "galaxies": 8,
    "planets": 77,
-   "living": 36,
-   "pop": 22482,
-   "towns": 92,
-   "great": 36,
+   "living": 49,
+   "pop": 33762,
+   "towns": 132,
+   "great": 58,
    "links": {
     "r182": "n",
-    "r175": "n"
+    "shallows": "n"
    },
    "room": 15.98,
    "bud": 0.68,
@@ -2002,17 +1834,17 @@
    "file": "the-ashen-vault.json",
    "kind": "dimension",
    "tint": [
-    245
+    240
    ],
-   "stab": 0.792,
+   "stab": 0.7563,
    "dying": 0,
-   "t": 311277,
+   "t": 369799,
    "galaxies": 5,
    "planets": 45,
-   "living": 18,
-   "pop": 10390,
-   "towns": 41,
-   "great": 16,
+   "living": 22,
+   "pop": 16721,
+   "towns": 52,
+   "great": 25,
    "links": {
     "r167": "n"
    },
@@ -2032,15 +1864,15 @@
    "tint": [
     235
    ],
-   "stab": 0.8348,
+   "stab": 0.7861,
    "dying": 0,
-   "t": 222302,
+   "t": 280824,
    "galaxies": 5,
    "planets": 42,
-   "living": 3,
-   "pop": 1678,
-   "towns": 9,
-   "great": 4,
+   "living": 6,
+   "pop": 3169,
+   "towns": 13,
+   "great": 5,
    "links": {},
    "room": 12.35,
    "bud": 0.47,
@@ -2058,15 +1890,15 @@
    "tint": [
     216
    ],
-   "stab": 0.759,
+   "stab": 0.6522,
    "dying": 0,
-   "t": 135280,
+   "t": 193802,
    "galaxies": 5,
    "planets": 48,
-   "living": 3,
-   "pop": 1265,
-   "towns": 7,
-   "great": 4,
+   "living": 4,
+   "pop": 2604,
+   "towns": 12,
+   "great": 6,
    "links": {
     "r179": "n"
    },
@@ -2077,28 +1909,58 @@
    "km": 0,
    "sa": 0.00018418533606035265,
    "rm": 18
+  },
+  {
+   "id": "r183",
+   "name": "The Glass Spiral",
+   "file": "the-glass-spiral.json",
+   "kind": "pocket",
+   "tint": [
+    357
+   ],
+   "stab": 0.5491,
+   "dying": 0,
+   "t": 30260,
+   "galaxies": 1,
+   "planets": 3,
+   "living": 0,
+   "pop": 0,
+   "towns": 0,
+   "great": 0,
+   "links": {
+    "r175": "n",
+    "drift": "n"
+   },
+   "room": 7.49,
+   "bud": 0.78,
+   "parent": "The Drift",
+   "exc": 0,
+   "km": 0,
+   "sa": 0.001353519466047063,
+   "rm": 7.49
   }
  ],
- "G": 10,
+ "G": 9,
  "uniOn": "state",
- "record": 25,
+ "record": 26,
  "notes": {
-  "years": 603,
-  "real": "17 minutes",
+  "years": 585,
+  "real": "16 minutes",
   "items": [
-   "A universe collapsed: The Shattered Reach.",
-   "211 ships carried settlers between worlds.",
-   "Quasaum on Lilunvel in the Vesper Vault built a great hospital.",
-   "Velvea on Kako in the Amber Veil built a great hall of songs.",
-   "The Mios line of Rure began shadowing strangers wherever they go.",
-   "The Ullun line of Eselun learned worldmaking.",
-   "The Rumi line of Ulim learned deep spaceflight.",
-   "The Iraran line of Irsa learned worldmaking.",
-   "The Vequaos line of Immi learned worldmaking.",
-   "926 great cities stand across the multiverse now.",
-   "17,261 lines died out.",
-   "14 universes are alive now, with 90 galaxies and 513 living planets, home to 458,590 beings in 5,540 settlements."
+   "A new universe formed: The Glass Spiral.",
+   "2 universes collapsed: The Silver Garden, The Tidal Bloom.",
+   "198 ships carried settlers between worlds.",
+   "Silka on Arsa in the Vesper Vault built a great temple.",
+   "Rumiar on Zoli in the Amber Veil built a great assembly.",
+   "The Nyar line of Velmi began shadowing strangers wherever they go.",
+   "The Oszo line of Likoqua learned worldmaking.",
+   "The Silqua line of Iros learned deep spaceflight.",
+   "The Velsa line of Ruli learned deep spaceflight.",
+   "The Lisilmi line of Droim learned worldmaking.",
+   "891 great cities stand across the multiverse now.",
+   "13,525 lines died out.",
+   "13 universes are alive now, with 78 galaxies and 474 living planets, home to 417,790 beings in 5,283 settlements."
   ]
  },
- "stateSha": "e80f1f2e315445d383ca8e27b8a87dc8ebbccb64"
+ "stateSha": "e3c3230cea812551c8d9cb363844655208a73c20"
 }
