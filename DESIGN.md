@@ -1,0 +1,183 @@
+# The System, reimagined
+
+*Authored by Ryan Yorke*
+
+This is the design for the next version of the living multiverse. It was worked out level by level, from the multiverse down to the beings, and then checked from the beings back up. Nothing here is live yet: the current multiverse keeps running on `main` until the switch.
+
+Inspired by ideas from *The Matrix* series and other works. The ideas are borrowed; no names, characters or designs are.
+
+---
+
+## Principles
+
+- **The One can rewrite anything.** Every rule below is a starting point. The One can change any of them, within its reach, including what it can perceive. The only law that can never change: **a One can always manifest in any universe.**
+- **Nothing is scripted.** There is no set length for a cycle, no planned ending and no built-in way for everything to be destroyed. What happens comes out of chance and choices.
+- **Efficiency is part of the story.** Each Source runs its universe as efficiently as possible, working out full detail only where something is living or happening. That is also how the simulation fits in a minute or two of computing per update.
+- **You watch from outside.** The viewer stands outside even the System, as its true creator. For now the pages are for watching only. A more physical way to interact may come later.
+
+---
+
+## Time
+
+- The first launch begins with a **big bang**. It happens once, at the very first launch.
+- **The clock slows in stages:**
+  1. **Fastest** while matter clumps and stars, galaxies and planets form.
+  2. **Slower** once the first life appears, so simple life can build up over time.
+  3. **Normal** (1 real minute = 36 years) once the first minds exist.
+- Later cycles don't need a fast clock: the Source keeps every star and planet and brings life back from chosen lineages. A fast clock is needed again only if everything were ever destroyed and started from nothing.
+
+---
+
+## The System
+
+- The System is the **whole simulation**: the grand architect above every Source.
+- It started the first big bang, and it gives each new universe its Source.
+- It always knows every universe that exists.
+- It has **no predetermined option to destroy all universes**.
+- A One could someday reach the System itself and change it. A One wouldn't necessarily try to reach it to "defeat" it.
+
+---
+
+## The Source
+
+- **Each universe has its own Source:** the intelligence that runs that universe as a simulation, like a computer running a program.
+- It keeps the physics running, manages subroutines, deals with anomalies, commands that universe's Keepers and starts that universe's cycles.
+- It doesn't scheme like a villain. When it acts, it's to fix something inefficient or anomalous.
+- **The door to the Source** is a fixed, physical place in the universe, chosen by the Source. It looks like an ordinary door. Only the Source knows what it is, and the Keymaker too if the Keymaker ever makes its key. Behind it is a dimension outside the universe that exists only while it is being accessed: the heart and mind of the Source, the most heavily guarded place there is.
+
+---
+
+## The multiverse
+
+- The first cycle starts with **one universe, the anchor**, which holds every galaxy and planet.
+- **No universe forms on its own.** A new universe comes into being only when a One, working with the Source, chooses to will it into existence (see *Making a universe*).
+- **A universe can be destroyed** only if its Source and a One both decide it.
+- **More universes, more potential Ones.** Several Ones can exist at once, one in each universe. By default they can't perceive other universes or each other. A One could change that.
+- **What you see:** the multiverse page shows **universes as threads through time**. Each thread starts where a universe came into being, branches where a new universe was made from it, and ends if a universe is destroyed. Cycles are marked along each thread. It's inspired by the idea of watching timelines, with a look of its own.
+
+---
+
+## A universe
+
+- **Size:** 100 to 300 galaxies.
+- **Laws of physics** (gravity, how long stars live, how readily life sparks…) are set when a universe forms: by chance in a big bang, or by a One's choice when a One makes it. They don't drift on their own.
+- **Formation:** after the big bang, matter clumps into a web of filaments and clusters, and galaxies form where it gathers.
+- **The cast:** gas clouds, stars of every size, exploding stars, neutron stars, black holes (including a giant one at the centre of each galaxy), planets of every climate, moons, rogue planets with no star, asteroid belts, comets and meteors.
+- **Recycling:** nothing is used up for good. Stars return gas when they die, explosions spread heavy elements and set off new stars, and black holes swallow and merge. The universe doesn't wear out: it's a simulation the Source keeps running, and recycling is part of that upkeep.
+- **Generations of stars:** the first stars are pure light gas and can only have gas giants. Rocky planets, and life, come only around later stars that formed from the leftovers of earlier ones.
+- **Pocket dimensions:** hidden spaces inside a universe, reachable only through a door with the right key. The Source makes them as hidden maintenance spaces, the Keymaker by cutting a door into a sealed space, and a One however it likes.
+- **Backdoors:** subroutines that link doors within a planet, a galaxy or across a universe.
+- **What you see:** a 3D view of the universe and its galaxies in space.
+
+---
+
+## A galaxy
+
+- Galaxies form where early matter clumps together: spirals, ellipticals, irregulars and dwarfs, each with a giant black hole at its centre.
+- They turn, collide and merge, and a collision sets off a burst of new stars.
+- Most of a galaxy's stars are tracked as populations (how many, what kind, how old, how rich in heavy elements). A star gets its own full detail when something there matters.
+- **What you see:** a 3D view of the galaxy.
+
+---
+
+## A star system
+
+- Each star has its planets in orbit, plus moons, perhaps an asteroid belt, and comets on long orbits. Some stars come in pairs. Rogue planets drift between stars.
+- The star's life shapes its planets: a dying star swells and scorches its inner worlds, and an exploding star can strip life from systems nearby.
+- Meteors and comets strike planets, sometimes wiping life out, sometimes bringing water and the building blocks of life.
+- The Source works out full detail only for star systems where something is living or happening.
+- **What you see:** a 3D view of the star and its orbits. The pages go multiverse → universe → galaxy → star system → planet.
+
+---
+
+## A planet
+
+- Planets form from the disk around a young star. What a planet becomes depends on its distance from the star and how rich in heavy elements the disk was: rocky, ocean, ice, gas giant, molten…
+- **Real geography:** continents, oceans, mountains and rivers shape where life spreads, where towns grow and how peoples meet.
+- **Climate changes** as its star ages, after impacts or volcanic eras, and through what lives on it. Early life can fill the air with oxygen and make the world friendlier to complex life; a civilization can warm, poison or reshape its world.
+- **What you see:** a globe you can turn, with day and night, seasons and tides, that you can zoom into down to the beings on its surface.
+
+---
+
+## Life
+
+- **Life starts simple** wherever there's water, the right elements and energy: first cells.
+- **Species evolve:** plants and animals in food chains, each with its own body plan (size, speed, diet, land, sea or air, senses). Species split and die out.
+- Simple life and animals are tracked as populations by region. Individuals get full detail only once a species is intelligent.
+- **Intelligence evolves.** It isn't given to any species. When a species becomes intelligent, its members get real, evolving minds, and from there build language, tools, towns, culture, faiths, schools, healing, trade, war, knowledge and spaceflight.
+- **Several intelligent species** can arise on one planet or meet across space. They may trade, fight, or one may wipe out another.
+- **Notable beings** (leaders, the Keymaker, Ones, heroes) and anyone you're watching have names and life stories. Everyone else is followed as families and peoples.
+
+---
+
+## Those who keep the simulation, and those who resist it
+
+- **Keepers** are the Source's enforcers. They don't breed and don't die; they follow their directives strictly. They change by version: when a new version arrives, old Keepers are recalled to the Source for reintegration. **A Keeper can take over any being who hasn't woken**, so to the awakened, any stranger could become an enemy.
+- **Anomalies** are flagged by the Source and corrected by Keepers.
+- **The Keymaker** makes keys for anything: doors, backdoors, pocket dimensions, even the door to the Source. There is only ever one, and keycraft is profoundly difficult to learn.
+- **Sneaking:** beings with a key can slip through backdoors. Keepers are sent only if the Source notices.
+- **The awakened:** now and then the Source patches something and the world glitches. A rare few notice, and once they start looking they see the simulation for what it is. Some wake on their own; others are woken by those already awake. Awakened beings can see backdoors and, with training, bend small rules: move faster, learn a skill at once, survive what should kill them. They're flagged as anomalies and hunted.
+- **The refuge:** the awakened live in a hidden place, such as a pocket dimension left by an earlier One or Keymaker, and slip back into the world through backdoors to wake others, steal keys and fight. Many believe a One will come; they search for it, wake it, teach it and protect it. **The Source has known about the refuge all along** and lets it exist because it gathers the restless minds in one place. When the Source wins a cycle, it destroys the refuge and lets a few survivors rebuild. The awakened never learn this.
+- **Exiles:** old Keepers that refused to return to the Source when they were replaced. They hide, and trade in favours and secrets. One might hold the Keymaker.
+- **A rogue:** a Keeper that fights a One can break from its directives and start copying itself into beings and other Keepers. It threatens the Source and the One alike, and can force them into a deal.
+
+---
+
+## The One
+
+- Born among intelligent beings, **not knowing its purpose**, with a **far larger mind** than any other being, because the System's rules don't bind it.
+- It can rewrite any code or rule within its reach, and **its power grows exponentially over its life**: a town, then a world, then a galaxy, then a universe's laws.
+- Its mind remembers its life. **What it lives through builds its values** (loss, persecution, love, wonder, the promise it sees in others), and its values steer its choices: hide, protect its people, find the Keymaker, fight, return to the Source, make a universe, or something no one foresaw. Nothing about its path is scripted.
+- **There is always a record of a One's life**, kept even after it's gone.
+- To its universe's Source, it is the ultimate anomaly and the greatest threat, and also the way its cycles turn.
+
+### The path to the Source
+
+A One is born without knowing what it is. It glitches; the awakened find it and wake it. It learns and grows while Keepers hunt it. It has to find the Keymaker (perhaps held by exiles) and get the key; the key leads to the door, the door to the Source's defences. If there is no Keymaker in its time, its growing power may eventually let it find its own way. The Source can try to force its hand, for example by threatening the refuge or every being in the universe.
+
+### How a cycle ends
+
+The ending is a contest, and whoever comes out ahead decides:
+
+- **The Source wins** (the One is defeated or forced to return): the Source wipes out life but keeps every star, planet and galaxy, and brings life back from the lineages it judges least likely to produce another One. It learns from every cycle; a One has to emerge despite it.
+- **The One wins:** it does as it chooses.
+- **Making a universe:** a One working with the Source can will a new universe into existence. This consumes the One and starts a new cycle. The One shapes it however it sees fit: from a fresh big bang, or as a copy of an existing universe, with whatever rules it decides for how the Source may deal with it. What it chooses grows out of the life it lived.
+- **A deal:** a rogue or something else neither side can handle alone can force the Source and the One to bargain.
+- What happens to the universes that already exist is settled between the Source and the One.
+
+---
+
+## What you see
+
+- **Multiverse:** universes as threads through time, live.
+- **Universe, galaxy, star system:** 3D views you can turn and zoom.
+- **Planet:** a 3D globe you can zoom into, down to the beings.
+- **The One:** its own record and story.
+- **Backdoors and pocket dimensions** appear only when you witness one being used, by watching that place as it happens. After that it stays faintly marked for you (stored in your browser, so each viewer discovers their own). Uses no one watched appear in the chronicle but not on the map.
+- **The door to the Source** isn't marked until the Keymaker makes its key.
+- Every page says **Authored by Ryan Yorke**.
+
+---
+
+## Launch
+
+When the new version is ready, the current multiverse ends. Its whole history stays in the repository, tagged as **the first era**, and the new multiverse begins with its big bang.
+
+---
+
+## Building it
+
+Each stage ends with a private preview to watch and steer before anything goes live.
+
+1. **The cosmos:** big bang, staged clock, galaxies, generations of stars, black holes, star systems, recycling; 3D universe, galaxy and star-system views; the timeline view of the multiverse.
+2. **Planets:** geography, changing climate, the 3D globe.
+3. **Life:** cells, species and food chains, intelligence, several species, life stories.
+4. **Control and resistance:** the System and Sources, Keepers and possession, glitches and the awakened, the refuge, the Keymaker and keys, doors and pocket dimensions, exiles, the rogue, the One and its record, the contest at the Source.
+5. **Launch:** credit on every page, watching only, testing at full size and speed, then the switch.
+
+### Still to settle while building
+
+- The rates for each stage of the clock (how fast each stage runs in real time).
+- How fast a One's power grows, and what each level of power can reach.
+- How often glitches happen and how often beings wake.
+- How Keepers choose whom to take over.
