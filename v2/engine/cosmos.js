@@ -200,6 +200,27 @@ function censusOf(laws, t, G) {
   return out;
 }
 
+// ---------------------------------------------------------------- climate, shared with the pages
+// Temperature falls from equator to poles (or, on a world locked facing its star, from the day side to
+// the night side); ice covers wherever it's below about -10 C. The pages draw their maps from these
+// same formulas, so the ice on a globe matches the ice the engine counts.
+const ICE_T = 263;
+const spread = tilt => 50 * (1 - .6 * Math.min(Math.abs(tilt), 90) / 90);
+function localTemp(T, tilt, locked, lat, lon) {
+  if (locked) return T + 60 * Math.cos(lat) * Math.cos(lon || 0);
+  const s = Math.sin(lat); return T + spread(tilt) * (1 / 3 - s * s);
+}
+function iceShare(T, tilt, locked) {
+  if (locked) return clamp(((ICE_T - T) / 60 + 1) / 2, 0, 1);
+  const s2 = 1 / 3 - (ICE_T - T) / spread(tilt);
+  return s2 >= 1 ? 0 : s2 <= 0 ? 1 : 1 - Math.sqrt(s2);
+}
+// how much of a world its seas cover, from how much water it has
+const oceanShare = w => clamp(1 - Math.exp(-w / .012), 0, .97);
+// how alive a world's geology is: big worlds stay restless for longer
+const volcanism = (mass, ageGyr) => { const q = Math.sqrt(Math.max(.01, mass)); return clamp(1.2 * q * Math.exp(-Math.max(0, ageGyr) / (6 * q)), 0, 1) };
+const GREEN = { thin: [2, 25], thick: [10, 80], crushing: [60, 160], deep: [0, 0] };   // greenhouse range by air, K
+
 // ---------------------------------------------------------------- the engine
 function create() {
   const M = { v: 1, era: 2, cycle: 1, stage: 0, year: 0, launched: 0, savedAt: 0, universes: [], chron: [], marks: [], firstLife: null, firstMinds: null };
@@ -220,6 +241,8 @@ function create() {
   function ulog(U, t, kind) { U.chron.unshift({ y: Math.round(U.t), t, k: kind || '' }); if (U.chron.length > 300) U.chron.pop() }
   function glog(U, G, t) { G.chron.unshift({ y: Math.round(U.t), t }); if (G.chron.length > 30) G.chron.pop() }
   function slog(U, S, t) { S.chron.unshift({ y: Math.round(U.t), t }); if (S.chron.length > 20) S.chron.pop() }
+  let curT = 0;   // the year of the universe being stepped, for planets' own chronicles
+  function plog(p, t) { if (!p.chron) p.chron = []; p.chron.unshift({ y: Math.round(curT), t }); if (p.chron.length > 12) p.chron.pop() }
   function first(U, key, t, kind, toM) { if (U.firsts[key]) return false; U.firsts[key] = Math.round(U.t) || 1; ulog(U, t, kind || key); if (toM) mlog(t, kind || key, U); return true }
 
   // ---- the big bang
@@ -534,30 +557,101 @@ function create() {
       for (let i = 0; i < big; i++) p.moons.push({ name: properName(rng), r: r3(rng.range(.1, .4)), ocean: rng.chance(.2) ? 1 : 0 });
       p.small = rng.int(5, p.type === 'gas' ? 80 : 25); if (rng.chance(p.type === 'gas' ? .35 : .5)) p.rings = r3(rng.range(.3, 1));
     } else p.moons = rng.chance(.3) ? [{ name: properName(rng), r: .1 }] : [];
+    p.g = (GREEN[p.atm] || [0, 0])[0] + (p.atm === 'thick' ? 15 : p.atm === 'crushing' ? 30 : 0); p.ice = 0; p.volc = r3(volcanism(p.mass, 0)); p.locked = 0; p.chron = [];
     classify(S, p);
+    // a rocky world born too close to its star never holds seas at all
+    if (p.type === 'rock' && p.water >= .004 && p.T > 340) { p.runaway = 1; p.water = .0005; if (p.mass >= .5) { p.atm = 'crushing'; p.g = 300 } classify(S, p) }
   }
-  // what a world is like now, from its star's light, its air and its water
+  // ---- climate: a world's warmth, ice, air and water, and how they change over its life
+  // The star's light warms it, ice reflects that light away, and its air holds heat in. On a world with
+  // liquid water and living geology, rain and rock slowly pull the greenhouse toward a mild climate;
+  // a world pushed past what that can fix freezes over, or boils.
+  const wet = p => p.water >= .004 && !p.runaway;
+  function eqTemp(S, p, ice) {
+    const A = p.type === 'rock' ? (wet(p) ? .25 : .18) + .35 * ice + (p.atm === 'crushing' ? .35 : 0) : p.type === 'icy' ? .55 : .3;
+    return 278 * Math.pow(starLight(S), .25) / Math.sqrt(p.a) * Math.pow(Math.max(.05, 1 - A) / .7, .25);
+  }
+  // let temperature and ice settle together (ice reflects light, which cools, which spreads ice)
+  function settle(S, p) {
+    const solid = p.type === 'rock' || p.type === 'icy';
+    let ice = p.ice || 0, T = 0;
+    for (let i = 0; i < 6; i++) {
+      T = eqTemp(S, p, ice) + (solid ? (p.g || 0) + (p.eraG || 0) : 0);
+      const want = p.type === 'icy' ? (T > 273 ? 0 : 1) : p.type === 'rock' && wet(p) ? iceShare(T, p.tilt, p.locked) : 0;
+      ice += (want - ice) * .5;
+    }
+    p.T = Math.round(T); p.ice = r3(ice);
+  }
+  // what a world is like now, from its warmth, its air and its water
   function classify(S, p) {
-    const L = starLight(S), T = 278 * Math.pow(L, .25) / Math.sqrt(p.a);
-    const gh = p.atm === 'thin' ? 8 : p.atm === 'thick' ? 30 : p.atm === 'crushing' ? 90 : 0;
-    p.T = Math.round(T + (p.type === 'rock' ? gh : 0));
-    if (p.gone) return;
+    settle(S, p);
+    if (p.gone) { p.hab = 0; return }
+    const T = p.T;
     if (p.type === 'gas') p.climate = 'gas';
     else if (p.type === 'icegiant') p.climate = 'icegiant';
-    else if (p.type === 'icy') p.climate = 'ice';
-    else if (p.T > 700) p.climate = 'molten';
-    else if (p.T > 380) p.climate = 'scorched';
-    else if (p.T > 323 && p.water >= .004) p.climate = 'hot';
-    else if (p.T >= 263 && p.water >= .004) p.climate = p.water > .05 ? 'ocean' : 'temperate';
-    else if (p.T < 263 && p.water >= .004) p.climate = 'ice';
-    else p.climate = p.T >= 263 ? 'desert' : 'barren';
-    p.hab = p.type === 'rock' && p.T >= 260 && p.T <= 330 && p.mass >= .25 && p.mass <= 6 && p.water >= .004 && S.star.st !== 'remnant' ? 1 : 0;
+    else if (p.type === 'icy') p.climate = T > 273 ? 'ocean' : 'ice';
+    else if (T > 700) p.climate = 'molten';
+    else if (!wet(p)) p.climate = T > 380 ? 'scorched' : T >= 263 ? 'desert' : 'barren';
+    else if (T > (p.locked ? 330 : 325)) p.climate = 'hot';
+    else if (p.ice >= .9) p.climate = 'ice';
+    else p.climate = oceanShare(p.water) > .9 ? 'ocean' : 'temperate';
+    p.hab = p.type === 'rock' && wet(p) && p.ice < .9 && p.atm !== 'thin' && p.mass >= .25 && p.mass <= 6 && S.star.st !== 'remnant' && (p.locked ? T >= 235 && T <= 330 : T >= 258 && T <= 325) ? 1 : 0;
   }
-  // how bright the star is for its planets right now (it brightens slowly, swells as a giant, fades as a remnant)
+  // how bright the star is for its planets right now: main-sequence stars brighten slowly as they age,
+  // swell enormously as giants, and fade to almost nothing as remnants
   function starLight(S) {
     const st = S.star; if (st.st === 'remnant') return st.rem === 'wd' ? .002 : .0001;
     if (st.st === 'giant') return st.L * (st.m > 8 ? 10 : 400);
-    return st.L;
+    return st.L * (1 + .65 * clamp(((S.age || 0)) / st.life, 0, 1.2));
+  }
+  function climateStep(U, G, S, p, dt, rng, wasHab) {
+    if (p.gone || (p.type !== 'rock' && p.type !== 'icy')) { if (!p.gone) classify(S, p); return }
+    const age = (U.t - S.born) / GYR, say = (t, big) => { plog(p, t); if (big) slog(U, S, t) }, wasLocked = p.locked;
+    p.volc = r3(volcanism(p.mass, age) * (p.type === 'icy' ? .3 : 1));
+    // close to a star, tides slow a world's spin until one side always faces it
+    if (!p.locked && S.star.st !== 'remnant' && p.a < .35 * Math.cbrt(S.star.m) * Math.pow(Math.max(.01, age), 1 / 6)) {
+      p.locked = 1; p.tilt = r2(p.tilt * .05); say(`${p.name} slowed until one side always faced ${S.name}: endless day on one half, endless night on the other.`, wet(p));
+      first(U, 'locked', `For the first time, a world became locked facing its star: ${p.name}, in ${G.name}.`, '', false);
+    }
+    if (p.type === 'rock') {
+      const [gmin, gmax] = GREEN[p.atm] || [0, 0];
+      if (wet(p) && p.ice < .95 && p.volc > .12) { const target = clamp(288 - eqTemp(S, p, p.ice), gmin, gmax); p.g += (target - p.g) * (1 - Math.exp(-dt / (.4 * GYR))) }
+      else if (wet(p) && p.ice >= .95) p.g = Math.min(gmax, p.g + 25 * p.volc * dt / 1e8);      // frozen: rain stops scrubbing the air, volcanoes keep breathing
+      else p.g += (gmin - p.g) * (1 - Math.exp(-dt / (2 * GYR)));
+      // volcanic eras: floods of lava and gas that warm a world for tens of millions of years
+      if (p.era && U.t > p.era) { p.era = 0; p.eraG = 0 }
+      if (!p.era && p.volc > .05 && rng.chance(1 - Math.exp(-dt / GYR * .4 * p.volc))) { p.era = Math.round(U.t + rng.range(2e7, 8e7)); p.eraG = r2(rng.range(8, 25)); if (wet(p)) say(`A great volcanic era began on ${p.name}. Lava and gas poured out, and the world warmed.`, false) }
+      // a small world's geology dies, and its air drifts away into space
+      if (p.mass < .3 && p.atm === 'thick' && p.volc < .1 && rng.chance(1 - Math.exp(-dt / (1.5 * GYR)))) { p.atm = 'thin'; say(`${p.name}'s geology died, and most of its air drifted away into space.`, true) }
+      if (p.atm === 'thin' && p.water >= .004) { p.water *= Math.exp(-dt / (3 * GYR)); if (p.water < .004) say(`The last seas of ${p.name} dried away.`, true) }
+    }
+    const wasIce = p.ice, lockedNow = p.locked && !wasLocked;
+    classify(S, p);
+    if (p.type === 'rock' && wet(p)) {
+      if (p.ice >= .95 && !p.snow) { p.snow = 1; say(`${p.name} froze over from pole to pole.`, true); first(U, 'snowball', `For the first time, a world froze over completely: ${p.name}, in ${G.name}.`, '', false) }
+      else if (p.snow && p.ice < .9) {
+        p.snow = 0; p.iceAge = p.ice >= .4 ? 1 : 0;
+        say(lockedNow ? `With one side now always facing ${S.name}, the ice on its day side melted: ${p.name} thawed.`
+          : p.eraG > 0 ? `A great volcanic era warmed ${p.name} enough to thaw it.`
+          : p.volc > .12 ? `Volcanoes breathed enough warmth back into the air: ${p.name} thawed.`
+          : `${S.name} had brightened enough to thaw ${p.name}.`, true);
+      }
+      else if (!p.snow && !p.iceAge && wasIce < .4 && p.ice >= .4) { p.iceAge = 1; say(`An ice age began on ${p.name}. ${p.locked ? 'Ice crept out from its night side toward the light.' : 'Ice crept down from the poles.'}`, false) }
+      else if (p.iceAge && p.ice < .25) { p.iceAge = 0; say(`The ice age on ${p.name} ended.`, false) }
+      // a world that grows too hot for too long loses its oceans for good
+      if (p.T > 340) { p.hotFor = (p.hotFor || 0) + dt; if (p.hotFor > 2e8) {
+        // a big world keeps the steam and the gas it frees as a crushing sky; a small one lets them drift into space
+        const heavy = p.mass >= .5; p.runaway = 1; p.water = .0005; p.hotFor = 0; if (heavy) { p.atm = 'crushing'; p.g = 400 } classify(S, p);
+        say(`${S.name} had grown too bright for ${p.name}. ${heavy ? 'Its oceans boiled away into a crushing, scorching sky.' : 'Its oceans boiled away, and the steam drifted off into space.'}`, true); first(U, 'runaway', `For the first time, a world's oceans boiled away: ${p.name}, in ${G.name}.`, '', false) } }
+      else p.hotFor = 0;
+    }
+    if (p.chron && wasHab !== undefined && !p.hab !== !wasHab) plog(p, p.hab ? `${p.name} became a world where life could begin.` : `${p.name} is no longer a world where life could begin.`);
+    // a short history of each world that has ever had water
+    if (p.type === 'rock' && (p.hab || p.hist)) {
+      p.hist = p.hist || [];
+      const last = p.hist[p.hist.length - 1], step = p.hist.length < 24 ? .25 : .5;
+      if (!last || age - last[0] >= step) { p.hist.push([r2(age), p.T, r2(p.ice)]); if (p.hist.length > 32) p.hist = p.hist.filter((h, i) => i % 2 === 0 || i === p.hist.length - 1) }
+    }
   }
   function makeRogue(U, G, S, p, rng, why) {
     G.rogues++;
@@ -571,13 +665,14 @@ function create() {
     // new detail where stars are being born
     if (G.systems.length < want && G.sfr > 0 && rng.chance(1 - Math.exp(-dt / (.12 * GYR)))) G.systems.push(makeSystem(U, G, rng));
     for (let i = G.systems.length - 1; i >= 0; i--) {
-      const S = G.systems[i], st = S.star, age = U.t - S.born;
+      const S = G.systems[i], st = S.star, age = U.t - S.born, habWas = S.planets.map(p => p.hab);
+      S.age = age;
       // a star's life: it ages, swells into a giant, then dies
       if (st.st === 'main' && age > st.life) {
         st.st = 'giant';
         const R = st.m > 8 ? 4 : clamp(Math.pow(st.m, .7), .5, 2.5);
         let lost = 0, burnt = 0;
-        for (const p of S.planets) { if (p.gone) continue; if (p.a < R) { p.gone = 'swallowed'; lost++ } else { classify(S, p); if (p.climate === 'molten' || p.climate === 'scorched') burnt++ } }
+        for (const p of S.planets) { if (p.gone) continue; if (p.a < R) { p.gone = 'swallowed'; lost++ } else { classify(S, p); if (p.climate === 'molten' || p.climate === 'scorched') burnt++; if (p.type === 'icy' && p.climate === 'ocean') plog(p, `As ${S.name} swelled, the ice of ${p.name} melted into a deep ocean.`) } }
         slog(U, S, `${S.name} swelled into a ${st.m > 8 ? 'supergiant' : 'red giant'}${lost ? `, swallowing ${lost} of its planets` : ''}${burnt ? `${lost ? ' and' : ','} scorching ${burnt} more` : ''}.`);
         if (st.m <= 8) first(U, 'giant', `For the first time, a star grew old and swelled into a red giant: ${S.name} in ${G.name}.`, 'giant', false);
       }
@@ -605,11 +700,15 @@ function create() {
           const rate = (.3 + 10 * youth) * belts * dt / GYR;
           if (rng.chance(1 - Math.exp(-rate))) {
             p.hits = (p.hits || 0) + 1;
-            if (youth > .05 && p.a < S.snow) { p.water = r3(Math.min(.4, p.water + rng.range(.001, .006))); classify(S, p) }
+            // young worlds gain water from comets, unless their air is too thin to hold seas at all
+            if (youth > .05 && p.a < S.snow && !p.runaway) { const gain = rng.range(.001, .006); if (!(p.atm === 'thin' && p.water < .004)) { p.water = r3(Math.min(.4, p.water + gain)); classify(S, p) } }
             if (!youth || youth < .05) { slog(U, S, `A ${rng.chance(.5) ? 'comet' : 'great asteroid'} struck ${p.name}.`); if (p.hab) first(U, 'impact', `A great impact shook a world that could one day hold life: ${p.name}, in ${G.name}.`, '', false) }
           }
         }
       }
+      // each world's climate, and the band where water can stay liquid as the star brightens
+      S.planets.forEach((p, k) => climateStep(U, G, S, p, dt, rng, habWas[k]));
+      const Ln = starLight(S); st.Ln = sig(Ln, 4); if (st.st !== 'remnant') S.hz = [r3(.95 * Math.sqrt(Ln)), r3(1.67 * Math.sqrt(Ln))];
       // milestones for worlds
       for (const p of S.planets) {
         if (p.gone) continue;
@@ -625,7 +724,7 @@ function create() {
   // ---- one step of a universe
   function stepUniverse(U, dt) {
     const rng = new RNG(U.rs);
-    const t0 = U.t; U.t += dt;
+    const t0 = U.t; U.t += dt; curT = U.t;
     // the first stars ignite in the densest knot of the web, before any galaxy has gathered
     if (!U.firsts.stars && U.seeds.length && U.t >= U.seeds[0][3] * .45) first(U, 'stars', 'The first stars ignited in the densest knot of the young web. Light came into the universe.', 'stars', true);
     if (U.firsts.stars && !U.firsts.sn && U.t >= U.firsts.stars + 3e6) { first(U, 'sn', 'The first stars died in great explosions, forging the first heavy elements and scattering them into space.', 'sn', true); first(U, 'bh', 'The first black hole formed, from the collapse of one of the first giant stars.', 'bh', true) }
@@ -671,7 +770,7 @@ function create() {
       mb: sig(G.mb), mh: sig(G.mh), gas: sig(G.gas, 6), zg: sig(G.zg, 6), rem: sig(G.rem, 6), bh: sig(G.bh, 6), acc: sig(G.acc), burst: Math.round(G.burst), bf: G.bf, quasar: Math.round(G.quasar),
       coh: G.coh.map(c => [Math.round(c[0]), sig(c[1], 6), sig(c[2], 4), sig(c[3], 6), sig(c[4], 6), sig(c[5], 6)]),
       shape: G.shape, sq: G.sq, mergers: G.mergers, rogues: G.rogues, rogueList: G.rogueList, chron: G.chron, sfr: sig(G.sfr), met: sig(G.met, 3), rocky: G.rocky || 0, quenched: G.quenched || 0,
-      systems: G.systems,
+      systems: G.systems.map(S => ({ ...S, planets: S.planets.map(p => ({ ...p, g: r3(p.g || 0), water: sig(p.water, 4), ice: r3(p.ice || 0) })) })),
     };
   }
   function pack() {
@@ -703,6 +802,6 @@ function create() {
 
 return {
   create, makeField, webPos, growth, expansion, sample, hashStr, RNG, rngFor, properName, universeName,
-  censusOf, STAGES, LAWS, KINDS, UL, UR, CELL, FIELD_N, GYR, Z_SUN, Z_ROCK, lum, teff, lifeOf, spectral, starRGB, clamp,
+  censusOf, localTemp, iceShare, oceanShare, volcanism, ICE_T, STAGES, LAWS, KINDS, UL, UR, CELL, FIELD_N, GYR, Z_SUN, Z_ROCK, lum, teff, lifeOf, spectral, starRGB, clamp,
 };
 });

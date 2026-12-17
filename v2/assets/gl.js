@@ -81,6 +81,54 @@ void main(){
   }
 }`;
 
+// globes: a textured sphere with relief, lit by its star. mode 0 rocky (texture alpha holds the height
+// of the ground, sea level at one half), 1 molten (alpha marks lava, which glows), 2 giant, 3 clouds,
+// 4 a plain moon
+const GL_VS = `
+attribute vec3 p; attribute vec3 nrm; attribute vec2 uv;
+uniform mat4 V, P, Mo; uniform float R;
+varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vo;
+void main(){
+  vec4 w = Mo * vec4(p * R, 1.0);
+  vw = w.xyz; vn = normalize((Mo * vec4(nrm, 0.0)).xyz); vuv = uv; vo = p;
+  gl_Position = P * V * w;
+}`;
+const GL_FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vo;
+uniform sampler2D tex; uniform vec3 L, eye, tint, shallow, deep; uniform float mode, detail; uniform vec4 rim;
+float hash(vec3 q){ q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+void main(){
+  vec4 t = texture2D(tex, vuv);
+  if (mode > 3.5) t = vec4(tint, 0.0);
+  vec3 N = normalize(vn), Vd = normalize(eye - vw);
+  float d = dot(N, L), day = smoothstep(-0.1, 0.25, d);
+  if (mode > 2.5 && mode < 3.5) { float a = t.a * (0.2 + 0.8 * day); gl_FragColor = vec4(t.rgb * (0.06 + 0.94 * max(d, 0.0)) * a, a); return; }
+  vec3 col = t.rgb;
+  if (detail > 0.0) { float n = noise(vo * 90.0) * 0.6 + noise(vo * 300.0) * 0.4; col *= 1.0 + detail * (n - 0.5); }
+  // rocky worlds keep the height of the ground in alpha (sea level at one half): the coast is drawn
+  // where the blended height crosses sea level, so it stays a smooth curve however close you look
+  float w = 0.0;
+  if (mode < 0.5) {
+    w = 1.0 - smoothstep(0.494, 0.506, t.a);
+    vec3 sea = mix(shallow, deep, sqrt(clamp((0.5 - t.a) * 2.0, 0.0, 1.0)));
+    col = mix(col, sea, w);
+  }
+  vec3 lit = col * (0.03 + 0.97 * max(d, 0.0));
+  if (w > 0.0) { vec3 H = normalize(L + Vd); lit += vec3(1.0, 0.96, 0.88) * pow(max(dot(N, H), 0.0), 70.0) * 0.6 * day * w; }
+  if (mode > 0.5 && mode < 1.5) lit += vec3(1.0, 0.4, 0.1) * t.a * (0.7 + 0.3 * noise(vo * 40.0));
+  float rf = pow(1.0 - max(dot(N, Vd), 0.0), 2.5);
+  lit += rim.rgb * rim.a * rf * (0.2 + 0.8 * day);
+  gl_FragColor = vec4(lit, 1.0);
+}`;
+
 function compile(gl, vs, fs) {
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s };
   const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
@@ -96,7 +144,7 @@ function View(canvas, opts) {
   opts = opts || {};
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: !!opts.keep }) || canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: !!opts.keep });
   if (!gl) throw new Error('WebGL is not available on this device.');
-  const pts = compile(gl, PTS_VS, PTS_FS), ln = compile(gl, LN_VS, LN_FS), bb = compile(gl, BB_VS, BB_FS);
+  const pts = compile(gl, PTS_VS, PTS_FS), ln = compile(gl, LN_VS, LN_FS), bb = compile(gl, BB_VS, BB_FS), glb = compile(gl, GL_VS, GL_FS);
   const maxPt = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64;
   const cam = new Camera();
   const I16 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -128,7 +176,7 @@ function View(canvas, opts) {
   const bind = (loc, buf, size) => { if (loc === undefined || loc < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0) };
   view.drawPoints = function (o, u) {
     if (!o.visible || !o.n) return; u = u || {};
-    gl.useProgram(pts.p); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(pts.p); if (u.depth) { gl.enable(gl.DEPTH_TEST); gl.depthMask(false) } else gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.uniformMatrix4fv(pts.u.V, false, V); gl.uniformMatrix4fv(pts.u.P, false, P); gl.uniformMatrix4fv(pts.u.Mo, false, u.model || o.model);
     gl.uniform1f(pts.u.k, (u.k || o.k) * H * dpr / (2 * Math.tan(cam.fov / 2)));
     gl.uniform1f(pts.u.D, u.D != null ? u.D : o.D); gl.uniform1f(pts.u.S, u.S != null ? u.S : o.S);
@@ -136,6 +184,39 @@ function View(canvas, opts) {
     bind(pts.a.p, o.p, 3); bind(pts.a.d, o.d, 3); bind(pts.a.c, o.c, 4); bind(pts.a.s, o.s, 1);
     gl.drawArrays(gl.POINTS, 0, o.n);
     for (const k of ['p', 'd', 'c', 's']) if (pts.a[k] >= 0) gl.disableVertexAttribArray(pts.a[k]);
+    gl.depthMask(true);
+  };
+  // textures: RGBA pixels (alpha kept exactly as given), repeating around the globe
+  view.texture = function (data, w, h) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    const pot = (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
+    if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, pot ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  // a mesh: positions, normals, texture coordinates and triangles
+  view.mesh = function (m) {
+    const mk = (arr, type) => { const b = gl.createBuffer(); gl.bindBuffer(type || gl.ARRAY_BUFFER, b); gl.bufferData(type || gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b };
+    return { p: mk(m.p), n: mk(m.n), uv: mk(m.uv), idx: mk(m.idx, gl.ELEMENT_ARRAY_BUFFER), count: m.idx.length };
+  };
+  // u: { model, R, tex, mode, L (towards the star), rim [r,g,b,a], detail, tint }
+  view.drawMesh = function (o, u) {
+    gl.useProgram(glb.p); gl.enable(gl.DEPTH_TEST);
+    if (u.mode === 3) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false) } else { gl.disable(gl.BLEND); gl.depthMask(true) }
+    gl.uniformMatrix4fv(glb.u.V, false, V); gl.uniformMatrix4fv(glb.u.P, false, P); gl.uniformMatrix4fv(glb.u.Mo, false, u.model || I16);
+    gl.uniform1f(glb.u.R, u.R || 1); gl.uniform1f(glb.u.mode, u.mode || 0); gl.uniform1f(glb.u.detail, u.detail || 0);
+    const L = u.L || [1, 0, 0], e = cam.eye(); gl.uniform3f(glb.u.L, L[0], L[1], L[2]); gl.uniform3f(glb.u.eye, e[0], e[1], e[2]);
+    const t = u.tint || [1, 1, 1]; gl.uniform3f(glb.u.tint, t[0], t[1], t[2]);
+    const r = u.rim || [0, 0, 0, 0]; gl.uniform4f(glb.u.rim, r[0], r[1], r[2], r[3]);
+    const sh = u.shallow || [.17, .46, .62], dp = u.deep || [.03, .12, .32]; gl.uniform3f(glb.u.shallow, sh[0], sh[1], sh[2]); gl.uniform3f(glb.u.deep, dp[0], dp[1], dp[2]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, u.tex || null); gl.uniform1i(glb.u.tex, 0);
+    bind(glb.a.p, o.p, 3); bind(glb.a.nrm, o.n, 3); bind(glb.a.uv, o.uv, 2);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.idx); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_SHORT, 0);
+    for (const k of ['p', 'nrm', 'uv']) gl.disableVertexAttribArray(glb.a[k]);
+    gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
   };
   // lines: pairs of points (gl.LINES), colours per point
   view.lines = function (p, c) {
@@ -186,7 +267,7 @@ function View(canvas, opts) {
 // ---------- the camera: orbits a target
 function Camera() { this.target = [0, 0, 0]; this.dist = 100; this.yaw = .7; this.pitch = .35; this.fov = 50 * Math.PI / 180; this.min = .01; this.max = 1e6; this.fly = null }
 Camera.prototype.eye = function () { const t = this.target, c = Math.cos(this.pitch); return [t[0] + this.dist * c * Math.sin(this.yaw), t[1] + this.dist * Math.sin(this.pitch), t[2] + this.dist * c * Math.cos(this.yaw)] };
-Camera.prototype.matrices = function (W, H) { return { V: lookAt(this.eye(), this.target, [0, 1, 0]), P: persp(this.fov, W / H, this.dist * .002, this.dist * 50 + 10) } };
+Camera.prototype.matrices = function (W, H) { return { V: lookAt(this.eye(), this.target, [0, 1, 0]), P: persp(this.fov, W / H, this.dist * .002, Math.max(this.dist * 50 + 10, this.far || 0)) } };
 Camera.prototype.flyTo = function (target, dist, ms) { this.fly = { t0: performance.now(), ms: ms || 1100, from: this.target.slice(), to: target.slice(), d0: this.dist, d1: dist != null ? dist : this.dist } };
 Camera.prototype.tick = function (now) {
   const f = this.fly; if (!f) return false;
@@ -240,5 +321,7 @@ function Controls(canvas, cam, o) {
   };
 }
 
-window.GLKit = { View, Camera, Controls, mul, rotY, persp, lookAt };
+function rotX(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]) }
+function translate(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]) }
+window.GLKit = { View, Camera, Controls, mul, rotY, rotX, translate, persp, lookAt };
 })();

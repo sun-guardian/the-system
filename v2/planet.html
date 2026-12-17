@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ryan Yorke">
+<title>A world · The System</title>
+<meta name="claude:search" content="A 3D globe of one world in The System: continents, oceans, mountains, rivers, ice caps and clouds, lit by its star with day, night and seasons, which you turn and zoom down to the surface. Its map, climate history and facts sit beside it. Like a planet viewer or a globe of an invented world.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="cv" aria-label="A 3D globe of a world"></canvas>
+<div id="labels"></div>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1 id="title">A world</h1>
+  <p id="st">Opening the record…</p>
+  <p id="stage"></p>
+  <p class="wide">Drag to turn the world, pinch or scroll to zoom down to its surface. Mountains are drawn taller than they are, so you can see them; day, night and the seasons are sped up.</p>
+</header>
+<aside id="side">
+  <button id="closeb" aria-label="Close the panel">×</button>
+  <div class="tabs" role="tablist"><button id="tO" role="tab">This world</button><button id="tM" role="tab">Map</button><button id="tC" role="tab">Climate</button></div>
+  <div class="pane" id="pO"></div>
+  <div class="pane" id="pM"></div>
+  <div class="pane" id="pC"></div>
+</aside>
+<button class="btn" id="sideb">This world</button>
+<div id="tools"><button class="btn" id="spinb" aria-pressed="true">Turning</button><button class="btn" id="cloudb" aria-pressed="true">Clouds</button></div>
+<div id="tip" hidden></div>
+<div id="credit">Authored by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<div id="nogl" hidden></div>
+<script src="engine/cosmos.js"></script>
+<script src="engine/planet.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/gl.js"></script>
+<script src="assets/cosmos-view.js"></script>
+<script src="assets/planet-view.js"></script>
+<script>
+{
+const { $, esc, years, fmt } = V2, PV = PlanetView, C = Cosmos, PL = Planet;
+const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let meta, U, G, S, p, m, view, ctl, globe, cloudMesh, tex, cloudTex, ringObj, starObj, moonMesh, spin = !REDUCE, showClouds = true, clock = 0, lastT = performance.now(), lastDom = 0, hdBottom = 0;
+const cap = s => s[0].toUpperCase() + s.slice(1), clamp = C.clamp;
+let white = null;
+const climateName = q => (V2.CLIMATE[q.climate] || ['world'])[0];
+const article = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+const giant = () => p.type === 'gas' || p.type === 'icegiant';
+
+function layoutShift() {
+  hdBottom = $('hd').getBoundingClientRect().bottom;
+  const side = $('side'), sw = side.hidden ? 0 : side.getBoundingClientRect().width + 16;
+  view.shift.x = innerWidth <= 700 ? 0 : -sw / 2;
+  view.shift.y = Math.min(hdBottom, innerHeight * .4) / 2 - (innerWidth <= 700 && !side.hidden ? side.getBoundingClientRect().height / 2 : 0);
+}
+// the star's direction: it circles once a (sped-up) year, swinging north and south with the seasons
+function sunDir() {
+  const az = clock * 2 * Math.PI / 120, dec = p.locked ? 0 : (p.tilt || 0) * Math.PI / 180 * Math.sin(az);
+  return [Math.cos(dec) * Math.cos(az), Math.sin(dec), -Math.cos(dec) * Math.sin(az)];
+}
+function spinAngle() {
+  if (p.locked) return clock * 2 * Math.PI / 120;     // the same face always turned to the star
+  return clock * 2 * Math.PI / (24 * Math.sqrt(Math.max(1, p.day) / 24));
+}
+const rimFor = () => giant() ? [.85, .85, .9, .25] : p.atm === 'thin' || p.climate === 'molten' ? [.6, .6, .65, .08] : p.climate === 'scorched' && p.atm === 'crushing' ? [1, .8, .45, .6] : p.water >= .004 && !p.runaway ? [.35, .6, 1, .7] : [.85, .65, .45, .35];
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (spin) clock += dt;
+  view.cam.tick(now); ctl.tick(now); layoutShift();
+  const L = sunDir(), model = GLKit.rotY(spinAngle()), rim = rimFor();
+  view.begin([.006, .02, .022]);
+  view.drawPoints(starObj, { k: 1, minS: 1, maxS: 3 });
+  // the star itself, far off in the direction its light comes from
+  const st = S.star, sc = CosmosView.starColor(st);
+  view.drawBillboards([{ p: L.map(v => v * 120), r: 14, c: [sc[0], sc[1], sc[2], .7], kind: 1 }, { p: L.map(v => v * 120), r: 3, c: sc.concat(1), kind: 3 }, { p: [0, 0, 0], r: giant() ? 1.12 : 1.18, c: [rim[0], rim[1], rim[2], rim[3] * .5], kind: 1 }]);
+  view.drawMesh(globe, { model, tex, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: p.climate === 'hot' ? [.22, .38, .41] : [.17, .46, .62], deep: p.climate === 'hot' ? [.09, .2, .25] : [.03, .12, .32] });
+  // clouds float above the tallest (exaggerated) mountains, which rise at most 1.4% of the radius
+  if (cloudMesh && showClouds) view.drawMesh(cloudMesh, { model: GLKit.mul(GLKit.rotY(clock * .015), model), R: 1.02, tex: cloudTex, mode: 3, L });
+  // rings lie around the equator (the world's tilt shows in how its star swings north and south)
+  if (ringObj) view.drawPoints(ringObj, { k: 1, minS: 1, maxS: 4, depth: true });
+  // moons, each on its own circle around the world
+  (p.moons || []).forEach((mo, i) => {
+    const d = (giant() ? 3 : 2.6) + i * (giant() ? 1.2 : 1.6), a = clock * .35 / (1 + i * .7) + i * 2.3, r = clamp(mo.r || .1, .05, .45) * (giant() ? .5 : 1);
+    view.drawMesh(moonMesh, { model: GLKit.translate(d * Math.cos(a), d * .08 * Math.sin(a), -d * Math.sin(a)), R: r, tex: white, mode: 4, tint: mo.ocean ? [.82, .88, .95] : [.62, .6, .58], L, detail: .15 });
+  });
+  if (now - lastDom > 1000) { lastDom = now; status() }
+  requestAnimationFrame(frame);
+}
+function status() {
+  // once the world is shaped, its ice is measured on the map itself (that adds snow on very tall mountains)
+  const T = p.T - 273, life = p.hab ? ' · life could begin here' : '', ice = m && m.wet ? m.stats.ice : p.ice;
+  if (giant()) $('st').textContent = `${cap(article(climateName(p)))} · ${fmt(T)} °C at the cloud tops · ${(p.moons || []).length + (p.small || 0)} moons${p.rings ? ' · rings' : ''}`;
+  else $('st').textContent = `${cap(article(climateName(p)))} · ${fmt(T)} °C on average${ice > .01 ? ` · ice covers ${Math.round(ice * 100)}%` : ''}${p.locked ? ' · one side always faces its star' : ''}${life}`;
+  $('stage').textContent = `Around ${S.name}, in ${G.name}, ${years(V2.yearNow(meta))} after the big bang.`;
+}
+function overview() {
+  const R = PL.radiusOf(p), Rkm = R * PL.EARTH_KM, g = p.mass / (R * R), yr = Math.sqrt(Math.pow(p.a, 3) / Math.max(.08, S.star.m)), st = m ? m.stats : null;
+  const geo = p.volc > .5 ? 'restless: young mountains, many volcanoes, plates on the move' : p.volc > .2 ? 'active: its plates still drift' : p.volc > .08 ? 'slowing down' : 'quiet: its plates have stopped and its volcanoes gone cold';
+  const tides = (p.moons || []).some(mo => mo.r >= .2) ? 'strong, from a large moon' : (p.moons || []).length ? 'gentle' : p.locked ? 'locked in place by its star' : 'only faint ones, from its star';
+  const lo = Math.round(C.localTemp(p.T, p.tilt, p.locked, p.locked ? 0 : Math.PI / 2, p.locked ? Math.PI : 0) - 273), hi = Math.round(C.localTemp(p.T, p.tilt, p.locked, 0, 0) - 273);
+  const rows = [
+    ['Kind', cap(article(climateName(p)))],
+    ['Size', `${fmt(Rkm)} km across the middle (${R.toFixed(2)} Earths), ${p.mass < 10 ? p.mass.toFixed(2) : fmt(p.mass)} Earths of mass`],
+    ['Gravity', `${g.toFixed(2)}× Earth's`],
+    ['Day', p.locked ? 'none: one side always faces its star' : `${p.day.toFixed(0)} hours`],
+    ['Year', yr < 1 ? `${fmt(yr * 365.25)} days` : `${yr.toFixed(1)} Earth years`],
+    ['Tilt', `${p.tilt.toFixed(0)}°${p.locked ? ', no seasons: its star\'s tides hold it upright' : p.tilt > 15 ? ', strong seasons' : p.tilt > 5 ? ', mild seasons' : ', almost no seasons'}`],
+    ['Temperature', giant() ? `${fmt(p.T - 273)} °C at the cloud tops` : `${fmt(p.T - 273)} °C on average; ${p.locked ? `from ${hi} °C under its star to ${lo} °C on the night side` : `from about ${hi} °C at the equator to ${lo} °C at the poles`}`],
+    ['Air', giant() ? 'deep and endless, with no ground beneath' : `${p.atm}${p.g > 1 ? `, warming it by about ${Math.round(p.g)} °C` : ''}`],
+  ];
+  if (st) rows.push(['Surface', `${Math.round(st.ocean * 100)}% sea, ${Math.round(st.land * 100)}% land, ${Math.round(st.ice * 100)}% ice`],
+    ['Land', st.land > .01 ? `${st.continents ? `${st.continents} continent${st.continents === 1 ? '' : 's'}` : 'no continents'}${st.islands ? ` and ${st.islands} islands` : ''}` : 'none above the sea'],
+    ['Heights', `${st.highest.toFixed(1)} km at the highest${st.ocean > .01 ? `, seas ${(-st.deepest).toFixed(1)} km at the deepest` : ''}`],
+    ['Rivers', m.flow ? (st.river > 50 ? `the longest runs about ${fmt(st.river)} km${m.lakes ? `; there are lakes` : ''}` : 'only short ones') : 'none']);
+  if (!giant()) rows.push(['Geology', geo]);
+  rows.push(['Tides', tides], ['Moons', (p.moons || []).length ? (p.moons || []).map(mo => esc(mo.name) + (mo.ocean ? ' (an ocean under ice)' : '')).join(', ') + (p.small ? `, and ${p.small} small ones` : '') : 'none']);
+  if (p.hits) rows.push(['Impacts', `${p.hits} great impacts so far`]);
+  $('pO').innerHTML = `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <p>${p.hab ? 'This is a world where life could begin: liquid water, air to hold it, and a living star. Whether it does is up to chance.' : giant() ? 'A giant has no ground to stand on; life as we know it could only start on its moons.' : 'Life could not begin here as things are now.'}</p>`;
+}
+function mapPane() {
+  if (!m) { $('pM').innerHTML = `<p>${giant() ? 'A giant world has no ground to map: only bands of cloud and storms, which you can see on the globe.' : 'No map.'}</p>`; return }
+  $('pM').innerHTML = `<p>The whole surface, laid flat. North is up; the middle line is the equator${p.locked ? ', and the centre faces the star' : ''}.</p><div id="mapbox"></div>
+    <div class="key">${m.wet ? '<span><i style="background:#2c76a0"></i>Sea</span><span><i style="background:#225e96"></i>Rivers and lakes</span>' : ''}<span><i style="background:#eef2f8"></i>Ice</span><span><i style="background:#8a7d6e"></i>Bare ground</span></div>
+    <p>Continents drift while a world's geology lives, so this map changes slowly over millions of years.</p>`;
+  const sf = PV.surface(m, p, S), c = PV.mapCanvas(sf.rgba, sf.W, sf.H); c.style.width = '100%'; c.style.borderRadius = '8px'; c.style.imageRendering = 'auto'; $('mapbox').appendChild(c);
+}
+function climatePane() {
+  const h = p.hist || [];
+  $('pC').innerHTML = (h.length > 1 ? `<p>How warm ${esc(p.name)} has been, and how much of it was ice, since it formed.</p><canvas class="chart" id="cchart" width="700" height="300"></canvas><div class="key"><span><i style="background:#ffc46e"></i>Average temperature</span><span><i style="background:#cfe6ff"></i>Ice</span></div>` : '<p>No climate history is kept for this world.</p>') + '<h3>Its story</h3><div id="pchron"></div>';
+  V2.chronicle($('pchron'), p.chron || [], { empty: 'Nothing has happened here yet.' });
+  if (h.length > 1) {
+    const x = $('cchart').getContext('2d'), t0 = h[0][0], t1 = h[h.length - 1][0] || 1, Ts = h.map(r => r[1] - 273), lo = Math.min(-30, ...Ts), hi = Math.max(50, ...Ts);
+    x.strokeStyle = 'rgba(163,188,182,.25)'; x.lineWidth = 1; const y0 = 285 - (0 - lo) / (hi - lo) * 260; x.beginPath(); x.moveTo(10, y0); x.lineTo(690, y0); x.stroke();
+    x.fillStyle = '#6f8a84'; x.font = '20px system-ui'; x.fillText('0 °C', 14, y0 - 6);
+    const line = (f, col) => { x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); h.forEach((r, i) => { const X = 10 + (r[0] - t0) / Math.max(1e-6, t1 - t0) * 680, Y = f(r); i ? x.lineTo(X, Y) : x.moveTo(X, Y) }); x.stroke() };
+    line(r => 285 - (r[1] - 273 - lo) / (hi - lo) * 260, '#ffc46e'); line(r => 285 - r[2] * 260, '#cfe6ff');
+    x.fillStyle = '#a3bcb6'; x.fillText(`${years(t0 * 1e9)} old`, 10, 298); x.textAlign = 'right'; x.fillText(`${years(t1 * 1e9)}`, 690, 298);
+  }
+}
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  const uid = V2.param('u') || meta.universes[0];
+  try { U = await V2.loadUniverse(uid) } catch (e) { $('st').textContent = 'That universe is not in the record.'; return }
+  let gid = V2.param('g'); for (let i = 0; U.merged[gid] && i < 50; i++) gid = U.merged[gid];
+  G = U.galaxies.find(x => x.id === gid);
+  const find = g => { for (const s of g.systems) { const q = s.planets.find(x => x.id === V2.param('p')); if (q) return [s, q] } return null };
+  let f = G && find(G); if (!f) for (const g of U.galaxies) { f = find(g); if (f) { G = g; break } }
+  if (f) [S, p] = f;
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, G ? { label: G.name, href: V2.link('galaxy.html', { u: U.id, g: G.id }) } : { label: 'Galaxy' }, S ? { label: S.name, href: V2.link('system.html', { u: U.id, g: G.id, s: S.id }) } : { label: 'Star system' }, { label: p ? p.name : 'World' }]);
+  V2.previewBar(); V2.sidePanel();
+  if (!p) { $('st').textContent = 'The Source no longer keeps this world in detail.'; return }
+  document.title = `${p.name} · The System`; $('title').textContent = p.name;
+  if (p.gone) { $('st').textContent = p.gone === 'swallowed' ? `${p.name} is gone: its star swelled and swallowed it.` : p.gone === 'flung' ? `${p.name} was flung out of its system and now drifts between the stars.` : `${p.name} is gone: destroyed when its star exploded.`; return }
+  V2.tabs({ o: { tab: 'tO', pane: 'pO' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' } });
+  status(); $('st').textContent += ' · shaping the world…';
+  // let the page paint, then build the world
+  await new Promise(r => setTimeout(r, 30));
+  const age = Math.max(0, (S.age || (U.t - S.born))) / 1e9;
+  if (!giant()) m = PL.map(p, S, age, 512, 256);
+  overview(); mapPane(); climatePane(); status();
+  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
+  globe = view.mesh(PV.sphere(m, phone ? 192 : 256, phone ? 96 : 128));
+  if (giant()) tex = view.texture(PL.giantColors(p, 512, 256), 512, 256);
+  else if (p.climate === 'molten') { const sf = PV.surface(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H) }
+  else { const sf = PV.globeTexture(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H) }
+  if (PL.cloudCover(p) > 0) { const cw = phone ? 512 : 1024; cloudMesh = view.mesh(PV.sphere(null, 128, 64)); cloudTex = view.texture(PL.clouds(p, cw, cw / 2), cw, cw / 2) } else $('cloudb').hidden = true;
+  if (p.rings) ringObj = view.points(PV.rings(p, phone ? 5000 : 12000));
+  starObj = view.points(PV.stars(phone ? 900 : 1800, PL.seedOf(p)));
+  moonMesh = view.mesh(PV.sphere(null, 48, 24)); white = view.texture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  // start looking mostly at the day side
+  // on a tall, narrow screen, start further back so the whole world fits across
+  const fitW = Math.min(1, (innerWidth / innerHeight) / .9);
+  Object.assign(view.cam, { dist: (giant() ? 6 : 3.9) / fitW, yaw: Math.PI / 2 - .7, pitch: .25, min: giant() ? 1.6 : 1.28, max: 40, far: 500 });
+  ctl = GLKit.Controls($('cv'), view.cam, {});
+  addEventListener('resize', () => view.resize());
+  $('spinb').onclick = () => { spin = !spin; $('spinb').setAttribute('aria-pressed', spin); $('spinb').textContent = spin ? 'Turning' : 'Still' };
+  $('cloudb').onclick = () => { showClouds = !showClouds; $('cloudb').setAttribute('aria-pressed', showClouds) };
+  if (REDUCE) { $('spinb').setAttribute('aria-pressed', false); $('spinb').textContent = 'Still' }
+  requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>
