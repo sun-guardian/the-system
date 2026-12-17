@@ -56,6 +56,18 @@ function shift(meta) {
   meta.savedAt += off; meta.launched += off; for (const m of meta.marks || []) m.real += off;
 }
 const loadUniverse = id => getJSON(base + `universes/${id}.json`);
+// life on a world, in a few words (or '' if none lives there)
+const LIFE_WORDS = ['', 'simple cells', 'cells living on light', 'simple life', 'complex cells', 'creatures in its seas', 'life on land', 'minds'];
+const alive = p => !!(p && p.life && p.life.s > 0 && !p.gone);
+const lifeWord = p => alive(p) ? LIFE_WORDS[p.life.s] || 'life' : '';
+// a world's own record of its life: a file for each world in the live record, or one file for all of them
+// in a preview snapshot
+let bundle = null;
+async function loadWorld(u, p) {
+  if (!previewList) return getJSON(base + `worlds/${u}-${p}.json`);
+  if (!bundle) bundle = await getJSON(base + 'worlds.json');
+  const w = bundle[u + '/' + p]; if (!w) throw new Error('no record of life on ' + p); return w;
+}
 // links between pages keep the preview snapshot
 const link = (page, q) => { const p = new URLSearchParams(q || {}); if (label && previewList) p.set('at', label); const s = p.toString(); return page + (s ? '?' + s : '') };
 
@@ -103,5 +115,5 @@ const CLIMATE = {
   desert: ['desert world', [.85, .68, .42]], hot: ['steaming world', [.78, .62, .5]], ice: ['ice world', [.82, .9, .97]], barren: ['barren rock', [.55, .53, .5]], molten: ['molten world', [1, .42, .16]], scorched: ['scorched world', [.6, .3, .2]],
 };
 
-window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
+window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, loadWorld, alive, lifeWord, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
 })();

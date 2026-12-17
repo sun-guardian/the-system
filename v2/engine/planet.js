@@ -262,7 +262,8 @@ function painter(m, p, S) {
     if (ocean || lake) {
       if (ice) { set(222, 233, 244, 0); return }
       const dep = clamp(-e / 4, 0, 1), hot = p.climate === 'hot';
-      const sh = hot ? [56, 98, 104] : [44, 118, 158], dp = hot ? [24, 52, 64] : [8, 30, 82];
+      let sh = hot ? [56, 98, 104] : [44, 118, 158], dp = hot ? [24, 52, 64] : [8, 30, 82];
+      if (m.life && m.life.sea) { sh = sh.map((v, i) => v + (m.life.pig[i] - v) * .14); dp = dp.map((v, i) => v + (m.life.pig[i] - v) * .06) }
       set(sh[0] + (dp[0] - sh[0]) * dep, sh[1] + (dp[1] - sh[1]) * dep, sh[2] + (dp[2] - sh[2]) * dep, 255);
       return;
     }
@@ -274,6 +275,20 @@ function painter(m, p, S) {
     if (wetWorld) { const ub = eb == null ? up : eb > 0 ? Math.sqrt(eb / m.peakKm) : 0, b = clamp((.18 - ub * m.peakKm) / .06, 0, 1); if (b > 0) c = [c[0] + (194 - c[0]) * b, c[1] + (178 - c[1]) * b, c[2] + (132 - c[2]) * b] }
     if (t > 300 && !wetWorld && p.type === 'rock') c = [c[0] * .5 + 105, c[1] * .5 + 80, c[2] * .5 + 48];
     if (p.climate === 'scorched') c = [168 + 20 * tex, 110 + 15 * tex, 70];
+    // plants, where life has reached the land: as thick as their region's cover, thinning where it is cold,
+    // hot or (away from a locked world's day side) in the dry belts either side of the tropics
+    const LF = m.life;
+    if (LF && wetWorld) {
+      const [la, lo] = latLonOf(d), gj = clamp(Math.floor((Math.PI / 2 - la) / Math.PI * LF.RH), 0, LF.RH - 1), gi = ((Math.floor((lo + Math.PI) / (2 * Math.PI) * LF.RW) % LF.RW) + LF.RW) % LF.RW;
+      const ri = LF.cells[gj * LF.RW + gi], cov = ri >= 0 && LF.kinds[ri] !== 'sea' ? LF.cover[ri] : LF.avg;
+      if (cov > 0) {
+        const green = t < 268 || t > 318 ? 0 : Math.exp(-.5 * Math.pow((t - 293) / 13, 2)), dry = m.locked ? 1 : 1 - .55 * Math.exp(-.5 * Math.pow((Math.abs(la) * 180 / Math.PI - 24) / 9, 2));
+        const a = clamp(cov * green * dry * (1 + .35 * tex), 0, 1) * .9, tr = ri >= 0 && LF.trees[ri] ? .78 : 1;
+        if (a > 0) c = [c[0] + (LF.pig[0] * tr * (1 + .3 * tex) - c[0]) * a, c[1] + (LF.pig[1] * tr * (1 + .3 * tex) - c[1]) * a, c[2] + (LF.pig[2] * tr * (1 + .3 * tex) - c[2]) * a];
+      }
+      // before plants, mats of cells stain the wet shores
+      if (LF.mats) { const ub = eb == null ? up : eb > 0 ? Math.sqrt(eb / m.peakKm) : 0, b = clamp((.25 - ub * m.peakKm) / .1, 0, 1) * .35; if (b > 0) c = [c[0] + (LF.pig[0] - c[0]) * b, c[1] + (LF.pig[1] - c[1]) * b, c[2] + (LF.pig[2] - c[2]) * b] }
+    }
     if ((wetWorld || p.type === 'icy') && t < C.ICE_T + 3) { const sn = clamp((C.ICE_T + 3 - t) / 3, 0, 1) * .8, v = 232 + 18 * tex; c = [c[0] + (v - c[0]) * sn, c[1] + (v + 4 - c[1]) * sn, c[2] + (v + 10 - c[2]) * sn] }
     let shade = 1 + .22 * tex;
     for (const [cd, r, cosR] of craters) { const dot = cd[0] * d[0] + cd[1] * d[1] + cd[2] * d[2]; if (dot < cosR) continue; const dd = Math.acos(clamp(dot, -1, 1)) / r; shade *= dd < .85 ? .82 : dd < 1 ? 1.18 : 1.06 }

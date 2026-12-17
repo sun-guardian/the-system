@@ -35,9 +35,14 @@ const GYR = 1e9;
 // ---------------------------------------------------------------- the clock
 // Time runs fastest while the cosmos forms, slower once life appears, and at the normal pace
 // (36 years a minute) once minds exist. Rates are years per real second.
+// other parts of the simulation (life) plug in here: each gives make(api) -> { world, pack, unpack, summary }
+const PLUGINS = [];
+function use(plugin) { if (!PLUGINS.includes(plugin)) PLUGINS.push(plugin); return plugin }
+// the longest step the engine takes in each stage of the clock
+const STEP = [5e6, 5e6, 1000];
 const STAGES = [
   { id: 'cosmic', label: 'The cosmos forms', rate: 1e9 / 3600 },      // a billion years an hour
-  { id: 'life', label: 'Life builds up', rate: 1e9 / (3600 * 12) },   // provisional, settled with life
+  { id: 'life', label: 'Life builds up', rate: 1e9 / (3600 * 6) },    // a billion years every six hours
   { id: 'minds', label: 'Minds', rate: 36 / 60 },                     // 36 years a minute
 ];
 
@@ -242,6 +247,7 @@ function create() {
   function glog(U, G, t) { G.chron.unshift({ y: Math.round(U.t), t }); if (G.chron.length > 30) G.chron.pop() }
   function slog(U, S, t) { S.chron.unshift({ y: Math.round(U.t), t }); if (S.chron.length > 20) S.chron.pop() }
   let curT = 0;   // the year of the universe being stepped, for planets' own chronicles
+  let curY = 0;   // the year of the multiverse at the end of the step being taken
   function plog(p, t) { if (!p.chron) p.chron = []; p.chron.unshift({ y: Math.round(curT), t }); if (p.chron.length > 12) p.chron.pop() }
   function first(U, key, t, kind, toM) { if (U.firsts[key]) return false; U.firsts[key] = Math.round(U.t) || 1; ulog(U, t, kind || key); if (toM) mlog(t, kind || key, U); return true }
 
@@ -576,7 +582,7 @@ function create() {
     const solid = p.type === 'rock' || p.type === 'icy';
     let ice = p.ice || 0, T = 0;
     for (let i = 0; i < 6; i++) {
-      T = eqTemp(S, p, ice) + (solid ? (p.g || 0) + (p.eraG || 0) : 0);
+      T = eqTemp(S, p, ice) + (solid ? (p.g || 0) + (p.eraG || 0) + (p.lifeG || 0) : 0);
       const want = p.type === 'icy' ? (T > 273 ? 0 : 1) : p.type === 'rock' && wet(p) ? iceShare(T, p.tilt, p.locked) : 0;
       ice += (want - ice) * .5;
     }
@@ -615,7 +621,7 @@ function create() {
     }
     if (p.type === 'rock') {
       const [gmin, gmax] = GREEN[p.atm] || [0, 0];
-      if (wet(p) && p.ice < .95 && p.volc > .12) { const target = clamp(288 - eqTemp(S, p, p.ice), gmin, gmax); p.g += (target - p.g) * (1 - Math.exp(-dt / (.4 * GYR))) }
+      if (wet(p) && p.ice < .95 && p.volc > .12) { const target = clamp(288 - eqTemp(S, p, p.ice) - (p.lifeG || 0), gmin, gmax); p.g += (target - p.g) * (1 - Math.exp(-dt / (.4 * GYR))) }
       else if (wet(p) && p.ice >= .95) p.g = Math.min(gmax, p.g + 25 * p.volc * dt / 1e8);      // frozen: rain stops scrubbing the air, volcanoes keep breathing
       else p.g += (gmin - p.g) * (1 - Math.exp(-dt / (2 * GYR)));
       // volcanic eras: floods of lava and gas that warm a world for tens of millions of years
@@ -707,7 +713,7 @@ function create() {
         }
       }
       // each world's climate, and the band where water can stay liquid as the star brightens
-      S.planets.forEach((p, k) => climateStep(U, G, S, p, dt, rng, habWas[k]));
+      S.planets.forEach((p, k) => { climateStep(U, G, S, p, dt, rng, habWas[k]); for (const pl of plugins) if (pl.world) pl.world(U, G, S, p, dt) });
       const Ln = starLight(S); st.Ln = sig(Ln, 4); if (st.st !== 'remnant') S.hz = [r3(.95 * Math.sqrt(Ln)), r3(1.67 * Math.sqrt(Ln))];
       // milestones for worlds
       for (const p of S.planets) {
@@ -755,13 +761,29 @@ function create() {
   function advance(realMs) {
     let left = Math.max(0, realMs) / 1000;
     while (left > 1e-9) {
-      const st = STAGES[M.stage], yrs = left * st.rate, dt = Math.min(yrs, 5e6);
+      const st = STAGES[M.stage], yrs = left * st.rate, dt = Math.min(yrs, STEP[M.stage]);
+      curY = M.year + dt;
       for (const id of M.universes) stepUniverse(univ[id], dt);
       M.year += dt; left -= dt / st.rate;
     }
   }
-  // fast-forward a fixed number of years (tests and previews)
-  function advanceYears(years) { const st = STAGES[M.stage]; advance(years / st.rate * 1000) }
+  // fast-forward a fixed number of years, whatever the clock's stage (tests and previews)
+  function advanceYears(years) {
+    let left = Math.max(0, years);
+    while (left > 1e-9) {
+      const dt = Math.min(left, STEP[M.stage]);
+      curY = M.year + dt;
+      for (const id of M.universes) stepUniverse(univ[id], dt);
+      M.year += dt; left -= dt;
+    }
+  }
+  // the clock slows when life first appears (stage 1) and again when the first minds do (stage 2)
+  function slowClock(stage, info) {
+    if (M.stage >= stage) return false;
+    M.stage = stage; const at = { year: Math.round(curY), ...info };
+    if (stage === 1) M.firstLife = at; else M.firstMinds = at;
+    return true;
+  }
 
   // ---- the record
   function packGalaxy(G) {
@@ -779,6 +801,7 @@ function create() {
       const U = univ[id];
       out.universes[id] = { ...U, igm: { gas: sig(U.igm.gas, 6), met: sig(U.igm.met, 6) }, galaxies: U.galaxies.map(packGalaxy) };
     }
+    for (const pl of plugins) if (pl.pack) pl.pack(out);
     out.meta.savedAt = Date.now();
     return out;
   }
@@ -786,22 +809,28 @@ function create() {
     for (const k of Object.keys(univ)) delete univ[k];
     Object.assign(M, rec.meta); delete M.stages;
     for (const id of M.universes) { const U = JSON.parse(JSON.stringify(rec.universes[id])); univ[id] = U; for (const G of U.galaxies) { G.systems = G.systems || []; G.chron = G.chron || [] } }
+    for (const pl of plugins) if (pl.unpack) pl.unpack(rec);
   }
   // a summary of a universe for the multiverse index
   function summary(U) {
     const T = totals(U); let systems = 0, planets = 0, hab = 0;
     for (const G of U.galaxies) for (const S of G.systems) { systems++; for (const p of S.planets) if (!p.gone) { planets++; if (p.hab) hab++ } }
-    return { id: U.id, name: U.name, kind: U.kind, born: U.born, cycle: U.cycle, galaxies: U.galaxies.length, forming: U.seeds.length - U.next, stars: sig(T.alive, 3), sfr: sig(T.sfr, 3), bh: sig(T.bh, 3), systems, planets, hab, seed: U.seed };
+    const out = { id: U.id, name: U.name, kind: U.kind, born: U.born, cycle: U.cycle, galaxies: U.galaxies.length, forming: U.seeds.length - U.next, stars: sig(T.alive, 3), sfr: sig(T.sfr, 3), bh: sig(T.bh, 3), systems, planets, hab, seed: U.seed };
+    for (const pl of plugins) if (pl.summary) Object.assign(out, pl.summary(U));
+    return out;
   }
 
+  // what the plugged-in parts of the simulation may use
+  const api = { M, univ, plog, slog, glog, ulog, mlog, first, classify, slowClock, realAt, wet, now: () => curY, time: () => curT };
+  const plugins = PLUGINS.map(pl => pl.make(api));
   return {
-    M, univ, bigBang, advance, advanceYears, pack, unpack, summary, totals, census, living, field: F, mlog, ulog,
+    M, univ, bigBang, advance, advanceYears, pack, unpack, summary, totals, census, living, field: F, mlog, ulog, plugins,
     start(opts) { M.launched = (opts && opts.launched) || Date.now(); M.year = 0; return bigBang(opts) },
   };
 }
 
 return {
-  create, makeField, webPos, growth, expansion, sample, hashStr, RNG, rngFor, properName, universeName,
+  create, use, STEP, makeField, webPos, growth, expansion, sample, hashStr, RNG, rngFor, properName, universeName,
   censusOf, localTemp, iceShare, oceanShare, volcanism, ICE_T, STAGES, LAWS, KINDS, UL, UR, CELL, FIELD_N, GYR, Z_SUN, Z_ROCK, lum, teff, lifeOf, spectral, starRGB, clamp,
 };
 });

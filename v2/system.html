@@ -64,7 +64,7 @@ function build() {
   // orbit paths
   const lp = [], lc = [];
   for (const p of planets()) {
-    const col = p.hab ? [.45, 1, .7, .45] : [.7, .82, .8, .22];
+    const col = V2.alive(p) ? [.55, 1, .6, .65] : p.hab ? [.45, 1, .7, .45] : [.7, .82, .8, .22];
     for (let i = 0; i < 128; i++) { const a = orbitPt(p, i / 128 * 6.2832), b = orbitPt(p, (i + 1) / 128 * 6.2832); lp.push(...a, ...b); lc.push(...col, ...col) }
   }
   // comets: long, stretched orbits that swing in close to the star
@@ -146,7 +146,7 @@ function labels() {
 }
 function status() {
   const st = S.star, pl = planets(), age = U.t - S.born + (V2.yearNow(meta) - meta.year);
-  $('st').textContent = `${cap(starWords(st))}${S.comp ? ' with a companion star' : ''} · ${pl.length ? `${pl.length} planet${pl.length === 1 ? '' : 's'}` : 'no planets'}${pl.some(p => p.hab) ? ` · ${pl.filter(p => p.hab).length} where life could begin` : ''} · ${years(Math.max(0, age))} old`;
+  $('st').textContent = `${cap(starWords(st))}${S.comp ? ' with a companion star' : ''} · ${pl.length ? `${pl.length} planet${pl.length === 1 ? '' : 's'}` : 'no planets'}${pl.some(V2.alive) ? ` · ${pl.filter(V2.alive).length} with life` : ''}${pl.some(p => p.hab && !V2.alive(p)) ? ` · ${pl.filter(p => p.hab && !V2.alive(p)).length} where life could begin` : ''} · ${years(Math.max(0, age))} old`;
   $('stage').textContent = `In ${G.name}, ${years(V2.yearNow(meta))} after the big bang.`;
 }
 function pick(x, y) {
@@ -164,7 +164,7 @@ function planetCard(p) {
     <dt>Day</dt><dd>${p.day.toFixed(0)} hours</dd><dt>Tilt</dt><dd>${p.tilt.toFixed(0)}°${p.tilt > 15 ? ', strong seasons' : ''}</dd>
     <dt>Moons</dt><dd>${(p.moons || []).length ? (p.moons || []).map(m => esc(m.name) + (m.ocean ? ' (an ocean under ice)' : '')).join(', ') : 'none'}${p.small ? `, and ${p.small} small ones` : ''}</dd>
     ${p.rings ? '<dt>Rings</dt><dd>yes</dd>' : ''}${p.hits ? `<dt>Impacts</dt><dd>${p.hits} great impacts so far</dd>` : ''}
-  </dl>${p.hab ? '<p>This is a world where life could begin: liquid water, a mild sky and the right elements. Whether it does is up to chance.</p>' : ''}<p><a class="btn" href="${V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id })}">Visit ${esc(p.name)}</a></p>`;
+  </dl>${V2.alive(p) ? `<p>Life lives here: ${V2.lifeWord(p)}, for ${years(Math.max(0, V2.yearNow(meta) - p.life.since))}, with ${p.life.n} kind${p.life.n === 1 ? '' : 's'} of life. Its story is on its own page.</p>` : p.life && p.life.dead ? '<p>Life once lived here, and died out.</p>' : p.hab ? '<p>This is a world where life could begin: liquid water, a mild sky and the right elements. Whether it does is up to chance.</p>' : ''}<p><a class="btn" href="${V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id })}">Visit ${esc(p.name)}</a></p>`;
 }
 // choose a planet: its card opens, and the camera goes to it and keeps it in view
 function focusOn(p) { if (!p) return; choose(p); follow = p; followAt = null; view.cam.flyTo(planetPos(p), Math.max(3, CV.planetRadius(p) * 14)) }
@@ -173,7 +173,7 @@ let tabSet;
 function panels() {
   const st = S.star, life = st.life, age = U.t - S.born;
   const none = st.st === 'remnant' && st.rem === 'bh' ? 'Nothing circles this black hole but its disk of gas, and comets from the far belt.' : 'No planets circle this star.';
-  $('plist').innerHTML = planets().length ? planets().map(p => `<li><button data-p="${p.id}"><span class="dot" style="background:${V2.rgb(climate(p)[1])}"></span><span>${esc(p.name)}<small>${climate(p)[0]}${p.hab ? ' · life could begin here' : ''}</small></span><span class="n">${p.type === 'gas' || p.type === 'icegiant' ? '' : fmt(p.T - 273) + ' °C'}</span></button></li>`).join('') : `<p>${none}</p>`;
+  $('plist').innerHTML = planets().length ? planets().map(p => `<li><button data-p="${p.id}"><span class="dot" style="background:${V2.rgb(climate(p)[1])}"></span><span>${esc(p.name)}<small>${climate(p)[0]}${V2.alive(p) ? ' · ' + V2.lifeWord(p) : p.hab ? ' · life could begin here' : ''}</small></span><span class="n">${p.type === 'gas' || p.type === 'icegiant' ? '' : fmt(p.T - 273) + ' °C'}</span></button></li>`).join('') : `<p>${none}</p>`;
   for (const b of $('plist').querySelectorAll('button')) b.onclick = () => { const p = S.planets.find(p => p.id === b.dataset.p); if (view) focusOn(p); else choose(p) };
   const lost = S.planets.filter(p => p.gone);
   $('pO').innerHTML = `<dl class="facts">
@@ -211,7 +211,7 @@ function panels() {
   Object.assign(view.cam, { dist: far * (phone ? 2.4 : 1.75), yaw: .5, pitch: .5, min: .5, max: far * 14 });
   ctl = GLKit.Controls($('cv'), view.cam, {
     onTap: (x, y) => { const p = pick(x, y); if (p) focusOn(p) },
-    onHover: (x, y) => { const p = pick(x, y); hover = p; $('cv').style.cursor = p ? 'pointer' : 'grab'; const t = $('tip'); if (!p) { t.hidden = true; return } t.innerHTML = `<b>${esc(p.name)}</b>${cap(climate(p)[0])}${p.hab ? ', where life could begin' : ''}.`; t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 100) + 'px' },
+    onHover: (x, y) => { const p = pick(x, y); hover = p; $('cv').style.cursor = p ? 'pointer' : 'grab'; const t = $('tip'); if (!p) { t.hidden = true; return } t.innerHTML = `<b>${esc(p.name)}</b>${cap(climate(p)[0])}${V2.alive(p) ? ', with ' + V2.lifeWord(p) : p.hab ? ', where life could begin' : ''}.`; t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 100) + 'px' },
     onLeave: () => { hover = null; $('tip').hidden = true },
   });
   addEventListener('resize', () => view.resize());

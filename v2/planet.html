@@ -21,10 +21,11 @@
 </header>
 <aside id="side">
   <button id="closeb" aria-label="Close the panel">×</button>
-  <div class="tabs" role="tablist"><button id="tO" role="tab">This world</button><button id="tM" role="tab">Map</button><button id="tC" role="tab">Climate</button></div>
+  <div class="tabs" role="tablist"><button id="tO" role="tab">This world</button><button id="tM" role="tab">Map</button><button id="tC" role="tab">Climate</button><button id="tL" role="tab">Life</button></div>
   <div class="pane" id="pO"></div>
   <div class="pane" id="pM"></div>
   <div class="pane" id="pC"></div>
+  <div class="pane" id="pL"></div>
 </aside>
 <button class="btn" id="sideb">This world</button>
 <div id="tools"><button class="btn" id="spinb" aria-pressed="true">Turning</button><button class="btn" id="cloudb" aria-pressed="true">Clouds</button></div>
@@ -34,6 +35,7 @@
 <div id="nogl" hidden></div>
 <script src="engine/cosmos.js"></script>
 <script src="engine/planet.js"></script>
+<script src="engine/life.js"></script>
 <script src="assets/v2.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
@@ -46,6 +48,8 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let meta, U, G, S, p, m, view, ctl, globe, cloudMesh, tex, cloudTex, ringObj, starObj, moonMesh, spin = !REDUCE, showClouds = true, clock = 0, lastT = performance.now(), lastDom = 0, hdBottom = 0;
 const cap = s => s[0].toUpperCase() + s.slice(1), clamp = C.clamp;
 let white = null, baseTex = null, look = null, building = null;
+let W = null;   // this world's own record of its life, if it has ever had any
+const LF = window.Life;
 // close looks: once you are near enough, the part of the world in view is drawn again, finer
 const LOOK = { size: phone ? 512 : 768, verts: phone ? 97 : 129, budget: phone ? 6 : 8, maxNeed: .6 };
 let frameMs = 16;   // how long frames are taking (a running average)
@@ -106,6 +110,12 @@ function updateLook(angle) {
     look = nl; building = null;
   }
 }
+// sea colours, with a tinge of the life in them
+let seaShallow = [.17, .46, .62], seaDeep = [.03, .12, .32];
+function seaColours() {
+  seaShallow = p.climate === 'hot' ? [.22, .38, .41] : [.17, .46, .62]; seaDeep = p.climate === 'hot' ? [.09, .2, .25] : [.03, .12, .32];
+  if (m && m.life && m.life.sea) { const g = m.life.pig.map(v => v / 255); seaShallow = seaShallow.map((v, i) => v + (g[i] - v) * .16); seaDeep = seaDeep.map((v, i) => v + (g[i] - v) * .07) }
+}
 function frame(now) {
   // time slows as you come close, so the ground doesn't race past (and a close look can keep up)
   frameMs = frameMs * .9 + Math.min(250, now - lastT) * .1;
@@ -118,7 +128,7 @@ function frame(now) {
   // the star itself, far off in the direction its light comes from
   const st = S.star, sc = CosmosView.starColor(st);
   view.drawBillboards([{ p: L.map(v => v * 120), r: 14, c: [sc[0], sc[1], sc[2], .7], kind: 1 }, { p: L.map(v => v * 120), r: 3, c: sc.concat(1), kind: 3 }, { p: [0, 0, 0], r: giant() ? 1.12 : 1.18, c: [rim[0], rim[1], rim[2], rim[3] * .5], kind: 1 }]);
-  const surf = { model, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: p.climate === 'hot' ? [.22, .38, .41] : [.17, .46, .62], deep: p.climate === 'hot' ? [.09, .2, .25] : [.03, .12, .32] };
+  const surf = { model, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: seaShallow, deep: seaDeep };
   const close = look && look.on ? look : null;
   view.drawMesh(globe, Object.assign({ tex, clip: close }, surf));
   if (close) view.drawMesh(close.mesh, Object.assign({ tex: close.tex, nmap: close.nmap }, surf));
@@ -137,10 +147,83 @@ function frame(now) {
 }
 function status() {
   // once the world is shaped, its ice is measured on the map itself (that adds snow on very tall mountains)
-  const T = p.T - 273, life = p.hab ? ' · life could begin here' : '', ice = m && m.wet ? m.stats.ice : p.ice;
+  const T = p.T - 273, ice = m && m.wet ? m.stats.ice : p.ice;
+  const life = lifeNow() ? ` · ${lifeShort()}` : p.life && p.life.dead ? ' · its life has died out' : p.hab ? ' · life could begin here' : '';
   if (giant()) $('st').textContent = `${cap(article(climateName(p)))} · ${fmt(T)} °C at the cloud tops · ${(p.moons || []).length + (p.small || 0)} moons${p.rings ? ' · rings' : ''}`;
   else $('st').textContent = `${cap(article(climateName(p)))} · ${fmt(T)} °C on average${ice > .01 ? ` · ice covers ${Math.round(ice * 100)}%` : ''}${p.locked ? ' · one side always faces its star' : ''}${life}`;
   $('stage').textContent = `Around ${S.name}, in ${G.name}, ${years(V2.yearNow(meta))} after the big bang.`;
+}
+// ---- life
+const lifeNow = () => !!(W && !W.dead && W.sp && W.sp.length);
+const LIFE_SHORT = ['', 'simple cells live here', 'cells living on light', 'simple life in oxygen air', 'complex cells live here', 'creatures fill its seas', 'life covers its land', 'minds live here'];
+const lifeShort = () => LIFE_SHORT[W.stage] || 'life lives here';
+// colours for the kinds of living things, in the tree and the food web
+function lifeColour(n) { if (LF.isMicrobe(n)) return '#8fa7a2'; if (LF.isProducer(n)) return V2.rgb(W.pig.map(v => Math.min(1, (v * 1.35 + 30) / 255))); if (n.mind) return '#ffc46e'; return { sea: '#62acd9', shore: '#5fc7b4', land: '#d9b26a', air: '#e3e6f2' }[n.hab] || '#cfd8d5' }
+// the tree of life: each line a kind of life, from when it arose to when it died out (or now), joined to the
+// one it came from where it branched off
+function treeSvg(now) {
+  const nodes = W.sp.map(s => Object.assign({}, s, { alive: 1 })).concat(W.rec.map(n => Object.assign({}, n, { alive: 0 })));
+  const by = new Map(nodes.map(n => [n.id, n])), kids = new Map();
+  for (const n of nodes) { n.up = n.par != null && by.has(n.par) ? n.par : null; if (n.up != null) { if (!kids.has(n.up)) kids.set(n.up, []); kids.get(n.up).push(n) } }
+  const rows = [], walk = n => { rows.push(n); for (const k of (kids.get(n.id) || []).sort((a, b) => a.born - b.born)) walk(k) };
+  nodes.filter(n => n.up == null).sort((a, b) => a.born - b.born).forEach(walk);
+  rows.forEach((n, i) => n.y = i);
+  const t0 = W.since, t1 = Math.max(now, t0 + 1), Wd = 600, L = 8, Rt = 470, rh = 13, H = rows.length * rh + 26, X = t => L + (t - t0) / (t1 - t0) * (Rt - L), Y = n => 8 + n.y * rh;
+  let out = '';
+  for (const n of rows) {
+    const col = lifeColour(n), end = n.alive ? t1 : (n.died || t1), op = n.alive ? 1 : .45;
+    if (n.up != null) { const pa = by.get(n.up); out += `<path d="M${X(n.born).toFixed(1)} ${Y(pa)}V${Y(n)}" stroke="${col}" stroke-opacity="${op * .6}" fill="none"/>` }
+    out += `<path d="M${X(n.born).toFixed(1)} ${Y(n)}H${Math.max(X(n.born) + 1.5, X(end)).toFixed(1)}" stroke="${col}" stroke-opacity="${op}" stroke-width="${n.mind ? 3 : 1.6}" fill="none"/>`;
+    if (n.alive) out += `<text x="${(X(end) + 4).toFixed(1)}" y="${Y(n) + 3.5}" fill="${col}" font-size="10">${esc(n.name)}${n.mind ? ' (minds)' : ''}</text>`;
+    else if (n.note) out += `<text x="${(X(end) + 3).toFixed(1)}" y="${Y(n) + 3.5}" fill="#6f8a84" font-size="9">${esc(n.name)}</text>`;
+  }
+  out += `<text x="${L}" y="${H - 4}" fill="#6f8a84" font-size="10">${years(W.since)} after the big bang</text><text x="${Rt}" y="${H - 4}" fill="#6f8a84" font-size="10" text-anchor="end">now</text>`;
+  return `<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="The tree of life on ${esc(p.name)}">${out}</svg>`;
+}
+// who eats whom: makers of food on the left, then the creatures that eat them, then the hunters
+function webSvg() {
+  const cols = [['makers', 'Makers of food'], ['plant', 'Plant-eaters'], ['forager', 'Foragers'], ['hunter', 'Hunters'], ['scav', 'Scavengers']];
+  const colOf = s => LF.isProducer(s) ? 'makers' : s.kind === 'grazer' || s.kind === 'filter' || s.kind === 'celleater' ? 'plant' : s.kind === 'omnivore' ? 'forager' : s.kind === 'hunter' ? 'hunter' : 'scav';
+  const big = W.sp.filter(s => !LF.isMicrobe(s)), list = big.length ? big : W.sp;
+  const at = {}, n = {}; for (const [k] of cols) n[k] = 0;
+  for (const s of list) { const k = colOf(s); at[s.id] = [k, n[k]++] }
+  const rows = Math.max(1, ...Object.values(n)), cw = 120, rh = 16, H = rows * rh + 30, x = k => cols.findIndex(c => c[0] === k) * cw + 6, y = i => 30 + i * rh;
+  const realm = s => s.hab === 'sea' ? 'sea' : s.hab === 'shore' ? 'both' : 'land', meet = (a, b) => (realm(a) === 'both' || realm(b) === 'both' || realm(a) === realm(b)) && a.regs.some(r => b.regs.includes(r));
+  let lines = '', dots = '';
+  for (const e of list) {
+    const k = colOf(e); if (k === 'makers' || k === 'scav') continue;
+    const foods = list.filter(f => f !== e && meet(e, f) && (k === 'plant' ? colOf(f) === 'makers' : k === 'forager' ? colOf(f) === 'makers' || (colOf(f) === 'plant' && f.size <= e.size) : (colOf(f) === 'plant' || colOf(f) === 'forager' || colOf(f) === 'hunter') && f.size <= e.size + .2));
+    for (const f of foods) { const [fk, fi] = at[f.id], [ek, ei] = at[e.id]; lines += `<path d="M${x(fk) + 8} ${y(fi)}C${x(fk) + 60} ${y(fi)} ${x(ek) - 50} ${y(ei)} ${x(ek)} ${y(ei)}" stroke="${lifeColour(e)}" stroke-opacity=".22" fill="none"/>` }
+  }
+  for (const s of list) { const [k, i] = at[s.id]; dots += `<circle cx="${x(k) + 3}" cy="${y(i)}" r="3" fill="${lifeColour(s)}"/><text x="${x(k) + 10}" y="${y(i) + 3.5}" fill="#c9d8d4" font-size="10">${esc(s.name)}</text>` }
+  const heads = cols.map(([k, t]) => `<text x="${x(k)}" y="14" fill="#6f8a84" font-size="10">${t}</text>`).join('');
+  return `<svg viewBox="0 0 ${cols.length * cw} ${H}" width="100%" role="img" aria-label="Who eats whom on ${esc(p.name)}">${heads}${lines}${dots}</svg>`;
+}
+function lifePane() {
+  const el = $('pL'), name = esc(p.name), now = V2.yearNow(meta);
+  if (!W) { el.innerHTML = `<p>${giant() ? `${name} is a giant, with no ground or sea for life to start on.` : p.hab ? `No life has begun on ${name} yet. It could: it has liquid water, air to hold it, and a living star. Life starts by chance, and the chance comes again every day.` : `There is no life on ${name}, and as it is now, there is nowhere on it for life to begin.`}</p>`; return }
+  const groups = [['In the seas', s => !LF.isMicrobe(s) && s.hab === 'sea'], ['Along the shores', s => !LF.isMicrobe(s) && s.hab === 'shore'], ['On land', s => !LF.isMicrobe(s) && s.hab === 'land'], ['In the air', s => !LF.isMicrobe(s) && s.hab === 'air'], ['Too small to see', s => LF.isMicrobe(s)]];
+  const item = s => `<li><b>${esc(s.name)}</b>${s.mind ? ' <span class="mindtag">minds</span>' : ''} ${esc(LF.describe(s, W))}</li>`;
+  const living = groups.map(([t, f]) => { const ls = W.sp.filter(f).sort((a, b) => b.ab - a.ab); return ls.length ? `<h4>${t}</h4><ul class="species">${ls.map(item).join('')}</ul>` : '' }).join('');
+  const gone = W.rec.filter(n => n.died).sort((a, b) => b.died - a.died).slice(0, 10).map(n => `<li><b>${esc(n.name)}</b> ${esc(LF.KIND[n.kind] ? (LF.isProducer(n) ? LF.plantForm(n) : LF.KIND[n.kind].word) : '')}${!LF.isMicrobe(n) && !LF.isProducer(n) ? ` about the size of ${LF.sizeWord(n.size)}` : ''}, gone ${years(Math.max(0, now - n.died))} ago${n.why ? ` (${esc(n.why)})` : ''}.</li>`).join('');
+  const o2 = W.o2 >= .01 ? `${Math.round(W.o2 * 21)}% of its air is oxygen` : 'almost no oxygen in its air';
+  el.innerHTML = `<p>${W.dead && !W.sp.length ? `Life began on ${name} ${years(Math.max(0, now - W.since))} ago, and has died out. This is what is remembered of it.` : `Life began on ${name} ${years(Math.max(0, now - W.since))} ago, ${years(W.since)} after the big bang. It has come as far as <b>${esc(LF.STAGE_NAMES[W.stage])}</b>.`}</p>
+    <dl class="facts"><dt>Kinds of life</dt><dd>${W.sp.length} living${W.died ? `; ${fmt(W.died)} have died out over the ages` : ''}</dd><dt>Air</dt><dd>${o2}</dd>${W.stage >= LF.ST.SUN ? `<dt>Plants</dt><dd>${esc(LF.pigmentWord(W.pig))}, from the light of ${esc(S.name)}</dd>` : ''}<dt>Lands and seas</dt><dd>${W.regions.map(r => esc(LF.regionWord(r))).join(', ')}</dd></dl>
+    <h3>Its story</h3><div id="lchron"></div>
+    ${W.sp.length > 1 ? `<h3>The tree of life</h3><div class="svgbox" tabindex="0" role="button" aria-label="Enlarge the tree of life">${treeSvg(now)}</div><p class="note">Each line is a kind of life, from when it arose to when it died out or now. Branches show which came from which; faded lines are kinds that died out. Click to enlarge.</p>` : ''}
+    ${W.sp.some(LF.isAnimal) ? `<h3>Who eats whom</h3><div class="svgbox" tabindex="0" role="button" aria-label="Enlarge who eats whom">${webSvg()}</div><p class="note">Lines run from food to the creatures that eat it, where they live in the same places. Click to enlarge.</p>` : ''}
+    ${living ? `<h3>Living now</h3>${living}` : ''}
+    ${gone ? `<h3>Gone</h3><ul class="species">${gone}</ul>` : ''}`;
+  V2.chronicle($('lchron'), W.chron || [], { empty: 'Nothing has happened here yet.' });
+  // a diagram opens large over the whole page when clicked, and closes when clicked again (or on Escape)
+  for (const b of el.querySelectorAll('.svgbox')) {
+    const open = () => {
+      const o = document.createElement('div'); o.className = 'svgbig'; o.tabIndex = 0; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', b.getAttribute('aria-label').replace('Enlarge ', ''));
+      o.innerHTML = b.innerHTML + '<p class="note">Click or press Escape to close.</p>'; document.body.appendChild(o); o.focus();
+      const close = () => { o.remove(); b.focus() }; o.onclick = close; o.onkeydown = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close() } };
+    };
+    b.onclick = open; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } };
+  }
 }
 function overview() {
   const R = PL.radiusOf(p), Rkm = R * PL.EARTH_KM, g = p.mass / (R * R), yr = Math.sqrt(Math.pow(p.a, 3) / Math.max(.08, S.star.m)), st = m ? m.stats : null;
@@ -164,8 +247,9 @@ function overview() {
   if (!giant()) rows.push(['Geology', geo]);
   rows.push(['Tides', tides], ['Moons', (p.moons || []).length ? (p.moons || []).map(mo => esc(mo.name) + (mo.ocean ? ' (an ocean under ice)' : '')).join(', ') + (p.small ? `, and ${p.small} small ones` : '') : 'none']);
   if (p.hits) rows.push(['Impacts', `${p.hits} great impacts so far`]);
+  if (W) rows.push(['Life', lifeNow() ? `${esc(LF.STAGE_NAMES[W.stage])}, ${W.sp.length} kind${W.sp.length === 1 ? '' : 's'} (see Life)` : 'it had life once, but it has died out']);
   $('pO').innerHTML = `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-    <p>${p.hab ? 'This is a world where life could begin: liquid water, air to hold it, and a living star. Whether it does is up to chance.' : giant() ? 'A giant has no ground to stand on; life as we know it could only start on its moons.' : 'Life could not begin here as things are now.'}</p>`;
+    <p>${lifeNow() ? `Life lives here: ${esc(LF.STAGE_NAMES[W.stage])}. Its story, its kinds of life and who eats whom are under Life.` : W && W.dead ? 'Life once lived here, and died out. What is remembered of it is under Life.' : p.hab ? 'This is a world where life could begin: liquid water, air to hold it, and a living star. Whether it does is up to chance.' : giant() ? 'A giant has no ground to stand on; life as we know it could only start on its moons.' : 'Life could not begin here as things are now.'}</p>`;
 }
 function mapPane() {
   if (!m) { $('pM').innerHTML = `<p>${giant() ? 'A giant world has no ground to map: only bands of cloud and storms, which you can see on the globe.' : 'No map.'}</p>`; return }
@@ -201,14 +285,17 @@ function climatePane() {
   if (!p) { $('st').textContent = 'The Source no longer keeps this world in detail.'; return }
   document.title = `${p.name} · The System`; $('title').textContent = p.name;
   if (p.gone) { $('st').textContent = p.gone === 'swallowed' ? `${p.name} is gone: its star swelled and swallowed it.` : p.gone === 'flung' ? `${p.name} was flung out of its system and now drifts between the stars.` : `${p.name} is gone: destroyed when its star exploded.`; return }
-  V2.tabs({ o: { tab: 'tO', pane: 'pO' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' } });
+  V2.tabs({ o: { tab: 'tO', pane: 'pO' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' }, l: { tab: 'tL', pane: 'pL' } });
   status(); $('st').textContent += ' · shaping the world…';
   // let the page paint, then build the world
   await new Promise(r => setTimeout(r, 30));
   const age = Math.max(0, (S.age || (U.t - S.born))) / 1e9;
   if (!giant()) m = PL.map(p, S, age, 512, 256);
-  overview(); mapPane(); climatePane(); status();
+  if (p.life && LF) { try { W = await V2.loadWorld(U.id, p.id) } catch (e) { W = null } }
+  if (m && W && lifeNow() && W.stage >= LF.ST.SUN) m.life = LF.looks(W, V2.yearNow(meta));
+  overview(); mapPane(); climatePane(); lifePane(); status();
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
+  seaColours();
   globe = view.mesh(PV.sphere(m, phone ? 192 : 256, phone ? 96 : 128, p));
   if (giant()) tex = view.texture(PL.giantColors(p, 512, 256), 512, 256);
   else if (p.climate === 'molten') { const sf = PV.surface(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H); baseTex = sf }

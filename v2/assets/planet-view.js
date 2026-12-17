@@ -66,7 +66,7 @@ function fine(m, f) {
       if (flow) flow[k] = m.flow[near];
     }
   }
-  return { W, H, km, temp, ocean, ice, lat, lake, flow, riverAt: m.riverAt, peakKm: m.peakKm, deepKm: m.deepKm, wet: m.wet, share: m.share, icy: m.icy };
+  return { W, H, km, temp, ocean, ice, lat, lake, flow, riverAt: m.riverAt, peakKm: m.peakKm, deepKm: m.deepKm, wet: m.wet, share: m.share, icy: m.icy, life: m.life, locked: m.locked };
 }
 const p_icy = m => !!m.icy;
 // the surface, painted from the map, with rivers and lakes drawn in (water catches the light)

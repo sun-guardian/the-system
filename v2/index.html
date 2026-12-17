@@ -148,7 +148,7 @@ addEventListener('resize', resize);
 $('nowb').onclick = () => { const span = view.b - view.a, now = Date.now(); view.b = now + span * .14; view.a = view.b - span };
 $('allb').onclick = () => fit(true);
 function panels() {
-  $('ulist').innerHTML = (meta.summaries || []).map(s => `<li><a href="${V2.link('universe.html', { u: s.id })}"><span class="dot" style="background:#7fe0d0"></span><span>${esc(s.name)}<small>the anchor · ${s.galaxies} galaxies${s.forming ? `, ${s.forming} gathering` : ''} · ${s.systems} star systems in detail · ${s.hab} worlds where life could begin</small></span><span class="n">${big(s.stars)} stars</span></a></li>`).join('');
+  $('ulist').innerHTML = (meta.summaries || []).map(s => `<li><a href="${V2.link('universe.html', { u: s.id })}"><span class="dot" style="background:#7fe0d0"></span><span>${esc(s.name)}<small>the anchor · ${s.galaxies} galaxies${s.forming ? `, ${s.forming} gathering` : ''} · ${s.systems} star systems in detail · ${s.hab} worlds where life could begin${s.living ? ` · ${s.living} with life${s.minds ? `, ${s.minds} with minds` : ''}` : ''}</small></span><span class="n">${big(s.stars)} stars</span></a></li>`).join('');
   V2.chronicle($('pC'), meta.chron);
   const st = meta.stages;
   $('pA').innerHTML = `<h3>The System</h3><p>The System is the whole simulation, the grand architect above everything in it. It began with a big bang: nothing but raw, chaotic code and the matter it makes. Each universe is run by its own Source.</p>

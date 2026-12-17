@@ -56,7 +56,7 @@ const where = S => { const p = CV.sysPos(S), c = Math.cos(angle), s = Math.sin(a
 function systemMarks() {
   const out = [];
   for (const S of G.systems) {
-    const st = S.star, col = CV.starColor(st), p = where(S), life = S.planets.some(q => !q.gone && q.hab);
+    const st = S.star, col = CV.starColor(st), p = where(S), life = S.planets.some(q => !q.gone && (q.hab || V2.alive(q)));
     if (st.st === 'remnant' && st.rem === 'bh') { out.push({ p, r: rd * .035, c: [1, .55, .3, .9], kind: 2 }); continue }
     out.push({ p, r: rd * .05, c: [col[0], col[1], col[2], .7], kind: 1 });
     out.push({ p, r: rd * .014, c: [Math.min(1, col[0] + .3), Math.min(1, col[1] + .3), Math.min(1, col[2] + .3), 1], kind: 3 });
@@ -81,7 +81,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function labels() {
-  const want = G.systems.filter(S => S.planets.some(q => !q.gone && q.hab)).slice(0, phone ? 4 : 10);
+  const want = G.systems.filter(S => S.planets.some(q => !q.gone && (q.hab || V2.alive(q)))).sort((a, b) => b.planets.filter(V2.alive).length - a.planets.filter(V2.alive).length).slice(0, phone ? 4 : 10);
   if (hover && !want.includes(hover)) want.push(hover);
   const seen = new Set();
   for (const S of want) {
@@ -102,8 +102,8 @@ function pick(x, y) {
   return best;
 }
 function tipFor(S) {
-  const pl = S.planets.filter(p => !p.gone), hab = pl.filter(p => p.hab).length;
-  return `<b>${esc(S.name)}</b>${starWords(S.star)[0].toUpperCase() + starWords(S.star).slice(1)}${S.comp ? ' with a companion star' : ''}, ${pl.length ? `${pl.length} planet${pl.length === 1 ? '' : 's'}` : 'no planets'}${hab ? `, ${hab} where life could begin` : ''}.`;
+  const pl = S.planets.filter(p => !p.gone), hab = pl.filter(p => p.hab && !V2.alive(p)).length, living = pl.filter(V2.alive);
+  return `<b>${esc(S.name)}</b>${starWords(S.star)[0].toUpperCase() + starWords(S.star).slice(1)}${S.comp ? ' with a companion star' : ''}, ${pl.length ? `${pl.length} planet${pl.length === 1 ? '' : 's'}` : 'no planets'}${living.length ? `, ${living.length === 1 ? `one with ${V2.lifeWord(living[0])}` : `${living.length} with life`}` : ''}${hab ? `, ${hab} where life could begin` : ''}.`;
 }
 function panels() {
   const c = Cosmos.censusOf(U.laws, U.t, G), zs = G.met / Cosmos.Z_SUN;
@@ -121,8 +121,9 @@ function panels() {
     <dt>Rogue worlds</dt><dd>${G.rogues ? `${G.rogues} drifting between its stars` : 'none known'}</dd>
   </dl><h3>Stars by kind</h3><p>${kinds}. O and B stars are the bright, short-lived giants; M stars are the small red dwarfs that make up most of any galaxy.</p>
   ${G.rogueList.length ? `<h3>Rogue worlds</h3><ul class="list">${G.rogueList.map(r => `<li><span>${esc(r.name)}<small>${r.type === 'rock' ? 'a rocky world' : r.type === 'icy' ? 'an icy world' : 'a giant'}, ${esc(r.why)}${r.from ? ` (from ${esc(r.from)})` : ''}</small></span></li>`).join('')}</ul>` : ''}`;
-  const rows = G.systems.slice().sort((a, b) => b.planets.filter(p => p.hab && !p.gone).length - a.planets.filter(p => p.hab && !p.gone).length || b.planets.length - a.planets.length);
-  $('slist').innerHTML = rows.length ? rows.map(S => { const col = CV.starColor(S.star), pl = S.planets.filter(p => !p.gone), hab = pl.filter(p => p.hab).length; return `<li><a href="${V2.link('system.html', { u: U.id, g: G.id, s: S.id })}"><span class="dot" style="background:${S.star.st === 'remnant' && S.star.rem === 'bh' ? '#000;border:1px solid #ff8a6b' : V2.rgb(col)}"></span><span>${esc(S.name)}<small>${starWords(S.star)}${S.comp ? ' and a companion' : ''}</small></span><span class="n">${pl.length} planet${pl.length === 1 ? '' : 's'}${hab ? ` · ${hab} could hold life` : ''}</span></a></li>` }).join('') : '<p>No star system here is kept in full detail yet.</p>';
+  const score = S => S.planets.filter(V2.alive).length * 10 + S.planets.filter(p => p.hab && !p.gone).length;
+  const rows = G.systems.slice().sort((a, b) => score(b) - score(a) || b.planets.length - a.planets.length);
+  $('slist').innerHTML = rows.length ? rows.map(S => { const col = CV.starColor(S.star), pl = S.planets.filter(p => !p.gone), hab = pl.filter(p => p.hab).length, living = pl.filter(V2.alive).length; return `<li><a href="${V2.link('system.html', { u: U.id, g: G.id, s: S.id })}"><span class="dot" style="background:${S.star.st === 'remnant' && S.star.rem === 'bh' ? '#000;border:1px solid #ff8a6b' : V2.rgb(col)}"></span><span>${esc(S.name)}<small>${starWords(S.star)}${S.comp ? ' and a companion' : ''}</small></span><span class="n">${pl.length} planet${pl.length === 1 ? '' : 's'}${living ? ` · ${living} with life` : hab ? ` · ${hab} could hold life` : ''}</span></a></li>` }).join('') : '<p>No star system here is kept in full detail yet.</p>';
   V2.chronicle($('pC'), G.chron);
 }
 (async () => {

@@ -141,9 +141,9 @@ function labels(S) {
 function status(year) {
   let forming = 0; for (let i = U.next; i < U.seeds.length && U.seeds[i][3] <= year; i++) forming++;
   const gal = U.galaxies.length + forming;
-  let sys = 0, hab = 0; for (const G of U.galaxies) for (const S of G.systems) { sys++; for (const p of S.planets) if (!p.gone && p.hab) hab++ }
+  let sys = 0, hab = 0, living = 0, minds = 0; for (const G of U.galaxies) for (const S of G.systems) { sys++; for (const p of S.planets) { if (!p.gone && p.hab) hab++; if (V2.alive(p)) { living++; if (p.life.minds) minds++ } } }
   const stars = U.galaxies.reduce((a, G) => a + Cosmos.censusOf(U.laws, U.t, G).alive, 0);
-  $('st').textContent = replay ? `Replaying: ${years(year)} after the big bang` : `${years(year)} after the big bang · ${gal} galax${gal === 1 ? 'y' : 'ies'}${U.seeds.length - U.next - forming > 0 ? `, ${U.seeds.length - U.next - forming} still gathering` : ''} · ${big(stars)} stars · ${sys} star systems in detail · ${hab} world${hab === 1 ? '' : 's'} where life could begin`;
+  $('st').textContent = replay ? `Replaying: ${years(year)} after the big bang` : `${years(year)} after the big bang · ${gal} galax${gal === 1 ? 'y' : 'ies'}${U.seeds.length - U.next - forming > 0 ? `, ${U.seeds.length - U.next - forming} still gathering` : ''} · ${big(stars)} stars · ${sys} star systems in detail · ${hab} world${hab === 1 ? '' : 's'} where life could begin${living ? ` · ${living} with life${minds ? `, ${minds} with minds` : ''}` : ''}`;
   const st = V2.stageOf(meta); $('stage').textContent = `${st.label}: ${rateWords(st)}.`;
 }
 
