@@ -2,14 +2,19 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 0,
- "year": 775947777.7777777,
+ "stage": 1,
+ "year": 1015496898.1481481,
  "launched": 1797561499014,
- "savedAt": 1797564292426,
+ "savedAt": 1797565236687,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 1005947778,
+   "t": "For the first time, life began: simple cells around warm vents on Seipia, in Lehia.",
+   "k": "life"
+  },
   {
    "y": 712046389,
    "t": "The first world where life could one day begin: Dros, around Oraslish in Lehia. It has water and a mild sky.",
@@ -131,9 +136,23 @@
    "k": "hab",
    "t": "The first world where life could one day begin: Dros, around Oraslish in Lehia. It has water and a mild sky.",
    "u": "u1"
+  },
+  {
+   "y": 1005947778,
+   "real": 1797565120426,
+   "k": "life",
+   "t": "For the first time, life began: simple cells around warm vents on Seipia, in Lehia.",
+   "u": "u1"
   }
  ],
- "firstLife": null,
+ "firstLife": {
+  "year": 1010947778,
+  "u": "u1",
+  "g": "g86",
+  "s": "s252",
+  "p": "p253",
+  "name": "Seipia"
+ },
  "firstMinds": null,
  "shifts": [],
  "stages": [
@@ -168,21 +187,21 @@
    "parent": null,
    "by": null,
    "copyOf": null,
-   "galaxies": 107,
-   "forming": 147,
-   "stars": 157000000000,
-   "sfr": 258,
-   "bh": 343000000,
-   "systems": 128,
-   "planets": 53,
-   "hab": 0,
+   "galaxies": 119,
+   "forming": 131,
+   "stars": 269000000000,
+   "sfr": 267,
+   "bh": 767000000,
+   "systems": 172,
+   "planets": 94,
+   "hab": 3,
    "seed": 1249925610,
-   "living": 0,
+   "living": 1,
    "many": 0,
    "land": 0,
    "minds": 0
   }
  ],
- "record": 4,
- "stateSha": "90a77929e1cc13b3dfbe25d3b466bfc2b5a19b7f"
+ "record": 5,
+ "stateSha": "62618f0a810f2146496bf7617881ff89acc89653"
 }
