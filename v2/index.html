@@ -175,6 +175,8 @@ function panels() {
   V2.previewBar(); V2.sidePanel();
   V2.tabs({ u: { tab: 'tU', pane: 'pU' }, c: { tab: 'tC', pane: 'pC' }, a: { tab: 'tA', pane: 'pA' } });
   panels(); resize(); fit(true); status(); requestAnimationFrame(draw);
+  // the multiverse is live: each new record is taken in as it lands, without reloading
+  setInterval(async () => { const m = await V2.refresh(); if (m && m.savedAt > meta.savedAt) { meta = m; panels(); status() } }, 120000);
 })();
 }
 </script>

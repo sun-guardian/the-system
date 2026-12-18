@@ -28,7 +28,8 @@ function seenDoors(u, pick) { const X = control && control.u[u]; return X ? X.do
 // ---- the record, kept fresh while a live page stays open
 async function load() {
   control = await V2.loadControl();
-  if (control && !V2.preview) setInterval(async () => { const c = await V2.loadControl(); if (c) control = c }, 180000);
+  // a live page keeps up with each new record (a preview stays as it was saved)
+  if (control && !V2.preview) setInterval(async () => { if (await V2.refresh()) { const c = await V2.loadControl(); if (c) control = c } }, 180000);
   return control;
 }
 // watch for door uses: opts.u, opts.ends(door) the ends of a door this page shows, opts.visible(end) whether

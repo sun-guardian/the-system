@@ -34,19 +34,34 @@ function real(ms) {
 const mass = m => m >= 1e6 ? `${big(m)} Suns` : m >= 2 ? `${fmt(m)} Suns` : m.toFixed(2).replace(/0$/, '') + ' Suns';
 
 // ---------- the record
-// Pages read the record from data/. A preview carries several snapshots (data/index.json); the
-// page shows the one named by ?at=, and treats it as if it had just been saved.
+// The live System keeps its record (multiverse.json) on the main branch, beside the pages, and everything
+// else in a snapshot on the state branch: GitHub serves that raw, and each record names the exact snapshot
+// it belongs to. Run from a copy of the repository, the snapshot is read from a state/ folder.
+// A preview carries several snapshots instead (data/index.json): the page shows the one named by ?at=, and
+// treats it as if it had just been saved.
+const onPages = /\.github\.io$/.test(location.hostname);
+const owner = onPages ? location.hostname.split('.')[0] : '', repo = onPages ? location.pathname.split('/')[1] || `${owner}.github.io` : '';
 let base = 'data/', previewList = null, label = '';
-async function getJSON(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json() }
+const stateOf = meta => onPages && meta && meta.stateSha ? `https://raw.githubusercontent.com/${owner}/${repo}/${meta.stateSha}/` : 'state/';
+async function getJSON(url, fresh) { const r = await fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now() : url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json() }
 async function loadMeta() {
-  try { previewList = await getJSON('data/index.json') } catch (e) { previewList = null }
+  if (!onPages) { try { previewList = await getJSON('data/index.json') } catch (e) { previewList = null } }
   if (previewList && previewList.snapshots && previewList.snapshots.length) {
     const at = param('at'), snap = previewList.snapshots.find(s => s.at === at) || previewList.snapshots[previewList.default || previewList.snapshots.length - 1];
     label = snap.at; base = `data/${snap.at}/`;
+    const meta = await getJSON(base + 'multiverse.json');
+    if (meta.preview) shift(meta);
+    return meta;
   }
-  const meta = await getJSON(base + 'multiverse.json');
-  if (meta.preview) shift(meta);
+  previewList = null;
+  const meta = await getJSON('multiverse.json', true);
+  base = stateOf(meta);
   return meta;
+}
+// the live record again, when a page stays open: the newest record and the snapshot it names
+async function refresh() {
+  if (previewList) return null;
+  try { const meta = await getJSON('multiverse.json', true); base = stateOf(meta); return meta } catch (e) { return null }
 }
 // a preview snapshot behaves as if it had just been saved: every real time moves forward together
 let offset = 0;
@@ -149,5 +164,5 @@ const CLIMATE = {
   desert: ['desert world', [.85, .68, .42]], hot: ['steaming world', [.78, .62, .5]], ice: ['ice world', [.82, .9, .97]], barren: ['barren rock', [.55, .53, .5]], molten: ['molten world', [1, .42, .16]], scorched: ['scorched world', [.6, .3, .2]],
 };
 
-window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, loadWorld, loadControl, clockMarks, realAt, yearAt, paceWords, alive, lifeWord, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
+window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, loadWorld, loadControl, refresh, clockMarks, realAt, yearAt, paceWords, alive, lifeWord, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
 })();
