@@ -1,96 +1,169 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,">
+<meta name="author" content="Ryan Yorke">
 <title>A galaxy · The System</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<meta name="claude:search" content="A 3D view of one galaxy in The System, a spiral, elliptical, irregular or dwarf galaxy drawn from its stars, with the star systems kept in detail marked on it. You turn it, read its stars, gas and black hole, and tap a star system to enter it.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
 </head>
 <body>
-<canvas id="cv" aria-label="A galaxy: its planets around a bright core. Tap a living planet to go there."></canvas>
+<canvas id="cv" aria-label="A 3D view of a galaxy and its star systems"></canvas>
+<div id="labels"></div>
 <header id="hd">
-  <h1><a href="index.html">The System</a></h1>
-  <nav id="crumbs" aria-label="Where you are"></nav>
-  <p id="blurb" class="wide"></p>
-  <p id="st"></p>
-  <div id="others" class="chips" aria-label="Other galaxies in this universe"></div>
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1 id="title">A galaxy</h1>
+  <p id="st">Opening the record…</p>
+  <p id="stage"></p>
+  <p class="wide">The bright markers are star systems the Source keeps in full detail. Drag to turn, pinch or scroll to zoom, and tap a star system to go in.</p>
 </header>
-<aside id="side" class="panel" aria-label="Planets in this galaxy">
-  <h2>Planets</h2>
-  <p class="s">Tap a living world to watch it. Worlds with a livable climate can hold life; barren rocks, gas giants and molten worlds can't.</p>
-  <ul id="plist" class="list"></ul>
+<aside id="side">
+  <button id="closeb" aria-label="Close the panel">×</button>
+  <div class="tabs" role="tablist"><button id="tO" role="tab">Overview</button><button id="tS" role="tab">Star systems</button><button id="tC" role="tab">Chronicle</button></div>
+  <div class="pane" id="pO"></div>
+  <div class="pane" id="pS"><ul class="list" id="slist"></ul></div>
+  <div class="pane" id="pC"></div>
 </aside>
-<div id="laws" class="panel" hidden></div>
-<nav id="bar" class="panel" aria-label="Controls"><a id="upb" href="index.html">Universe</a><button id="lawsb" aria-expanded="false">Laws</button><button id="sideb" aria-expanded="true">Planets</button></nav>
-<div id="tip" class="panel" hidden></div>
-<button id="sync" hidden>A new record is in. Show it</button>
-
-<script src="engine/system.js"></script>
-<script src="assets/site.js"></script>
+<button class="btn" id="sideb">Star systems</button>
+<div id="tools"><button class="btn" id="spinb" aria-pressed="true">Turning</button></div>
+<div id="tip" hidden></div>
+<div id="credit">Authored by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<div id="nogl" hidden></div>
+<script src="engine/cosmos.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/hidden.js"></script>
+<script src="assets/gl.js"></script>
+<script src="assets/cosmos-view.js"></script>
 <script>
 {
-const {$,fmt,esc,crumbs,yearNow,galURL,uniURL,planetURL,hash,starfield,param,CLIMCOL,CLIMNAME}=SYS;
-const E=SystemEngine({});E.AUTH.on=false;
-const cv=$('cv'),ctx=cv.getContext('2d');let dpr=1,Wd=0,Ht=0,stars=null,meta=null,U=null,G=null,pts=[],hover=null,cx=0,cy=0,R=0,FL=.7,t0=performance.now();
-const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches,uid=param('u'),gid=param('g');
-const HAB=new Set(['temperate','verdant','ocean','fungal','twilight','storm','desert','ice']);
-function resize(){dpr=Math.min(2,devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;cv.width=Wd*dpr;cv.height=Ht*dpr;stars=starfield(Wd,Ht,Math.round(Wd*Ht/1800));document.documentElement.style.setProperty('--barh',($('bar').offsetHeight+24)+'px');layout()}
-function layout(){
-  if(!G)return;const side=$('side').hidden||innerWidth<=700?0:Math.min(380,innerWidth*.32);
-  const hb=$('hd').getBoundingClientRect(),x0=30,y0=Math.min(Ht*.5,hb.bottom+20),x1=Wd-side-30,y1=Ht-110;cx=(x0+x1)/2;cy=(y0+y1)/2;FL=(y1-y0)>(x1-x0)*1.1?1.15:.7;R=Math.min(x1-x0,(y1-y0)/FL)*.46;
-  const ps=U.planets.filter(P=>P.g===G.id);
-  pts=ps.map(P=>({P,x:0,y:0,r:5+P.size*6+(P.pop?Math.min(8,Math.sqrt(P.pop)/8):0)}));
+const { $, esc, big, years, mass } = V2, CV = CosmosView;
+const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let meta, U, G, view, ctl, cloud, rd = 1, hover = null, spin = !REDUCE, angle = 0, lastT = performance.now(), lastDom = 0, labelEls = new Map(), hdBottom = 0, model = null;
+const KIND = { spiral: 'spiral galaxy', elliptical: 'elliptical galaxy', irregular: 'irregular galaxy', dwarf: 'dwarf galaxy' };
+const starWords = st => st.st === 'remnant' ? { wd: 'a white dwarf', ns: 'a neutron star', bh: 'a black hole' }[st.rem] : st.st === 'giant' ? (st.m > 8 ? 'a red supergiant' : 'a red giant') : { O: 'a blue-white giant star', B: 'a blue star', A: 'a white star', F: 'a yellow-white star', G: 'a yellow star', K: 'an orange star', M: 'a red dwarf' }[st.cls];
+
+function layoutShift() {
+  hdBottom = $('hd').getBoundingClientRect().bottom;
+  const side = $('side'), sw = side.hidden ? 0 : side.getBoundingClientRect().width + 16;
+  view.shift.x = innerWidth <= 700 ? 0 : -sw / 2;
+  view.shift.y = Math.min(hdBottom, innerHeight * .4) / 2 - (innerWidth <= 700 && !side.hidden ? side.getBoundingClientRect().height / 2 : 0);
 }
-function draw(now){
-  const t=(now-t0)/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#03100f';ctx.fillRect(0,0,Wd,Ht);if(stars)ctx.drawImage(stars,0,0);
-  if(G){
-    const h=G.hue,rot=REDUCE?0:t*.02*G.spin;
-    const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.5);cg.addColorStop(0,`hsla(${h},80%,88%,.8)`);cg.addColorStop(.3,`hsla(${h},70%,60%,.25)`);cg.addColorStop(1,`hsla(${h},70%,40%,0)`);ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,R*.5,0,6.283);ctx.fill();
-    for(let a=0;a<G.arms;a++)for(let i=0;i<120;i++){const f=i/120,ang=G.tilt+rot+a*6.283/G.arms+f*4.6,rr=R*(.06+f*.98),j=hash(gid+a+'.'+i)-.5;ctx.fillStyle=`hsla(${(h+j*50+360)%360},70%,${72+j*18}%,${.45*(1-f*.5)})`;ctx.beginPath();ctx.arc(cx+Math.cos(ang)*rr+j*R*.06,cy+Math.sin(ang)*rr*FL+j*R*.05,Math.max(.6,1.6-f),0,6.283);ctx.fill()}
-    const placed=[];
-    for(const p of pts.slice().sort((a,b)=>(b.P.pop||0)-(a.P.pop||0))){
-      const P=p.P,a=P.ang+rot*(1.6-P.orbit),rr=R*(.16+P.orbit*.84);p.x=cx+Math.cos(a)*rr;p.y=cy+Math.sin(a)*rr*FL;
-      const col=CLIMCOL[P.clim]||'#ccc',alive=P.pop>0;
-      if(alive){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r*3,0,6.283);ctx.fill()}
-      ctx.fillStyle=col;ctx.globalAlpha=HAB.has(P.clim)?1:.55;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();ctx.globalAlpha=1;
-      ctx.fillStyle='rgba(3,16,15,.35)';ctx.beginPath();ctx.arc(p.x+p.r*.35,p.y-p.r*.2,p.r*.85,0,6.283);ctx.fill();
-      if(P.clim==='gas'){ctx.strokeStyle='rgba(255,230,190,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*1.7,p.r*.45,.3,0,6.283);ctx.stroke()}
-      if(P.great){ctx.strokeStyle='rgba(255,210,122,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,6.283);ctx.stroke()}
-      if(P.exc){ctx.strokeStyle='rgba(255,240,200,.95)';ctx.lineWidth=1.4;for(let i=0;i<8;i++){const q=t*.7+i*.785;ctx.beginPath();ctx.moveTo(p.x+Math.cos(q)*(p.r+7),p.y+Math.sin(q)*(p.r+7));ctx.lineTo(p.x+Math.cos(q)*(p.r+11),p.y+Math.sin(q)*(p.r+11));ctx.stroke()}}
-      if(p===hover){ctx.strokeStyle='#e9f2ee';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r+6,0,6.283);ctx.stroke()}
-      const ly=p.y+p.r+16,clash=placed.some(q=>Math.abs(q.x-p.x)<70&&Math.abs(q.y-ly)<28);
-      if((alive||p===hover||pts.length<=10)&&(!clash||p===hover)){placed.push({x:p.x,y:ly});ctx.font=`${alive?'600 ':''}13px Figtree,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle=alive?'#e9f2ee':'#a3bcb6';ctx.shadowColor='#03100f';ctx.shadowBlur=6;ctx.fillText(P.name,p.x,p.y+p.r+16);if(alive){ctx.font='12px Figtree,system-ui,sans-serif';ctx.fillStyle='#a3bcb6';ctx.fillText(`${fmt(P.pop)} beings`,p.x,p.y+p.r+31)}ctx.shadowBlur=0}
-    }
-    if(meta){const liv=pts.filter(p=>p.P.pop>0);$('st').textContent=`Multiverse year ${fmt(yearNow(meta))} · ${pts.length} planets · ${liv.length} with life · ${fmt(liv.reduce((a,p)=>a+p.P.pop,0))} beings · ${fmt(liv.reduce((a,p)=>a+(p.P.towns||0),0))} towns`}
+// a system's place, turning with the galaxy
+const where = S => { const p = CV.sysPos(S), c = Math.cos(angle), s = Math.sin(angle); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c] };
+let galFlashes = [];
+function systemMarks() {
+  const out = [];
+  for (const S of G.systems) {
+    const st = S.star, col = CV.starColor(st), p = where(S), life = S.planets.some(q => !q.gone && (q.hab || V2.alive(q)));
+    if (st.st === 'remnant' && st.rem === 'bh') { out.push({ p, r: rd * .035, c: [1, .55, .3, .9], kind: 2 }); continue }
+    out.push({ p, r: rd * .05, c: [col[0], col[1], col[2], .7], kind: 1 });
+    out.push({ p, r: rd * .014, c: [Math.min(1, col[0] + .3), Math.min(1, col[1] + .3), Math.min(1, col[2] + .3), 1], kind: 3 });
+    out.push({ p, r: rd * (life ? .06 : .045), c: life ? [.45, 1, .75, 1] : [1, 1, 1, .55], kind: 4 });
   }
-  requestAnimationFrame(draw);
+  // the giant black hole at the centre, glowing when it feeds
+  const feed = Cosmos.clamp(G.acc * 4, 0, 1);
+  if (feed > .05) out.push({ p: [0, 0, 0], r: rd * (.25 + .5 * feed), c: [1, .8, .55, .5 * feed], kind: 1 });
+  out.push({ p: [0, 0, 0], r: rd * .03, c: [1, .7, .4, 1], kind: 2 });
+  // backdoors that reach between stars: a flash when one is used while you watch, a faint ring once seen
+  if (U) {
+    const mine = new Set(); for (const d of Hidden.seenDoors(U.id, d => d.scope !== 'planet')) for (const e of [d.a, d.b]) if (e && e.g === G.id) mine.add(e.s);
+    for (const S of G.systems) if (mine.has(S.id)) out.push({ p: where(S), r: rd * .1, c: [1, .77, .43, .65], kind: 4 });
+    const now = performance.now(); galFlashes = galFlashes.filter(f => now - f.t < 2600);
+    for (const f of galFlashes) { const S = G.systems.find(x => x.id === f.s); if (!S) continue; const k = (now - f.t) / 2600; out.push({ p: where(S), r: rd * (.06 + .25 * k), c: [1, .85, .55, 1 - k], kind: 4 }) }
+  }
+  return out;
 }
-const hit=(x,y)=>pts.slice().sort((a,b)=>a.r-b.r).find(p=>(p.x-x)**2+(p.y-y)**2<(p.r+8)**2);
-function describe(P){return`${CLIMNAME[P.clim]?`A ${CLIMNAME[P.clim]} world`:'A world'}${HAB.has(P.clim)?'':', where nothing can live'}.${P.pop?` ${fmt(P.pop)} beings of ${P.lines} ${P.lines===1?'people':'peoples'} in ${fmt(P.towns)} towns${P.great?`, ${P.great} of them great cities`:''}.`:HAB.has(P.clim)?' No life yet.':''}${P.top&&P.top.length?' Largest peoples: '+P.top.map(L=>`the ${esc(L.name)}`).join(', ')+'.':''}${P.exc?' An Exception is here.':''}${P.km?' The Keymaker is here.':''}`}
-cv.addEventListener('pointermove',e=>{const p=hit(e.clientX,e.clientY);hover=p||null;cv.style.cursor=p&&HAB.has(p.P.clim)?'pointer':'default';const tp=$('tip');if(!p){tp.hidden=true;return}tp.innerHTML=`<b>${esc(p.P.name)}</b>${describe(p.P)}`;tp.hidden=false;tp.style.left=Math.min(e.clientX+14,innerWidth-280)+'px';tp.style.top=Math.min(e.clientY+14,innerHeight-140)+'px'});
-cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;hover=null});
-cv.addEventListener('click',e=>{const p=hit(e.clientX,e.clientY);if(p&&HAB.has(p.P.clim))location.href=planetURL(U.id,p.P.id)});
-$('lawsb').onclick=()=>{const l=$('laws'),o=l.hidden;l.hidden=!o;$('lawsb').setAttribute('aria-expanded',o)};
-$('sideb').onclick=()=>{const s=$('side'),o=s.hidden;s.hidden=!o;$('sideb').setAttribute('aria-expanded',o);layout()};
-addEventListener('resize',resize);
-(async()=>{
-  if(innerWidth<=700){$('side').hidden=true;$('sideb').setAttribute('aria-expanded','false')}
-  resize();requestAnimationFrame(draw);await SYS.loadGuardians();
-  try{
-    meta=await SYS.loadMeta();E.restoreMeta(meta);U=await SYS.loadUniverse(meta,uid);G=U.galaxies.find(g=>g.id===gid);if(!G)throw new Error('gone');
-    const gname=G.name.replace(/^the /,'The ');document.title=`${gname} · The System`;
-    crumbs([{label:'Multiverse',href:'index.html'},{label:U.spec.name,href:uniURL(U.id)},{label:gname}]);$('upb').href=uniURL(U.id);
-    $('blurb').textContent=`A galaxy in ${U.spec.name.replace(/^The /,'the ')}, with ${G.arms} spiral arms.`;
-    $('others').innerHTML=U.galaxies.map(g=>`<a href="${galURL(U.id,g.id)}"${g.id===gid?' aria-current="page"':''}>${esc(g.name.replace(/^the /,'The '))}</a>`).join('');
-    const ps=U.planets.filter(P=>P.g===G.id).sort((a,b)=>(b.pop||0)-(a.pop||0)||(HAB.has(b.clim)-HAB.has(a.clim)));
-    $('plist').innerHTML=ps.map(P=>{const inner=`<span class="dot" style="background:${CLIMCOL[P.clim]||'#ccc'}"></span><span>${esc(P.name)}<small>${CLIMNAME[P.clim]||P.clim}${P.pop?` · ${P.lines} ${P.lines===1?'people':'peoples'} · ${fmt(P.towns)} towns${P.great?` · ${P.great} great`:''}`:HAB.has(P.clim)?' · no life yet':''}</small></span><span class="n">${P.pop?fmt(P.pop):''}</span>`;return`<li>${HAB.has(P.clim)?`<a href="${planetURL(U.id,P.id)}">${inner}</a>`:`<div class="row">${inner}</div>`}</li>`}).join('');
-    $('laws').innerHTML=SYS.lawsHTML();SYS.fillLaws(meta,E);
-    layout();SYS.watchRecord(meta,()=>location.reload());
-  }catch(e){$('st').textContent=String(e.message||e).includes('gone')?'This galaxy is gone: its universe collapsed.':'The record could not be reached. Try again in a moment.';crumbs([{label:'Multiverse',href:'index.html'},{label:'A lost galaxy'}]);console.warn(e)}
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
+  if (spin) angle += dt * 2 * Math.PI / 240 * (G.shape.spin || 1);
+  view.cam.tick(now); ctl.tick(now); layoutShift();
+  model = GLKit.rotY(angle);
+  view.begin([.01, .04, .038]);
+  view.drawPoints(cloud, { model, k: 1, minS: 1, maxS: 14, amul: phone ? .7 : .5 });
+  view.drawBillboards(systemMarks());
+  labels();
+  if (now - lastDom > 1000) { lastDom = now; status() }
+  requestAnimationFrame(frame);
+}
+function labels() {
+  const want = G.systems.filter(S => S.planets.some(q => !q.gone && (q.hab || V2.alive(q)))).sort((a, b) => b.planets.filter(V2.alive).length - a.planets.filter(V2.alive).length).slice(0, phone ? 4 : 10);
+  if (hover && !want.includes(hover)) want.push(hover);
+  const seen = new Set();
+  for (const S of want) {
+    const pr = view.project(where(S)); if (!pr || pr.x < 0 || pr.x > view.W || pr.y < hdBottom || pr.y > view.H) continue;
+    let el = labelEls.get(S.id); if (!el) { el = document.createElement('span'); el.textContent = S.name; $('labels').appendChild(el); labelEls.set(S.id, el) }
+    el.style.left = pr.x + 'px'; el.style.top = (pr.y + 10) + 'px'; el.className = S === hover ? 'big' : ''; seen.add(S.id);
+  }
+  for (const [id, el] of labelEls) if (!seen.has(id)) { el.remove(); labelEls.delete(id) }
+}
+function status() {
+  const c = Cosmos.censusOf(U.laws, U.t, G), year = V2.yearNow(meta);
+  $('st').textContent = `${/^[ei]/.test(G.shape.kind) ? 'An' : 'A'} ${KIND[G.shape.kind]} · ${big(c.alive)} stars · ${G.sfr >= .01 ? `new stars forming at ${G.sfr.toFixed(G.sfr < 1 ? 2 : 1)} Suns' worth a year` : 'almost no new stars'} · ${years(year - G.born)} old`;
+  $('stage').textContent = `${years(year)} after the big bang.`;
+}
+function pick(x, y) {
+  let best = null, bd = 1e9;
+  for (const S of G.systems) { const pr = view.project(where(S)); if (!pr) continue; const d = Math.hypot(pr.x - x, pr.y - y); if (d < 22 && d < bd) { bd = d; best = S } }
+  return best;
+}
+function tipFor(S) {
+  const pl = S.planets.filter(p => !p.gone), hab = pl.filter(p => p.hab && !V2.alive(p)).length, living = pl.filter(V2.alive);
+  return `<b>${esc(S.name)}</b>${starWords(S.star)[0].toUpperCase() + starWords(S.star).slice(1)}${S.comp ? ' with a companion star' : ''}, ${pl.length ? `${pl.length} planet${pl.length === 1 ? '' : 's'}` : 'no planets'}${living.length ? `, ${living.length === 1 ? `one with ${V2.lifeWord(living[0])}` : `${living.length} with life`}` : ''}${hab ? `, ${hab} where life could begin` : ''}.`;
+}
+function panels() {
+  const c = Cosmos.censusOf(U.laws, U.t, G), zs = G.met / Cosmos.Z_SUN;
+  const kinds = Object.entries(c.kinds).filter(([, n]) => n >= 1).map(([k, n]) => `${big(n)} ${k}`).join(', ');
+  $('pO').innerHTML = `<dl class="facts">
+    <dt>Kind</dt><dd>${KIND[G.shape.kind]}${G.shape.bar ? ', barred' : ''}${G.shape.arms ? `, ${G.shape.arms} arms` : ''}</dd>
+    <dt>Formed</dt><dd>${years(G.born)} after the big bang</dd>
+    <dt>Stars alive</dt><dd>${big(c.alive)}</dd>
+    <dt>New stars</dt><dd>${G.sfr >= .01 ? `${G.sfr.toFixed(2)} Suns' worth a year` : 'hardly any'}</dd>
+    <dt>Gas</dt><dd>${mass(G.gas)}</dd>
+    <dt>Heavy elements</dt><dd>${zs < .01 ? 'almost none yet' : `${zs.toFixed(2)}× the Sun's share`}${G.met < Cosmos.Z_ROCK ? ': too few for rocky worlds' : ''}</dd>
+    <dt>Dead stars</dt><dd>${big(c.wd)} white dwarfs, ${big(c.ns)} neutron stars, ${big(c.sbh)} black holes</dd>
+    <dt>Black hole</dt><dd>${mass(G.bh)} at the centre${G.acc > .25 ? ', feeding hard' : ''}</dd>
+    <dt>Mergers</dt><dd>${G.mergers || 'none yet'}</dd>
+    <dt>Rogue worlds</dt><dd>${G.rogues ? `${G.rogues} drifting between its stars` : 'none known'}</dd>
+  </dl><h3>Stars by kind</h3><p>${kinds}. O and B stars are the bright, short-lived giants; M stars are the small red dwarfs that make up most of any galaxy.</p>
+  ${G.rogueList.length ? `<h3>Rogue worlds</h3><ul class="list">${G.rogueList.map(r => `<li><span>${esc(r.name)}<small>${r.type === 'rock' ? 'a rocky world' : r.type === 'icy' ? 'an icy world' : 'a giant'}, ${esc(r.why)}${r.from ? ` (from ${esc(r.from)})` : ''}</small></span></li>`).join('')}</ul>` : ''}`;
+  const score = S => S.planets.filter(V2.alive).length * 10 + S.planets.filter(p => p.hab && !p.gone).length;
+  const rows = G.systems.slice().sort((a, b) => score(b) - score(a) || b.planets.length - a.planets.length);
+  $('slist').innerHTML = rows.length ? rows.map(S => { const col = CV.starColor(S.star), pl = S.planets.filter(p => !p.gone), hab = pl.filter(p => p.hab).length, living = pl.filter(V2.alive).length; return `<li><a href="${V2.link('system.html', { u: U.id, g: G.id, s: S.id })}"><span class="dot" style="background:${S.star.st === 'remnant' && S.star.rem === 'bh' ? '#000;border:1px solid #ff8a6b' : V2.rgb(col)}"></span><span>${esc(S.name)}<small>${starWords(S.star)}${S.comp ? ' and a companion' : ''}</small></span><span class="n">${pl.length} planet${pl.length === 1 ? '' : 's'}${living ? ` · ${living} with life` : hab ? ` · ${hab} could hold life` : ''}</span></a></li>` }).join('') : '<p>No star system here is kept in full detail yet.</p>';
+  V2.chronicle($('pC'), G.chron);
+}
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  const uid = V2.param('u') || meta.universes[0];
+  try { U = await V2.loadUniverse(uid) } catch (e) { $('st').textContent = 'That universe is not in the record.'; return }
+  let gid = V2.param('g'); const seenMerged = [];
+  while (U.merged[gid] && seenMerged.length < 50) { seenMerged.push(gid); gid = U.merged[gid] }
+  G = U.galaxies.find(x => x.id === gid);
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, { label: G ? G.name : 'Galaxy' }]);
+  V2.previewBar(); V2.sidePanel();
+  if (!G) { $('st').textContent = 'That galaxy is not in the record yet.'; return }
+  if (seenMerged.length) $('stage').textContent = 'The galaxy you followed has merged into this one.';
+  document.title = `${G.name} · The System`; $('title').textContent = G.name;
+  V2.tabs({ o: { tab: 'tO', pane: 'pO' }, s: { tab: 'tS', pane: 'pS' }, c: { tab: 'tC', pane: 'pC' } });
+  Hidden.load().then(() => Hidden.watch({ u: U.id, ends: d => d.scope === 'planet' ? [] : [d.a, d.b].filter(e => e && e.g === G.id && G.systems.some(S => S.id === e.s)), visible: () => true, flash: e => galFlashes.push({ s: e.s, t: performance.now() }) }));
+  panels(); status();
+  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
+  const g = CV.galaxyNear(G, phone ? 26000 : 60000, Cosmos.censusOf(U.laws, U.t, G)); rd = g.rd;
+  cloud = view.points(g);
+  Object.assign(view.cam, { dist: rd * (phone ? 11 : 8), yaw: .4, pitch: .55, min: rd * .15, max: rd * 60 });
+  ctl = GLKit.Controls($('cv'), view.cam, {
+    auto: 0,
+    onTap: (x, y) => { const S = pick(x, y); if (S) location.href = V2.link('system.html', { u: U.id, g: G.id, s: S.id }) },
+    onHover: (x, y) => { const S = pick(x, y); hover = S; $('cv').style.cursor = S ? 'pointer' : 'grab'; const t = $('tip'); if (!S) { t.hidden = true; return } t.innerHTML = tipFor(S); t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 140) + 'px' },
+    onLeave: () => { hover = null; $('tip').hidden = true },
+  });
+  addEventListener('resize', () => view.resize());
+  $('spinb').onclick = () => { spin = !spin; $('spinb').setAttribute('aria-pressed', spin); $('spinb').textContent = spin ? 'Turning' : 'Still' };
+  if (REDUCE) { $('spinb').setAttribute('aria-pressed', false); $('spinb').textContent = 'Still' }
+  status(); requestAnimationFrame(frame);
 })();
 }
 </script>

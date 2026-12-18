@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ryan Yorke">
+<title>The Ones · The System</title>
+<meta name="claude:search" content="The record of a One in The System: a being born not knowing what it is, whose power grows exponentially once it wakes, whose life shapes its values, and who may reach the Source of its universe. Its life story, its mind, its power and its choices, kept even after it is gone; and a list of every One there has been.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+<style>
+html,body{overflow:auto;height:auto}
+#hd{position:static;max-width:none;margin:16px 20px 0;pointer-events:auto}
+main{max-width:780px;margin:0 auto;padding:18px 20px 24px}
+main h2{font-size:18px;font-weight:600;margin:28px 0 8px}
+main p{color:var(--dim);margin:8px 0}
+main p b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.vals{display:grid;grid-template-columns:130px 1fr 130px;gap:6px 10px;align-items:center;font-size:13px;color:var(--dim)}
+.vals .r{text-align:right}
+.bar{position:relative;height:10px;background:rgba(163,188,182,.08);border-radius:5px}
+.bar i{position:absolute;top:-2px;width:3px;height:14px;border-radius:2px}
+.bar .mid{left:50%;width:1px;top:0;height:10px;background:var(--line)}
+.exp{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.exp span{background:rgba(163,188,182,.08);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--dim)}
+.exp b{color:var(--ink)}
+canvas.chart{width:100%;height:auto;display:block}
+ul.ones{list-style:none;margin:0;padding:0}
+ul.ones li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+ul.ones li b a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+.life li .y{white-space:nowrap}
+#credit{position:static;display:block;text-align:center;margin:0 0 170px}
+</style>
+</head>
+<body>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1 id="title">The Ones</h1>
+  <p id="st">Opening the record…</p>
+  <p id="stage"></p>
+</header>
+<main id="main"></main>
+<div id="credit">Authored by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<script src="assets/v2.js"></script>
+<script src="assets/hidden.js"></script>
+<script>
+{
+const { $, esc, fmt, years } = V2, H = Hidden;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const CHOICE = { hide: 'hid', protect: 'protected others', teach: 'woke and taught others', fight: 'fought the Keepers', seek: 'looked for the Keymaker', source: 'went to the Source', mend: 'mended their world', odd: 'did what no one foresaw' };
+const EXP = { loss: 'loss', persecution: 'persecution', love: 'love', wonder: 'wonder', promise: 'the promise they saw in others' };
+let meta, control, univ = {};
+
+// the universe's own year now (a universe made later has its own count of years)
+const uYear = u => univ[u] ? univ[u].t + (V2.yearNow(meta) - meta.year) : V2.yearNow(meta);
+function list() {
+  const ones = control ? control.ones.slice().reverse() : [];
+  document.title = 'The Ones · The System'; $('title').textContent = 'The Ones';
+  $('st').textContent = ones.length ? `${ones.length} ${ones.length === 1 ? 'One has' : 'Ones have'} lived so far.` : 'No One has lived yet.';
+  $('stage').textContent = 'A record is kept of every One, even after they are gone.';
+  $('main').innerHTML = `<p>A One is born among thinking beings, not knowing what they are, with a far larger mind than anyone around them. Once they wake, their power grows exponentially: the place around them, then their world, their galaxy, their universe, its laws. What they live through shapes what they value, and what they value shapes what they choose. To the Source of their universe they are the greatest anomaly, and the way its cycles turn.</p>
+    ${ones.length ? `<ul class="ones">${ones.map(O => `<li><b>${H.oneLink(O)}</b>, of the ${esc(O.pname)} on ${esc(O.wname)}, in ${esc(O.uname)}. ${O.end ? `${cap(H.ENDS[O.end.how] || O.end.how)}, after ${fmt(O.end.y - O.born)} years.` : `Alive: ${esc(H.PHASE[O.phase] || O.phase)}.`}</li>`).join('')}</ul>` : '<p>When one will come, no one can say: the coming of a One is as unpredictable as anything in the System.</p>'}`;
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: 'The Ones' }]);
+}
+function powerChart(O, now) {
+  const pts = O.power.filter(p => p[1] != null), W0 = 760, H0 = 300, c = $('pchart'); if (!c) return;
+  const x = c.getContext('2d'), age1 = Math.max(1, (O.end ? O.end.y : now) - O.born), hi = Math.max(H.REACH_AT[Math.min(5, Math.max(1, O.reach + 1))], ...pts.map(p => p[1]), 1);
+  const X = a => 40 + a / age1 * (W0 - 60), Y = v => H0 - 30 - Math.max(0, v) / hi * (H0 - 50);
+  x.clearRect(0, 0, W0, H0); x.font = '12px Figtree,system-ui,sans-serif';
+  H.REACH_AT.forEach((at, i) => { if (at > hi) return; x.strokeStyle = 'rgba(163,188,182,.25)'; x.setLineDash([4, 5]); x.beginPath(); x.moveTo(40, Y(at)); x.lineTo(W0 - 20, Y(at)); x.stroke(); x.setLineDash([]); x.fillStyle = '#6f8a84'; x.textAlign = i % 2 ? 'right' : 'left'; x.fillText(H.REACH[i], i % 2 ? W0 - 24 : 44, Y(at) - 4) });
+  x.strokeStyle = '#ffc46e'; x.lineWidth = 2.5; x.beginPath(); pts.forEach((p, i) => { i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1])) }); x.stroke();
+  if (O.woke != null) { x.fillStyle = '#7fe0d0'; x.beginPath(); x.arc(X(O.woke - O.born), Y(0), 4, 0, 6.283); x.fill() }
+  x.fillStyle = '#a3bcb6'; x.textAlign = 'left'; x.fillText('born', 40, H0 - 10); x.textAlign = 'right'; x.fillText(O.end ? `age ${fmt(age1)}` : `age ${fmt(age1)}, now`, W0 - 20, H0 - 10);
+}
+function record(O) {
+  const now = uYear(O.u), age = Math.max(0, Math.round((O.end ? O.end.y : now) - O.born)), t0 = O.born;
+  document.title = `${O.name} · The System`; $('title').textContent = O.name;
+  $('st').textContent = `A One of ${O.uname}, born on ${O.wname} among the ${O.pname}${O.sp ? `, a people of the ${O.sp}` : ''}.`;
+  $('stage').textContent = O.end ? `${cap(H.ENDS[O.end.how] || O.end.how)}, at the age of ${fmt(age)}.` : `Alive, aged ${fmt(age)}: ${H.PHASE[O.phase] || O.phase}. While they live, a year passes every ten real minutes.`;
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, univ[O.u] || O.u ? { label: O.uname, href: V2.link('universe.html', { u: O.u }) } : { label: O.uname }, { label: 'The Ones', href: V2.link('one.html') }, { label: O.name }]);
+  const counts = {}; for (const c of O.choices) counts[c.c] = (counts[c.c] || 0) + 1;
+  const choices = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span>${esc(CHOICE[k] || k)} <b>${n}</b></span>`).join('');
+  const vals = H.VALS.map((k, i) => { const a = O.v0[i], b = O.v[i], pos = v => `${50 + v * 50}%`; return `<span>${H.VAL[k][1]}</span><div class="bar"><span class="mid"></span><i style="left:calc(${pos(a)} - 1px);background:#6f8a84" title="when they were born"></i><i style="left:calc(${pos(b)} - 1px);background:#ffc46e" title="${O.end ? 'at the end' : 'now'}"></i></div><span class="r">${H.VAL[k][0]}</span>` }).join('');
+  const words = H.valueWords(O.v, 3);
+  const deeds = O.deeds.map(d => `<li><span class="y">age ${fmt(Math.max(0, d.y - t0))}</span><span>${esc(cap(d.t))}${d.n > 1 ? ` (${d.n === 2 ? 'twice' : `${d.n} times`})` : ''}</span></li>`).join('');
+  $('main').innerHTML = `<div class="card"><p>${esc(O.name)} was born ${O.woke != null ? `not knowing what they were, and woke at the age of ${fmt(O.woke - O.born)}${O.by ? `, found by ${esc(O.by)} of the awakened` : ', on their own'}` : 'not knowing what they were'}${O.end ? '' : ', and is still alive'}. Their mind was ${fmt(O.mind)} times larger than any other being's. ${O.reach >= 0 ? `At the height of their power they could reach ${esc(H.reachWord(O.reach))}.` : 'They never came into their power.'}${words.length ? ` What they lived through made them ${esc(words.join(', '))}.` : ''}</p>
+      ${O.end ? `<p><b>How it ended:</b> ${esc(O.end.t)}.</p>` : ''}${O.contest ? `<p class="note">At the Source, their strength against its defences: ${O.contest.one} to ${O.contest.source}${O.contest.allies ? `, with ${O.contest.allies} of the awakened behind them` : ''}.</p>` : ''}</div>
+    <h2>Their power</h2><p class="note">Power grows exponentially from the day a One wakes. The lines mark what it lets them reach.</p><div class="card"><canvas class="chart" id="pchart" width="760" height="300" role="img" aria-label="How ${esc(O.name)}'s power grew"></canvas></div>
+    <h2>Their mind</h2><div class="card"><div class="vals">${vals}</div><p class="note">Grey: the values they were born with. Gold: ${O.end ? 'the values they died with' : 'their values now'}. What they live through moves them.</p>
+      <div class="exp">${Object.entries(O.exp).map(([k, n]) => `<span>${esc(EXP[k])} <b>${n}</b></span>`).join('')}</div></div>
+    ${choices ? `<h2>Their choices</h2><div class="card"><div class="exp">${choices}</div></div>` : ''}
+    <h2>Their life</h2><ul class="chron life">${deeds}</ul>`;
+  powerChart(O, now);
+}
+async function render() {
+  const id = +V2.param('o');
+  if (!control) { $('st').textContent = 'The record of the Ones could not be reached.'; return }
+  const O = control.ones.find(x => x.id === id);
+  if (O && !univ[O.u]) { try { univ[O.u] = await V2.loadUniverse(O.u) } catch (e) { univ[O.u] = null } }
+  if (O) record(O); else list();
+}
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  V2.previewBar();
+  control = await H.load();
+  await render();
+  // a One's life moves slowly, a year every ten minutes: keep the page up to date
+  setInterval(() => { control = H.control; render() }, 60000);
+})();
+}
+</script>
+</body>
+</html>

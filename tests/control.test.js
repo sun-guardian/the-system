@@ -1,0 +1,104 @@
+// Tests for control and resistance: the Source, Keepers, the awakened, the refuge, the Keymaker, doors, exiles,
+// the rogue, and the One. Run: node tests/control.test.js
+// Authored by Ryan Yorke.
+const C = require('../engine/cosmos.js'), L = require('../engine/life.js'), K = require('../engine/control.js'), Mi = L.Minds;
+let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('FAIL', msg) } else console.log('ok  ', msg) };
+const bad = o => { const out = []; (function walk(x, path) { if (typeof x === 'number' && !isFinite(x)) out.push(path); else if (x && typeof x === 'object') for (const k in x) walk(x[k], path + '.' + k) })(o, ''); return out };
+const ctlOf = E => E.plugins.find(p => p.name === 'control');
+const planets = U => { const o = {}; for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) o[p.id] = p; return o };
+
+// the hidden side of every universe makes sense on its own
+function check(E, label) {
+  const c = ctlOf(E).ctl, probs = [], no = why => probs.push(why);
+  if (bad(c).length) no(`broken numbers at ${bad(c).slice(0, 3).join(' ')}`);
+  let kms = 0, alive = 0;
+  for (const [id, X] of Object.entries(c.u)) {
+    const U = E.univ[id]; if (!U) { no(`control kept for a universe that is gone: ${id}`); continue }
+    const pp = planets(U), realNow = E.M.launched + C.realSeconds(E.M, E.M.year) * 1000;
+    if (X.one != null) { const O = c.ones.find(o => o.id === X.one); if (!O || O.end) no(`${id}: its One is ended or missing`); else alive++ }
+    if (c.ones.filter(o => o.u === id && !o.end).length > 1) no(`${id}: two Ones alive at once`);
+    for (const d of X.doors) for (const end of [d.a, d.b].filter(Boolean)) {
+      if (!pp[end.p]) no(`${id}: door ${d.id} stands on a world not in its universe`);
+      if (!(Math.abs(end.lat) <= 90 && Math.abs(end.lon) <= 180)) no(`${id}: door ${d.id} is off the map`);
+    }
+    if (X.src.door && !pp[X.src.door.p]) no(`${id}: the door of the Source is on a world not in its universe`);
+    for (let i = 1; i < X.plan.length; i++) if (X.plan[i].real < X.plan[i - 1].real) { no(`${id}: door uses planned out of order`); break }
+    if (X.plan.some(it => it.real < realNow - 1000)) no(`${id}: a planned door use was left behind`);
+    if (X.plan.some(it => !X.doors.some(d => d.id === it.door))) no(`${id}: a door use planned for a door that doesn't exist`);
+    const aw = X.awake.filter(a => !a.died);
+    if (aw.length > 80) no(`${id}: ${aw.length} awakened`);
+    if (X.awake.some(a => !(a.skill >= 0 && a.skill <= 1) || (a.died && !a.how))) no(`${id}: an awakened life is malformed`);
+    if (aw.length >= 2 && !X.refuge) no(`${id}: awakened with no refuge`);
+    if (X.keepers.some(k => !['active', 'exile', 'rogue', 'gone', 'recalled', 'rogue-copy'].includes(k.state))) no(`${id}: a Keeper in an unknown state`);
+    if (X.rogue && !X.keepers.some(k => k.id === X.rogue.id && k.state === 'rogue')) no(`${id}: the rogue is not among the Keepers`);
+    if (X.keymaker && !X.keymaker.died) { kms++; if (c.km !== id) no(`${id}: its Keymaker is not the multiverse's one Keymaker`) }
+  }
+  if (kms > 1) no(`${kms} Keymakers alive at once`);
+  if (c.km && !(c.u[c.km] && c.u[c.km].keymaker && !c.u[c.km].keymaker.died)) no('the multiverse points at a Keymaker who is gone');
+  if ((alive > 0) !== (E.M.stage === 3)) no(`the clock is at stage ${E.M.stage} with ${alive} Ones alive`);
+  for (const O of c.ones) {
+    for (let i = 1; i < O.deeds.length; i++) if (O.deeds[i].y < O.deeds[i - 1].y) { no(`${O.name}'s life story is out of order`); break }
+    if (O.end && O.end.y < O.born) no(`${O.name} ended before being born`);
+    if (O.woke != null && O.woke < O.born) no(`${O.name} woke before being born`);
+  }
+  ok(!probs.length, `${label}: ${Object.keys(c.u).length} universe(s) watched, ${c.ones.length} Ones so far, ${Object.values(c.u).reduce((a, X) => a + X.awake.filter(x => !x.died).length, 0)} awakened, all of it makes sense ${probs.slice(0, 4).join('; ')}`);
+}
+
+// one universe from its big bang to its first minds, then on at the pace of minds
+const E = C.create(); E.start({ seed: 20261217, launched: 1 });
+while (E.M.stage < 2 && E.M.year < 8e9) E.advanceYears(5e6);
+ok(E.M.stage === 2, `the first minds arose at ${(E.M.year / 1e9).toFixed(2)} Gyr`);
+E.advanceYears(1000);
+{
+  const X = ctlOf(E).ctl.u.u1;
+  ok(X && X.src.door && X.keepers.some(k => k.state === 'active') && X.doors.some(d => d.kind === 'backdoor') && X.pockets.length, `the Source settled in: a door (${X.src.door.looks}), ${X.keepers.length} Keepers, ${X.doors.length} doors and hidden spaces`);
+}
+let slow = 0, y0 = E.M.year;
+while (E.M.year - y0 < 20000) {
+  const t = Date.now(); E.advanceYears(E.M.stage === 3 ? 1 : 1000); slow = Math.max(slow, Date.now() - t);
+  if (Math.floor((E.M.year - y0) / 5000) !== Math.floor((E.M.year - y0 - (E.M.stage === 3 ? 1 : 1000)) / 5000)) check(E, `+${Math.round(E.M.year - y0).toLocaleString('en-US')} years`);
+}
+ok(slow < 4000, `the slowest step took ${slow} ms`);
+{
+  const X = ctlOf(E).ctl.u.u1;
+  ok(X.stats.glitches > 10 && X.stats.woke > 0, `glitches (${X.stats.glitches}) woke ${X.stats.woke} beings`);
+  ok(X.stats.uses > 0 && X.used.length > 0 && X.used.every(u => typeof u.t === 'string'), `doors were used ${X.stats.uses} times, and the uses are told`);
+  ok(X.src.ver > 1, `the Keepers have had ${X.src.ver} versions`);
+}
+// a One's life, lived at a year every ten minutes
+{
+  const c = ctlOf(E), X = c.ctl.u.u1;
+  while (X.one != null) E.advanceYears(1);   // let any One living now finish their life first
+  if (E.M.stage === 3) E.advanceYears(1);
+  const n0 = c.ctl.ones.length, shifts0 = E.M.shifts.length;
+  c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);
+  const O = c.ctl.ones[n0];
+  ok(O && X.one === O.id && E.M.stage === 3 && E.M.shifts.length === shifts0 + 1, `a One was born: ${O && O.name} of the ${O && O.pname}, and the clock slowed to a year every ten minutes`);
+  const real0 = E.M.launched + C.realSeconds(E.M, E.M.year) * 1000, ya = E.M.year;
+  let years = 0; while (!O.end && years < 600) { E.advanceYears(1); years++ }
+  ok(O.end && E.M.stage === 2, `${O.name}'s life ended after ${years} years (${O.end && O.end.how}: ${O.end && O.end.t}), and the clock returned to the pace of minds`);
+  const realSpan = (E.M.launched + C.realSeconds(E.M, E.M.year) * 1000 - real0) / 60000;
+  ok(Math.abs(realSpan - (E.M.year - ya) * 10) < 15, `their ${Math.round(E.M.year - ya)} years took ${Math.round(realSpan)} real minutes`);
+  ok(O.deeds.length > 3 && /^was born/.test(O.deeds[0].t) && O.power.length > 0 && O.v.length === 6, `their record: ${O.deeds.length} lines, values ${O.v0.map(v => v.toFixed(1)).join(' ')} → ${O.v.map(v => v.toFixed(1)).join(' ')}`);
+  ok(E.M.marks.some(m => m.k === 'one') && E.M.marks.some(m => m.k === 'oneend'), 'their birth and the end of their life are marked on the multiverse');
+  check(E, 'after their life');
+}
+// the record: read back unchanged, and two reloads carry on exactly the same way
+{
+  const rec = JSON.stringify(E.pack()), A = C.create(), B = C.create(); A.unpack(JSON.parse(rec)); B.unpack(JSON.parse(rec));
+  const again = A.pack(), was = JSON.parse(rec);
+  ok(JSON.stringify(again.control) === JSON.stringify(was.control), 'the record of control reads back unchanged');
+  ctlOf(A).summon(A.univ.u1); ctlOf(B).summon(B.univ.u1);
+  A.advanceYears(1000); B.advanceYears(1000); for (let i = 0; i < 40; i++) { A.advanceYears(1); B.advanceYears(1) }
+  ok(JSON.stringify(A.pack().control) === JSON.stringify(B.pack().control) && JSON.stringify(A.pack().worlds) === JSON.stringify(B.pack().worlds), 'a reloaded multiverse always carries on the same way, a One\'s life included');
+  check(A, 'after a reload');
+  const size = JSON.stringify(A.pack().control).length;
+  ok(size < 800000, `the record of control is ${(size / 1e3).toFixed(0)} KB`);
+}
+// the clock: years and real time agree through every change of pace
+{
+  const M = E.M, at = y => C.realSeconds(M, y);
+  let mono = true; for (let y = M.firstMinds.year; y < M.year; y += (M.year - M.firstMinds.year) / 500) if (at(y + 1) <= at(y)) mono = false;
+  ok(mono && M.shifts.every((s, i) => i === 0 || s[0] >= M.shifts[i - 1][0]), `real time always moves forward with the years, through ${M.shifts.length} changes of pace`);
+}
+console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

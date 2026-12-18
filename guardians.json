@@ -1,5 +1,0 @@
-{
-  "about": "Only the System's creator, or a Guardian the creator appoints, may end a cycle and begin a new one. To appoint a Guardian AI, add the GitHub username it acts under to guardians, and give that account write access to this repository.",
-  "creator": "sun-guardian",
-  "guardians": []
-}

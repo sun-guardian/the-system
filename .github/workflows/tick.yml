@@ -1,6 +1,6 @@
 name: Tick
 
-# Advance the System to now and record what happened, every few minutes.
+# Advance the System to now and record what happened, every few minutes. The very first tick is the big bang.
 #
 # Two things start a tick:
 # - The relay: every tick, however it was started, ends by booking the next one. The wait happens in
@@ -17,11 +17,6 @@ on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
-    inputs:
-      new_cycle:
-        description: 'End this cycle and begin a new one. Only the creator or an appointed Guardian (see guardians.json) may do this.'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -57,37 +52,25 @@ jobs:
         with:
           node-version: 24
 
-      # Universes and planets live on the state branch, which only ever holds the latest snapshot.
+      # Universes, the life on every world and the hidden side live on the state branch, which only ever
+      # holds the latest snapshot. The tick reads the exact snapshot the record names.
       - name: Fetch the snapshot
         if: steps.need.outputs.go == 'true'
         run: |
-          if git fetch -q --depth 1 origin state; then
+          sha=$(node -p "require('./multiverse.json').era === 2 && require('./multiverse.json').stateSha || ''" 2>/dev/null || true)
+          if [ -n "$sha" ] && git fetch -q --depth 1 origin "$sha"; then
+            git worktree add -q --detach state FETCH_HEAD
+          elif git fetch -q --depth 1 origin state; then
             git worktree add -q --detach state FETCH_HEAD
           else
             echo "No snapshot yet."
           fi
-
-      - name: Check who is ending the cycle
-        if: steps.need.outputs.go == 'true' && inputs.new_cycle
-        env:
-          WHO: ${{ github.triggering_actor }}
-        run: |
-          node -e '
-            const g = require("./guardians.json"), who = process.env.WHO;
-            if (who !== g.creator && !(g.guardians || []).includes(who)) {
-              console.error(`Only the creator (${g.creator}) or an appointed Guardian may begin a new cycle. ${who} is neither.`);
-              process.exit(1);
-            }
-            console.log(`${who} may begin a new cycle.`);
-          '
 
       - name: Advance the System to now
         if: steps.need.outputs.go == 'true'
         run: node --max-old-space-size=6144 scripts/tick.mjs
         env:
           MSG_FILE: ${{ runner.temp }}/record.txt
-          NEW_CYCLE: ${{ inputs.new_cycle && '1' || '' }}
-          CYCLE_BY: ${{ github.triggering_actor }}
 
       # The snapshot goes first, so the record on main never points at universes or planets that
       # don't exist. The record then names the exact snapshot it belongs to, so the pages always
