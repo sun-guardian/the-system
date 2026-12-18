@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 1,
- "year": 1752060925.925926,
+ "year": 1795390601.851852,
  "launched": 1797561499014,
- "savedAt": 1797581146470,
+ "savedAt": 1797582082391,
  "universes": [
   "u1"
  ],
@@ -189,19 +189,19 @@
    "copyOf": null,
    "galaxies": 146,
    "forming": 81,
-   "stars": 603000000000,
-   "sfr": 237,
-   "bh": 2280000000,
-   "systems": 334,
-   "planets": 386,
-   "hab": 25,
+   "stars": 621000000000,
+   "sfr": 233,
+   "bh": 2370000000,
+   "systems": 344,
+   "planets": 400,
+   "hab": 27,
    "seed": 1249925610,
-   "living": 24,
+   "living": 26,
    "many": 0,
    "land": 0,
    "minds": 0
   }
  ],
- "record": 22,
- "stateSha": "8cab0f383b6658890d3838a385d1e5d4021e0041"
+ "record": 23,
+ "stateSha": "c45203236ad8d827a8ad22cb9a7ce89029915c55"
 }
