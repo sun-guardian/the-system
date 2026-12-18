@@ -392,7 +392,11 @@ function painter(m, p, S) {
     // older towns grew without a plan: their streets wander; later ones are laid out straighter
     const wf = CIV.R / (blk * 7), warp = blk * (T.age < 3 ? 1.5 - T.age * .4 : .12);
     const wx = hit.x + warp * N.n3(d[0] * wf + 3.1, d[1] * wf, d[2] * wf), wy = hit.y + warp * N.n3(d[0] * wf, d[1] * wf + 7.7, d[2] * wf);
-    const gx = wx / blk, gy = wy / blk, bi = Math.floor(gx), bj = Math.floor(gy), bh = hash2(bi, bj, T.seed + 11);
+    // a great city is many districts, each laid out on its own, their grids meeting at odd angles
+    const DK = Math.max(blk * 48, T.core * .22), dwf = CIV.R / DK * 1.3;
+    const di = Math.floor((hit.x + DK * .35 * N.n3(d[0] * dwf + 11.3, d[1] * dwf, d[2] * dwf)) / DK), dj = Math.floor((hit.y + DK * .35 * N.n3(d[0] * dwf, d[1] * dwf + 5.9, d[2] * dwf)) / DK);
+    const da = T.core > DK * 1.5 && hit.r > T.core * .12 ? (hash2(di, dj, T.seed + 41) - .5) * 1.3 : 0, ca = Math.cos(da), sa = Math.sin(da);
+    const gx = (wx * ca - wy * sa) / blk, gy = (wx * sa + wy * ca) / blk, bi = Math.floor(gx), bj = Math.floor(gy), bh = hash2(bi, bj, T.seed + 11);
     const mott = N.n3(d[0] * 4000, d[1] * 4000, d[2] * 4000);
     // a few blocks, and now and then a whole quarter, left green
     const quarter = hash2(Math.floor(gx / 4), Math.floor(gy / 4), T.seed + 23) < .05;
@@ -411,8 +415,11 @@ function painter(m, p, S) {
         roof = roof.map((v, i) => (v + tint[i] * lv) * (1 - shadow * lv) * (1 - gap * .25 * lv));
       }
     }
-    // streets around every block, and wider avenues every fourth
-    const st = pv > 0 ? Math.max(line(gx - bi, .13 * blk, blk, px), line(gy - bj, .13 * blk, blk, px), line(gx / 4 - Math.floor(gx / 4), .32 * blk, 4 * blk, px), line(gy / 4 - Math.floor(gy / 4), .32 * blk, 4 * blk, px)) : 0;
+    // streets around every block, wider avenues every fourth, and broad roads every sixteenth: each drawn once
+    // it is wide enough apart to be seen, so a great city still shows its grid from far above
+    const grid = (n, w) => Math.max(line(gx / n - Math.floor(gx / n), w * blk, n * blk, px), line(gy / n - Math.floor(gy / n), w * blk, n * blk, px));
+    const pvA = clamp((4 * blk / px - 2.5) / 3, 0, 1), pvB = clamp((16 * blk / px - 2.5) / 3, 0, 1);
+    const st = Math.max(pv > 0 ? grid(1, .13) : 0, pvA > 0 ? grid(4, .32) * pvA : 0, pvB > 0 && T.age >= 2 ? grid(16, .7) * pvB : 0);
     const n = 3 + T.seed % 5, ang = Math.atan2(hit.y, hit.x) + T.rot * 3, step = 2 * Math.PI / n, arc = (((ang % step) + step * 1.5) % step - step / 2) * hit.r;
     const road = fine ? line(arc / (T.core * 4) + .5, Math.max(.06, T.core * .012), T.core * 4, px) * fall(T.core * 3, T.core * .2, hit.r) : 0;
     let col = roof.map((v, i) => v + (A.street[i] - v) * Math.max(st, road * .9));
@@ -423,11 +430,11 @@ function painter(m, p, S) {
     if (em) {
       // by night: a scatter of lights as thick as the building, brightest in the heart; the streets and the main
       // roads traced in light where they can be seen
-      // single lights only once a pixel is small enough for them; from further off, a glow as thick as the lights
+      // single lights only where the blocks themselves can be seen; from further off, a glow as thick as the lights
       const cell = Math.max(px * 1.15, blk / 3), ci = Math.floor(hit.x / cell), cj = Math.floor(hit.y / cell), sp = hash2(ci, cj, T.seed + 5);
-      const sharp = fine ? clamp((.55 - px) / .35, 0, 1) : 0, spark = sharp * (sp < dens * .45 ? .62 + .3 * sp : .05) + (1 - sharp) * (.4 + .12 * mott), heart = 1 + .5 * Math.exp(-Math.pow(hit.r / T.core, 2) * 3);
-      let g = T.lit * Math.pow(Math.min(1, dens), 1.3) * spark * heart * (park ? .1 : 1) * there;
-      g = Math.min(.95, Math.max(g, T.lit * ((st * (.35 + .5 * sharp)) * Math.min(1, dens * 1.5) * there + road * .9)));
+      const sharp = fine ? pv : 0, spark = sharp * (sp < dens * .45 ? .62 + .3 * sp : .05) + (1 - sharp) * (.4 + .12 * mott), heart = 1 + .5 * Math.exp(-Math.pow(hit.r / T.core, 2) * 3);
+      let g = T.lit * Math.pow(Math.min(1, dens), 1.3) * spark * heart * (park ? .1 : 1) * there * (1 - .4 * pvA * (1 - sharp));
+      g = Math.min(.95, Math.max(g, T.lit * ((st * (.6 + .3 * sharp)) * Math.min(1, dens * 1.5) * there + road * .9)));
       em[k * 4] = Math.min(255, Math.max(em[k * 4], A.light[0] * g)); em[k * 4 + 1] = Math.min(255, Math.max(em[k * 4 + 1], A.light[1] * g)); em[k * 4 + 2] = Math.min(255, Math.max(em[k * 4 + 2], A.light[2] * g));
     }
     return c;
