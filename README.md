@@ -8,7 +8,7 @@ Nothing is scripted. The [commit history](https://github.com/sun-guardian/the-sy
 
 **Watch it:** https://sun-guardian.github.io/the-system/
 
-This is the second era. The first era, the earlier System that lived here, has ended; its whole history is kept under the tag [`first-era`](https://github.com/sun-guardian/the-system/tree/first-era), with its last snapshot under [`first-era-state`](https://github.com/sun-guardian/the-system/tree/first-era-state).
+This is the second era. The first era, the earlier System that lived here, has ended. Its whole history is kept: its chronicle runs through this branch's history up to the commit "The second era begins", the branch [`first-era`](https://github.com/sun-guardian/the-system/tree/first-era) holds its last record, and [`first-era-state`](https://github.com/sun-guardian/the-system/tree/first-era-state) its last snapshot of every universe and planet.
 
 ## How it lives
 
