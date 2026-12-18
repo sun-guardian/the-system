@@ -46,7 +46,7 @@ canvas#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-ac
 #labels span.big{font-size:14px;color:var(--ink);font-weight:600}
 #credit{position:fixed;left:20px;bottom:calc(12px + var(--barh));font-size:12px;color:var(--faint);z-index:2;text-shadow:0 0 6px #03100f}
 #tools{position:fixed;left:20px;bottom:calc(36px + var(--barh));display:flex;gap:8px;z-index:2;flex-wrap:wrap}
-.btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 13px;border-radius:999px;cursor:pointer}
+.btn{text-decoration:none;display:inline-block;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 13px;border-radius:999px;cursor:pointer}
 .btn:hover{border-color:var(--dim)}
 .btn[aria-pressed=true]{background:var(--ink);color:#03100f}
 #sideb{position:fixed;right:16px;top:16px;z-index:4}
@@ -104,3 +104,5 @@ canvas#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-ac
 #witness b{display:block;color:var(--gold);font-size:14px;margin-bottom:2px}
 #witness[hidden]{display:none}
 @media (max-width:700px){#witness{left:10px;right:10px;bottom:150px;max-width:none}}
+/* a page shown as a scene in the highlights: the view alone */
+.show #hd,.show #side,.show #sideb,.show #tools,.show #credit,.show #preview,.show #tip,.show #witness,.show #back{display:none!important}

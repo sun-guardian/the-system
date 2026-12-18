@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ryan Yorke">
+<title>Highlights · The System</title>
+<meta name="claude:search" content="The System's highlights: a slideshow that moves on its own through the living multiverse's views, showing what has just happened and what is worth seeing: supernovae, black holes, colliding galaxies, comets, living worlds and cities at night, each with a caption.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+<style>
+.stage{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;background:var(--bg);transition:opacity 1.6s ease}
+.stage.on{opacity:1}
+#top{position:fixed;left:20px;top:16px;z-index:5;max-width:calc(100vw - 40px)}
+#top h1{margin:0;font-size:20px;font-weight:600;text-shadow:0 0 18px #03100f}
+#cap{position:fixed;left:20px;bottom:20px;width:min(520px,calc(100vw - 40px));background:rgba(5,22,20,.74);border:1px solid var(--line);border-radius:14px;padding:13px 16px 12px;z-index:5;backdrop-filter:blur(6px);transition:opacity .6s ease}
+#cap.fade{opacity:0}
+#cap .k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+#cap h2{margin:3px 0 4px;font-size:21px;font-weight:600;line-height:1.25}
+#cap p{margin:0;color:var(--dim);font-size:14.5px;line-height:1.45}
+#cap .w{margin-top:7px;font-size:13px;color:var(--faint);display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+#cap .w a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(127,224,208,.35)}
+#bar{height:2px;background:var(--line);border-radius:2px;margin-top:11px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#ctl{position:fixed;right:20px;bottom:20px;display:flex;gap:8px;z-index:5;align-items:center}
+#ctl select{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 10px;border-radius:999px}
+#ctl .btn{min-width:40px}
+#wait{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);z-index:4}
+#wait[hidden]{display:none}
+@media (max-width:700px){
+  #top{left:12px;top:10px}
+  #cap{left:10px;right:10px;width:auto;bottom:62px;padding:11px 13px 10px}
+  #cap h2{font-size:18px}
+  #cap p{font-size:13.5px}
+  #ctl{left:10px;right:10px;bottom:12px;justify-content:flex-end}
+}
+</style>
+<script>window.__v2cache = new Map()</script>
+</head>
+<body>
+<iframe class="stage" id="fa" title="A highlight" tabindex="-1" aria-hidden="true"></iframe>
+<iframe class="stage" id="fb" title="A highlight" tabindex="-1" aria-hidden="true"></iframe>
+<div id="wait">Gathering the highlights…</div>
+<header id="top">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1>Highlights</h1>
+</header>
+<section id="cap" aria-live="polite" hidden>
+  <div class="k" id="kick"></div>
+  <h2 id="ttl"></h2>
+  <p id="txt"></p>
+  <div class="w"><span id="when"></span><a id="open" target="_top">Open this view</a></div>
+  <div id="bar"><i id="fill"></i></div>
+</section>
+<div id="ctl">
+  <button class="btn" id="prevb" aria-label="Previous highlight">‹</button>
+  <button class="btn" id="playb" aria-label="Pause">Pause</button>
+  <button class="btn" id="nextb" aria-label="Next highlight">›</button>
+  <select id="durs" aria-label="How long each highlight stays"><option value="15">15 s</option><option value="25">25 s</option><option value="45">45 s</option><option value="90">90 s</option></select>
+  <button class="btn" id="fullb" hidden>Full screen</button>
+</div>
+<script src="engine/cosmos.js"></script>
+<script src="assets/v2.js"></script>
+<script>
+{
+const { $, esc, big, years, mass } = V2, C = Cosmos;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUR_KEY = 'the-system:highlight-seconds';
+let meta, scenes = [], at = -1, paused = false, dur = 25, shownAt = 0, held = 0, cur = null, pending = null;
+try { dur = +localStorage.getItem(DUR_KEY) || 25 } catch (e) {}
+if (![15, 25, 45, 90].includes(dur)) dur = 25;
+
+// ---------- what to show: what has just happened, and what is always worth seeing
+const TITLES = {
+  supernova: 'A supernova', giant: 'A star swells', nebula: 'A star fades', ignite: 'A new star', impact: 'An impact', boil: 'Oceans boil away',
+  freeze: 'A world freezes', thaw: 'A world thaws', quasar: 'A quasar blazes', bhmerge: 'Two black holes merge', merger: 'Galaxies collide',
+  flare: 'A black hole flares', born: 'A galaxy is born',
+  life: 'Life begins', many: 'Life grows complex', land: 'Life reaches the land', oxygen: 'Oxygen fills the air', minds: 'Minds awaken',
+  farming: 'The first farms', writing: 'The first writing', space: 'Into space', starship: 'The first starship', met: 'Two worlds meet',
+};
+const FIRSTS = ['life', 'many', 'land', 'oxygen', 'minds', 'farming', 'writing', 'space', 'starship', 'met'];
+// a small random number source that changes each hour, so the showcases vary over a day
+function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296 } }
+
+function scenesOf(U) {
+  const uYear = U.t + (V2.yearNow(meta) - meta.year), ago = y => uYear - y < 1e5 ? 'just now' : `${years(uYear - y)} ago`;
+  const L = (page, q) => V2.link(page, Object.assign({ u: U.id }, q));
+  const scene = (o, page, q) => Object.assign(o, { url: L(page, Object.assign({}, q, { show: 1 })), open: L(page, q), page });
+  const planetsByName = new Map(), out = [], ev = [];
+  for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) if (!p.gone) planetsByName.set(p.name, { G, S, p });
+  const planetQ = (G, S, p, extra) => Object.assign({ g: G.id, s: S.id, p: p.id }, extra || {});
+  const civOf = p => p.life && p.life.civ && p.life.civ.peoples ? p.life.civ : null;
+
+  // what has happened lately, from the chronicles
+  for (const G of U.galaxies) {
+    for (const c of G.chron || []) {
+      const t = c.t; let kind = null;
+      if (/blazed as a quasar/.test(t)) kind = 'quasar'; else if (/spiralled together and merged/.test(t)) kind = 'bhmerge';
+      else if (/swallowed the smaller galaxy|collided/.test(t)) kind = 'merger'; else if (/flared and drove/.test(t)) kind = 'flare';
+      else if (/gathered out of the dark/.test(t)) kind = 'born';
+      if (!kind) continue;
+      ev.push(kind === 'born' ? scene({ kind, y: c.y, text: t, where: `In ${U.name}` }, 'universe.html', { g: G.id }) : scene({ kind, y: c.y, text: t, where: `${G.name}, in ${U.name}` }, 'galaxy.html', { g: G.id }));
+    }
+    for (const S of G.systems) for (const c of S.chron || []) {
+      const t = c.t; let kind = null, q = { g: G.id, s: S.id }, page = 'system.html', m;
+      if (/exploded as a supernova/.test(t)) kind = 'supernova';
+      else if (/swelled into a/.test(t)) kind = 'giant';
+      else if (/shed its outer layers/.test(t)) kind = 'nebula';
+      else if (/ignited: (a blue|a blue-white|a white)/.test(t)) kind = 'ignite';
+      else if ((m = /^A (comet|great asteroid) struck (.+)\.$/.exec(t))) { const f = planetsByName.get(m[2]); if (!f) continue; kind = 'impact'; q.p = f.p.id }
+      else if ((m = /too bright for (.+?)\. .*oceans boiled away/.exec(t))) { const f = planetsByName.get(m[1]); if (!f) continue; kind = 'boil'; page = 'planet.html'; q = planetQ(G, S, f.p) }
+      else if ((m = /^(.+?) froze over from pole to pole/.exec(t))) { const f = planetsByName.get(m[1]); if (!f) continue; kind = 'freeze'; page = 'planet.html'; q = planetQ(G, S, f.p) }
+      if (!kind) continue;
+      const o = { kind, y: c.y, text: t, where: `${S.name}, in ${G.name}` };
+      if (kind === 'impact') o.title = /^A comet/.test(t) ? 'A comet strikes' : 'An asteroid strikes';
+      ev.push(scene(o, page, q));
+    }
+  }
+  // the universe's firsts in the life of its worlds
+  for (const c of U.chron || []) {
+    if (!FIRSTS.includes(c.k)) continue;
+    let f = null; for (const [name, v] of planetsByName) if (c.t.includes(name) && (!f || name.length > f.p.name.length)) f = v;
+    if (!f) continue;
+    const civ = civOf(f.p), late = ['farming', 'writing', 'space', 'starship', 'met'].includes(c.k);
+    ev.push(scene({ kind: c.k, y: c.y, text: c.t, where: `${f.S.name}, in ${f.G.name}` }, 'planet.html', planetQ(f.G, f.S, f.p, late && civ ? { town: 'biggest', when: 'night' } : {})));
+  }
+  // the newest first, no more than two of a kind, and each view once
+  ev.sort((a, b) => b.y - a.y);
+  const per = {}, seen = new Set(), recent = [];
+  for (const e of ev) {
+    if ((per[e.kind] || 0) >= 2 || seen.has(e.url)) continue;
+    per[e.kind] = (per[e.kind] || 0) + 1; seen.add(e.url);
+    recent.push(Object.assign(e, { title: e.title || TITLES[e.kind], kick: 'What happened', when: ago(e.y) }));
+    if (recent.length >= 8) break;
+  }
+
+  // always worth seeing
+  const rnd = rngOf((Math.floor(Date.now() / 3.6e6) * 2654435761) ^ U.seed), pick = a => a.length ? a[Math.floor(rnd() * a.length)] : null;
+  const show = [], used = new Set(recent.map(e => e.url)), add = s => { if (s && !used.has(s.url)) { used.add(s.url); show.push(Object.assign(s, { kick: s.kick || 'Worth seeing' })) } };
+  let stars = 0; for (const G of U.galaxies) stars += C.censusOf(U.laws, U.t, G).alive;
+  const overview = scene({ kind: 'overview', title: U.name, text: `A whole universe: ${U.galaxies.length} galaxies and ${big(stars)} stars, strung along the threads of its cosmic web.`, where: `${years(uYear)} after its big bang`, kick: 'A universe' }, 'universe.html', {});
+  const bySfr = U.galaxies.filter(G => G.sfr >= .3).sort((a, b) => b.sfr - a.sfr);
+  if (bySfr[0]) { const G = bySfr[0]; add(scene({ kind: 'sfr', title: 'Where stars are being born', text: `${G.name} is forming new stars faster than any other galaxy here: ${G.sfr.toFixed(G.sfr < 10 ? 1 : 0)} Suns' worth every year.`, where: `${G.name}, in ${U.name}` }, 'galaxy.html', { g: G.id })) }
+  const byBH = U.galaxies.filter(G => G.bh > 0).sort((a, b) => b.bh - a.bh);
+  const bhG = byBH.find(G => !bySfr[0] || G !== bySfr[0]) || byBH[0];
+  if (bhG) add(scene({ kind: 'bigbh', title: 'The biggest black hole', text: `${mass(bhG.bh)} of matter crushed into the heart of ${bhG.name}${bhG.acc > .25 ? ', and still feeding hard' : ''}.`, where: `${bhG.name}, in ${U.name}` }, 'galaxy.html', { g: bhG.id }));
+  const systems = []; for (const G of U.galaxies) for (const S of G.systems) systems.push({ G, S });
+  const sbh = pick(systems.filter(x => x.S.star.st === 'remnant' && x.S.star.rem === 'bh'));
+  if (sbh) add(scene({ kind: 'sbh', title: 'A black hole and its disk', text: `${sbh.S.name} was once a great star. Now it is a black hole, wrapped in a disk of gas heated until it glows.`, where: `${sbh.S.name}, in ${sbh.G.name}` }, 'system.html', { g: sbh.G.id, s: sbh.S.id }));
+  const ns = pick(systems.filter(x => x.S.star.st === 'remnant' && x.S.star.rem === 'ns'));
+  if (ns) add(scene({ kind: 'ns', title: 'A neutron star', text: `All that is left of ${ns.S.name}: a city-sized ball of the densest matter there is, sweeping two beams around as it spins.`, where: `${ns.S.name}, in ${ns.G.name}` }, 'system.html', { g: ns.G.id, s: ns.S.id }));
+  const comets = systems.filter(x => (x.S.comets || 0) > 0 && x.S.star.st !== 'remnant').sort((a, b) => b.S.comets - a.S.comets).slice(0, 8);
+  const cm = pick(comets);
+  if (cm) add(scene({ kind: 'comets', title: 'Comets', text: `${cm.S.comets} comet${cm.S.comets === 1 ? '' : 's'} on long, stretched orbits fall in toward ${cm.S.name}, their tails streaming away from its light.`, where: `${cm.S.name}, in ${cm.G.name}` }, 'system.html', { g: cm.G.id, s: cm.S.id }));
+  const living = []; for (const { G, S } of systems) for (const p of S.planets) if (V2.alive(p)) living.push({ G, S, p });
+  const cities = living.filter(x => civOf(x.p)).sort((a, b) => civOf(b.p).pop - civOf(a.p).pop);
+  if (cities.length) {
+    const x = cities[0], civ = civOf(x.p), q = planetQ(x.G, x.S, x.p, { town: 'biggest', when: 'night' });
+    add(scene({ kind: 'cities', title: 'Cities at night', text: `The lights of ${x.p.name}: ${big(civ.pop)} beings in ${civ.peoples} ${civ.peoples === 1 ? 'people' : 'peoples'}, in the age of ${civ.age}.`, where: `${x.p.name}, around ${x.S.name}` }, 'planet.html', q));
+    const y = cities[1] || cities[0], civ2 = civOf(y.p);
+    add(scene({ kind: 'cities', title: 'A city from above', text: `${y.p.name}'s greatest town, its streets and the fields around it. ${big(civ2.pop)} beings live on this world.`, where: `${y.p.name}, around ${y.S.name}` }, 'planet.html', planetQ(y.G, y.S, y.p, { town: 'biggest', when: 'day' })));
+  }
+  const lifeOrder = living.filter(x => !civOf(x.p)).sort((a, b) => b.p.life.s - a.p.life.s || rnd() - .5);
+  for (const x of [lifeOrder[0], pick(lifeOrder.slice(1, 12))]) if (x) add(scene({ kind: 'world', title: 'A living world', text: `${x.p.name}: ${V2.lifeWord(x.p)}, alive for ${years(Math.max(0, uYear - x.p.life.since))}, with ${x.p.life.n} kind${x.p.life.n === 1 ? '' : 's'} of life.`, where: `${x.p.name}, around ${x.S.name}` }, 'planet.html', planetQ(x.G, x.S, x.p)));
+  if (!living.length) { const hab = pick(systems.flatMap(({ G, S }) => S.planets.filter(p => p.hab && !p.gone).map(p => ({ G, S, p })))); if (hab) add(scene({ kind: 'hab', title: 'A world waiting for life', text: `${hab.p.name} has water and a mild sky. Whether life begins there is up to chance.`, where: `${hab.p.name}, around ${hab.S.name}` }, 'planet.html', planetQ(hab.G, hab.S, hab.p))) }
+  // shuffle the showcases a little, then weave them between what happened
+  for (let i = show.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [show[i], show[j]] = [show[j], show[i]] }
+  out.push(overview);
+  for (let i = 0; i < Math.max(recent.length, show.length); i++) { if (recent[i]) out.push(recent[i]); if (show[i]) out.push(show[i]) }
+  return out;
+}
+// the Ones alive now come first: the rarest sight there is
+function onesScenes(ctl, us) {
+  const out = [];
+  for (const O of (ctl && ctl.ones || []).filter(O => !O.end)) {
+    const U = us.find(u => u.id === O.u), a = O.at; if (!U || !a) continue;
+    const q = { u: U.id, g: a.g, s: a.s, p: a.p, look: `${a.lat},${a.lon}`, zoom: 1.25, when: 'day' };
+    out.push({ kind: 'one', kick: 'The rarest sight', title: 'A One lives', text: `${O.name}, of the ${O.pname}, born in ${O.town} on ${O.wname}: ${{ unknowing: 'not yet knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free' }[O.phase] || O.phase}.`, where: `${O.wname}, in ${O.uname}`, url: V2.link('planet.html', Object.assign({ show: 1 }, q)), open: V2.link('one.html', { o: O.id }), page: 'planet.html' });
+  }
+  return out;
+}
+async function gather() {
+  const us = []; for (const id of (meta.universes || []).slice(0, 4)) { try { us.push(await V2.loadUniverse(id)) } catch (e) { console.warn(e) } }
+  let ctl = null; try { ctl = await V2.loadControl() } catch (e) {}
+  const list = onesScenes(ctl, us);
+  for (const U of us) list.push(...scenesOf(U));
+  list.push({ kind: 'multiverse', kick: 'All of it', title: 'The multiverse', text: 'Every universe is a thread through time, from its big bang to now.', where: `${(meta.universes || []).length} universe${(meta.universes || []).length === 1 ? '' : 's'}`, url: V2.link('index.html', { show: 1 }), open: V2.link('index.html'), page: 'index.html' });
+  return list;
+}
+
+// ---------- the player: two frames, one showing and one getting the next scene ready behind it
+const frames = [$('fa'), $('fb')];
+// a scene is ready once its page has drawn (a world, once it has built its close look), or after a while regardless;
+// worlds take longest, so they are started sooner
+const leadOf = s => s && s.page === 'planet.html' ? 11000 : 6000;
+function ready(p, now) {
+  if (!p.loaded) return false;
+  if (!p.drawnAt) { let d = false; try { d = !!p.el.contentWindow.__drawn } catch (e) {} if (d) p.drawnAt = now }
+  return p.drawnAt ? now - p.drawnAt >= 700 : now - p.loaded >= 15000;
+}
+function prepare(i, soon) {
+  const s = scenes[i]; if (!s) return;
+  if (pending && pending.i === i) { pending.soon = pending.soon || soon; return }
+  const el = frames.find(f => !cur || f !== cur.el);
+  pending = { i, el, s, loaded: 0, soon };
+  el.onload = () => { if (pending && pending.el === el && el.src.endsWith(s.url)) pending.loaded = performance.now() };
+  el.src = s.url;
+}
+function swap() {
+  const p = pending; pending = null;
+  const old = cur; cur = { el: p.el, i: p.i, s: p.s }; at = p.i;
+  p.el.classList.add('on'); p.el.setAttribute('aria-hidden', 'false');
+  if (old) { old.el.classList.remove('on'); old.el.setAttribute('aria-hidden', 'true'); const e = old.el; setTimeout(() => { if (!cur || cur.el !== e) { if (!pending || pending.el !== e) e.src = 'about:blank' } }, REDUCE ? 50 : 1800) }
+  $('wait').hidden = true;
+  caption(p.s); shownAt = performance.now(); held = 0;
+}
+function caption(s) {
+  const cap = $('cap'); cap.hidden = false; cap.classList.add('fade');
+  setTimeout(() => {
+    $('kick').textContent = `${s.kick} · ${at + 1} of ${scenes.length}`;
+    $('ttl').textContent = s.title; $('txt').textContent = s.text;
+    $('when').textContent = [s.where, s.when].filter(Boolean).join(' · ');
+    $('open').href = s.open;
+    cap.classList.remove('fade');
+  }, REDUCE ? 0 : 350);
+}
+const nextIndex = d => scenes.length ? ((at < 0 ? 0 : at + d) % scenes.length + scenes.length) % scenes.length : 0;
+function go(d) { if (!scenes.length) return; const from = pending && pending.soon ? pending.i : at; prepare(((from < 0 ? 0 : from + d) % scenes.length + scenes.length) % scenes.length, true) }
+function tick() {
+  const now = performance.now(), L = dur * 1000, el = paused ? held : held + (cur ? now - shownAt : 0);
+  $('fill').style.width = (cur ? Math.min(1, el / L) * 100 : 0) + '%';
+  if (pending && ready(pending, now) && (pending.soon || !cur || el >= L)) swap();
+  else if (!paused && cur && !pending && el >= L - leadOf(scenes[nextIndex(1)])) prepare(nextIndex(1), false);
+  else if (!cur && !pending && scenes.length) prepare(0, true);
+}
+function setPaused(v) {
+  const now = performance.now();
+  if (v && !paused) held += now - shownAt; else if (!v && paused) shownAt = now;
+  paused = v; $('playb').textContent = v ? 'Play' : 'Pause'; $('playb').setAttribute('aria-label', v ? 'Play' : 'Pause');
+}
+
+(async () => {
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: 'Highlights' }]);
+  try { meta = await V2.loadMeta() } catch (e) { $('wait').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: 'Highlights' }]);
+  scenes = await gather();
+  if (!scenes.length) { $('wait').textContent = 'Nothing to show yet.'; return }
+  $('durs').value = String(dur);
+  $('durs').onchange = () => { dur = +$('durs').value; try { localStorage.setItem(DUR_KEY, String(dur)) } catch (e) {} };
+  $('prevb').onclick = () => go(-1); $('nextb').onclick = () => go(1); $('playb').onclick = () => setPaused(!paused);
+  addEventListener('keydown', e => { if (e.target.tagName === 'SELECT') return; if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === ' ') { e.preventDefault(); setPaused(!paused) } });
+  if (document.fullscreenEnabled) { $('fullb').hidden = false; $('fullb').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); document.addEventListener('fullscreenchange', () => { $('fullb').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen' }) }
+  setInterval(tick, 200); tick();
+  // the live record moves on: every few minutes, gather the highlights again from the newest snapshot
+  setInterval(async () => {
+    const m = await V2.refresh(); if (!m || m.stateSha === meta.stateSha) return;
+    meta = m; const fresh = await gather(); if (!fresh.length) return;
+    const curUrl = cur && cur.s.url; scenes = fresh;
+    at = Math.max(-1, scenes.findIndex(s => s.url === curUrl)); if (at < 0 && cur) at = 0;
+    if (pending && !pending.soon) { pending.el.src = 'about:blank'; pending = null }
+  }, 300000);
+})();
+}
+</script>
+</body>
+</html>

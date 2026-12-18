@@ -51,7 +51,7 @@ const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let meta, U, G, S, p, m, view, ctl, globe, cloudMesh, tex, cloudTex, ringObj, starObj, moonMesh, spin = !REDUCE, showClouds = true, clock = 0, lastT = performance.now(), lastDom = 0, hdBottom = 0;
 const cap = s => s[0].toUpperCase() + s.slice(1), clamp = C.clamp;
-let white = null, baseTex = null, look = null, building = null;
+let white = null, baseTex = null, look = null, building = null, emTex = null, drawnFrames = 0;
 let W = null;   // this world's own record of its life, if it has ever had any
 const LF = window.Life;
 // close looks: once you are near enough, the part of the world in view is drawn again, finer
@@ -109,8 +109,8 @@ function updateLook(angle) {
   else { building = null; return }
   // work on it for part of each frame: more when frames are slow anyway, so slower devices still get there
   if (building.step(clamp(frameMs * .45, LOOK.budget, 40))) {
-    const r = building.result, nl = { mesh: view.mesh(r.mesh), tex: view.texture(r.rgba, r.W, r.H, true), nmap: view.texture(r.nmap, r.W, r.H, true), c: building.c, e1: building.e1, e2: building.e2, tanH: building.tanH, quick: building.size < LOOK.size, on: true };
-    if (look) { look.mesh.free(); view.freeTexture(look.tex); view.freeTexture(look.nmap) }
+    const r = building.result, nl = { mesh: view.mesh(r.mesh), tex: view.texture(r.rgba, r.W, r.H, true), nmap: view.texture(r.nmap, r.W, r.H, true), emap: r.emis ? view.texture(r.emis, r.W, r.H, true) : null, c: building.c, e1: building.e1, e2: building.e2, tanH: building.tanH, quick: building.size < LOOK.size, on: true };
+    if (look) { look.mesh.free(); view.freeTexture(look.tex); view.freeTexture(look.nmap); if (look.emap) view.freeTexture(look.emap) }
     look = nl; building = null;
   }
 }
@@ -127,6 +127,8 @@ function frame(now) {
   view.cam.tick(now); ctl.tick(now); layoutShift();
   const angle = spinAngle(), L = sunDir(), model = GLKit.rotY(angle), rim = rimFor();
   updateLook(angle);
+  // ready to be seen (as a scene in the highlights) once any close look has been built
+  if (!window.__drawn && !building && ++drawnFrames > 3) window.__drawn = performance.now();
   view.begin([.006, .02, .022]);
   view.drawPoints(starObj, { k: 1, minS: 1, maxS: 3 });
   // the star itself, far off in the direction its light comes from
@@ -134,8 +136,8 @@ function frame(now) {
   view.drawBillboards([{ p: L.map(v => v * 120), r: 14, c: [sc[0], sc[1], sc[2], .7], kind: 1 }, { p: L.map(v => v * 120), r: 3, c: sc.concat(1), kind: 3 }, { p: [0, 0, 0], r: giant() ? 1.12 : 1.18, c: [rim[0], rim[1], rim[2], rim[3] * .5], kind: 1 }]);
   const surf = { model, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: seaShallow, deep: seaDeep };
   const close = look && look.on ? look : null;
-  view.drawMesh(globe, Object.assign({ tex, clip: close }, surf));
-  if (close) view.drawMesh(close.mesh, Object.assign({ tex: close.tex, nmap: close.nmap }, surf));
+  view.drawMesh(globe, Object.assign({ tex, emap: emTex, clip: close }, surf));
+  if (close) view.drawMesh(close.mesh, Object.assign({ tex: close.tex, nmap: close.nmap, emap: close.emap }, surf));
   lastModel = model;
   if (townPts.length || hidPts.length || flashes.length) view.drawBillboards(townPts.length ? townGlows(model, L).concat(hiddenGlows(model, now)) : hiddenGlows(model, now));
   // clouds float just above the tallest (raised) mountains, which rise at most 0.4% of the radius, and thin
@@ -279,6 +281,44 @@ function hiddenGlows(model, now) {
   for (const f of flashes) { const q = turn(model, f.d, 1.004); if (!facing(q)) continue; const k = (now - f.t) / 2600; out.push({ p: q, r: h * (.012 + .07 * k), c: [1, .85, .55, 1 - k], kind: 4 }); out.push({ p: q, r: h * .02, c: [1, .9, .7, (1 - k) * .9], kind: 1 }) }
   return out;
 }
+// ---- what minds have built, drawn on the ground itself: each town's built-up area (sized by how many live
+// there, and by how closely an age of their knowledge packs them in), the fields around a farming town, and
+// trade routes between peoples
+const AGE_OF = P => { const k = P ? P.know : []; return k.includes('power') ? 4 : k.includes('engines') ? 3 : k.includes('building') || k.includes('metal') ? 2 : k.includes('farming') ? 1 : 0 };
+const DENSITY = [150, 1500, 4000, 7000, 9000];   // beings to a square km, by age
+function cityLookOf() {
+  const R = PL.radiusOf(p) * PL.EARTH_KM;
+  for (const T of townPts) {
+    const age = AGE_OF(T.P), core = Math.min(500, Math.sqrt(Math.max(1, T.t.pop) / (Math.PI * DENSITY[age])));
+    T.city = { c: T.d, core, farm: age >= 1 && T.P && !T.P.sea ? Math.min(900, core * 2.8 + 4) : 0, age, lit: lightOf(T.P), sea: !!(T.P && T.P.sea), rot: (((T.t.id * 2246822519) >>> 0) / 4294967296) * Math.PI / 2, seed: T.t.id };
+    T.coreRad = core / R;
+  }
+  routesOf();
+  return { R, towns: townPts.map(T => T.city) };
+}
+// each trade route, as a string of points along the shortest way between the two peoples' largest towns
+let routePts = [];
+function routesOf() {
+  routePts = [];
+  const biggest = id => townPts.filter(T => T.t.people === id).sort((a, b) => b.t.pop - a.t.pop)[0];
+  for (const key of civ.routes || []) {
+    const [a, b] = String(key).split('-').map(Number), A = biggest(a), B = biggest(b); if (!A || !B || A === B) continue;
+    const dot = clamp(dot3(A.d, B.d), -1, 1), ang = Math.acos(dot); if (ang < .01) continue;
+    const n = clamp(Math.round(ang / .012), 4, 160), s = Math.sin(ang);
+    for (let i = 1; i < n; i++) { const f = i / n, wa = Math.sin((1 - f) * ang) / s, wb = Math.sin(f * ang) / s; routePts.push([A.d[0] * wa + B.d[0] * wb, A.d[1] * wa + B.d[1] * wb, A.d[2] * wa + B.d[2] * wb]) }
+  }
+}
+// turn the view to a point on the world (d, in the world's own frame), from a distance, at a moment chosen so
+// that it is day or night there (when: 'day', 'night' or nothing)
+function lookAtDir(d, dist, when) {
+  if (when === 'day' || when === 'night') {
+    let best = clock, bv = when === 'night' ? Infinity : -Infinity;
+    for (let c = 0; c < 3000; c += 1.3) { clock = c; const v = dot3(turn(GLKit.rotY(spinAngle()), d, 1), sunDir()); if (when === 'night' ? v < bv : v > bv) { bv = v; best = c } }
+    clock = best;
+  }
+  const q = turn(GLKit.rotY(spinAngle()), d, 1);
+  view.cam.yaw = Math.atan2(q[0], q[2]); view.cam.pitch = Math.asin(clamp(q[1], -1, 1)); view.cam.dist = clamp(dist, view.cam.min, view.cam.max);
+}
 // how brightly a people's towns shine at night: firelight at first, then lamps, then whole lit cities
 const lightOf = P => !P ? .3 : P.know.includes('power') ? 1 : P.know.includes('engines') ? .8 : P.know.includes('metal') ? .6 : P.know.includes('farming') ? .45 : .3;
 // each town: a dot in its people's colour by day, a warm light by night; about the same size on screen however
@@ -291,10 +331,15 @@ function townGlows(model, L) {
     if (!T.on) continue;
     // how squarely it faces you: towns low on the horizon fade, rather than glow off the world's edge
     const v = [E[0] - q[0], E[1] - q[1], E[2] - q[2]], face = clamp(dot3(q, v) / Math.hypot(...v) / Math.hypot(...q) * 5, 0, 1);
-    const s = clamp(.45 + (Math.log10(Math.max(10, T.t.pop)) - 2) * .16, .45, 1.6), r = h * .011 * s, night = clamp(.2 - dot3(q, L) * 3 / 1.003, 0, 1), lit = night * lightOf(T.P) * face;
+    const s = clamp(.45 + (Math.log10(Math.max(10, T.t.pop)) - 2) * .16, .45, 1.6), r = h * .011 * s, night = clamp(.2 - dot3(q, L) * 3 / 1.003, 0, 1);
+    // once a town is bigger on the ground than its marker, the marker fades and the town itself shows
+    const own = T.coreRad ? clamp((T.coreRad * 1.6 / r - 1) / 1.5, 0, 1) : 0, lit = night * lightOf(T.P) * face * (1 - own);
+    if (own >= 1 && T !== hoverTown) continue;
     if (lit > .02) { out.push({ p: q, r: r * 1.3, c: [1, .7, .35, lit * .3], kind: 1 }); out.push({ p: q, r: r * .3, c: [1, .88, .62, Math.min(1, lit * 1.2)], kind: 5 }) }
-    if (night < .98) out.push({ p: q, r: r * (T === hoverTown ? .55 : .36), c: hueRgb(T.P ? T.P.hue : 40, .75, .68).concat((1 - night) * face), kind: 5 });
+    if (night < .98) out.push({ p: q, r: r * (T === hoverTown ? .55 : .36), c: hueRgb(T.P ? T.P.hue : 40, .75, .68).concat((1 - night) * face * (T === hoverTown ? 1 : 1 - own)), kind: 5 });
   }
+  // trade routes: faint dotted lines over the ground
+  if (routePts.length) { const rr = h * .0028; for (const d of routePts) { const q = [0, 1, 2].map(i => (model[i] * d[0] + model[4 + i] * d[1] + model[8 + i] * d[2]) * 1.0035); if (dot3(q, E) > dot3(q, q) + .002) out.push({ p: q, r: rr, c: [1, .86, .55, .38], kind: 5 }) } }
   return out;
 }
 // names of the biggest towns in view, once you are close enough to tell them apart
@@ -469,7 +514,7 @@ function climatePane() {
   civ = W && W.civ && MI ? W.civ : null;
   // the hidden side of this universe
   await Hidden.load(); hX = Hidden.control && Hidden.control.u[U.id] || null; hiddenOf();
-  if (civ) { $('tP').hidden = $('tV').hidden = false; townsOf(); document.querySelector('#hd .wide').textContent += ` Towns show as dots in the colour of their people by day and as lights at night: ${phone ? 'tap' : 'point at'} one to see it.` }
+  if (civ) { $('tP').hidden = $('tV').hidden = false; townsOf(); if (m && !giant()) m.civ = cityLookOf(); document.querySelector('#hd .wide').textContent += ` Towns show as dots in the colour of their people; zoom in and you see the towns themselves, their fields, and their lights at night. ${phone ? 'Tap' : 'Point at'} one to see it.` }
   overview(); mapPane(); climatePane(); lifePane(); peoplesPane(); livesPane(); status();
   if (civ && V2.param('tab') === 'peoples') showPane('pe');
   if (civ && V2.param('tab') === 'lives') showPane('v');
@@ -481,7 +526,7 @@ function climatePane() {
   globe = view.mesh(PV.sphere(m, phone ? 192 : 256, phone ? 96 : 128, p));
   if (giant()) tex = view.texture(PL.giantColors(p, 512, 256), 512, 256);
   else if (p.climate === 'molten') { const sf = PV.surface(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H); baseTex = sf }
-  else { const sf = PV.globeTexture(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H); baseTex = sf }
+  else { const sf = PV.globeTexture(m, p, S, phone ? 1 : 2); tex = view.texture(sf.rgba, sf.W, sf.H); baseTex = sf; if (sf.rgba.emis) emTex = view.texture(sf.rgba.emis, sf.W, sf.H) }
   if (PL.cloudCover(p) > 0) { const cw = phone ? 512 : 1024; cloudMesh = view.mesh(PV.sphere(null, 128, 64)); cloudTex = view.texture(PL.clouds(p, cw, cw / 2), cw, cw / 2) } else $('cloudb').hidden = true;
   if (p.rings) ringObj = view.points(PV.rings(p, phone ? 5000 : 12000));
   starObj = view.points(PV.stars(phone ? 900 : 1800, PL.seedOf(p)));
@@ -489,7 +534,7 @@ function climatePane() {
   // start looking mostly at the day side
   // on a tall, narrow screen, start further back so the whole world fits across
   const fitW = Math.min(1, (innerWidth / innerHeight) / .9);
-  Object.assign(view.cam, { dist: (giant() ? 6 : 3.9) / fitW, yaw: Math.PI / 2 - .7, pitch: .25, min: giant() ? 1.6 : 1.08, max: 40, far: 500 });
+  Object.assign(view.cam, { dist: (giant() ? 6 : 3.9) / fitW, yaw: Math.PI / 2 - .7, pitch: .25, min: giant() ? 1.6 : m && m.civ ? 1 + Math.max(.004, PV.liftOf(m, p) * m.peakKm + .0015) : 1.08, max: 40, far: 500 });
   // turning and zooming go by the height above the world, so close up a small drag is a small move
   ctl = GLKit.Controls($('cv'), view.cam, { surface: 1 });
   // pointing at a town (or tapping one) names it
@@ -504,6 +549,15 @@ function climatePane() {
   $('spinb').onclick = () => { spin = !spin; $('spinb').setAttribute('aria-pressed', spin); $('spinb').textContent = spin ? 'Turning' : 'Still' };
   $('cloudb').onclick = () => { showClouds = !showClouds; $('cloudb').setAttribute('aria-pressed', showClouds) };
   if (REDUCE) { $('spinb').setAttribute('aria-pressed', false); $('spinb').textContent = 'Still' }
+  // a page can be opened looking at one place: ?town=<id>, or ?look=<lat>,<lon> (degrees); with ?zoom=<distance
+  // from the centre, in the world's radii> and ?when=day|night (the moment it is shown at)
+  const townId = +V2.param('town'), lookP = (V2.param('look') || '').split(',').map(Number);
+  const T0 = V2.param('town') === 'biggest' ? townPts.slice().sort((a, b) => b.t.pop - a.t.pop)[0] : townId ? townPts.find(T => T.t.id === townId) : null;
+  if (T0 || lookP.length === 2 && lookP.every(isFinite)) {
+    const d = T0 ? T0.d : dirAt(lookP[0], lookP[1]);
+    spin = false; $('spinb').setAttribute('aria-pressed', false); $('spinb').textContent = 'Still';
+    lookAtDir(d, +V2.param('zoom') || (T0 ? clamp(1 + (T0.coreRad || .002) * 18, 1.03, 1.6) : 1.5), V2.param('when'));
+  }
   requestAnimationFrame(frame);
 })();
 }

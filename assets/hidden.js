@@ -35,6 +35,7 @@ async function load() {
 // watch for door uses: opts.u, opts.ends(door) the ends of a door this page shows, opts.visible(end) whether
 // that end is in view right now, opts.flash(end, door, use) to show it happening
 function watch(opts) {
+  if (V2.show) return; // a scene in the highlights is not you watching
   let last = Date.now();
   setInterval(() => {
     const now = Date.now(), X = control && control.u[opts.u];

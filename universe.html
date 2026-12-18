@@ -46,7 +46,7 @@
 const { $, esc, big, years, real, mass } = V2, CV = CosmosView;
 const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let meta, U, view, ctl, F, webObj, galObj = null, galList = [], formingKey = '', hover = null, replay = null, showWeb = true, lastDom = 0, labelEls = new Map();
+let meta, U, view, ctl, F, webObj, galObj = null, galList = [], formingKey = '', hover = null, focusG = null, replay = null, showWeb = true, lastDom = 0, labelEls = new Map();
 
 const rateWords = st => V2.paceWords(st);
 
@@ -90,12 +90,15 @@ function replayGalaxies(year) {
 // ---------- drawing
 const BG = [.012, .05, .047];
 function frame(now) {
+  if (!window.__drawn) window.__drawn = performance.now(); // a scene in the highlights is ready to be seen
   const wall = Date.now();
   let year = V2.yearNow(meta, wall);
   // the replay lingers on the first moments, when the web is forming, then speeds up
   if (replay) { const f = (now - replay.t0) / replay.ms; if (f >= 1) stopReplay(); else year = replay.to * Math.pow(f, 2.2) }
   view.cam.tick(now); ctl.tick(now);
   const D = Cosmos.growth(U, year), S = Cosmos.expansion(year);
+  // ?g=<id>: the view stays on one galaxy, named, turning around it
+  if (focusG && !replay) { const g = galList.find(x => x.G.id === focusG); if (g) { view.cam.target = [g.p[0] * S, g.p[1] * S, g.p[2] * S]; hover = g } }
   layoutShift(); view.begin(BG);
   // the flash of the big bang fades into a dark age; the web lights up when the first stars ignite,
   // and dims a little once galaxies have gathered, so they stand out against it
@@ -217,8 +220,10 @@ function panels() {
   webObj = view.points(CV.web(U, F, phone ? 14000 : 34000));
   buildGalaxies(V2.yearNow(meta));
   Object.assign(view.cam, { dist: phone ? 150 : 115, yaw: .6, pitch: .42, min: 1.5, max: 420 });
+  const fg = V2.param('g') && galList.find(x => x.G.id === V2.param('g'));
+  if (fg) { focusG = fg.G.id; view.cam.dist = Math.max(16, Math.min(70, fg.rd * Cosmos.expansion(V2.yearNow(meta)) * 60)) }
   ctl = GLKit.Controls($('cv'), view.cam, {
-    auto: REDUCE ? 0 : .0007,
+    auto: REDUCE ? 0 : V2.show ? .0005 : .0007,
     onTap: (x, y) => { const g = pick(x, y); if (g && !g.forming) location.href = V2.link('galaxy.html', { u: U.id, g: g.G.id }); else if (g) { $('tip').innerHTML = tipFor(g); $('tip').hidden = false } },
     onHover: (x, y) => { const g = pick(x, y); hover = g; $('cv').style.cursor = g && !g.forming ? 'pointer' : 'grab'; const t = $('tip'); if (!g) { t.hidden = true; return } t.innerHTML = tipFor(g); t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 140) + 'px' },
     onLeave: () => { hover = null; $('tip').hidden = true },

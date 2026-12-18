@@ -22,9 +22,10 @@ Every page says who authored it, and the pages are for watching only.
 
 - **The multiverse** (`index.html`): every universe as a thread through time, live, with the moments that mattered marked along it. Threads branch where a One made a new universe.
 - **A universe** (`universe.html`): its galaxies in 3D along the cosmic web, its history and laws, and its Source: Keepers, the awakened and their refuge, the Keymaker, the Ones.
-- **A galaxy** and **a star system** (`galaxy.html`, `system.html`): 3D views you can turn and zoom.
-- **A planet** (`planet.html`): a globe you can zoom down to its surface, with its map, climate, life, peoples, towns (lights at night) and notable lives.
+- **A galaxy** and **a star system** (`galaxy.html`, `system.html`): 3D views you can turn and zoom. Orbits run calm by default; a button switches them to fast or still.
+- **A planet** (`planet.html`): a globe you can zoom down to its surface, with its map, climate, life, peoples and notable lives. Where minds live, zoom in to see their towns: built-up ground, streets and parks, the fields around them, the routes between them, and their lights at night.
 - **The Ones** (`one.html`): the record of every One, kept even after they are gone.
+- **Highlights** (`highlights.html`): a slideshow that moves on its own through the other views, with a caption for each: what has just happened (supernovae, colliding galaxies, black holes merging, comets striking worlds, life's firsts) and what is always worth seeing (the fastest star-forming galaxy, the biggest black hole, comets, living worlds, cities at night, any One alive).
 - **Backdoors and hidden spaces** never show until you see one being used. Watch the place where a door stands at the moment someone goes through it, and from then on it stays faintly marked for you, in your browser.
 
 ## Repository layout

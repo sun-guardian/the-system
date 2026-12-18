@@ -27,7 +27,7 @@
   <div class="pane" id="pA"></div>
 </aside>
 <button class="btn" id="sideb">Universes</button>
-<div id="tools"><button class="btn" id="nowb">Back to now</button><button class="btn" id="allb">All of time</button></div>
+<div id="tools"><a class="btn" id="hlb" href="highlights.html">Highlights</a><button class="btn" id="nowb">Back to now</button><button class="btn" id="allb">All of time</button></div>
 <div id="tip" hidden></div>
 <div id="credit">Authored by Ryan Yorke</div>
 <div id="preview" hidden></div>
@@ -51,7 +51,7 @@ function fit(all) {
 }
 // time runs across the space the panel leaves free
 let Wv = 1;
-const freeWidth = () => { const side = $('side'); return side.hidden || innerWidth <= 700 ? W : Math.max(200, side.getBoundingClientRect().left - 12) };
+const freeWidth = () => { const side = $('side'); return side.hidden || V2.show || innerWidth <= 700 ? W : Math.max(200, side.getBoundingClientRect().left - 12) };
 // now, on the real clock: never earlier than the record itself (a viewer's clock can run a little behind)
 const clockNow = () => Math.max(Date.now(), meta.savedAt || 0, meta.launched || 0);
 const X = ms => (ms - view.a) / (view.b - view.a) * Wv;
@@ -62,6 +62,7 @@ function threadY() {
   return Math.max(hd + 140, (hd + bottom) / 2);
 }
 function draw(nowP) {
+  if (!window.__drawn) window.__drawn = performance.now(); // a scene in the highlights is ready to be seen
   const t = (nowP - t0) / 1000, now = clockNow();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#03100f'; ctx.fillRect(0, 0, W, H);
   Wv = freeWidth(); const right = Wv;
@@ -173,6 +174,7 @@ function panels() {
 }
 (async () => {
   try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  $('hlb').href = V2.link('highlights.html');
   V2.crumbs([{ label: 'Multiverse' }]);
   V2.previewBar(); V2.sidePanel();
   V2.tabs({ u: { tab: 'tU', pane: 'pU' }, c: { tab: 'tC', pane: 'pC' }, a: { tab: 'tA', pane: 'pA' } });

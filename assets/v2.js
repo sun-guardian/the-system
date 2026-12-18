@@ -5,6 +5,8 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const param = k => new URLSearchParams(location.search).get(k);
+// ?show=1: the page as a scene in the highlights, with only the view itself (no header, panels or buttons)
+const show = param('show') === '1'; if (show) document.documentElement.classList.add('show');
 
 // ---------- numbers and time in words
 function fmt(n) { n = Math.round(n); return n.toLocaleString('en-US') }
@@ -43,7 +45,17 @@ const onPages = /\.github\.io$/.test(location.hostname);
 const owner = onPages ? location.hostname.split('.')[0] : '', repo = onPages ? location.pathname.split('/')[1] || `${owner}.github.io` : '';
 let base = 'data/', previewList = null, label = '';
 const stateOf = meta => onPages && meta && meta.stateSha ? `https://raw.githubusercontent.com/${owner}/${repo}/${meta.stateSha}/` : 'state/';
-async function getJSON(url, fresh) { const r = await fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now() : url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json() }
+// The highlights page keeps what it has fetched (window.__v2cache) and its scenes, framed inside it, read from
+// there: a snapshot never changes, so each one is downloaded once rather than once a scene
+const cacheHost = (() => { try { if (window.__v2cache) return window; if (window.parent !== window && window.parent.__v2cache) return window.parent } catch (e) {} return null })();
+async function fetchText(url, fresh, win) { const r = await (win || window).fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now() : url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.text() }
+async function getJSON(url, fresh) {
+  if (fresh || !cacheHost) return JSON.parse(await fetchText(url, fresh));
+  const C = cacheHost.__v2cache;
+  if (!C.has(url)) { const pr = fetchText(url, false, cacheHost); // fetched by the page that keeps it, so it finishes even if this scene is gone
+    C.set(url, pr); pr.catch(() => C.delete(url)); while (C.size > 8) C.delete(C.keys().next().value) }
+  return JSON.parse(await C.get(url));
+}
 async function loadMeta() {
   if (!onPages) { try { previewList = await getJSON('data/index.json') } catch (e) { previewList = null } }
   if (previewList && previewList.snapshots && previewList.snapshots.length) {
@@ -149,7 +161,7 @@ function sidePanel() {
   if (c) c.onclick = () => { side.hidden = true };
 }
 function previewBar() {
-  const el = $('preview'); if (!el || !previewList) return;
+  const el = $('preview'); if (!el || !previewList || show) return;
   el.hidden = false;
   const page = location.pathname.split('/').pop() || 'index.html';
   el.innerHTML = `<span>Preview of the new System. Show the universe at:</span>` + previewList.snapshots.map(s => { const p = new URLSearchParams(location.search); p.set('at', s.at); return `<a href="${page}?${p}"${s.at === label ? ' aria-current="true"' : ''}>${esc(s.label)}</a>` }).join('');
@@ -164,5 +176,5 @@ const CLIMATE = {
   desert: ['desert world', [.85, .68, .42]], hot: ['steaming world', [.78, .62, .5]], ice: ['ice world', [.82, .9, .97]], barren: ['barren rock', [.55, .53, .5]], molten: ['molten world', [1, .42, .16]], scorched: ['scorched world', [.6, .3, .2]],
 };
 
-window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, loadWorld, loadControl, refresh, clockMarks, realAt, yearAt, paceWords, alive, lifeWord, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
+window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, loadWorld, loadControl, refresh, clockMarks, realAt, yearAt, paceWords, alive, lifeWord, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, show, get label() { return label }, get preview() { return !!previewList } };
 })();

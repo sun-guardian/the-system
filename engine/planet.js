@@ -230,6 +230,53 @@ function stats(m, p) {
 const PALETTES = [[92, 88, 84], [150, 84, 60], [166, 140, 104], [96, 76, 60], [120, 112, 100]];
 // the colours of one point of a world's surface. The same painter colours the whole map and any close look
 // at one part of it, so the two always agree.
+// ---------- what minds have built
+// m.civ (set by a page from a world's minds): { R: the world's radius in km, towns: [{ c: the town's direction,
+// core: the radius of its built-up area (km), farm: the radius of the fields around it (km; 0 for a people that
+// doesn't farm), age: 0 (camps and villages) to 4 (power and after), lit: how bright it is by night (0-1),
+// sea: built beneath the sea, rot: the angle of its streets, seed }] }
+const AGE_STYLE = [
+  { roof: [128, 104, 78], street: [150, 128, 96], block: .18, field: .2, light: [255, 150, 70] },    // camps and villages
+  { roof: [176, 150, 116], street: [140, 122, 96], block: .25, field: .25, light: [255, 160, 80] },  // farming
+  { roof: [182, 132, 104], street: [128, 116, 100], block: .35, field: .3, light: [255, 176, 96] },  // building and metal
+  { roof: [152, 146, 138], street: [92, 90, 88], block: .5, field: .5, light: [255, 198, 124] },     // engines
+  { roof: [140, 146, 154], street: [70, 72, 78], block: .7, field: .7, light: [255, 216, 152] },     // power and after
+];
+const FIELDS = [[196, 172, 96], [112, 142, 70], [150, 118, 78], [172, 160, 108], [134, 150, 84]];
+const hash2 = (a, b, s) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 };
+// each town's ground (two directions along it) and how far it reaches, and an index of the towns by 2° cells
+function cityIndex(civ) {
+  if (civ.cells) return civ;
+  const R = civ.R, cells = new Map();
+  for (let i = 0; i < civ.towns.length; i++) {
+    const T = civ.towns[i], c = T.c, reach = Math.max(T.core * 1.9, T.farm || 0) / R + .003;
+    const ref = Math.abs(c[1]) < .9 ? [0, 1, 0] : [1, 0, 0];
+    let e1 = [ref[1] * c[2] - ref[2] * c[1], ref[2] * c[0] - ref[0] * c[2], ref[0] * c[1] - ref[1] * c[0]]; const l = Math.hypot(...e1); e1 = e1.map(v => v / l);
+    T.e1 = e1; T.e2 = [c[1] * e1[2] - c[2] * e1[1], c[2] * e1[0] - c[0] * e1[2], c[0] * e1[1] - c[1] * e1[0]];
+    T.cosReach = Math.cos(reach); T.cr = Math.cos(T.rot); T.sr = Math.sin(T.rot);
+    const [la, lo] = latLonOf(c), j0 = Math.max(0, Math.floor((Math.PI / 2 - la - reach) / Math.PI * 90)), j1 = Math.min(89, Math.floor((Math.PI / 2 - la + reach) / Math.PI * 90));
+    const cl = Math.cos(Math.min(Math.PI / 2 - .01, Math.abs(la) + reach)), dl = cl > .05 ? reach / cl : Math.PI;
+    const i0 = Math.floor((lo - dl + Math.PI) / (2 * Math.PI) * 180), i1 = Math.floor((lo + dl + Math.PI) / (2 * Math.PI) * 180);
+    for (let j = j0; j <= j1; j++) for (let ii = Math.max(i0, i1 - 179); ii <= i1; ii++) { const key = j * 180 + ((ii % 180) + 180) % 180; if (!cells.has(key)) cells.set(key, []); if (!cells.get(key).includes(i)) cells.get(key).push(i) }
+  }
+  civ.cells = cells;
+  return civ;
+}
+// the town whose ground a point is on (if any), and where on it, in km along its streets
+function cityAt(civ, d, la, lo) {
+  const list = civ.cells.get(Math.min(89, Math.max(0, Math.floor((Math.PI / 2 - la) / Math.PI * 90))) * 180 + ((Math.floor((lo + Math.PI) / (2 * Math.PI) * 180) % 180) + 180) % 180);
+  if (!list) return null;
+  let best = null, bs = 0;
+  for (const i of list) {
+    const T = civ.towns[i], dot = d[0] * T.c[0] + d[1] * T.c[1] + d[2] * T.c[2]; if (dot < T.cosReach) continue;
+    const x = (d[0] * T.e1[0] + d[1] * T.e1[1] + d[2] * T.e1[2]) / dot * civ.R, y = (d[0] * T.e2[0] + d[1] * T.e2[1] + d[2] * T.e2[2]) / dot * civ.R, r = Math.hypot(x, y);
+    const score = (Math.max(T.core * 1.9, T.farm || 0) - r) / Math.max(T.core, 1);
+    if (!best || score > bs) { best = { T, x: x * T.cr - y * T.sr, y: x * T.sr + y * T.cr, r }; bs = score }
+  }
+  return best;
+}
+const fall = (a, b, x) => { const t = clamp((a - x) / (a - b), 0, 1); return t * t * (3 - 2 * t) };   // 0 at a, 1 at b (a > b)
+
 function painter(m, p, S) {
   const rng = new C.RNG(seedOf(p) ^ 0x7a11);
   const N = Noise(seedOf(p) ^ 0x2222), wetWorld = m.wet, dryRed = !wetWorld && p.type === 'rock';
@@ -237,11 +284,16 @@ function painter(m, p, S) {
   // craters: airless worlds keep every scar; thick air burns up most of what falls, and seas and weather wear the rest away
   const craters = [], solid = p.type !== 'gas' && p.type !== 'icegiant' && p.climate !== 'molten', airless = solid && p.atm === 'thin', dryAir = solid && !airless && !wetWorld && p.type === 'rock';
   if (airless || dryAir) { const c = clamp(12 + (p.hits || 0) * 3 + Math.round((S ? (S.age || 0) : 0) / 2e8), 12, 90) * (airless ? 1 : .2); for (let i = 0; i < c; i++) { const d = unit(rng), r = (Math.pow(rng.next(), 3) * .16 + .01) * (airless ? 1 : .5); craters.push([d, r, Math.cos(1.15 * r)]) } }
+  const CIV = m.civ && m.civ.towns.length ? cityIndex(m.civ) : null;
   // out: RGBA bytes; k: which pixel; d: the point's direction; e: height in km; t: temperature; grain (0-1):
   // how much fine texture to add for a close look (none at all on the map); eb: the height that decides where
-  // beaches are (a close look passes the map's smoother height, so beaches keep to the shore)
-  return function paint(out, k, d, e, t, ocean, ice, lake, grain, eb) {
+  // beaches are (a close look passes the map's smoother height, so beaches keep to the shore); em: where a
+  // world has minds, the light its towns give off by night (RGB, and in A how much of it shows by day)
+  // paint.kmPx: how many km one pixel spans (so streets and fields are drawn only where they can be seen)
+  const paint = function (out, k, d, e, t, ocean, ice, lake, grain, eb, em) {
     const set = (r, g, b, a) => { out[k * 4] = r; out[k * 4 + 1] = g; out[k * 4 + 2] = b; out[k * 4 + 3] = a };
+    const hit = CIV ? cityAt(CIV, d, ...latLonOf(d)) : null;
+    if (em) { em[k * 4] = em[k * 4 + 1] = em[k * 4 + 2] = em[k * 4 + 3] = 0 }
     // colours follow how far up the land is between the shore and the highest peaks (most land lies low in
     // kilometres, but it still runs from beach to lowland to highland in between)
     const up = e > 0 ? Math.sqrt(e / m.peakKm) : 0;
@@ -260,6 +312,8 @@ function painter(m, p, S) {
       return;
     }
     if (ocean || lake) {
+      // a sea people's city glows on the sea floor, faintly even by day
+      if (hit && hit.T.sea && em && !ice) { const g = seaGlow(hit, d) * Math.max(.45, hit.T.lit); if (g > 0) { em[k * 4] = 70 * g; em[k * 4 + 1] = 210 * g; em[k * 4 + 2] = 255 * g; em[k * 4 + 3] = 110 } }
       if (ice) { set(222, 233, 244, 0); return }
       const dep = clamp(-e / 4, 0, 1), hot = p.climate === 'hot';
       let sh = hot ? [56, 98, 104] : [44, 118, 158], dp = hot ? [24, 52, 64] : [8, 30, 82];
@@ -289,17 +343,111 @@ function painter(m, p, S) {
       // before plants, mats of cells stain the wet shores
       if (LF.mats) { const ub = eb == null ? up : eb > 0 ? Math.sqrt(eb / m.peakKm) : 0, b = clamp((.25 - ub * m.peakKm) / .1, 0, 1) * .35; if (b > 0) c = [c[0] + (LF.pig[0] - c[0]) * b, c[1] + (LF.pig[1] - c[1]) * b, c[2] + (LF.pig[2] - c[2]) * b] }
     }
+    // what minds have built: streets and roofs, the fields around towns that farm, and their lights
+    if (hit && !hit.T.sea) c = cityPaint(hit, d, c, t, tex, em, k);
     if ((wetWorld || p.type === 'icy') && t < C.ICE_T + 3) { const sn = clamp((C.ICE_T + 3 - t) / 3, 0, 1) * .8, v = 232 + 18 * tex; c = [c[0] + (v - c[0]) * sn, c[1] + (v + 4 - c[1]) * sn, c[2] + (v + 10 - c[2]) * sn] }
     let shade = 1 + .22 * tex;
     for (const [cd, r, cosR] of craters) { const dot = cd[0] * d[0] + cd[1] * d[1] + cd[2] * d[2]; if (dot < cosR) continue; const dd = Math.acos(clamp(dot, -1, 1)) / r; shade *= dd < .85 ? .82 : dd < 1 ? 1.18 : 1.06 }
     set(c[0] * shade, c[1] * shade, c[2] * shade, 0);
   };
+  // how built up a point is (0-1): dense in a town's heart and thinning outward, reaching further along a few
+  // main roads, broken up by parks and open ground; a soft blur where the whole town is smaller than a pixel
+  function density(hit, d) {
+    const T = hit.T, px = paint.kmPx || 40, core = Math.max(.3, T.core), r = hit.r / core, R = CIV.R;
+    if (px > core * .6) { const s = Math.max(core, px * .7); return Math.min(1, core / px * 2) * Math.exp(-(hit.r * hit.r) / (s * s) * 1.6) }
+    const f1 = R / core * 1.1, f2 = R / core * 4.2, f3 = R / core * 15;
+    const big = N.n3(d[0] * f1, d[1] * f1, d[2] * f1), mid = N.n3(d[0] * f2, d[1] * f2, d[2] * f2), small = N.n3(d[0] * f3, d[1] * f3, d[2] * f3);
+    // the main roads out of the heart
+    const n = 3 + T.seed % 5, a = Math.atan2(hit.y, hit.x) + T.rot * 3, step = 2 * Math.PI / n, da = Math.abs(((a % step) + step * 1.5) % step - step / 2);
+    const spoke = Math.exp(-Math.pow(da * hit.r / (core * .035 + .15), 2)) * Math.exp(-r * .6);
+    let v = Math.exp(-r * r * 1.4) * (1 + .55 * big) + spoke * .45;
+    v *= .68 + .45 * mid + .25 * small;
+    return clamp(v, 0, 1.2);
+  }
+  // a thin line, drawn so it is crisp where it is wider than a pixel and faint (not jagged) where it is narrower:
+  // f is how far along a repeating pattern the point is (0-1), w the line's width and size the pattern's (km)
+  const line = (f, w, size, px) => { const dist = Math.min(f, 1 - f) * size; return clamp((w / 2 - dist) / px + .5, 0, 1) * Math.min(1, w / px) };
+  function cityPaint(hit, d, c, t, tex, em, k) {
+    const T = hit.T, A = AGE_STYLE[Math.min(4, T.age)], px = paint.kmPx || 40, dens = density(hit, d);
+    const u = clamp((dens - .16) / .22, 0, 1), fine = px < T.core * .6;
+    // the fields of a farming town: a patchwork that turns with its streets, in patches, clearing what grew there
+    if (T.farm > 0 && hit.r < T.farm && t > 268 && t < 318 && u < 1) {
+      const fs = A.field, fp = clamp((fs / px - 1.2) / 2, 0, 1), f3 = CIV.R / Math.max(2, T.farm) * 3;
+      const patch = clamp(.6 + N.n3(d[0] * f3, d[1] * f3, d[2] * f3), 0, 1), fw = fall(T.farm, T.farm * .45, hit.r) * patch * (1 - u);
+      if (fw > .01) {
+        const fi = Math.floor(hit.x / fs), fj = Math.floor(hit.y / (fs * (.6 + hash2(fi, 0, T.seed) * 1.2))), h = hash2(fi, fj, T.seed);
+        const fc = FIELDS[Math.floor(h * FIELDS.length)], avg = [150, 152, 92];
+        let col = fp > 0 ? avg.map((v, i) => v + (fc[i] - v) * fp) : avg;
+        // hedges and tracks between fields, where they can be seen
+        if (fp > 0) { const hx = line(hit.x / fs - fi, .02, fs, px), hy = line(hit.y / fs - Math.floor(hit.y / fs), .02, fs, px), e = Math.max(hx, hy) * fp * .5; col = col.map(v => v * (1 - e) + 70 * e) }
+        const a = fw * (.2 + .4 * fp);
+        c = [c[0] + (col[0] - c[0]) * a, c[1] + (col[1] - c[1]) * a, c[2] + (col[2] - c[2]) * a];
+        if (em && fp > .5 && h > .988) { const g = fw * T.lit * .8; em[k * 4] = A.light[0] * g; em[k * 4 + 1] = A.light[1] * g; em[k * 4 + 2] = A.light[2] * g }
+      }
+    }
+    if (dens < .05) return c;
+    // the ground built over: roofs (block by block where blocks can be seen, finely mottled where they can't),
+    // streets, and the main roads out of town
+    const blk = A.block, pv = clamp((blk / px - 2.5) / 3, 0, 1);
+    // older towns grew without a plan: their streets wander; later ones are laid out straighter
+    const wf = CIV.R / (blk * 7), warp = blk * (T.age < 3 ? 1.5 - T.age * .4 : .12);
+    const wx = hit.x + warp * N.n3(d[0] * wf + 3.1, d[1] * wf, d[2] * wf), wy = hit.y + warp * N.n3(d[0] * wf, d[1] * wf + 7.7, d[2] * wf);
+    const gx = wx / blk, gy = wy / blk, bi = Math.floor(gx), bj = Math.floor(gy), bh = hash2(bi, bj, T.seed + 11);
+    const mott = N.n3(d[0] * 4000, d[1] * 4000, d[2] * 4000);
+    // a few blocks, and now and then a whole quarter, left green
+    const quarter = hash2(Math.floor(gx / 4), Math.floor(gy / 4), T.seed + 23) < .05;
+    const park = pv > .5 && T.age >= 2 && (bh < .03 || quarter);
+    let roof;
+    if (park) { const tr = N.n3(d[0] * 9000, d[1] * 9000, d[2] * 9000); roof = [72 + 22 * tr, 102 + 26 * tr, 58 + 10 * tr] }
+    else {
+      roof = A.roof.map(v => v * (.92 + .16 * (pv > 0 ? bh * pv + .5 * (1 - pv) : .5) + .12 * mott));
+      // up close, each block is several buildings, each its own shade, with a shadow on one side
+      const nl = 2 + Math.floor(bh * 2), lpx = blk / nl / px, lv = clamp((lpx - 2) / 3, 0, 1);
+      if (lv > 0) {
+        const lx = (gx - bi) * nl, ly = (gy - bj) * nl, li = Math.floor(lx), lj = Math.floor(ly), lh = hash2(bi * 4 + li, bj * 4 + lj, T.seed + 17);
+        const tint = [[18, 14, 8], [-20, -20, -16], [10, -8, -18], [0, 0, 0], [-8, -4, 2]][Math.floor(lh * 5)];
+        const shadow = clamp((lx - li - .72) / .06, 0, 1) * .3 + clamp((ly - lj - .78) / .06, 0, 1) * .2;
+        const gap = Math.max(line(lx - li, .05 * blk / nl * 2, blk / nl, px), line(ly - lj, .05 * blk / nl * 2, blk / nl, px));
+        roof = roof.map((v, i) => (v + tint[i] * lv) * (1 - shadow * lv) * (1 - gap * .25 * lv));
+      }
+    }
+    // streets around every block, and wider avenues every fourth
+    const st = pv > 0 ? Math.max(line(gx - bi, .13 * blk, blk, px), line(gy - bj, .13 * blk, blk, px), line(gx / 4 - Math.floor(gx / 4), .32 * blk, 4 * blk, px), line(gy / 4 - Math.floor(gy / 4), .32 * blk, 4 * blk, px)) : 0;
+    const n = 3 + T.seed % 5, ang = Math.atan2(hit.y, hit.x) + T.rot * 3, step = 2 * Math.PI / n, arc = (((ang % step) + step * 1.5) % step - step / 2) * hit.r;
+    const road = fine ? line(arc / (T.core * 4) + .5, Math.max(.06, T.core * .012), T.core * 4, px) * fall(T.core * 3, T.core * .2, hit.r) : 0;
+    let col = roof.map((v, i) => v + (A.street[i] - v) * Math.max(st, road * .9));
+    // toward its edge a town thins block by block, where blocks can be seen, rather than fading
+    const there = pv > 0 ? u * (1 - pv) + (hash2(bi, bj, T.seed + 29) < u * 1.15 ? 1 : Math.max(road, st * u)) * pv : u;
+    const a = there * .96;
+    c = [c[0] + (col[0] - c[0]) * a, c[1] + (col[1] - c[1]) * a, c[2] + (col[2] - c[2]) * a];
+    if (em) {
+      // by night: a scatter of lights as thick as the building, brightest in the heart; the streets and the main
+      // roads traced in light where they can be seen
+      // single lights only once a pixel is small enough for them; from further off, a glow as thick as the lights
+      const cell = Math.max(px * 1.15, blk / 3), ci = Math.floor(hit.x / cell), cj = Math.floor(hit.y / cell), sp = hash2(ci, cj, T.seed + 5);
+      const sharp = fine ? clamp((.55 - px) / .35, 0, 1) : 0, spark = sharp * (sp < dens * .45 ? .62 + .3 * sp : .05) + (1 - sharp) * (.4 + .12 * mott), heart = 1 + .5 * Math.exp(-Math.pow(hit.r / T.core, 2) * 3);
+      let g = T.lit * Math.pow(Math.min(1, dens), 1.3) * spark * heart * (park ? .1 : 1) * there;
+      g = Math.min(.95, Math.max(g, T.lit * ((st * (.35 + .5 * sharp)) * Math.min(1, dens * 1.5) * there + road * .9)));
+      em[k * 4] = Math.min(255, Math.max(em[k * 4], A.light[0] * g)); em[k * 4 + 1] = Math.min(255, Math.max(em[k * 4 + 1], A.light[1] * g)); em[k * 4 + 2] = Math.min(255, Math.max(em[k * 4 + 2], A.light[2] * g));
+    }
+    return c;
+  }
+  // a sea people's city: by night (and faintly by day) a glow on the sea floor, sparkling up close
+  function seaGlow(hit, d) {
+    const dens = density(hit, d); if (dens < .08) return 0;
+    const px = paint.kmPx || 40, cell = Math.max(px * 1.15, .15), sp = hash2(Math.floor(hit.x / cell), Math.floor(hit.y / cell), hit.T.seed + 3);
+    return Math.pow(Math.min(1, dens), 1.2) * (px < hit.T.core * .6 ? (sp < dens * .7 ? 1 : .15) : .5);
+  }
+  return paint;
 }
 function colors(m, p, S) {
   const { W, H, km, ocean, ice, temp } = m, out = new Uint8ClampedArray(W * H * 4), paint = painter(m, p, S);
+  // where a world has minds, the lights of its towns, beside the colours (out.emis)
+  const em = m.civ && m.civ.towns.length ? new Uint8ClampedArray(W * H * 4) : null; if (em) out.emis = em;
+  paint.kmPx = 2 * Math.PI * radiusOf(p) * EARTH_KM / W;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const k = j * W + i, d = dirOf(m.lat[j], (-180 + (i + .5) * 360 / W) * Math.PI / 180);
-    paint(out, k, d, km[k], temp[k], ocean[k], ice[k], m.lake && m.lake[k], 0);
+    paint(out, k, d, km[k], temp[k], ocean[k], ice[k], m.lake && m.lake[k], 0, undefined, em);
   }
   return out;
 }

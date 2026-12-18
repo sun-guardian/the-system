@@ -78,6 +78,7 @@ function systemMarks() {
   return out;
 }
 function frame(now) {
+  if (!window.__drawn) window.__drawn = performance.now(); // a scene in the highlights is ready to be seen
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
   if (spin) angle += dt * 2 * Math.PI / 240 * (G.shape.spin || 1);
   view.cam.tick(now); ctl.tick(now); layoutShift();
@@ -153,9 +154,9 @@ function panels() {
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
   const g = CV.galaxyNear(G, phone ? 26000 : 60000, Cosmos.censusOf(U.laws, U.t, G)); rd = g.rd;
   cloud = view.points(g);
-  Object.assign(view.cam, { dist: rd * (phone ? 11 : 8), yaw: .4, pitch: .55, min: rd * .15, max: rd * 60 });
+  Object.assign(view.cam, { dist: rd * (phone ? 11 : V2.show ? 6.5 : 8), yaw: .4, pitch: .55, min: rd * .15, max: rd * 60 });
   ctl = GLKit.Controls($('cv'), view.cam, {
-    auto: 0,
+    auto: V2.show && !REDUCE ? .0004 : 0,
     onTap: (x, y) => { const S = pick(x, y); if (S) location.href = V2.link('system.html', { u: U.id, g: G.id, s: S.id }) },
     onHover: (x, y) => { const S = pick(x, y); hover = S; $('cv').style.cursor = S ? 'pointer' : 'grab'; const t = $('tip'); if (!S) { t.hidden = true; return } t.innerHTML = tipFor(S); t.hidden = false; t.style.left = Math.min(x + 14, innerWidth - 290) + 'px'; t.style.top = Math.min(y + 14, innerHeight - 140) + 'px' },
     onLeave: () => { hover = null; $('tip').hidden = true },

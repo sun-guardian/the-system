@@ -111,6 +111,9 @@ uniform vec3 clipC, clipE1, clipE2; uniform float clipT;
 // a close look's slope of the ground at every pixel (rgb: the way the ground faces, in the world's frame; a: how
 // much of it to use), so ridges and valleys catch the light more finely than the mesh's points allow
 uniform sampler2D nmap; uniform float useN; uniform mat4 Mn;
+// light given off by what is on the ground (the towns of a world with minds): rgb by night, and a: how much of
+// it still shows by day
+uniform sampler2D emap; uniform float useE;
 float hash(vec3 q){ q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
 float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
@@ -136,6 +139,7 @@ void main(){
   vec3 lit = col * (0.03 + 0.97 * max(d, 0.0));
   if (w > 0.0) { vec3 H = normalize(L + Vd); lit += vec3(1.0, 0.96, 0.88) * pow(max(dot(N, H), 0.0), 70.0) * 0.6 * day * w; }
   if (mode > 0.5 && mode < 1.5) lit += vec3(1.0, 0.4, 0.1) * t.a * (0.7 + 0.3 * noise(vo * 40.0));
+  if (useE > 0.5) { vec4 em = texture2D(emap, vuv); lit += em.rgb * ((1.0 - day) + em.a * day * 0.6); }
   float rf = pow(1.0 - max(dot(N, Vd), 0.0), 2.5);
   lit += rim.rgb * rim.a * rf * (0.2 + 0.8 * day);
   gl_FragColor = vec4(lit, 1.0);
@@ -230,6 +234,7 @@ function View(canvas, opts) {
     const r = u.rim || [0, 0, 0, 0]; gl.uniform4f(glb.u.rim, r[0], r[1], r[2], r[3]);
     const sh = u.shallow || [.17, .46, .62], dp = u.deep || [.03, .12, .32]; gl.uniform3f(glb.u.shallow, sh[0], sh[1], sh[2]); gl.uniform3f(glb.u.deep, dp[0], dp[1], dp[2]);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, u.nmap || blank); gl.uniform1i(glb.u.nmap, 1); gl.uniform1f(glb.u.useN, u.nmap ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, u.emap || blank); gl.uniform1i(glb.u.emap, 2); gl.uniform1f(glb.u.useE, u.emap ? 1 : 0);
     gl.uniformMatrix4fv(glb.u.Mn, false, u.model || I16);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, u.tex || null); gl.uniform1i(glb.u.tex, 0);
     bind(glb.a.p, o.p, 3); bind(glb.a.nrm, o.n, 3); bind(glb.a.uv, o.uv, 2);

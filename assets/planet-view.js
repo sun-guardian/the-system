@@ -66,7 +66,7 @@ function fine(m, f) {
       if (flow) flow[k] = m.flow[near];
     }
   }
-  return { W, H, km, temp, ocean, ice, lat, lake, flow, riverAt: m.riverAt, peakKm: m.peakKm, deepKm: m.deepKm, wet: m.wet, share: m.share, icy: m.icy, life: m.life, locked: m.locked };
+  return { W, H, km, temp, ocean, ice, lat, lake, flow, riverAt: m.riverAt, peakKm: m.peakKm, deepKm: m.deepKm, wet: m.wet, share: m.share, icy: m.icy, life: m.life, civ: m.civ, locked: m.locked };
 }
 const p_icy = m => !!m.icy;
 // the surface, painted from the map, with rivers and lakes drawn in (water catches the light)
@@ -138,6 +138,7 @@ function closeLook(m, pl, S, base, c, half, size, verts) {
   let e1 = [ref[1] * c[2] - ref[2] * c[1], ref[2] * c[0] - ref[0] * c[2], ref[0] * c[1] - ref[1] * c[0]]; const l1 = Math.hypot(...e1); e1 = e1.map(v => v / l1);
   const e2 = [c[1] * e1[2] - c[2] * e1[1], c[2] * e1[0] - c[0] * e1[2], c[0] * e1[1] - c[1] * e1[0]];
   const tanH = Math.tan(half), Rkm = P.radiusOf(pl) * P.EARTH_KM, kmPx = 2 * half * Rkm / size;
+  paint.kmPx = kmPx;
   // as many finer scales as the patch can show smoothly (each about 6 pixels or more across)
   const octaves = clamp(Math.floor(Math.log2(Rkm / (768 * kmPx))) + 1, 0, 6);
   const dirAt = (u, v) => { const x = c[0] + tanH * (u * e1[0] + v * e2[0]), y = c[1] + tanH * (u * e1[1] + v * e2[1]), z = c[2] + tanH * (u * e1[2] + v * e2[2]), l = Math.hypot(x, y, z); return [x / l, y / l, z / l] };
@@ -152,6 +153,13 @@ function closeLook(m, pl, S, base, c, half, size, verts) {
     for (let ch = 0; ch < 4; ch++) out[ch] = (B[(y0 * base.W + a) * 4 + ch] * (1 - tx) + B[(y0 * base.W + b) * 4 + ch] * tx) * (1 - ty) + (B[(y1 * base.W + a) * 4 + ch] * (1 - tx) + B[(y1 * base.W + b) * 4 + ch] * tx) * ty;
   };
   const n = size * size, rgba = new Uint8ClampedArray(n * 4), nmapA = new Uint8ClampedArray(n * 4), kmA = new Float32Array(n), wA = new Float32Array(n), flags = new Uint8Array(n), baseA = new Uint8ClampedArray(n * 4);
+  // where a world has minds: the lights of its towns, and the globe's own, to blend into at the edge
+  const BE = base.rgba && base.rgba.emis, emA = BE ? new Uint8ClampedArray(n * 4) : null, baseE = BE ? new Uint8ClampedArray(n * 4) : null, etmp = [0, 0, 0, 0];
+  const baseEmAt = (lat, lon, out) => {
+    const x = ((lon + Math.PI) / (2 * Math.PI)) * base.W - .5, y = clamp((Math.PI / 2 - lat) / Math.PI * base.H - .5, 0, base.H - 1);
+    const x0 = Math.floor(x), y0 = Math.floor(y), tx = x - x0, ty = y - y0, y1 = Math.min(base.H - 1, y0 + 1), a = ((x0 % base.W) + base.W) % base.W, b = (a + 1) % base.W;
+    for (let ch = 0; ch < 4; ch++) out[ch] = (BE[(y0 * base.W + a) * 4 + ch] * (1 - tx) + BE[(y0 * base.W + b) * 4 + ch] * tx) * (1 - ty) + (BE[(y1 * base.W + a) * 4 + ch] * (1 - tx) + BE[(y1 * base.W + b) * 4 + ch] * tx) * ty;
+  };
   const nv = verts * verts, pos = new Float32Array(nv * 3), q = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint16Array((verts - 1) * (verts - 1) * 6);
   const lift = liftOf(m, pl), OCEAN = 1, LAKE = 2, ICE = 4, LAND = 8, WARM = 16, tmp = [0, 0, 0, 0];
   let row = 0, vrow = 0, nrow = 0, crow = 0, rk = 0, phase = 0, done = null, cov = null;
@@ -204,12 +212,13 @@ function closeLook(m, pl, S, base, c, half, size, verts) {
           for (let i = 0; i < size; i++) {
             const u = (i + .5) / size * 2 - 1, k = row * size + i, d = dirAt(u, v), w = weight(u, v), [lat, lon] = P.latLonOf(d);
             baseAt(lat, lon, tmp); baseA.set(tmp, k * 4); wA[k] = w;
+            if (BE) { baseEmAt(lat, lon, etmp); baseE.set(etmp, k * 4) }
             if (w <= 0) continue;
             const ckm = bil(m, m.km, lat, lon), [km, t, h] = exact(d, lat, lon, w, ckm);
             // a lake fills the hollows of the finer ground up to its water level, so it takes the shape of its basin
             const ocean = m.share > 0 && (m.share >= .999 || km < 0), ice = (m.wet || m.icy) && t < C.ICE_T;
             const lake = !ocean && !!m.lake && t > 263 && bil(m, m.lake, lat, lon) > .12 && h < bil(m, m.fill, lat, lon) - .002;
-            paint(rgba, k, d, km, t, ocean, ice, lake, w, ckm);
+            paint(rgba, k, d, km, t, ocean, ice, lake, w, ckm, emA);
             kmA[k] = km; flags[k] = (ocean ? OCEAN : 0) | (lake ? LAKE : 0) | (ice ? ICE : 0) | (!ocean && !lake ? LAND : 0) | (t > 273 ? WARM : 0);
           }
           if (++row >= size) phase = 1;
@@ -234,6 +243,7 @@ function closeLook(m, pl, S, base, c, half, size, verts) {
               }
             }
             for (let ch = 0; ch < 4; ch++) rgba[o + ch] = baseA[o + ch] + (rgba[o + ch] - baseA[o + ch]) * w;
+            if (emA) for (let ch = 0; ch < 4; ch++) emA[o + ch] = baseE[o + ch] + (emA[o + ch] - baseE[o + ch]) * w;
           }
           if (++crow >= size) phase = 3;
         } else if (phase === 3) {
@@ -259,7 +269,7 @@ function closeLook(m, pl, S, base, c, half, size, verts) {
             pos[k * 3] = d[0] * r; pos[k * 3 + 1] = d[1] * r; pos[k * 3 + 2] = d[2] * r; q[k * 3] = d[0] * rs; q[k * 3 + 1] = d[1] * rs; q[k * 3 + 2] = d[2] * rs;
             uv[k * 2] = (u + 1) / 2; uv[k * 2 + 1] = (v + 1) / 2;
           }
-          if (++vrow >= verts) { normalsOf(q, nrm, verts - 1, verts - 1, false); gridIndex(idx, verts - 1, verts - 1); done = { mesh: { p: pos, n: nrm, uv, idx }, rgba, nmap: nmapA, W: size, H: size, mode } }
+          if (++vrow >= verts) { normalsOf(q, nrm, verts - 1, verts - 1, false); gridIndex(idx, verts - 1, verts - 1); done = { mesh: { p: pos, n: nrm, uv, idx }, rgba, nmap: nmapA, emis: emA, W: size, H: size, mode } }
         }
       }
       return !!done;
