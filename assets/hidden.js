@@ -66,6 +66,25 @@ const whereWord = a => a ? (a.town ? `${a.town} on ${a.name}` : a.name) : 'somew
 const oneLink = (O, label) => `<a href="${V2.link('one.html', { o: O.id })}">${esc(label || O.name)}</a>`;
 const PHASE = { unknowing: 'not knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free, after the contest', ended: 'gone' };
 const ENDS = { killed: 'killed by Keepers', old: 'died old', defeated: 'defeated at the Source', returned: 'returned to the Source', made: 'consumed making a new universe', ended: 'ended with their universe', beyond: 'went beyond the System', lost: 'lost with the last minds of their universe' };
+// ---- a One's mind, as the record shows it: not a bigger brain, but a capacity for thought beyond any other
+// being's, and what it learned (from its own choices, and from the Ones before it)
+const OSEES = ['hunted', 'alert', 'watch', 'threat', 'shield', 'awake', 'belief', 'key', 'keymaker', 'reach', 'left', 'persecution', 'love', 'loss', 'wonder', 'promise', 'forced', 'rogue', 'lessons'];
+const OCOURSES = ['hide', 'protect', 'teach', 'fight', 'seek', 'source', 'mend', 'odd'];
+const COURSE = { hide: 'hiding', protect: 'standing guard over others', teach: 'waking others', fight: 'fighting the Keepers', seek: 'looking for the Keymaker', source: 'going to the Source', mend: 'mending their world', odd: 'doing what no one would expect' };
+const WHEN = { hunted: 'the Keepers are hunting them', alert: 'the Source is on alert', watch: 'the Source is watching closely', threat: 'their people are in danger', shield: 'their people are already shielded', awake: 'many are awake', belief: 'the refuge believes in them', key: 'they hold a key', keymaker: 'the Keymaker can be found', reach: 'their power is great', left: 'they have many years ahead of them', persecution: 'they have been persecuted', love: 'they love someone', loss: 'they have lost people dear to them', wonder: 'the world still astonishes them', promise: 'they see promise in others', forced: 'the Source is forcing their hand', rogue: 'a rogue Keeper is loose', lessons: 'the Source has learned from earlier Ones' };
+function oneMind(O) {
+  const mi = O.mi, out = [];
+  out.push(`<p>Not a bigger brain: ${esc(O.name)} was born in an ordinary body of the ${esc(O.pname)}. What set them apart was a capacity for thought far beyond any other being's. Where the notable minds of their world take in ten things about their situation and weigh six courses by habit, learning slowly, ${esc(O.name)} took in everything around them, the hidden side included; weighed every course they had by where it would lead in the years ahead; and learned from every outcome several times faster, forgetting nothing.</p>`);
+  if (!mi || !mi.xp && !mi.studied) { out.push(`<p class="note">${O.woke == null ? 'They have not yet had to choose a course: they do not know what they are.' : 'They have not yet learned from a choice of their own.'}</p>`); return out.join('') }
+  const lessons = [];
+  mi.w.forEach((w, j) => w.forEach((v, i) => { if (i > 0 && Math.abs(v) >= .06) lessons.push({ j, i, v }) }));
+  lessons.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  const said = lessons.slice(0, 4).map(l => `<li>that ${COURSE[OCOURSES[l.j]]} ${l.v > 0 ? 'pays' : 'costs them'} when ${WHEN[OSEES[l.i - 1]]}</li>`).join('');
+  const base = mi.w.map((w, j) => ({ j, v: w[0] })).filter(b => Math.abs(b.v) >= .12).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2);
+  const from = mi.studied ? `<p>They studied the lives of the ${mi.studied === 1 ? 'One' : `${mi.studied} Ones`} before them${base.length ? `, and took from them ${base.map(b => `that ${COURSE[OCOURSES[b.j]]} ${b.v > 0 ? 'tends to end well' : 'tends to end badly'}`).join(', and ')}` : ''}.</p>` : '';
+  out.push(`${from}${mi.xp ? `<p>From ${mi.xp} ${mi.xp === 1 ? 'choice' : 'choices'} of their own and how each turned out, they learned:</p>${said ? `<ul class="species">${said}</ul>` : '<p class="note">Nothing yet that stood out.</p>'}` : ''}`);
+  return out.join('');
+}
 function onesOf(u) { return control ? control.ones.filter(O => !u || O.u === u) : [] }
 const current = u => { const X = control && control.u[u]; return X && X.one != null ? control.ones.find(O => O.id === X.one) || null : null };
 
@@ -143,5 +162,5 @@ function awakeLives(u, w, t0) {
   return a.length ? `<h3>The awakened</h3><p class="note">Those who saw the simulation for what it is. They are hunted as anomalies.</p><div class="lives">${a.map(x => lifeItem(x, t0)).join('')}</div>` : '';
 }
 
-window.Hidden = { load, watch, seen, markSeen, seenDoors, sourcePane, sourceChronicles, worldPane, awakeLives, current, onesOf, oneLink, lifeYears, valueWords, reachWord, whereWord, PHASE, ENDS, REACH, REACH_AT, VALS, VAL, get control() { return control } };
+window.Hidden = { oneMind, load, watch, seen, markSeen, seenDoors, sourcePane, sourceChronicles, worldPane, awakeLives, current, onesOf, oneLink, lifeYears, valueWords, reachWord, whereWord, PHASE, ENDS, REACH, REACH_AT, VALS, VAL, get control() { return control } };
 })();

@@ -27,7 +27,7 @@
   <div class="pane" id="pA"></div>
 </aside>
 <button class="btn" id="sideb">Universes</button>
-<div id="tools"><a class="btn" id="hlb" href="highlights.html">Highlights</a><button class="btn" id="nowb">Back to now</button><button class="btn" id="allb">All of time</button></div>
+<div id="tools"><a class="btn" id="hlb" href="highlights.html">Highlights</a><a class="btn" id="lgb" href="legends.html">Legends</a><button class="btn" id="nowb">Back to now</button><button class="btn" id="allb">All of time</button></div>
 <div id="tip" hidden></div>
 <div id="credit">Authored by Ryan Yorke</div>
 <div id="preview" hidden></div>
@@ -174,7 +174,7 @@ function panels() {
 }
 (async () => {
   try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
-  $('hlb').href = V2.link('highlights.html');
+  $('hlb').href = V2.link('highlights.html'); $('lgb').href = V2.link('legends.html');
   V2.crumbs([{ label: 'Multiverse' }]);
   V2.previewBar(); V2.sidePanel();
   V2.tabs({ u: { tab: 'tU', pane: 'pU' }, c: { tab: 'tC', pane: 'pC' }, a: { tab: 'tA', pane: 'pA' } });

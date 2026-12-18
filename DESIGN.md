@@ -107,6 +107,7 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 - **Intelligence evolves.** It isn't given to any species. When a species becomes intelligent, its members get real, evolving minds, and from there build language, tools, towns, culture, faiths, schools, healing, trade, war, knowledge and spaceflight.
 - **Several intelligent species** can arise on one planet or meet across space. They may trade, fight, or one may wipe out another.
 - **Notable beings** (leaders, the Keymaker, Ones, heroes) and anyone you're watching have names and life stories. Everyone else is followed as families and peoples.
+- **Heroes and legends:** some deeds are heroic: done for others, at a cost (tending the sick through a plague and sometimes dying of it, keeping a people alive through a famine, holding a town against an attack, a last stand, making peace). A notable whose great and heroic deeds rise far above the rest becomes a legend, in their lifetime or long after. Legends are few (no more than one in a world a century). After a legend dies, their people keep remembering: towns and statues, songs and epics, saints, leaders named after them, and tales that grow in the telling. Every world keeps its greatest legends, and the hall of legends gathers them from the whole multiverse.
 
 ---
 
@@ -125,7 +126,8 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 
 ## The One
 
-- Born among intelligent beings, **not knowing its purpose**, with a **far larger mind** than any other being, because the System's rules don't bind it.
+- Born among intelligent beings, **not knowing its purpose**, in an ordinary body of its people, but with a **capacity for thought far beyond any other being's**, because the System's rules don't bind it. Not a bigger brain: a greater mind.
+- **How it thinks:** the notable minds of a world take in ten things about their situation and weigh six courses by habit, learning slowly from how each turns out. A One takes in everything around it, the hidden side included; weighs every course it has by where each is likely to lead in the years ahead, not just now; learns from every outcome several times faster and forgets nothing it has learned; and, once awake, studies the lives of the Ones before it. Its values decide what it wants; its mind decides how to get it. Long before it wakes, its mind shows: it outlearns its teachers, sees rules no one else sees, and may begin to suspect that the world is a made thing, which can wake it sooner.
 - It can rewrite any code or rule within its reach, and **its power grows exponentially over its life**: a town, then a world, then a galaxy, then a universe's laws.
 - Its mind remembers its life. **What it lives through builds its values** (loss, persecution, love, wonder, the promise it sees in others), and its values steer its choices: hide, protect its people, find the Keymaker, fight, return to the Source, make a universe, or something no one foresaw. Nothing about its path is scripted.
 - **There is always a record of a One's life**, kept even after it's gone.

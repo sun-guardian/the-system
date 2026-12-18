@@ -12,6 +12,8 @@
    schools, houses of healing, granaries, councils, temples, armies and halls of song. Peoples trade,
    quarrel and go to war; famine and plague strike them; several thinking species may share a world.
 
+   Some notables do heroic deeds; a few become legends, in their lifetime or long after, and their people go on
+   remembering them (towns, statues, songs, saints, namesakes, tales that grow in the telling).
    Everyone is followed as peoples and families, except the notable: leaders, founders, prophets,
    inventors, explorers, healers, warriors and traders, who have names, life stories and minds of their
    own. A mind holds its owner's values and a small web of weights that turns what it sees (threat,
@@ -139,15 +141,90 @@ function being(ctx, P0, role, born, parent) {
   const span = Math.round((38 + 30 * clamp(sp ? sp.size / 3 : .6, .3, 1.2)) * (P0.know.includes('healing') ? 1.12 : 1) * (P0.know.includes('computing') ? 1.12 : 1) * (.85 + rng.next() * .3));
   const b = { id: civ.nid++, name: newName(ctx, new Set(civ.beings.map(x => x.name).concat(civ.lives.map(x => x.name)))), people: P0.id, pname: P0.name, role, born, span, par: parent ? parent.id : null, mind: newMind(rng, vals, parent && parent.mind), deeds: [], fame: role === 'leader' ? 1 : 0 };
   const home = civ.towns.filter(t => t.people === P0.id && !t.gone).sort((a, c) => c.pop - a.pop)[0];
-  b.deeds.push({ y: born, t: `was born${home ? ` in ${home.name}` : ''}, one of the ${P0.name}` });
+  b.deeds.push({ y: born, t: `was born${home ? ` in ${home.name}` : ''}, one of the ${P0.name}` }); b.home = home ? home.id : null;
   civ.beings.push(b);
   return b;
 }
-function deed(ctx, b, t, fame) {
+// a deed in a notable's life; heroic deeds (for others, at a cost) count for more toward becoming a legend
+function deed(ctx, b, t, fame, hero) {
   const last = b.deeds[b.deeds.length - 1];
   if (last && last.t === t) { last.n = (last.n || 1) + 1; last.to = Math.round(ctx.now()) }
-  else { b.deeds.push({ y: Math.round(ctx.now()), t }); if (b.deeds.length > 14) b.deeds.splice(1, 1) }
+  else { const d = { y: Math.round(ctx.now()), t }; if (fame >= 2) d.f = fame; if (hero) d.h = 1; b.deeds.push(d); if (b.deeds.length > 14) b.deeds.splice(1 + b.deeds.slice(1).findIndex(x => !x.h && !(x.f >= 3)) || 1, 1) }
   b.fame = (b.fame || 0) + (fame || 1);
+  if (hero) b.hero = (b.hero || 0) + 1;
+  legendary(ctx, b);
+}
+
+// ---------------------------------------------------------------- legends
+// A legend is someone whose deeds rise far above the rest: a great leader, prophet or explorer, or a hero who
+// did something for others at a cost to themselves. What counts is great deeds (not the round of ordinary
+// ones, however long a life), heroic deeds most of all, and what their people make of them after. Legends are
+// few (no more than one in a world a century), are told in the world's own story and its universe's, and their
+// stories go on after their death: towns named after them, songs and epics, saints, namesakes, and tales that
+// grow in the telling (which can make a legend, long after, of someone who was not one in life)
+const LEGEND = 10;
+const worthOf = b => (b.deeds || []).reduce((a, d) => a + (d.f >= 2 ? d.f : 0) + (d.h ? 2 : 0), 0) + Math.min(3, (b.after || []).filter(a => !/was named after them/.test(a.t)).length);
+function bestDeed(b) {
+  const ds = (b.deeds || []).slice(1).filter(d => !/^(was born|died|fell|lived to see|became a legend)/.test(d.t));
+  const d = ds.sort((a, c) => (c.h ? 10 : 0) + (c.f || 0) - (a.h ? 10 : 0) - (a.f || 0))[0];
+  if (!d) return null;
+  const t = d.t.length > 150 ? d.t.slice(0, d.t.lastIndexOf(',', 150) > 40 ? d.t.lastIndexOf(',', 150) : 150) : d.t;
+  return t;
+}
+function legendary(ctx, b) {
+  if (b.legend || worthOf(b) < LEGEND || b.how === 'when the cycle ended') return;
+  const civ = ctx.W.civ, now = Math.round(ctx.now());
+  if (civ.lastLegend && now - civ.lastLegend < 100) return;
+  civ.lastLegend = now;
+  b.legend = { y: now, after: b.died ? 1 : 0 };
+  const best = bestDeed(b), P0 = peopleOf(civ, b.people);
+  if (!b.died) { b.deeds.push({ y: now, t: `became a legend among the ${b.pname} in their own lifetime` }); if (b.deeds.length > 14) b.deeds.splice(1, 1) }
+  say(ctx, `${b.name} of the ${b.pname}${best ? `, who ${best},` : ''} became a legend${b.died ? ' long after their death' : ''}.`, P0, true);
+  enshrine(ctx, b);
+}
+// legends are kept in the record of their world in the universe too, so they can be found from anywhere
+function enshrine(ctx, b) {
+  if (!b.legend) return;
+  const p = ctx.p, list = p.legends || (p.legends = []);
+  const e = { id: b.id, name: b.name, pname: b.pname, role: b.role, born: b.born, died: b.died || null, y: b.legend.y, after: b.legend.after, hero: b.hero || 0, fame: worthOf(b), home: b.home || null, who: bestDeed(b) };
+  const i = list.findIndex(x => x.id === b.id); if (i >= 0) list[i] = e; else list.push(e);
+  if (list.length > 8) { list.sort((a, c) => c.fame - a.fame); list.length = 8 }
+}
+// the story goes on after death
+const TALL = {
+  leader: 'they had never lost a battle', founder: 'they had led their people across a sea no one else could cross', prophet: 'they had walked and talked with their god',
+  inventor: 'they had dreamed of machines long before anyone built one', explorer: 'they had walked to the edge of the world and looked over', healer: 'they could heal with a touch',
+  warrior: 'they had held the walls alone for a whole season', trader: 'they had bought a peace with a single gift', sage: 'they had known the answer to every question',
+};
+const ORD = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'];
+function remember(ctx, P0) {
+  const { W, rng } = ctx, civ = W.civ, now = Math.round(ctx.now());
+  // its own dead, and those of peoples it conquered and took in (whose memories live on inside it)
+  const ours = new Set([P0.id].concat(civ.peoples.filter(Q => Q.gone && Q.how === `were conquered by the ${P0.name}`).map(Q => Q.id)));
+  const mine = civ.lives.filter(b => b.died && ours.has(b.people) && b.how !== 'when the cycle ended' && (b.legend || worthOf(b) >= 5) && now - b.died < 3000).sort((a, c) => !!c.legend - !!a.legend || worthOf(c) - worthOf(a)).slice(0, 4);
+  if (!mine.length) return;
+  const b = rng.pick(mine), towns = civ.towns.filter(t => t.people === P0.id && !t.gone), has = k => towns.some(t => t.inst[k]), F = civ.faiths.find(f => f.id === P0.faith);
+  // each way of remembering happens once to a life: a tale, a town, a statue, a song, a saint
+  const told = b.told || (b.told = []), opts = ['tale', 'fire'].filter(k => !told.includes(k));
+  if (towns.length && !told.includes('town')) opts.push('town');
+  if (P0.know.includes('building') && towns.length && !told.includes('statue')) opts.push('statue');
+  if ((has('art') || P0.know.includes('writing')) && !told.includes('song')) opts.push('song');
+  if (F && F.founder !== b.id && P0.cult[vi('pi')] > 0 && !told.includes('saint')) opts.push('saint');
+  if (!opts.length) return;
+  const k = rng.pick(opts), them = 'them', theirs = b.people === P0.id ? '' : `, though they had been one of the ${b.pname}`;
+  told.push(k);
+  let t;
+  if (k === 'town') { P0.honour = b.id; return }   // the next town the people founds takes their name
+  if (k === 'statue') { const T = towns.slice().sort((a, c) => c.pop - a.pop)[0]; t = `the ${P0.name} raised a statue of ${them} in ${T.name}` }
+  else if (k === 'song') t = rng.pick([`the ${P0.name} sang of ${them} in their halls of song`, `the ${P0.name} told the life of ${them} in an epic that every child learned`]);
+  else if (k === 'fire') t = `the ${P0.name} still told stories of ${them} by the fire`;
+  else if (k === 'saint') t = `the faith of ${F.name} took ${them} as one of its saints`;
+  else t = `their story grew in the telling: now it was said ${TALL[b.role] || 'they had done the impossible'}`;
+  afterwards(ctx, b, t + (k === 'tale' ? '' : theirs));
+}
+function afterwards(ctx, b, t) {
+  b.after = (b.after || []).concat([{ y: Math.round(ctx.now()), t }]).slice(-6);
+  legendary(ctx, b); enshrine(ctx, b);
 }
 const nameOf = (civ, id) => { const b = civ.beings.find(x => x.id === id) || civ.lives.find(x => x.id === id); return b ? b.name : '' };
 const peopleOf = (civ, id) => civ.peoples.find(x => x.id === id);
@@ -159,6 +236,9 @@ function town(ctx, P0, r, first) {
   const { W, rng } = ctx, civ = W.civ;
   const site = siteIn(ctx, r, P0); if (!site) return null;
   const t = { id: civ.nid++, name: newName(ctx, names(civ, W)), people: P0.id, reg: r.id, lat: site[0], lon: site[1], pop: first ? P0.pop : Math.round(P0.pop * .1), founded: Math.round(ctx.now()), inst: {} };
+  // a town named for someone the people remember
+  const L = P0.honour != null && !first ? civ.lives.find(x => x.id === P0.honour) : null;
+  if (L) { const taken = names(civ, W), name = [L.name, `${L.name}'s Rest`, `${L.name}'s Hope`, `${L.name}'s Gate`].find(n => !taken.has(n)); P0.honour = null; if (name) { t.name = name; t.after = L.id; civ.towns.push(t); afterwards(ctx, L, `the ${P0.name} named a new town, ${name}, after them`); return t } }
   civ.towns.push(t);
   return t;
 }
@@ -217,8 +297,8 @@ function tick(ctx) {
     const towns = civ.towns.filter(t => t.people === P0.id && !t.gone), has = k => towns.some(t => t.inst[k]);
     // famine: rarer once machines work the land; a people's story tells of the worst ones, not every lean year
     const fed = P0.know.includes('power') ? .15 : P0.know.includes('engines') ? .35 : 1, mended = civ.mend && now < civ.mend.until;
-    if (!mended && rng.chance(1 - Math.exp(-DY * .0015 * (P0.crowd > .9 ? 3 : 1) * fed))) { const f = (has('store') ? .05 : .15) * fed * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.famine++; P0.mood -= .3; if (f > .14 && P0.pop > 2000 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `Famine struck the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false) } }
-    if (!mended && towns.some(t => t.pop > 5000) && rng.chance(1 - Math.exp(-DY * .001 * towns.length))) { const f = (has('heal') ? .06 : .2) * (P0.know.includes('science') ? .5 : 1) * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.plague++; P0.mood -= .4; if (f > .14 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `A plague swept the towns of the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); notable(ctx, P0, 'healer', `tended the sick through the great plague of the ${P0.name}`) } }
+    if (!mended && rng.chance(1 - Math.exp(-DY * .0015 * (P0.crowd > .9 ? 3 : 1) * fed))) { const f = (has('store') ? .05 : .15) * fed * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.famine++; P0.mood -= .3; if (f > .14 && P0.pop > 2000 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `Famine struck the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const T = towns.find(x => x.inst.store); notable(ctx, P0, rng.chance(.5) ? 'sage' : 'healer', T ? `opened the granaries of ${T.name} to everyone, and kept the ${P0.name} alive through the great famine` : rng.pick([`shared out the last of the food and kept the ${P0.name} alive through the great famine`, `led the hungry of the ${P0.name} to new lands through the great famine`]), true) } }
+    if (!mended && towns.some(t => t.pop > 5000) && rng.chance(1 - Math.exp(-DY * .001 * towns.length))) { const f = (has('heal') ? .06 : .2) * (P0.know.includes('science') ? .5 : 1) * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.plague++; P0.mood -= .4; if (f > .14 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `A plague swept the towns of the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const hb = being(ctx, P0, 'healer', Math.round(ctx.now() - 25 - rng.next() * 25), null); deed(ctx, hb, `tended the sick through the great plague of the ${P0.name}`, 2, true); if (rng.chance(.25)) { hb.fate = 'died of the plague they had fought'; hb.span = Math.round(ctx.now() - hb.born) + 1 } } }
     if (P0.pop < 30) { end(ctx, P0, 'dwindled away'); continue }
     // ---- discoveries: the world's pace, shared out by size and curiosity (and schools)
     for (const K0 of KNOW) {
@@ -238,6 +318,7 @@ function tick(ctx) {
     spread(ctx, P0, sp);
     // ---- its notable beings: they age, die, and are followed by others
     lives(ctx, P0);
+    if (rng.chance(1 - Math.exp(-DY * .004))) remember(ctx, P0);
     // ---- the leader's choices
     if (rng.chance(1 - Math.exp(-DY * .045))) decide(ctx, P0);
     // ---- prophets
@@ -253,7 +334,7 @@ function tick(ctx) {
   if (civ.warmed > 0) { p.civG = r2(civ.warmed); if (civ.warmed > 1 && !civ.firsts.warm) { civ.firsts.warm = Math.round(now); say(ctx, `The air of ${p.name} began to warm with the smoke of engines.`, null, true) } }
   if (civ.beings.length > 120) civ.beings = civ.beings.slice(-120);
   // the record keeps the peoples and towns that are gone only so long
-  const goneP = civ.peoples.filter(x => x.gone); if (goneP.length > 40) { const keep = new Set(goneP.sort((a, b) => b.gone - a.gone).slice(0, 40).map(x => x.id)); civ.peoples = civ.peoples.filter(x => !x.gone || keep.has(x.id)) }
+  const goneP = civ.peoples.filter(x => x.gone); if (goneP.length > 40) { const keep = new Set(goneP.sort((a, b) => b.gone - a.gone).slice(0, 40).map(x => x.id)); for (const b of civ.lives) keep.add(b.people); civ.peoples = civ.peoples.filter(x => !x.gone || keep.has(x.id)) }   // (and any people a remembered life belongs to)
   const goneT = civ.towns.filter(x => x.gone); if (goneT.length > 30) { const keep = new Set(goneT.sort((a, b) => b.gone - a.gone).slice(0, 30).map(x => x.id)); civ.towns = civ.towns.filter(x => !x.gone || keep.has(x.id)) }
   if (civ.routes && civ.routes.length > 60) civ.routes = civ.routes.slice(-60);
   if (civ.rel) for (const k of Object.keys(civ.rel)) { const [a, b] = k.split('-').map(Number); if (!alive(peopleOf(civ, a)) || !alive(peopleOf(civ, b))) delete civ.rel[k] }
@@ -269,7 +350,7 @@ function discover(ctx, P0, K0) {
   const firstHere = !civ.firsts[K0.k];
   if (firstHere) {
     civ.firsts[K0.k] = now;
-    const who = notable(ctx, P0, K0.k === 'space' || K0.k === 'worlds' || K0.k === 'stars' ? 'explorer' : 'inventor', `was the first on ${ctx.p.name} to master ${kname(K0, P0)}`);
+    const who = notable(ctx, P0, K0.k === 'space' || K0.k === 'worlds' || K0.k === 'stars' ? 'explorer' : 'inventor', `was the first on ${ctx.p.name} to master ${kname(K0, P0)}`, false, K0.k === 'space' || K0.k === 'worlds' || K0.k === 'stars' ? 4 : 2);
     const big = ['fire', 'farming', 'writing', 'metal', 'science', 'engines', 'flight', 'space', 'worlds', 'stars'].includes(K0.k);
     say(ctx, `The ${P0.name} ${K0.k === 'language' ? 'spoke' : 'learned ' + kname(K0, P0)}${who ? `, through ${who.name}` : ''}: the first on ${ctx.p.name}.`, P0, big);
     if (K0.k === 'farming') ctx.first('farming', `For the first time, a people learned to farm: the ${P0.name} of ${ctx.p.name}.`, '', false);
@@ -278,13 +359,13 @@ function discover(ctx, P0, K0) {
   }
 }
 // someone notable rises: made now, born some decades ago, with a first deed
-function notable(ctx, P0, role, t) {
+function notable(ctx, P0, role, t, hero, fame) {
   const { W, rng } = ctx, civ = W.civ;
   const mine = civ.beings.filter(b => b.people === P0.id && !b.died);
   if (mine.length >= 7) { const least = mine.filter(b => b.role !== 'leader').sort((a, b) => (a.fame || 0) - (b.fame || 0))[0]; if (least) retire(ctx, least, null) }
   const par = rng.chance(.3) ? mine[Math.floor(rng.next() * mine.length)] : null;
   const b = being(ctx, P0, role, Math.round(ctx.now() - 25 - rng.next() * 25), par);
-  if (t) deed(ctx, b, t, 2);
+  if (t) deed(ctx, b, t, fame || (hero ? 3 : 2), hero);
   return b;
 }
 // a notable life ends: kept as a life story if it mattered
@@ -292,15 +373,17 @@ function retire(ctx, b, how) {
   const civ = ctx.W.civ;
   civ.beings = civ.beings.filter(x => x !== b);
   if (how) { b.died = Math.round(ctx.now()); b.how = how } else b.left = Math.round(ctx.now());   // no longer followed by name
-  if ((b.fame || 0) >= 2 || b.role === 'leader' || b.role === 'prophet' || b.role === 'founder') { civ.lives.push(b); if (civ.lives.length > 150) { civ.lives.sort((a, c) => (c.fame || 0) - (a.fame || 0)); civ.lives.length = 150 } }
+  if (b.legend) enshrine(ctx, b);
+  if ((b.fame || 0) >= 2 || b.legend || b.role === 'leader' || b.role === 'prophet' || b.role === 'founder') { civ.lives.push(b); if (civ.lives.length > 150) { civ.lives.sort((a, c) => !!c.legend - !!a.legend || (c.fame || 0) - (a.fame || 0)); civ.lives.length = 150 } }
 }
 function lives(ctx, P0) {
   const { W, rng } = ctx, civ = W.civ, now = ctx.now();
   for (const b of civ.beings.filter(x => x.people === P0.id && !x.died)) {
     const age = now - b.born;
     if (age >= b.span) {
-      const how = P0.atWar && b.role === 'warrior' && rng.chance(.5) ? 'fell in battle' : rng.chance(.15) ? 'died of illness' : 'died old';
-      deed(ctx, b, `${how === 'died old' ? 'died, old and remembered' : how === 'fell in battle' ? 'fell in battle' : 'died of an illness'}, aged ${Math.round(age)}`, 0);
+      const how = b.fate || (P0.atWar && b.role === 'warrior' && rng.chance(.5) ? 'fell in battle' : rng.chance(.15) ? 'died of illness' : 'died old');
+      if (b.fate) deed(ctx, b, `${b.fate}, aged ${Math.round(age)}`, 2, true);
+      else deed(ctx, b, `${how === 'died old' ? 'died, old and remembered' : how === 'fell in battle' ? 'fell in battle' : 'died of an illness'}, aged ${Math.round(age)}`, 0);
       b.died = Math.round(now); b.how = how;
       retire(ctx, b, how);
       if (b.id === P0.leader) succeed(ctx, P0, b);
@@ -314,6 +397,9 @@ function succeed(ctx, P0, old) {
   const heir = !council && old && rng.chance(.7);
   const b = being(ctx, P0, 'leader', Math.round(ctx.now() - 25 - rng.next() * 20), heir ? old : null);
   P0.leader = b.id;
+  // now and then a leader is named after a legend of their people
+  const legends = rng.chance(.06) ? civ.lives.filter(x => x.legend && x.died && x.people === P0.id && x.how !== 'when the cycle ended' && (x.namesakes || 0) < 3) : [];
+  if (legends.length) { const L = rng.pick(legends); L.namesakes = (L.namesakes || 0) + 1; b.name = `${L.name} the ${ORD[L.namesakes + 1]}`; b.namesake = L.id; afterwards(ctx, L, `a leader of the ${P0.name} was named after them: ${b.name}`) }
   deed(ctx, b, heir ? `became ${titleOf(P0, civ)} of the ${P0.name} after ${old.name}, their parent` : council ? `was chosen by the assembly to lead the ${P0.name}` : `became ${titleOf(P0, civ)} of the ${P0.name}`, 1);
 }
 
@@ -441,7 +527,7 @@ function endWar(ctx, w, how, by) {
   const { W, rng } = ctx, civ = W.civ, A = peopleOf(civ, w.a), B = peopleOf(civ, w.b);
   w.to = Math.round(ctx.now()); w.how = how; warLesson(ctx, w, null);
   for (const X of [A, B]) if (X) X.atWar = civ.wars.some(v => !v.to && (v.a === X.id || v.b === X.id)) ? 1 : 0;
-  if (how === 'peace' && A && B) { setRel(civ, A.id, B.id, 0); if (by) deed(ctx, by, `made peace between the ${A.name} and the ${B.name}`, 3); say(ctx, `The ${A.name} and the ${B.name} made peace${by ? `, through ${by.name}` : ''}.`, A, false) }
+  if (how === 'peace' && A && B) { setRel(civ, A.id, B.id, 0); if (by) deed(ctx, by, `made peace between the ${A.name} and the ${B.name}`, 3, true); say(ctx, `The ${A.name} and the ${B.name} made peace${by ? `, through ${by.name}` : ''}.`, A, false) }
 }
 // wars go on: losses on both sides, until one side breaks or both tire
 function relations(ctx) {
@@ -462,6 +548,10 @@ function relations(ctx) {
       setRel(civ, A.id, B.id, -.3);
       // the winner takes towns; a crushed people is taken in whole, or (rarely, if it is another kind) wiped out
       const theirs = civ.towns.filter(t => t.people === lost.id && !t.gone);
+      // the defenders' heroes: one who held a town, if the attacked side won; one who made a last stand, if it fell
+      const held = theirs.slice().sort((a, b) => b.pop - a.pop)[0];
+      if (win.id === w.b && rng.chance(.6)) { const T = civ.towns.filter(t => t.people === win.id && !t.gone).sort((a, b) => b.pop - a.pop)[0]; if (T) notable(ctx, win, 'warrior', `held ${T.name} against the ${lost.name} when all seemed lost`, true) }
+      if (crush && held && rng.chance(.5)) notable(ctx, lost, 'warrior', `made a last stand at ${held.name} against the ${win.name}`, true);
       if (crush && lost.sp !== win.sp && win.cult[vi('ca')] < -.3 && rng.chance(.35)) {
         lost.pop = 0; for (const t of theirs) { t.gone = Math.round(ctx.now()); t.was = 'destroyed' }
         end(ctx, lost, `were wiped out by the ${win.name}`);
@@ -535,7 +625,7 @@ function space(ctx) {
     if (P0.know.includes('stars') && !civ.firsts.starship && rng.chance(DY * .005)) {
       civ.firsts.starship = Math.round(ctx.now());
       const to = ctx.nearestStar();
-      const ex = notable(ctx, P0, 'explorer', `led the first voyage to another star${to ? `, ${to.name}` : ''}`);
+      const ex = notable(ctx, P0, 'explorer', `led the first voyage to another star${to ? `, ${to.name}` : ''}`, false, 5);
       say(ctx, `A ship of the ${P0.name} left ${ctx.S.name} for ${to ? to.name : 'another star'}, carrying ${ex.name} and thousands more.`, P0, true);
       ctx.first('starship', `For the first time, a ship crossed between the stars: the ${P0.name} of ${p.name} reached ${to ? to.name : 'another star'}.`, 'starship', true);
       if (to) { civ.outposts.push({ star: to.id, name: to.name, people: P0.id, pname: P0.name, founded: Math.round(ctx.now()) }); ctx.meet(to, P0) }

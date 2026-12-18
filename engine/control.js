@@ -74,6 +74,27 @@ const PROMISE = [
   (n, P) => `taught ${n} to read, and was astonished at how fast they learned`,
   (n, P) => `saw strangers among the ${P} share what little they had`,
 ];
+// ---------------------------------------------------------------- a One's mind
+// Not a bigger brain: a One is born in an ordinary body of its people. What sets it apart is its capacity for
+// thought, far beyond any other being's. A notable being's mind takes in ten things about its situation and
+// weighs six courses, learning slowly from how each turns out. A One takes in everything around it, the hidden
+// side included; weighs every course it has by where it expects each to lead in the years ahead, not just now;
+// learns from every outcome several times faster and forgets nothing it has learned; and, once awake, studies
+// the lives of the Ones before it. Its values still decide what it wants; its mind decides how to get it.
+const OSEES = ['hunted', 'alert', 'watch', 'threat', 'shield', 'awake', 'belief', 'key', 'keymaker', 'reach', 'left', 'persecution', 'love', 'loss', 'wonder', 'promise', 'forced', 'rogue', 'lessons'];
+const OCOURSES = ['hide', 'protect', 'teach', 'fight', 'seek', 'source', 'mend', 'odd'];
+// how a One's life ended, as the Ones after it judge it
+const END_WORTH = { beyond: 1, made: .9, returned: .6, old: .2, ended: 0, lost: -.2, defeated: -.8, killed: -1 };
+// before it knows what it is, its mind still shows
+const BRILLIANCE = [
+  (O, a) => `by the age of ${a}, had learned everything the teachers of the ${O.pname} could teach`,
+  (O, a) => `worked out alone, at ${a}, how the seasons and the stars keep time with each other`,
+  (O, a) => `settled a question the elders of ${O.town} had argued over for generations, and could not say how the answer had come`,
+  (O, a) => `could follow a hundred conversations at once, and forgot nothing anyone said`,
+  (O, a) => `saw rules in the weather, the tides and the markets that no one else could see`,
+  (O, a) => `invented, for fun, a way of counting that the ${O.pname} would not need for centuries`,
+];
+const SEAMS = (O, a) => `began to suspect, at ${a}, that the world ran on rules, like a made thing`;
 const TRADES = ['fisher', 'weaver', 'builder', 'healer', 'scribe', 'boatwright', 'singer', 'farmer', 'trader'];
 // things a One might do that no one foresaw (some of them change something)
 const ODD = [
@@ -298,7 +319,7 @@ function make(api) {
     const O = {
       id: ctl.ones.length + 1, name: C.properName(rng), u: U.id, uname: U.name, w: m.k, wname: m.p.name, people: P.id, pname: P.name, sp: sp ? sp.name : '', cycle: X.src.cycle,
       born: Math.round(y), span: Math.round(70 + rng.next() * 50), tau: r2(Math.exp(rng.range(Math.log(1.5), Math.log(8)))), woke: null, by: null,
-      lp: null, reach: -1, mind: Math.round(12 + rng.next() * 40), v: P.cult.map(x => r2(clamp(x + rng.gauss() * .35, -1, 1))), v0: null,
+      lp: null, reach: -1, v: P.cult.map(x => r2(clamp(x + rng.gauss() * .35, -1, 1))), v0: null,
       exp: { loss: 0, persecution: 0, love: 0, wonder: 0, promise: 0 }, glitches: 0, hunted: 0, hide: 0, key: 0, forced: 0, noKM: 0, fights: 0, unmade: 0,
       parents: [C.properName(rng), C.properName(rng)], friend: C.properName(rng), loved: null, trade: rng.pick(TRADES),
       at: placeOfTown(U, m, t), town: t ? t.name : m.p.name, phase: 'unknowing', next: Math.round(y + 1), power: [], choices: [], deeds: [], end: null,
@@ -328,6 +349,42 @@ function make(api) {
     if (rng.chance(1 - Math.exp(-h * .05))) experience(O, 'wonder', y, rng.pick(WONDER)(m ? m.S.name : 'their star'));
     if (O.woke == null && rng.chance(1 - Math.exp(-h * (.01 + (O.hunted ? .03 : 0) + O.glitches * .003)))) { const t = O.exp.persecution ? `was driven out again, from the next place they tried to live` : `was driven out of ${O.town}, blamed for the strange things that happened around them`; experience(O, 'persecution', y, O.hunted && rng.chance(.5) ? `was hunted through ${O.town} by people who were not themselves, and had to leave everything behind` : t) }
     if (age >= 10 && rng.chance(1 - Math.exp(-h * .03))) experience(O, 'promise', y, rng.pick(PROMISE)(O.loved && rng.chance(.4) ? O.loved : O.friend || C.properName(rng), pn));
+    // a mind like theirs shows long before they know what they are; and it may see the seams of the world
+    if (O.woke == null && age >= 3 && age < 40 && (O.bright || 0) < 3 && rng.chance(1 - Math.exp(-h * .07))) { O.bright = (O.bright || 0) + 1; odeed(O, y, rng.pick(BRILLIANCE)(O, Math.round(age))) }
+    if (O.woke == null && !O.seams && age >= 12 && rng.chance(1 - Math.exp(-h * .02))) { O.seams = 1; odeed(O, y, SEAMS(O, Math.round(age))) }
+  }
+  // what the One takes in about its situation, each about 0 to 1 (the first is always 1)
+  function oneSees(U, X, O, y) {
+    const K = X.keymaker && !X.keymaker.died && X.keymaker.made, e = O.exp, awake = X.awake.filter(a => !a.died).length;
+    return [1, O.hunted ? 1 : 0, clamp(X.src.alert, 0, 1), clamp(X.src.watch / 2, 0, 1), X.threat ? 1 : 0, X.shield > y ? 1 : 0, Math.min(1, Math.log10(1 + awake) / 2), X.refuge ? X.refuge.belief : 0,
+      O.key ? 1 : 0, K ? 1 : 0, clamp(O.reach / 5, 0, 1), clamp(1 - (y - O.born) / O.span, 0, 1), Math.min(1, e.persecution / 3), O.loved ? 1 : 0, Math.min(1, e.loss / 3), Math.min(1, e.wonder / 4), Math.min(1, e.promise / 3),
+      O.forced ? 1 : 0, X.rogue ? 1 : 0, Math.min(1, (X.src.lessons || []).length / 5)].map(r3);
+  }
+  // how things stand, as the One judges it: by what it values
+  function oneWorth(U, X, O, y) {
+    const v = k => O.v[VI(k)], awake = X.awake.filter(a => !a.died).length;
+    return (1 + v('tr') * .3) * (O.hunted ? -.4 : 0) - X.src.alert * .4 + (X.shield > y ? .3 : 0)
+      + (.5 + v('ca') * .5) * (Math.log10(1 + awake) * .4 - (X.threat ? 1 : 0))
+      + (.5 + v('co') * .4) * (X.refuge ? X.refuge.belief * .4 : 0)
+      + (.4 + v('ma') * .3) * Math.max(0, O.reach) * .15 + (O.key ? .4 : 0) + (.3 + v('cu') * .3) * Math.min(1, O.exp.wonder / 4) * .3;
+  }
+  const mindOf = O => O.mi || (O.mi = { w: OCOURSES.map(() => new Array(OSEES.length + 1).fill(0)), xp: 0, studied: 0, last: null });
+  const expect = (mi, c, x) => { const w = mi.w[OCOURSES.indexOf(c)]; let s = 0; for (let i = 0; i < x.length; i++) s += w[i] * x[i]; return s };
+  // learning: how its last course turned out, judged by its own values, plus where it now expects things to go
+  // from here (years ahead, not just now); a One learns from an outcome several times faster than any other mind
+  function oneLearn(O, x, worth, final) {
+    const mi = mindOf(O), L = mi.last; if (!L) return;
+    const ahead = final != null ? 0 : .85 * Math.max(...OCOURSES.map(c => expect(mi, c, x)));
+    const got = (final != null ? final : worth - L.worth) + ahead, err = clamp(got - expect(mi, L.c, L.x), -2, 2), w = mi.w[OCOURSES.indexOf(L.c)];
+    for (let i = 0; i < w.length; i++) w[i] = r3(clamp(w[i] + .3 * err * L.x[i], -4, 4));
+    mi.xp++; mi.last = null;
+  }
+  // once awake, the One studies the lives of the Ones before it in its universe: what each chose, and how it ended
+  function study(O) {
+    const mi = mindOf(O), before = ctl.ones.filter(o => o !== O && o.u === O.u && o.end && (o.choices || []).length);
+    for (const o of before) { const worth = END_WORTH[o.end.how] != null ? END_WORTH[o.end.how] : 0, n = o.choices.length; for (const ch of o.choices) { const j = OCOURSES.indexOf(ch.c); if (j >= 0) mi.w[j][0] = r3(clamp(mi.w[j][0] + .6 * worth / n, -4, 4)) } }
+    mi.studied = before.length;
+    return before.length;
   }
   // the One's choices, from its values and what it has lived through
   function choose(U, X, O, rng, y) {
@@ -343,9 +400,17 @@ function make(api) {
       mend: R >= 1 ? .25 + v('ca') * .5 + e.wonder * .05 : 0,
       odd: .2 + v('cu') * .35 + e.wonder * .06,
     };
-    let tot = 0; for (const k in w) { w[k] = Math.max(.02, w[k]); tot += w[k] }
-    let r = rng.next() * tot; for (const k in w) { r -= w[k]; if (r <= 0) return k }
-    return 'odd';
+    // its values say what it wants; its mind weighs where each course is likely to lead, from everything it has
+    // learned, and the more it has learned the more it trusts that over its first leanings. Never certain: a One
+    // can still surprise even itself
+    const mi = mindOf(O), x = oneSees(U, X, O, y), worth = oneWorth(U, X, O, y);
+    oneLearn(O, x, worth);
+    const trust = mi.xp / (mi.xp + 5) * .75 + (mi.studied ? .25 : 0), score = {};
+    let top = -Infinity; for (const k in w) { if ((k === 'seek' || k === 'source' || k === 'mend') && w[k] <= 0) continue; score[k] = Math.log(Math.max(.02, w[k])) + trust * 4 * expect(mi, k, x); top = Math.max(top, score[k]) }
+    let tot = 0; for (const k in score) { score[k] = Math.exp(score[k] - top); tot += score[k] }
+    let r = rng.next() * tot, c = 'odd'; for (const k in score) { r -= score[k]; if (r <= 0) { c = k; break } }
+    mi.last = { c, x, worth: r3(worth), y: Math.round(y) };
+    return c;
   }
   function act(U, X, O, c, list, rng, y) {
     const m = list.find(x => x.k === O.at.w) || list.find(x => x.k === O.w), R = O.reach;
@@ -588,6 +653,7 @@ function make(api) {
   function oneEnds(U, X, O, list, rng, y, how, t, line) {
     if (O.end) return true;
     O.end = { y: Math.round(y), how, t }; O.phase = 'ended';
+    if (O.mi && O.mi.last) oneLearn(O, null, 0, END_WORTH[how] != null ? END_WORTH[how] : 0);
     if (t) odeed(O, y, t);
     if (line !== null) say(X, U, line || `The One, ${O.name}, ${t}.`, true);
     mark(U, `The life of the One, ${O.name}, ended: ${t}.`, 'oneend');
@@ -632,7 +698,7 @@ function make(api) {
           return;
         }
       }
-      if (O.glitches && rng.chance(1 - Math.exp(-h * .006 * O.glitches))) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, woke on their own.`, true); return }
+      if ((O.glitches || O.seams) && rng.chance(1 - Math.exp(-h * .006 * (O.glitches + (O.seams ? 2 : 0))))) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, woke on their own.`, true); return }
       if (O.hunted && !(X.shield > y) && rng.chance(1 - Math.exp(-h * .05 * (.3 + X.src.alert) * X.src.watch))) {
         const k = active(X)[0] || keeper(X, U, rng), host = possess(U, X, k, m, O.people, rng, y, .8);
         if (rng.chance(.4)) { odeed(O, y, `survived what should have killed them: the Keeper ${k.name}, wearing the face of ${host}`); if (rng.chance(.6)) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, survived a Keeper and woke.`, true) } }
@@ -665,6 +731,7 @@ function make(api) {
     O.phase = 'awake'; O.woke = Math.round(y); O.by = by ? by.name : null; O.lp = 0; O.reach = 0;
     odeed(O, y, by ? `was found and woken by ${by.name}, one of the awakened: they were the One` : 'woke on their own, and understood what the world was, and what they were');
     if (X.refuge) odeed(O, y, `was taken to the refuge, ${X.refuge.name}, to learn`);
+    const n = study(O); if (n) odeed(O, y, `studied the lives of the ${n === 1 ? 'One' : `${num(n)} Ones`} before them, every choice and how each life ended`);
     X.src.alert = r3(Math.min(1, X.src.alert + .2)); O.hunted = O.hunted || Math.round(y);
     mark(U, `The One, ${O.name}, woke.`, 'onewoke');
   }

@@ -74,7 +74,7 @@ if (![15, 25, 45, 90].includes(dur)) dur = 25;
 const TITLES = {
   supernova: 'A supernova', giant: 'A star swells', nebula: 'A star fades', ignite: 'A new star', impact: 'An impact', boil: 'Oceans boil away',
   freeze: 'A world freezes', thaw: 'A world thaws', quasar: 'A quasar blazes', bhmerge: 'Two black holes merge', merger: 'Galaxies collide',
-  flare: 'A black hole flares', born: 'A galaxy is born', tde: 'A star torn apart', swallowstar: 'A star swallowed whole',
+  flare: 'A black hole flares', born: 'A galaxy is born', tde: 'A star torn apart', swallowstar: 'A star swallowed whole', legend: 'A legend',
   life: 'Life begins', many: 'Life grows complex', land: 'Life reaches the land', oxygen: 'Oxygen fills the air', minds: 'Minds awaken',
   farming: 'The first farms', writing: 'The first writing', space: 'Into space', starship: 'The first starship', met: 'Two worlds meet',
 };
@@ -87,7 +87,7 @@ function scenesOf(U) {
   const L = (page, q) => V2.link(page, Object.assign({ u: U.id }, q));
   // a scene: the page as it is, or with ev, the event acted out in it (ev and its details are only for the scene,
   // not for the link that opens the page itself); acted-out events stay on screen long enough to play through
-  const scene = (o, page, q, ev) => Object.assign(o, { url: L(page, Object.assign({}, q, { show: 1 }, ev || {})), open: L(page, q), page, min: ev ? (ev.ev === 'heart' ? 28 : 24) : 0 });
+  const scene = (o, page, q, ev) => Object.assign(o, { url: L(page, Object.assign({}, q, { show: 1 }, ev || {})), open: L(page, q), page, min: ev && ev.ev ? (ev.ev === 'heart' ? 28 : 24) : 0 });
   const planetsByName = new Map(), out = [], ev = [];
   for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) if (!p.gone) planetsByName.set(p.name, { G, S, p });
   const planetQ = (G, S, p, extra) => Object.assign({ g: G.id, s: S.id, p: p.id }, extra || {});
@@ -128,6 +128,18 @@ function scenesOf(U) {
     const civ = civOf(f.p), late = ['farming', 'writing', 'space', 'starship', 'met'].includes(c.k);
     ev.push(scene({ kind: c.k, y: c.y, text: c.t, where: `${f.S.name}, in ${f.G.name}` }, 'planet.html', planetQ(f.G, f.S, f.p, late && civ ? { town: 'biggest', when: 'night' } : {})));
   }
+  // legends: someone becoming one, from the story of their world, seen at the town where they were born
+  const ROLES = { leader: 'leader', founder: 'founder', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage' };
+  const legends = [];
+  for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) {
+    if (p.gone) continue;
+    for (const L of p.legends || []) legends.push({ G, S, p, L });
+    for (const c of p.chron || []) {
+      if (!/ became a legend/.test(c.t)) continue;
+      const L = (p.legends || []).find(x => c.t.startsWith(`${x.name} of the`));
+      ev.push(scene({ kind: 'legend', y: c.y, text: c.t, where: `${p.name}, around ${S.name}` }, 'planet.html', planetQ(G, S, p, L ? { tab: 'lives', life: L.id } : { tab: 'lives' }), L && L.home ? { town: L.home, when: 'day' } : null));
+    }
+  }
   // the newest first, no more than two of a kind, and each view once
   ev.sort((a, b) => b.y - a.y);
   const per = {}, seen = new Set(), recent = [];
@@ -164,6 +176,8 @@ function scenesOf(U) {
     const y = cities[1] || cities[0], civ2 = civOf(y.p);
     add(scene({ kind: 'cities', title: 'A city from above', text: `${y.p.name}'s greatest town, its streets and the fields around it. ${big(civ2.pop)} beings live on this world.`, where: `${y.p.name}, around ${y.S.name}` }, 'planet.html', planetQ(y.G, y.S, y.p, { town: 'biggest', when: 'day' })));
   }
+  const lg = pick(legends);
+  if (lg) { const { G, S, p, L } = lg; add(scene({ kind: 'legendary', title: `A legend of ${p.name}`, text: `${L.name}, ${ROLES[L.role] || L.role} of the ${L.pname}${L.who ? `, who ${L.who}` : ''}.${L.hero ? ' A hero, remembered as one.' : ''}`, where: `${p.name}, around ${S.name}` }, 'planet.html', planetQ(G, S, p, { tab: 'lives', life: L.id }), L.home ? { town: L.home, when: 'day' } : null)) }
   const lifeOrder = living.filter(x => !civOf(x.p)).sort((a, b) => b.p.life.s - a.p.life.s || rnd() - .5);
   for (const x of [lifeOrder[0], pick(lifeOrder.slice(1, 12))]) if (x) add(scene({ kind: 'world', title: 'A living world', text: `${x.p.name}: ${V2.lifeWord(x.p)}, alive for ${years(Math.max(0, uYear - x.p.life.since))}, with ${x.p.life.n} kind${x.p.life.n === 1 ? '' : 's'} of life.`, where: `${x.p.name}, around ${x.S.name}` }, 'planet.html', planetQ(x.G, x.S, x.p)));
   if (!living.length) { const hab = pick(systems.flatMap(({ G, S }) => S.planets.filter(p => p.hab && !p.gone).map(p => ({ G, S, p })))); if (hab) add(scene({ kind: 'hab', title: 'A world waiting for life', text: `${hab.p.name} has water and a mild sky. Whether life begins there is up to chance.`, where: `${hab.p.name}, around ${hab.S.name}` }, 'planet.html', planetQ(hab.G, hab.S, hab.p))) }

@@ -423,17 +423,21 @@ function peoplesPane() {
 function lifeItem(b, now) {
   const P = peopleById(b.people), end = b.died || b.left || now, age = Math.max(0, Math.round(end - b.born)), vals = MI.valueWords(b.mind.v, 3), lean = MI.leaning(b.mind);
   const span = `${yearOf(b.born)} – ${b.died || b.left ? fmt(end - civT0()) : 'now'}`;
-  const deeds = (b.deeds || []).map(d => `<li><span class="y">${yearOf(d.y)}</span><span>${esc(cap(d.t))}${d.n > 1 ? ` (${d.n === 2 ? 'twice' : `${d.n} times`})` : ''}</span></li>`).join('');
+  const deeds = (b.deeds || []).map(d => `<li${d.h ? ' class="hero"' : ''}><span class="y">${yearOf(d.y)}</span><span>${esc(cap(d.t))}${d.n > 1 ? ` (${d.n === 2 ? 'twice' : `${d.n} times`})` : ''}</span></li>`).join('');
+  // what their people made of them after they were gone
+  const after = (b.after || []).map(d => `<li><span class="y">${yearOf(d.y)}</span><span>${esc(cap(d.t))}</span></li>`).join('');
   const last = (b.deeds || [])[(b.deeds || []).length - 1];
   const ending = b.died && !(last && last.y === b.died) ? `<li><span class="y">${yearOf(b.died)}</span><span>${b.how === 'with their people' ? 'Was lost with their people' : 'Died'}</span></li>` : !b.died && b.left ? `<li><span class="y">${yearOf(b.left)}</span><span>From here on, remembered only among their people</span></li>` : '';
-  return `<details><summary>${swatch(P)}<b>${esc(b.name)}</b>, ${esc(ROLE[b.role] || b.role)} of the ${esc(b.pname)} <span class="r">${span}${b.died ? `, aged ${age}` : b.left ? '' : `, ${age} years old`}</span></summary>
+  return `<details id="life-${b.id}"><summary>${swatch(P)}<b>${esc(b.name)}</b>, ${esc(ROLE[b.role] || b.role)} of the ${esc(b.pname)}${b.legend ? '<span class="legtag">legend</span>' : ''} <span class="r">${span}${b.died ? `, aged ${age}` : b.left ? '' : `, ${age} years old`}</span></summary>
     <p>${vals.length ? `${esc(cap(vals.join(', ')))}. ` : ''}Their mind leans to ${esc(lean)}${b.mind.xp ? `, learned from ${fmt(b.mind.xp)} ${b.mind.xp === 1 ? 'choice' : 'choices'} and how they turned out` : ''}.</p>
-    <ol>${deeds}${ending}</ol></details>`;
+    <ol>${deeds}${ending}</ol>${after ? `<h4>After them</h4><ol>${after}</ol>` : ''}</details>`;
 }
 function livesPane() {
   const el = $('pV'); if (!civ) { el.innerHTML = ''; return }
-  const now = V2.yearNow(meta), living = civ.beings.slice().sort((a, b) => (b.fame || 0) - (a.fame || 0)), past = civ.lives.slice().sort((a, b) => (b.fame || 0) - (a.fame || 0)).slice(0, 40);
+  const now = V2.yearNow(meta), legends = civ.beings.concat(civ.lives).filter(b => b.legend).sort((a, b) => b.legend.y - a.legend.y);
+  const living = civ.beings.filter(b => !b.legend).sort((a, b) => (b.fame || 0) - (a.fame || 0)), past = civ.lives.filter(b => !b.legend).sort((a, b) => (b.fame || 0) - (a.fame || 0)).slice(0, 40);
   el.innerHTML = `<p>Most beings here are followed only as peoples and families. The ones remembered by name are the notable few: leaders, prophets, inventors, explorers, healers, warriors and traders. Each has a mind of its own: the values it grew up with, which its life can change, and a way of choosing that it learns from how its choices turn out.</p>
+    ${legends.length ? `<h3>Legends</h3><div class="lives">${legends.map(b => lifeItem(b, now)).join('')}</div><p class="note">Those whose deeds rose far above the rest: great leaders, prophets and explorers, and heroes who did something for others at a cost to themselves. Some became legends in their own lifetime; some long after, as their story was told and retold.</p>` : ''}
     ${living.length ? `<h3>Living now</h3><div class="lives">${living.map(b => lifeItem(b, now)).join('')}</div>` : ''}
     ${past.length ? `<h3>Remembered</h3><div class="lives">${past.map(b => lifeItem(b, now)).join('')}</div><p class="note">The most remembered ${past.length === 1 ? 'life' : `${past.length} lives`}, out of all who have lived here.</p>` : ''}
     <p class="note">Years are counted from when minds arose on ${esc(p.name)}. Click a name to read their life.</p>`;
@@ -520,7 +524,9 @@ function climatePane() {
   if (civ) { $('tP').hidden = $('tV').hidden = false; townsOf(); if (m && !giant()) m.civ = cityLookOf(); document.querySelector('#hd .wide').textContent += ` Towns show as dots in the colour of their people; zoom in and you see the towns themselves, their fields, and their lights at night. ${phone ? 'Tap' : 'Point at'} one to see it.` }
   overview(); mapPane(); climatePane(); lifePane(); peoplesPane(); livesPane(); status();
   if (civ && V2.param('tab') === 'peoples') showPane('pe');
-  if (civ && V2.param('tab') === 'lives') showPane('v');
+  if (civ && (V2.param('tab') === 'lives' || V2.param('life'))) showPane('v');
+  // ?life=<id>: open one life (a legend, from the hall of legends) and bring it into view
+  if (civ && V2.param('life')) { const d = document.getElementById(`life-${V2.param('life')}`); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 300) } }
   // doors used while you watch: you see it happen if the door is on the side of the world facing you
   Hidden.watch({ u: U.id, ends: d => [d.a, d.b].filter(e => e && e.p === p.id), visible: e => !!lastModel && facing(turn(lastModel, dirAt(e.lat, e.lon), 1.004)), flash: e => { flashes.push({ d: dirAt(e.lat, e.lon), t: performance.now() }); setTimeout(() => { hiddenOf(); peoplesPane() }, 50) } });
   setInterval(() => { hX = Hidden.control && Hidden.control.u[U.id] || null; hiddenOf() }, 60000);

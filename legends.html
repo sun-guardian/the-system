@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ryan Yorke">
+<title>Legends · The System</title>
+<meta name="claude:search" content="The hall of legends of The System: every legend of every world in the living multiverse, the great leaders, prophets and explorers, and the heroes who did something for others at a cost to themselves, with what made them legends and where they lived.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+<style>
+html,body{overflow:auto;height:auto}
+#hd{position:static;max-width:none;margin:16px 20px 0;pointer-events:auto}
+main{max-width:780px;margin:0 auto;padding:18px 20px 24px}
+main h2{font-size:18px;font-weight:600;margin:28px 0 8px}
+main p{color:var(--dim);margin:8px 0}
+ul.legends{list-style:none;margin:0;padding:0}
+ul.legends li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+ul.legends li b a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+ul.legends .who{display:block;margin-top:3px;color:var(--ink)}
+ul.legends .where{display:block;margin-top:3px;font-size:12.5px;color:var(--faint)}
+ul.legends .where a{color:var(--teal);text-decoration:none}
+.legtag.hero{background:#ff9d6e}
+#credit{position:static;display:block;text-align:center;margin:0 0 170px}
+</style>
+</head>
+<body>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1 id="title">Legends</h1>
+  <p id="st">Opening the record…</p>
+</header>
+<main id="main"></main>
+<div id="credit">Authored by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<script src="assets/v2.js"></script>
+<script>
+{
+const { $, esc, fmt, years } = V2;
+const ROLE = { leader: 'leader', founder: 'founder', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage' };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+let meta;
+async function render() {
+  const all = [];
+  for (const id of meta.universes || []) {
+    let U; try { U = await V2.loadUniverse(id) } catch (e) { continue }
+    const uYear = U.t + (V2.yearNow(meta) - meta.year);
+    for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) for (const L of p.legends || []) all.push({ L, U, G, S, p, uYear });
+  }
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: 'Legends' }]);
+  const worlds = new Set(all.map(x => x.U.id + x.p.id)).size;
+  $('st').textContent = all.length ? `${all.length} ${all.length === 1 ? 'legend' : 'legends'}, on ${worlds} ${worlds === 1 ? 'world' : 'worlds'}.` : 'No legends yet.';
+  const intro = `<p>Among thinking beings, most lives are followed only as peoples and families. A few are remembered by name, and fewer still become legends: those whose deeds rose far above the rest, great leaders, prophets and explorers, and heroes who did something for others at a cost to themselves. Some became legends in their own lifetime; others long after, as their people told and retold their story. Each world keeps its greatest legends here.</p>`;
+  if (!all.length) { $('main').innerHTML = intro + '<p>Legends arise among thinking beings, and no world in the multiverse has minds yet. When one does, its legends will be told here.</p>'; return }
+  all.sort((a, b) => b.L.y - a.L.y);
+  const item = ({ L, U, G, S, p, uYear }) => {
+    const link = V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id, tab: 'lives', life: L.id });
+    const life = L.died ? `lived ${fmt(Math.max(0, L.died - L.born))} years, ${years(Math.max(0, uYear - L.died))} ago` : `alive, aged ${fmt(Math.max(0, uYear - L.born))}`;
+    const when = L.after ? 'became a legend long after their death' : 'became a legend in their own lifetime';
+    return `<li><b><a href="${link}">${esc(L.name)}</a></b>, ${esc(ROLE[L.role] || L.role)} of the ${esc(L.pname)}${L.hero ? '<span class="legtag hero">hero</span>' : ''}
+      ${L.who ? `<span class="who">${esc(cap(L.who))}.</span>` : ''}
+      <span class="where">${esc(cap(life))}; ${when}. On <a href="${link}">${esc(p.name)}</a>, around ${esc(S.name)}, in ${esc(G.name)} (${esc(U.name)}).</span></li>`;
+  };
+  $('main').innerHTML = intro + `<ul class="legends">${all.map(item).join('')}</ul><p class="note">Newest legends first. Click a name to read their whole life, and what their people made of them after.</p>`;
+}
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  V2.previewBar();
+  await render();
+  setInterval(async () => { const m = await V2.refresh(); if (m && m.stateSha !== meta.stateSha) { meta = m; render() } }, 300000);
+})();
+}
+</script>
+</body>
+</html>
