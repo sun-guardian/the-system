@@ -34,17 +34,32 @@ const GYR = 1e9;
 
 // ---------------------------------------------------------------- the clock
 // Time runs fastest while the cosmos forms, slower once life appears, and at the normal pace
-// (36 years a minute) once minds exist. Rates are years per real second.
+// (36 years a minute) once minds exist. While a One lives anywhere, it slows to a year every ten real
+// minutes, so a One's life can be followed as it happens; then it returns to the normal pace.
+// Rates are years per real second.
 // other parts of the simulation (life) plug in here: each gives make(api) -> { world, pack, unpack, summary }
 const PLUGINS = [];
 function use(plugin) { if (!PLUGINS.includes(plugin)) PLUGINS.push(plugin); return plugin }
 // the longest step the engine takes in each stage of the clock
-const STEP = [5e6, 5e6, 1000];
+const STEP = [5e6, 5e6, 1000, 1];
 const STAGES = [
   { id: 'cosmic', label: 'The cosmos forms', rate: 1e9 / 3600 },      // a billion years an hour
   { id: 'life', label: 'Life builds up', rate: 1e9 / (3600 * 6) },    // a billion years every six hours
   { id: 'minds', label: 'Minds', rate: 36 / 60 },                     // 36 years a minute
+  { id: 'one', label: 'A One lives', rate: 1 / 600 },                 // a year every ten minutes
 ];
+// real seconds from the launch to a year, through the stages of the clock: the first life and the first minds
+// slow it for good; after that it moves between the pace of minds and the pace of a One's life (meta.shifts:
+// [year, stage] pairs, in order). Shared by the engine, the preview and the pages.
+function realSeconds(meta, years) {
+  const marks = [[0, 0]];
+  if (meta.firstLife) marks.push([meta.firstLife.year, 1]);
+  if (meta.firstMinds) marks.push([meta.firstMinds.year, 2]);
+  for (const sh of meta.shifts || []) marks.push(sh);
+  let s = 0;
+  for (let i = 0; i < marks.length && marks[i][0] < years; i++) { const end = i + 1 < marks.length ? Math.min(years, marks[i + 1][0]) : years; s += (end - marks[i][0]) / STAGES[marks[i][1]].rate }
+  return s;
+}
 
 // ---------------------------------------------------------------- names
 const ON = ['b', 'br', 'c', 'd', 'dr', 'f', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'r', 's', 'sh', 't', 'th', 'v', 'vr', 'z', 'q', 'kh', 'sel', 'or', 'an', 'el'];
@@ -228,20 +243,15 @@ const GREEN = { thin: [2, 25], thick: [10, 80], crushing: [60, 160], deep: [0, 0
 
 // ---------------------------------------------------------------- the engine
 function create() {
-  const M = { v: 1, era: 2, cycle: 1, stage: 0, year: 0, launched: 0, savedAt: 0, universes: [], chron: [], marks: [], firstLife: null, firstMinds: null };
+  const M = { v: 1, era: 2, cycle: 1, stage: 0, year: 0, launched: 0, savedAt: 0, universes: [], chron: [], marks: [], firstLife: null, firstMinds: null, shifts: [] };
   const univ = {};       // id -> universe
   const fields = {};     // universe id -> its primordial field (rebuilt from the seed, never saved)
   const F = U => fields[U.id] || (fields[U.id] = makeField(U.seed));
 
   // ---- chronicles
   const realAt = years => M.launched + realSince(years);   // when, in real time, a year was reached
-  function realSince(years) {
-    // real milliseconds from the launch to a year, through the stages so far
-    let ms = 0, y = 0;
-    const b = [M.firstLife ? M.firstLife.year : Infinity, M.firstMinds ? M.firstMinds.year : Infinity];
-    for (let s = 0; s < 3 && y < years; s++) { const end = s < 2 ? Math.min(years, b[s]) : years; ms += (end - y) / STAGES[s].rate * 1000; y = end }
-    return ms;
-  }
+  // real milliseconds from the launch to a year, through the stages so far
+  const realSince = years => realSeconds(M, years) * 1000;
   function mlog(t, kind, U) { M.chron.unshift({ y: Math.round(M.year), t, k: kind || '' }); if (M.chron.length > 200) M.chron.pop(); if (kind) M.marks.push({ y: Math.round(M.year), real: Math.round(realAt(M.year)), k: kind, t, u: U ? U.id : '' }) }
   function ulog(U, t, kind) { U.chron.unshift({ y: Math.round(U.t), t, k: kind || '' }); if (U.chron.length > 300) U.chron.pop() }
   function glog(U, G, t) { G.chron.unshift({ y: Math.round(U.t), t }); if (G.chron.length > 30) G.chron.pop() }
@@ -739,6 +749,8 @@ function create() {
     for (const G of U.galaxies) { stepGalaxy(U, G, dt, rng); stepSystems(U, G, dt, rng) }
     moveGalaxies(U, dt);
     mergeGalaxies(U, rng);
+    // what runs a universe as a whole (its Source, and those who resist it)
+    for (const pl of plugins) if (pl.universe) pl.universe(U, dt);
     // the universe's history, every 100 million years
     const last = U.hist[U.hist.length - 1];
     if (!last || U.t - last[0] * GYR >= 1e8 - 1) U.hist.push(histRow(U));
@@ -784,6 +796,13 @@ function create() {
     if (stage === 1) M.firstLife = at; else M.firstMinds = at;
     return true;
   }
+  // after the first minds, the clock moves between the pace of minds (2) and the pace of a One's life (3),
+  // from the end of the step being taken
+  function setPace(stage) {
+    if (M.stage < 2 || stage < 2 || stage === M.stage) return false;
+    M.stage = stage; M.shifts = M.shifts || []; M.shifts.push([curY, stage]);
+    return true;
+  }
 
   // ---- the record
   function packGalaxy(G) {
@@ -815,13 +834,35 @@ function create() {
   function summary(U) {
     const T = totals(U); let systems = 0, planets = 0, hab = 0;
     for (const G of U.galaxies) for (const S of G.systems) { systems++; for (const p of S.planets) if (!p.gone) { planets++; if (p.hab) hab++ } }
-    const out = { id: U.id, name: U.name, kind: U.kind, born: U.born, cycle: U.cycle, galaxies: U.galaxies.length, forming: U.seeds.length - U.next, stars: sig(T.alive, 3), sfr: sig(T.sfr, 3), bh: sig(T.bh, 3), systems, planets, hab, seed: U.seed };
+    const out = { id: U.id, name: U.name, kind: U.kind, born: U.born, cycle: U.cycle, parent: U.parent || null, by: U.by || null, copyOf: U.copyOf || null, galaxies: U.galaxies.length, forming: U.seeds.length - U.next, stars: sig(T.alive, 3), sfr: sig(T.sfr, 3), bh: sig(T.bh, 3), systems, planets, hab, seed: U.seed };
     for (const pl of plugins) if (pl.summary) Object.assign(out, pl.summary(U));
     return out;
   }
 
   // what the plugged-in parts of the simulation may use
-  const api = { M, univ, plog, slog, glog, ulog, mlog, first, classify, slowClock, realAt, wet, now: () => curY, time: () => curT };
+  // a new universe, made by a One with its Source: from a fresh big bang, or as a copy of one that exists
+  function makeUniverse(opts) {
+    const id = 'u' + (Math.max(0, ...M.universes.map(x => +x.slice(1) || 0), ...(M.gone || []).map(x => +x.slice(1) || 0)) + 1);
+    if (opts.copy) {
+      const src = univ[opts.copy], U = JSON.parse(JSON.stringify(src));
+      Object.assign(U, { id, name: opts.name || universeName(new RNG(hashStr('name|' + id + '|' + M.year))), kind: 'made', born: M.year, cycle: 1, parent: src.id, copyOf: src.id, by: opts.by || null, chron: [] });
+      if (opts.laws) U.laws = opts.laws;
+      univ[id] = U; M.universes.push(id); fields[id] = F(src);
+      return U;
+    }
+    const U = bigBang({ seed: opts.seed, laws: opts.laws, id, name: opts.name, kind: 'made' });
+    U.parent = opts.parent || null; U.by = opts.by || null;
+    return U;
+  }
+  // a universe ended: only ever by its Source and a One together
+  function endUniverse(id) {
+    const i = M.universes.indexOf(id); if (i < 0 || M.universes.length < 2) return false;
+    M.universes.splice(i, 1); M.gone = (M.gone || []).concat([id]); univ[id].ended = Math.round(curY);
+    M.ended = (M.ended || []).concat([{ id, name: univ[id].name, born: univ[id].born, ended: Math.round(curY) }]);
+    delete univ[id]; delete fields[id];
+    return true;
+  }
+  const api = { M, univ, plog, slog, glog, ulog, mlog, first, classify, slowClock, setPace, realAt, wet, makeUniverse, endUniverse, now: () => curY, time: () => curT, peer: name => plugins.find(pl => pl.name === name) };
   const plugins = PLUGINS.map(pl => pl.make(api));
   return {
     M, univ, bigBang, advance, advanceYears, pack, unpack, summary, totals, census, living, field: F, mlog, ulog, plugins,
@@ -830,7 +871,7 @@ function create() {
 }
 
 return {
-  create, use, STEP, makeField, webPos, growth, expansion, sample, hashStr, RNG, rngFor, properName, universeName,
+  create, use, STEP, realSeconds, makeField, webPos, growth, expansion, sample, hashStr, RNG, rngFor, properName, universeName,
   censusOf, localTemp, iceShare, oceanShare, volcanism, ICE_T, STAGES, LAWS, KINDS, UL, UR, CELL, FIELD_N, GYR, Z_SUN, Z_ROCK, lum, teff, lifeOf, spectral, starRGB, clamp,
 };
 });

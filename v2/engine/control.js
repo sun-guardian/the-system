@@ -1,0 +1,882 @@
+/* The System, reimagined: control, and those who resist it.
+   Authored by Ryan Yorke.
+
+   Each universe is run by its own Source, which keeps it going as efficiently as it can and corrects what
+   is anomalous. Once minds exist it chooses a place for its door, keeps backdoors and hidden spaces for its
+   upkeep, and sends out Keepers: enforcers that never die, change by version, and can take over any being
+   who hasn't woken.
+
+   Now and then the Source patches something and a world glitches. A rare few notice; some wake on their
+   own, others are woken by those already awake. The awakened see backdoors, learn to bend small rules, and
+   are hunted. They gather in a refuge, which the Source has known about all along. Old Keepers that refuse
+   to be recalled become exiles, trading in favours and secrets. A Keeper that fights a One can break and
+   become a rogue. There is only ever one Keymaker, and keycraft is profoundly hard to learn.
+
+   A One comes when it comes: as unpredictably as the engine can make it. It doesn't know what it is. Its
+   power grows exponentially once it wakes, and what it lives through shapes its values and its choices. If
+   it reaches the Source there is a contest, and whoever comes out ahead decides what follows. The record of
+   every One's life is kept, even after it is gone.
+
+   Moments when a door is used are planned a little ahead in real time, so that someone watching that
+   place as it happens can see it.
+
+   The engine plugs into the cosmos engine after life (Cosmos.use) and steps each universe as a whole. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./cosmos.js'), require('./life.js'));
+  else root.Control = factory(root.Cosmos, root.Life);
+})(typeof self !== 'undefined' ? self : this, function (C, L) {
+'use strict';
+const Mi = L.Minds, clamp = C.clamp;
+const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000;
+const VI = k => Mi.VALS.indexOf(k);
+const HORIZON = 20 * 60 * 1000;   // door uses are planned this far ahead, in real time
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const num = n => NUM[n] || String(n);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ---------------------------------------------------------------- a One's reach
+// by the natural log of its power, which grows exponentially from the day it wakes
+const REACH = [
+  { k: 'town', at: 0, word: 'the place around them', can: 'bend the world close by, heal, open any door where they stand, and sense Keepers coming' },
+  { k: 'world', at: Math.log(1e2), word: 'their world', can: 'rewrite its weather, sicknesses and harvests, open any door on it, make hidden spaces, and hide from Keepers there' },
+  { k: 'galaxy', at: Math.log(1e5), word: 'their galaxy', can: 'cross between its stars at will, and unmake Keepers' },
+  { k: 'universe', at: Math.log(1e8), word: 'their universe', can: 'perceive all of it, and find the door to the Source without a key' },
+  { k: 'laws', at: Math.log(1e9), word: "their universe's laws", can: 'change the laws it runs by' },
+  { k: 'system', at: Math.log(1e12), word: 'the System', can: 'perceive other universes and their Ones' },
+];
+function reachOf(lp) { let i = -1; for (let j = 0; j < REACH.length; j++) if (lp >= REACH[j].at) i = j; return i }
+
+// ---------------------------------------------------------------- words
+const GLITCH = [
+  t => `the tide reached the shore at ${t} twice in the same hour`,
+  t => `every bell in ${t} rang the same note at once, though no one rang them`,
+  t => `rain hung still in the air over ${t} for a breath, then fell`,
+  t => `a street in ${t} was, for one afternoon, a little longer than it had always been`,
+  t => `the same stranger was seen at both ends of the market in ${t} at the same moment`,
+  t => `a song sung in ${t} came back as an echo with a different last line`,
+  t => `the shadows in ${t} fell the wrong way for the space of a breath`,
+  t => `a door in ${t} opened onto a room that was gone the next day`,
+  t => `a shoal turned over ${t}, every fish at the very same instant, twice`,
+  t => `the stars over ${t} stuttered, as if the night had been drawn again`,
+  t => `a cup dropped in ${t} fell slowly, and then all at once`,
+  t => `two scribes in ${t} wrote down a whole day's words identically, to the letter, without meaning to`,
+];
+const WONDER = [
+  s => `watched the sea at night and could not stop wondering why the world was as it was`,
+  s => `watched ${s} rise and felt, for the first time, that something was watching back`,
+  s => `found a pattern in the grain of a shell that repeated a little too perfectly`,
+  s => `counted the waves for a whole night, and found that they came in a rhythm no one had noticed`,
+  s => `saw a flock rise from the water and knew, without knowing how, where each one would turn`,
+];
+const PROMISE = [
+  (n, P) => `saw in ${n} a kindness worth protecting`,
+  (n, P) => `watched the ${P} rebuild after a hard year, and saw what they could become`,
+  (n, P) => `taught ${n} to read, and was astonished at how fast they learned`,
+  (n, P) => `saw strangers among the ${P} share what little they had`,
+];
+const TRADES = ['fisher', 'weaver', 'builder', 'healer', 'scribe', 'boatwright', 'singer', 'farmer', 'trader'];
+// things a One might do that no one foresaw (some of them change something)
+const ODD = [
+  { t: O => `spent a season listening to the oldest songs of the ${O.pname}, and changed nothing at all` },
+  { t: O => `walked from one end of ${O.wname} to the other without being seen` },
+  { t: O => `taught a child to read the code beneath the world, then gently made them forget it` },
+  { t: O => `stopped a storm halfway through, looked at it for a while, and let it go on` },
+  { t: O => `went looking for whoever had been the One before it, and found only rumours` },
+  { t: O => `lived for a while as an ordinary ${O.trade}, to remember what that was like` },
+  { t: O => `left a message in the night sky over ${O.wname} that no one there could read`, need: 1 },
+  { t: O => `sat with a Keeper they had beaten, and asked it what it wanted` },
+  { t: O => `made a small hidden space shaped like the house they grew up in`, need: 1, pocket: 1 },
+  { t: O => `spent a year counting every living thing on ${O.wname}, and wept at the number`, need: 1 },
+  { t: O => `followed a single ray of light from its star to the ground, to see if it was real`, need: 2 },
+];
+
+// ---------------------------------------------------------------- the engine
+function make(api) {
+  // ctl: the record of control, for the whole multiverse: each universe's state (u), every One's record
+  // (ones), and the one Keymaker there can ever be at a time (km: the universe it lives in)
+  const ctl = { v: 1, u: {}, ones: [], km: null };
+  const life = () => api.peer('life');
+
+  // ---- each universe's state, made when it is first needed
+  function stateOf(U) {
+    if (ctl.u[U.id]) return ctl.u[U.id];
+    const rng = new C.RNG(C.hashStr('control|' + U.seed + '|' + U.id));
+    const X = ctl.u[U.id] = {
+      id: U.id, nid: 1, rs: 0, t: Math.round(U.t),
+      src: { name: `the Source of ${U.name}`, cycle: 1, ver: 1, nextVer: Math.round(U.t + 400 + rng.next() * 2600), alert: .05, watch: 1, wary: 1, calm: 1, door: null, doorShown: 0, lessons: [], rules: [], won: 0, lost: 0 },
+      chaos: { x: r3(.1 + .8 * rng.next()), base: r2(rng.range(-6.5, -3.5)), acc: 0 },
+      keepers: [], awake: [], stir: [], refuge: null, keymaker: null, doors: [], pockets: [], keys: 0,
+      plan: [], planTo: 0, used: [], one: null, rogue: null, fix: 0, glitches: 0, chron: [],
+      stats: { glitches: 0, woke: 0, caught: 0, possessed: 0, uses: 0, recalled: 0, exiles: 0, keepersUnmade: 0, ones: 0 },
+    };
+    X.rs = rng.s;
+    return X;
+  }
+  // things are dated by the year they happen in, within a step (cur), not by the end of the step
+  let cur = null, off = 0;
+  const yearOf = U => cur != null ? cur : U.t;
+  function say(X, U, t, big, kind) {
+    const y = Math.round(yearOf(U));
+    X.chron.unshift({ y, t }); if (X.chron.length > 220) X.chron.pop();
+    if (big) { U.chron.unshift({ y, t, k: kind || '' }); if (U.chron.length > 300) U.chron.pop() }
+    if (kind) mark(U, t, kind);
+  }
+  // a mark on the multiverse's timeline, at the real moment it happened
+  function mark(U, t, kind) {
+    const M = api.M, y = Math.round(off + yearOf(U));
+    M.chron.unshift({ y, t, k: kind }); if (M.chron.length > 200) M.chron.pop();
+    M.marks.push({ y, real: Math.round(api.realAt(y)), k: kind, t, u: U.id });
+  }
+  function first(U, key, t, kind) { if (U.firsts[key]) return; U.firsts[key] = Math.round(yearOf(U)); U.chron.unshift({ y: U.firsts[key], t, k: kind }); if (U.chron.length > 300) U.chron.pop(); mark(U, t, kind) }
+
+  // ---- where things are
+  // the worlds of a universe where minds live now, with their place in it
+  function minded(U) {
+    const worlds = life().worlds, out = [];
+    for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) {
+      const W = worlds[U.id + '/' + p.id];
+      if (W && !W.dead && W.civ && !p.gone && W.civ.peoples.some(Mi.alive)) out.push({ k: U.id + '/' + p.id, W, civ: W.civ, p, S, G });
+    }
+    return out;
+  }
+  const findWorld = (U, w) => { for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) if (U.id + '/' + p.id === w) return { G, S, p, W: life().worlds[w] }; return null };
+  // a town, by its people's numbers
+  function pickTown(civ, rng, people) {
+    const ts = civ.towns.filter(t => !t.gone && (people == null || t.people === people)); if (!ts.length) return null;
+    let tot = 0; for (const t of ts) tot += Math.sqrt(t.pop + 1);
+    let r = rng.next() * tot; for (const t of ts) { r -= Math.sqrt(t.pop + 1); if (r <= 0) return t }
+    return ts[ts.length - 1];
+  }
+  function pickPeople(civ, rng) {
+    const ps = civ.peoples.filter(Mi.alive); if (!ps.length) return null;
+    let tot = 0; for (const P of ps) tot += Math.sqrt(P.pop);
+    let r = rng.next() * tot; for (const P of ps) { r -= Math.sqrt(P.pop); if (r <= 0) return P }
+    return ps[ps.length - 1];
+  }
+  const placeOfTown = (U, m, t) => ({ g: m.G.id, s: m.S.id, p: m.p.id, w: m.k, name: m.p.name, town: t ? t.name : null, lat: t ? t.lat : 0, lon: t ? t.lon : 0 });
+  // somewhere on a rocky world of the universe (another galaxy for 'far'), for the far end of a backdoor
+  function anyPlace(U, rng, near, far) {
+    const gals = U.galaxies.filter(G => (far ? G.id !== near.g : G.id === near.g) && G.systems.some(S => S.planets.some(p => !p.gone && p.type === 'rock')));
+    if (!gals.length) return null;
+    const G = rng.pick(gals), sys = G.systems.filter(S => (far || S.id !== near.s) && S.planets.some(p => !p.gone && p.type === 'rock')); if (!sys.length) return null;
+    const S = rng.pick(sys), p = rng.pick(S.planets.filter(q => !q.gone && q.type === 'rock')), W = life().worlds[U.id + '/' + p.id];
+    const t = W && W.civ ? pickTown(W.civ, rng) : null;
+    return { g: G.id, s: S.id, p: p.id, w: U.id + '/' + p.id, name: p.name, town: t ? t.name : null, lat: t ? t.lat : r2(rng.range(-60, 60)), lon: t ? t.lon : r2(rng.range(-180, 180)) };
+  }
+  const where = a => a.town ? `${a.town} on ${a.name}` : a.name;
+
+  // ---- doors
+  function makeDoor(X, o) {
+    const d = { id: X.nid++, kind: o.kind, scope: o.scope, a: o.a, b: o.b || null, pocket: o.pocket || null, by: o.by, made: Math.round(o.y), uses: 0, keyed: o.keyed ? 1 : 0 };
+    X.doors.push(d); return d;
+  }
+  function makePocket(X, U, a, by, y, what) {
+    const k = { id: X.nid++, name: C.properName(new C.RNG(C.hashStr('pocket|' + U.seed + '|' + X.nid))), by, made: Math.round(y), what };
+    const d = makeDoor(X, { kind: 'pocket', scope: 'planet', a, pocket: k.id, by, y, keyed: by !== 'source' });
+    k.door = d.id; X.pockets.push(k); return k;
+  }
+  // the Source's own doors for a world that has come to have minds: backdoors between its towns, one out to
+  // another star, now and then one out to another galaxy, and a hidden space for its upkeep
+  function sourceDoors(U, X, m, rng) {
+    const y = U.t, civ = m.civ;
+    for (let i = 0; i < 3; i++) {
+      const a = pickTown(civ, rng); let b = pickTown(civ, rng);
+      for (let j = 0; j < 6 && b === a; j++) b = pickTown(civ, rng);
+      if (!a || !b || a === b) break;
+      makeDoor(X, { kind: 'backdoor', scope: 'planet', a: placeOfTown(U, m, a), b: placeOfTown(U, m, b), by: 'source', y });
+    }
+    const a = placeOfTown(U, m, pickTown(civ, rng));
+    const g = anyPlace(U, rng, a, false); if (g) makeDoor(X, { kind: 'backdoor', scope: 'galaxy', a, b: g, by: 'source', y });
+    if (rng.chance(.5)) { const f = anyPlace(U, rng, a, true); if (f) makeDoor(X, { kind: 'backdoor', scope: 'universe', a: placeOfTown(U, m, pickTown(civ, rng)), b: f, by: 'source', y }) }
+    makePocket(X, U, placeOfTown(U, m, pickTown(civ, rng)), 'source', y, 'a hidden space the Source keeps for its own upkeep');
+  }
+
+  // ---- Keepers
+  function keeper(X, U, rng) {
+    const k = { id: X.nid++, name: C.properName(rng), ver: X.src.ver, state: 'active', made: Math.round(U.t), deeds: [] };
+    X.keepers.push(k); return k;
+  }
+  const active = X => X.keepers.filter(k => k.state === 'active');
+  const kdeed = (k, y, t) => { k.deeds.push({ y: Math.round(y), t }); if (k.deeds.length > 10) k.deeds.shift() };
+  // how Keepers choose whom to take over: someone close to the one they hunt, who hasn't woken; most often a
+  // stranger in the street, but more and more often (the closer the hunt) someone the hunted trusts
+  function possess(U, X, k, m, peopleId, rng, y, near) {
+    if (X.src.rules.includes('no-taking')) { kdeed(k, y, 'hunted in its own form, as the One had made the Source agree'); return 'its own form' }
+    let host = null, b = null;
+    if (m && rng.chance(.25 + .35 * (near || 0))) {
+      const trusted = m.civ.beings.filter(x => !x.died && (peopleId == null || x.people === peopleId));
+      if (trusted.length) { b = rng.pick(trusted); host = `${b.name}, ${b.role} of the ${b.pname}` }
+    }
+    if (!host) host = rng.pick(['a stranger in the street', 'a passer-by', 'a guard', 'a ferryman', 'a market trader', 'a child\'s teacher', 'a neighbour']);
+    if (b) Mi.note(b, y, 'was taken over by a Keeper for a time, and remembered nothing of it');
+    X.stats.possessed++; kdeed(k, y, `took over ${host}`);
+    return host;
+  }
+
+  // ---- the awakened
+  function awaken(U, X, m, P, by, rng, how) {
+    if (X.awake.filter(a => !a.died).length >= 80) return null;
+    const a = { id: X.nid++, name: C.properName(rng), w: m.k, wname: m.p.name, people: P.id, pname: P.name, born: Math.round(U.t - 15 - rng.next() * 35), span: Math.round(55 + rng.next() * 40), woke: Math.round(U.t), by: by ? by.name : null, skill: .05, where: X.refuge ? 'refuge' : 'world', deeds: [] };
+    a.deeds.push({ y: a.woke, t: how || (by ? `was woken by ${by.name}` : 'woke on their own, after seeing the world glitch') });
+    X.awake.push(a); X.stats.woke++;
+    if (!X.firsts) X.firsts = {};
+    if (!X.firsts.awake) { X.firsts.awake = a.woke; first(U, 'awake', `For the first time, a being saw the simulation for what it is: ${a.name} of the ${a.pname}, on ${a.wname}.`, 'awake') }
+    return a;
+  }
+  const adeed = (a, y, t) => { const same = a.deeds.slice(-3).find(d => d.t === t); if (same) { same.n = (same.n || 1) + 1; return } a.deeds.push({ y: Math.round(y), t }); if (a.deeds.length > 12) a.deeds.splice(1, 1) };
+  function dies(X, a, y, how, t) { a.died = Math.round(y); a.how = how; adeed(a, y, t || how) }
+  function refugeFound(U, X, m, rng, why) {
+    // a hidden space left by an earlier One or Keymaker, if there is one; otherwise a hidden place on a world
+    const pk = X.pockets.find(k => k.by !== 'source' && !k.lost);
+    X.refuge = { name: C.properName(rng), kind: pk ? 'pocket' : 'hidden', pocket: pk ? pk.id : null, w: m.k, wname: m.p.name, founded: Math.round(U.t), belief: r2(.2 + rng.next() * .3), leader: null };
+    say(X, U, `${why} The awakened gathered in a refuge they named ${X.refuge.name}: ${pk ? `a hidden space, ${pk.what}` : `a hidden place on ${m.p.name}`}. The Source knew where it was from the start, and let it be.`, true);
+    for (const a of X.awake) if (!a.died) a.where = 'refuge';
+  }
+
+  // ---- the Keymaker: only ever one in the whole multiverse at a time
+  function keymakerTick(U, X, list, rng, y, h) {
+    let K = X.keymaker;
+    if (K && K.died) { X.pastKM = (X.pastKM || []).concat([K]).slice(-6); X.keymaker = K = null }
+    if (!K) {
+      if (ctl.km || !list.length) return;
+      for (const m of list) {
+        const P = m.civ.peoples.filter(Mi.alive).sort((a, b) => b.know.length - a.know.length)[0]; if (!P) continue;
+        const lettered = P.know.includes('writing') ? 1 : .2;
+        if (!rng.chance(1 - Math.exp(-h * lettered / 9000))) continue;
+        X.keymaker = { id: X.nid++, name: C.properName(rng), w: m.k, wname: m.p.name, people: P.id, pname: P.name, born: Math.round(y - 20 - rng.next() * 20), span: Math.round(70 + rng.next() * 40), began: Math.round(y), skill: 0, gift: r2(.4 + rng.next() * .9), made: null, held: null, keys: 0, deeds: [] };
+        ctl.km = U.id;
+        adeed(X.keymaker, y, `began, alone, to learn keycraft: how to make a key for any door`);
+        say(X, U, `On ${m.p.name}, ${X.keymaker.name} of the ${P.name} began to learn keycraft.`);
+        return;
+      }
+      return;
+    }
+    const age = y - K.born;
+    // keycraft is profoundly hard to learn: most of a life, and some never master it
+    if (!K.made) {
+      K.skill = r3(Math.min(1, K.skill + h * .009 * K.gift * (.5 + rng.next())));
+      if (K.skill >= .35) { K.made = Math.round(y); adeed(K, y, 'mastered keycraft, and became the Keymaker'); say(X, U, `${K.name} of the ${K.pname} mastered keycraft. There was a Keymaker again.`, true); first(U, 'keymaker', `For the first time, a being learned to make keys for any door: ${K.name}, the Keymaker, on ${K.wname}.`, 'keymaker') }
+    } else K.skill = r3(Math.min(1, K.skill + h * .003 * K.gift));
+    // hunted, as every anomaly is; harder to find when exiles hide them
+    if (rng.chance(1 - Math.exp(-h * .002 * X.src.watch * (.4 + X.src.alert) * (K.held ? .3 : 1)))) { dies(X, K, y, 'was found by Keepers and deleted'); ctl.km = null; say(X, U, `Keepers found ${K.made ? 'the Keymaker' : K.name} and deleted them.${K.made ? ' The craft of keys was lost with them.' : ''}`, !!K.made); return }
+    if (age >= K.span) { dies(X, K, y, 'died old', K.made ? 'died old, the last of their craft for now' : 'died old, before mastering keycraft'); ctl.km = null; say(X, U, `${K.made ? 'The Keymaker' : K.name} died old.${K.made ? ' There was no one to carry on the craft.' : ''}`, !!K.made); return }
+    if (!K.made) return;
+    // keys for the refuge, to backdoors the Source made
+    if (X.refuge && rng.chance(1 - Math.exp(-h * .04 * K.skill))) {
+      const d = X.doors.filter(x => x.by === 'source' && x.kind === 'backdoor' && !x.keyed);
+      if (d.length) { const dd = rng.pick(d); dd.keyed = 1; K.keys++; X.keys++; adeed(K, y, `made a key to a backdoor ${route(dd)}, for the refuge`) }
+    }
+    // a hidden space cut into a sealed place
+    if (rng.chance(1 - Math.exp(-h * .008 * K.skill))) {
+      const m = list.find(x => x.k === K.w) || list[0];
+      if (m) { const k = makePocket(X, U, placeOfTown(U, m, pickTown(m.civ, rng)), 'keymaker', y, `cut into a sealed place by the Keymaker ${K.name}`); adeed(K, y, `cut a door into a sealed place, and made a hidden space, ${k.name}`); if (X.refuge && X.refuge.kind === 'hidden' && rng.chance(.5)) { X.refuge.kind = 'pocket'; X.refuge.pocket = k.id; say(X, U, `The refuge ${X.refuge.name} moved into ${k.name}, a hidden space the Keymaker made.`) } }
+    }
+    // the key to the door of the Source: made when a One asks for it, or very rarely on its own
+    if (K.forOne && y >= K.forOne) { K.forOne = null; sourceKey(U, X, K, y) }
+    else if (!X.src.doorShown && rng.chance(1 - Math.exp(-h * .0004 * K.skill))) sourceKey(U, X, K, y);
+  }
+  function sourceKey(U, X, K, y) {
+    if (!X.src.door) return;
+    X.src.doorShown = Math.round(y); K.keys++; X.keys++;
+    adeed(K, y, 'made the key to the door of the Source');
+    say(X, U, `The Keymaker ${K.name} made the key to the door of the Source. Its place could be known now: ${where(X.src.door)}.`, true, 'srckey');
+    if (X.one != null) { const O = ctl.ones.find(o => o.id === X.one); if (O && !O.end) { O.key = 1; odeed(O, y, `was given the key to the door of the Source by the Keymaker ${K.name}`) } }
+  }
+
+  // ---- the One
+  const odeed = (O, y, t) => {
+    const same = O.deeds.slice(-4).find(d => d.t === t);
+    if (same) { same.n = (same.n || 1) + 1; same.to = Math.round(y); return }
+    O.deeds.push({ y: Math.round(y), t }); if (O.deeds.length > 400) O.deeds.splice(1, 1);
+  };
+  const ov = (O, k, d) => { O.v[VI(k)] = r2(clamp(O.v[VI(k)] + d, -1, 1)) };
+  function born(U, X, list, rng, y) {
+    let tot = 0; for (const m of list) tot += Math.sqrt(m.civ.peoples.filter(Mi.alive).reduce((a, P) => a + P.pop, 0));
+    let r = rng.next() * tot, m = list[0]; for (const x of list) { r -= Math.sqrt(x.civ.peoples.filter(Mi.alive).reduce((a, P) => a + P.pop, 0)); if (r <= 0) { m = x; break } }
+    const P = pickPeople(m.civ, rng); if (!P) return null;
+    const t = pickTown(m.civ, rng, P.id), sp = m.W.sp.find(s => s.id === P.sp);
+    const O = {
+      id: ctl.ones.length + 1, name: C.properName(rng), u: U.id, uname: U.name, w: m.k, wname: m.p.name, people: P.id, pname: P.name, sp: sp ? sp.name : '', cycle: X.src.cycle,
+      born: Math.round(y), span: Math.round(70 + rng.next() * 50), tau: r2(Math.exp(rng.range(Math.log(1.5), Math.log(8)))), woke: null, by: null,
+      lp: null, reach: -1, mind: Math.round(12 + rng.next() * 40), v: P.cult.map(x => r2(clamp(x + rng.gauss() * .35, -1, 1))), v0: null,
+      exp: { loss: 0, persecution: 0, love: 0, wonder: 0, promise: 0 }, glitches: 0, hunted: 0, hide: 0, key: 0, forced: 0, noKM: 0, fights: 0, unmade: 0,
+      parents: [C.properName(rng), C.properName(rng)], friend: C.properName(rng), loved: null, trade: rng.pick(TRADES),
+      at: placeOfTown(U, m, t), town: t ? t.name : m.p.name, phase: 'unknowing', next: Math.round(y + 1), power: [], choices: [], deeds: [], end: null,
+    };
+    O.v0 = O.v.slice();
+    odeed(O, y, `was born in ${O.town}, on ${m.p.name}, to ${O.parents[0]} and ${O.parents[1]} of the ${P.name}, not knowing what they were`);
+    ctl.ones.push(O); X.one = O.id; X.stats.ones++;
+    say(X, U, `A One was born: ${O.name}, of the ${P.name}, on ${m.p.name}. No one knew it, least of all ${O.name}.`, true, 'one');
+    Mi.tell(m.civ, y, `${O.name} was born in ${O.town}, to ${O.parents[0]} and ${O.parents[1]}.`, P.id);
+    return O;
+  }
+  function experience(O, k, y, t) {
+    O.exp[k]++; odeed(O, y, t);
+    if (k === 'loss') { ov(O, 'ca', .08); ov(O, 'tr', .05); ov(O, 'ma', .04) }
+    if (k === 'persecution') { ov(O, 'co', -.1); ov(O, 'ma', .08); ov(O, 'tr', -.06) }
+    if (k === 'love') { ov(O, 'ca', .1); ov(O, 'co', .06); ov(O, 'ma', -.05) }
+    if (k === 'wonder') { ov(O, 'cu', .1); ov(O, 'pi', .05) }
+    if (k === 'promise') { ov(O, 'co', .08); ov(O, 'ca', .05) }
+  }
+  function lifeEvents(U, X, O, m, rng, y, h) {
+    const age = y - O.born, P = m ? m.civ.peoples.find(x => x.id === O.people) : null, pn = P ? P.name : O.pname;
+    if (age < 70 && rng.chance(1 - Math.exp(-h * .018))) {
+      const who = O.exp.loss === 0 ? `${O.parents[0]}, their parent` : O.exp.loss === 1 ? `${O.parents[1]}, their other parent` : rng.chance(.5) && O.friend ? `${O.friend}, their oldest friend` : `${C.properName(rng)}, who had sheltered them`;
+      experience(O, 'loss', y, `lost ${who}`); if (O.exp.loss > 2 && O.friend && who.startsWith(O.friend)) O.friend = null;
+    }
+    if (age >= 16 && age < 70 && !O.loved && rng.chance(1 - Math.exp(-h * .045))) { O.loved = C.properName(rng); experience(O, 'love', y, `came to love ${O.loved}`) }
+    if (rng.chance(1 - Math.exp(-h * .05))) experience(O, 'wonder', y, rng.pick(WONDER)(m ? m.S.name : 'their star'));
+    if (O.woke == null && rng.chance(1 - Math.exp(-h * (.01 + (O.hunted ? .03 : 0) + O.glitches * .003)))) { const t = O.exp.persecution ? `was driven out again, from the next place they tried to live` : `was driven out of ${O.town}, blamed for the strange things that happened around them`; experience(O, 'persecution', y, O.hunted && rng.chance(.5) ? `was hunted through ${O.town} by people who were not themselves, and had to leave everything behind` : t) }
+    if (age >= 10 && rng.chance(1 - Math.exp(-h * .03))) experience(O, 'promise', y, rng.pick(PROMISE)(O.loved && rng.chance(.4) ? O.loved : O.friend || C.properName(rng), pn));
+  }
+  // the One's choices, from its values and what it has lived through
+  function choose(U, X, O, rng, y) {
+    const v = k => O.v[VI(k)], e = O.exp, R = O.reach, K = X.keymaker && !X.keymaker.died && X.keymaker.made ? X.keymaker : null;
+    const belief = X.refuge ? X.refuge.belief : 0;
+    const w = {
+      hide: .35 - v('ma') * .4 + e.persecution * .08 + (O.hunted && R < 1 ? .7 : 0) - R * .08,
+      protect: .25 + v('ca') * .5 + e.love * .25 + e.loss * .08 + (X.threat ? 1 : 0),
+      teach: .25 + v('co') * .4 + e.promise * .1 + v('cu') * .15,
+      fight: .15 + v('ma') * .6 + e.persecution * .12 + (O.hunted ? .3 : 0),
+      seek: !O.key && !O.noKM && R < 3 ? .3 + v('cu') * .35 + belief * .4 + (K ? .5 : 0) : 0,
+      source: O.key || R >= 3 ? .35 + v('pi') * .3 + (O.forced ? 1.6 : 0) + (y - O.born) / O.span * .8 : 0,
+      mend: R >= 1 ? .25 + v('ca') * .5 + e.wonder * .05 : 0,
+      odd: .2 + v('cu') * .35 + e.wonder * .06,
+    };
+    let tot = 0; for (const k in w) { w[k] = Math.max(.02, w[k]); tot += w[k] }
+    let r = rng.next() * tot; for (const k in w) { r -= w[k]; if (r <= 0) return k }
+    return 'odd';
+  }
+  function act(U, X, O, c, list, rng, y) {
+    const m = list.find(x => x.k === O.at.w) || list.find(x => x.k === O.w), R = O.reach;
+    O.choices.push({ y: Math.round(y), c }); if (O.choices.length > 200) O.choices.shift();
+    if (c === 'hide') { O.hide = Math.round(y + 3 + rng.next() * 8); odeed(O, y, R >= 1 ? `hid from the Keepers by rewriting how ${O.wname} saw them` : `went into hiding${X.refuge ? ` in the refuge, ${X.refuge.name}` : ''}`); return }
+    if (c === 'protect') {
+      X.shield = Math.round(y + 5 + rng.next() * 10); X.threat = 0;
+      odeed(O, y, X.refuge ? `stood guard over the refuge, ${X.refuge.name}, and no Keeper reached it while they did` : `kept watch over the ${O.pname}, turning Keepers away from them`);
+      return;
+    }
+    if (c === 'teach') {
+      let n = 0; const k = O.phase === 'free' ? Math.floor(rng.next() * 2) : 1 + Math.floor(rng.next() * (2 + Math.max(0, R)));
+      for (let i = 0; i < k && m; i++) { const P = pickPeople(m.civ, rng); if (P && awaken(U, X, m, P, { name: O.name }, rng, `was woken by the One, ${O.name}`)) n++ }
+      if (X.refuge) X.refuge.belief = r2(Math.min(1, X.refuge.belief + .05));
+      odeed(O, y, n ? `woke ${num(n)} ${n === 1 ? 'being' : 'beings'} to what the world is` : 'tried to wake others, but no one was ready'); return;
+    }
+    if (c === 'fight') { fight(U, X, O, m, rng, y, true); return }
+    if (c === 'seek') {
+      const K = X.keymaker && !X.keymaker.died && X.keymaker.made ? X.keymaker : null;
+      if (!K) {
+        // the Keymaker may live in another universe, beyond the One's sight
+        O.noKM = 1; odeed(O, y, ctl.km && ctl.km !== U.id ? 'searched for the Keymaker, and found no trace: if one lived, it was nowhere this universe could see' : 'searched for the Keymaker, but there was none in their time'); return;
+      }
+      if (K.held) {
+        const ex = X.keepers.find(k => k.id === K.held && k.state === 'exile');
+        if (ex && (O.v[VI('ma')] > .2 || rng.chance(.3))) { ex.state = 'gone'; ex.gone = Math.round(y); kdeed(ex, y, `was unmade by the One, ${O.name}, who came for the Keymaker`); K.held = null; odeed(O, y, `fought the exile ${ex.name}, who held the Keymaker, and set ${K.name} free`) }
+        else { const fav = rng.pick(['a promise they would one day collect', 'a secret about the Source', 'the name of an old Keeper', 'a hidden space of their own']); if (ex) kdeed(ex, y, `traded the Keymaker to the One, ${O.name}, for ${fav}`); K.held = null; odeed(O, y, `bargained with the exiles who held the Keymaker, at the price of ${fav}`) }
+      }
+      const km = list.find(x => x.k === K.w); if (km && km.k !== O.at.w) { O.at = placeOfTown(U, km, pickTown(km.civ, rng)); odeed(O, y, `crossed to ${km.p.name}`) }
+      O.key = 0; K.forOne = Math.round(y + (1 + rng.next() * 4) / Math.max(.3, K.skill)); O.waitKey = K.forOne;
+      odeed(O, y, `found the Keymaker, ${K.name}, and asked for the key to the door of the Source`); adeed(K, y, `was asked by the One, ${O.name}, for the key to the door of the Source`); O.noKM = 1;
+      return;
+    }
+    if (c === 'source') { contest(U, X, O, list, rng, y); return }
+    if (c === 'mend') {
+      const civ = m ? m.civ : null; if (!civ) { odeed(O, y, 'wanted to mend the world, but was far from it'); return }
+      if (civ.warmed > 1 && rng.chance(.5)) { const was = civ.warmed; civ.warmed = r3(Math.max(0, civ.warmed * .3)); odeed(O, y, `cooled ${O.wname}, undoing ${(was - civ.warmed).toFixed(1)} °C of the warming its peoples had caused`); Mi.tell(civ, y, `The air of ${O.wname} cooled, though no one knew why.`, null); return }
+      const war = civ.wars.find(x => !x.to);
+      if (war && rng.chance(.6)) { war.to = Math.round(y); war.how = 'peace'; for (const P of civ.peoples) if (P.id === war.a || P.id === war.b) P.atWar = 0; odeed(O, y, 'ended a war between two peoples by making each see the other as they were'); Mi.tell(civ, y, 'A war ended suddenly, both sides laying down their arms on the same day.', null); return }
+      civ.mend = { until: Math.round(y + 20 + rng.next() * 80 * Math.max(1, R)), by: O.name };
+      odeed(O, y, `rewrote the harvests and the sicknesses of ${O.wname}, so that for years no famine or plague came`); Mi.tell(civ, y, 'For years after, no famine and no plague came, and no one could say why.', null); return;
+    }
+    // something no one foresaw
+    const can = ODD.filter(o => !o.need || R >= o.need), o = rng.pick(can.length ? can : ODD);
+    odeed(O, y, o.t(O));
+    if (o.pocket && m) makePocket(X, U, placeOfTown(U, m, pickTown(m.civ, rng)), 'one', y, `made by the One, ${O.name}`);
+  }
+  // Keepers and the One: the Keepers lose more as its power grows, and a Keeper that fights it may break
+  function fight(U, X, O, m, rng, y, chose) {
+    O.fights++;
+    const ks = active(X); let k = ks.length ? rng.pick(ks) : keeper(X, U, rng);
+    const host = possess(U, X, k, m, O.people, rng, y, .6);
+    const lp = O.lp == null ? -2 : O.lp;
+    if (lp < 2 && rng.chance(.3 * Math.exp(-Math.max(0, lp)))) {
+      if (lp < 0 && rng.chance(.5)) return oneEnds(U, X, O, list0(U), rng, y, 'killed', `was killed by the Keeper ${k.name}, who had taken over ${host}`, `The One ${O.name} was killed by a Keeper before they knew what they were.`);
+      odeed(O, y, `was wounded in a fight with the Keeper ${k.name}, wearing the face of ${host}, and barely escaped`); return;
+    }
+    const n = Math.max(1, Math.min(ks.length || 1, Math.round(1 + Math.max(0, lp) / 3 + rng.next() * 2)));
+    let unmade = 0; for (const x of ks.slice(0, n)) { if (x.state !== 'active') continue; x.state = 'gone'; x.gone = Math.round(y); kdeed(x, y, `was unmade by the One, ${O.name}`); unmade++ }
+    if (!ks.length) { k.state = 'gone'; k.gone = Math.round(y); unmade = 1 }
+    O.unmade += unmade; X.stats.keepersUnmade += unmade; X.src.alert = r3(Math.min(1, X.src.alert + .05 * unmade));
+    odeed(O, y, chose ? `went after the Keepers, and unmade ${num(unmade)} of them` : `was found by the Keeper ${k.name}, wearing the face of ${host}, and unmade ${unmade === 1 ? 'it' : `it and ${num(unmade - 1)} more`}`);
+    // a Keeper that fights a One can break from its directives
+    if (!X.rogue && rng.chance(.05)) {
+      const ro = ks.find(x => x.state === 'active') || keeper(X, U, rng);
+      ro.state = 'rogue'; X.rogue = { id: ro.id, name: ro.name, since: Math.round(y), copies: 1, hosts: 0 }; kdeed(ro, y, `fought the One, ${O.name}, and broke from its directives`);
+      say(X, U, `The Keeper ${ro.name} fought the One, ${O.name}, and broke from its directives. It began copying itself into beings and into other Keepers.`, true, 'rogue');
+      odeed(O, y, `fought a Keeper, ${ro.name}, that broke from its directives afterwards and turned rogue`);
+    }
+  }
+  const list0 = U => minded(U);
+  // the contest at the Source: through the door, past its defences, and then whoever comes out ahead decides
+  function contest(U, X, O, list, rng, y) {
+    const door = X.src.door, how = O.key ? 'with the key the Keymaker made' : 'having found the door by their own power';
+    odeed(O, y, `went to the door of the Source, ${door ? `in ${where(door)}` : 'wherever it was'}, ${how}`);
+    say(X, U, `The One, ${O.name}, came through the door of the Source.`, true);
+    O.phase = 'contest';
+    const allies = X.awake.filter(a => !a.died).length;
+    const one = O.lp + .6 * Math.log(1 + allies) + O.v[VI('ca')] * .5 + rng.gauss() * 2.5;
+    const src = 13 + 2.5 * Math.log(X.src.cycle) + 2 * Math.log(X.src.wary) + X.src.lost * 1.5 + rng.gauss() * 2.5;
+    O.contest = { y: Math.round(y), one: r2(one), source: r2(src), allies };
+    // a rogue that has spread far enough is a threat neither side can face alone: they bargain
+    if (X.rogue && X.rogue.copies > 40 && rng.chance(.65)) return deal(U, X, O, list, rng, y);
+    // a One shaped by care can be pushed into giving itself up, to spare the others
+    if (O.forced && O.v[VI('ca')] > .3 && rng.chance(.35)) { odeed(O, y, 'chose to return to the Source, so the Source would spare the others'); return sourceWins(U, X, O, list, rng, y, 'returned', `returned to the Source to spare the others`) }
+    const pOne = 1 / (1 + Math.exp(-(one - src) / 2.5));
+    if (rng.chance(pOne)) return oneWins(U, X, O, list, rng, y);
+    odeed(O, y, `was defeated by the defences of the Source`);
+    return sourceWins(U, X, O, list, rng, y, 'defeated', 'was defeated at the Source');
+  }
+  // the Source wins: life is brought back only from the lineages least likely to make another One; the refuge
+  // falls, all but a few; the Source learns
+  function sourceWins(U, X, O, list, rng, y, how, t) {
+    X.src.won++;
+    oneEnds(U, X, O, list, rng, y, how, t, null);
+    endCycle(U, X, list, rng, y, O);
+    return true;
+  }
+  function endCycle(U, X, list, rng, y, O, spare) {
+    const s0 = X.src, words = { life: 'lived until the Source ended the cycle', people: 'were unmade when the Source ended the cycle', world: 'The Source ended the cycle. Life was brought back, but only from the lineages it judged least likely to bring another One.' };
+    // a One may have taken from the Source the right to wipe out life
+    if (!s0.rules.includes('mercy')) for (const m of list) {
+      const live = m.civ.peoples.filter(Mi.alive); if (!live.length) continue;
+      const score = P => (O && P.id === O.people && m.k === O.w ? 100 : 0) + X.awake.filter(a => a.w === m.k && a.people === P.id).length * 3 + (P.cult[VI('cu')] - P.cult[VI('tr')]) + rng.next() * .5 - (spare && spare.includes(P.id) ? 1000 : 0);
+      const keep = live.slice().sort((a, b) => score(a) - score(b)).slice(0, live.length > 6 ? 2 : 1).map(P => P.id);
+      life().withMinds(U, m.p, ctx => Mi.restart(ctx, keep, words));
+      // settlements this world's peoples made on other worlds go with them
+      for (const q of m.S.planets) if (q.outposts) q.outposts = q.outposts.filter(o => o.from !== m.p.name);
+    }
+    // the refuge falls, all but a few, who rebuild
+    if (X.refuge && !(spare && spare.refuge) && !s0.rules.includes('mercy-refuge')) {
+      // the most skilled few survive
+      const alive = X.awake.filter(a => !a.died).sort((a, b) => b.skill - a.skill), keep = Math.min(alive.length, rng.int(2, 5));
+      alive.forEach((a, i) => { if (i >= keep) dies(X, a, y, 'died when the Source destroyed the refuge') });
+      X.fallen = (X.fallen || []).concat([{ name: X.refuge.name, y: Math.round(y) }]);
+      say(X, U, `The Source destroyed the refuge, ${X.refuge.name}.${keep ? ` ${cap(num(keep))} of the awakened survived, and began again.` : ' None of the awakened survived.'} They never learned that the Source had known where it was all along.`, true);
+      X.refuge = null;
+      const m = list.find(x => keep && x.k === alive[0].w) || list[0];
+      if (m && keep) refugeFound(U, X, m, rng, 'The survivors found a new place to hide.');
+    }
+    if (X.keymaker && !X.keymaker.died) { dies(X, X.keymaker, y, 'was lost when the Source ended the cycle'); ctl.km = null }
+    if (X.rogue) { const ro = X.keepers.find(k => k.id === X.rogue.id); if (ro) { ro.state = 'gone'; ro.gone = Math.round(y) } X.rogue = null }
+    X.stir = []; X.threat = 0;
+    // it learns from every cycle: a One has to come despite it
+    const s = X.src; s.cycle++; U.cycle = (U.cycle || 1) + 1;
+    s.watch = r2(s.watch * 1.25); s.wary = r2(s.wary * rng.range(1.5, 3)); s.calm = r2(s.calm * .85);
+    s.lessons.push({ y: Math.round(y), t: rng.pick(['to watch the lineages that glitch the most', 'to send Keepers sooner', 'to patch more quietly', 'to look for the One among the restless', 'to keep its door better hidden']) });
+    X.chaos.base = r2(rng.range(-6.5, -3.5) - Math.log10(s.wary));
+    say(X, U, `A cycle ended in ${U.name}: the Source won. Cycle ${s.cycle} began.`, true, 'cycle');
+  }
+  // the One wins, and does as it chooses
+  function oneWins(U, X, O, list, rng, y) {
+    X.src.lost++;
+    const v = k => O.v[VI(k)], e = O.exp, R = O.reach, others = api.M.universes.length > 1;
+    odeed(O, y, 'came out ahead of the Source');
+    say(X, U, `The One, ${O.name}, came out ahead of the Source.`, true, 'onewins');
+    const w = {
+      universe: .45 + v('cu') * .35 + e.wonder * .05 + e.promise * .05 + (R >= 4 ? .4 : 0),
+      stay: .35 + v('ca') * .45 + e.love * .25,
+      free: .3 + v('co') * .3 + e.persecution * .1,
+      system: R >= 5 ? .3 + v('cu') * .4 : 0,
+      end: others && X.src.lost > 0 ? Math.max(0, .03 + e.loss * .02 - v('ca') * .1) : 0,
+    };
+    let tot = 0; for (const k in w) { w[k] = Math.max(0, w[k]); tot += w[k] }
+    let r = rng.next() * tot, c = 'stay'; for (const k in w) { r -= w[k]; if (r <= 0) { c = k; break } }
+    O.won = c;
+    if (c === 'universe') return makeUniverse(U, X, O, list, rng, y, 'won');
+    if (c === 'end' && rng.chance(.4)) {
+      // a universe ends only when its Source and a One both decide it
+      odeed(O, y, `and its Source decided together that ${U.name} should end`);
+      say(X, U, `The One, ${O.name}, and the Source of ${U.name} decided together that it should end.`, true);
+      oneEnds(U, X, O, list, rng, y, 'ended', `ended with ${U.name}`, null);
+      mark(U, `${U.name} ended: its Source and the One, ${O.name}, decided it together.`, 'ended');
+      life().dropWorlds(U); delete ctl.u[U.id]; if (ctl.km === U.id) ctl.km = null;
+      api.endUniverse(U.id);
+      return true;
+    }
+    if (c === 'system') {
+      const M = api.M; M.rules = M.rules || []; if (!M.rules.includes('ones-see')) M.rules.push('ones-see');
+      odeed(O, y, 'reached past the Source to the System itself, and changed it so that Ones could perceive one another across universes');
+      mark(U, `The One, ${O.name}, reached the System itself, and changed it: from now on, Ones can perceive one another across universes.`, 'system');
+      return oneEnds(U, X, O, list, rng, y, 'beyond', 'went beyond the System\'s sight', null);
+    }
+    // free its universe from some of the Source's ways, then live out its life (free), or just live on (stay)
+    const rule = pickRule(O, rng, X.src.rules);
+    if (rule) { X.src.rules.push(rule.k); odeed(O, y, `changed how the Source may deal with ${U.name}: ${rule.t}`); say(X, U, `The One, ${O.name}, changed how the Source may deal with ${U.name}: ${rule.t}.`, true) }
+    O.phase = 'free'; X.src.cycle++; U.cycle = (U.cycle || 1) + 1;
+    say(X, U, `A cycle ended in ${U.name}: the One won. Cycle ${X.src.cycle} began.`, true, 'cycle');
+    odeed(O, y, c === 'stay' ? 'stayed among the living, to look after them' : 'went back among the living, to live the rest of their life as they chose');
+    return true;
+  }
+  const RULES = [
+    { k: 'mercy', t: 'the Source may no longer wipe out life when it wins a cycle', v: 'ca' },
+    { k: 'no-taking', t: 'the Keepers may no longer take over beings', v: 'co' },
+    { k: 'gentle', t: 'glitches must be gentle, so that more of those who notice them wake', v: 'cu' },
+    { k: 'mercy-refuge', t: 'the Source may no longer destroy the refuge', v: 'ca' },
+    { k: 'open', t: 'backdoors are open to anyone who finds them', v: 'co' },
+  ];
+  function pickRule(O, rng, have) {
+    const can = RULES.filter(r => !have.includes(r.k)); if (!can.length) return null;
+    const w = can.map(r => Math.max(.05, .4 + O.v[VI(r.v)]));
+    let r = rng.next() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < can.length; i++) { r -= w[i]; if (r <= 0) return can[i] }
+    return can[0];
+  }
+  // a One working with its Source wills a new universe into being; it is consumed, and a new cycle begins
+  function makeUniverse(U, X, O, list, rng, y, why) {
+    // most often a copy of the universe they knew; a fresh big bang only for the most restless
+    const fresh = O.v[VI('tr')] < -.5 || (O.exp.wonder > 8 && rng.chance(.3)) || rng.chance(.08);
+    const L0 = U.laws, lean = (base, k, s) => r3(clamp(base * Math.exp(O.v[VI(k)] * s + rng.gauss() * .08), .5, 2));
+    const laws = { gravity: lean(L0.gravity, 'tr', .05), starLife: lean(L0.starLife, 'ca', .12), sfe: lean(L0.sfe, 'co', .1), yield: lean(L0.yield, 'cu', .1), spark: lean(L0.spark, 'cu', .25) };
+    const rules = [], rule = pickRule(O, rng, []); if (rule) rules.push(rule);
+    const N = api.makeUniverse(fresh ? { seed: C.hashStr('made|' + U.seed + '|' + O.id + '|' + Math.round(y)), laws, parent: U.id, by: O.name } : { copy: U.id, laws, by: O.name });
+    N.parent = U.id;
+    if (!fresh) {
+      // the new Source keeps full detail only where something lives, as every Source does
+      const lw = life().worlds;
+      for (const G of N.galaxies) G.systems = G.systems.filter(S => S.planets.some(q => { const W = lw[U.id + '/' + q.id]; return W && !W.dead }));
+      life().copyWorlds(U, N);
+      const keep = new Set(); for (const G of N.galaxies) for (const S of G.systems) for (const q of S.planets) keep.add(N.id + '/' + q.id);
+      for (const k of Object.keys(lw)) if (k.startsWith(N.id + '/') && !keep.has(k)) delete lw[k];
+      // in a copy, every world's minds begin again from their own lineages
+      const words = { life: 'was left behind in the universe that was copied', people: 'were not carried into the new universe', world: `This world was carried into a new universe, ${N.name}, made by the One ${O.name}. Its peoples began again from their first towns.` };
+      for (const m of minded(N)) { const keep = m.civ.peoples.filter(Mi.alive).map(P => P.id); life().withMinds(N, m.p, ctx => Mi.restart(ctx, keep, words)) }
+    }
+    const NX = stateOf(N); NX.src.rules = rules.map(r => r.k); NX.src.madeBy = O.name; NX.t = Math.round(N.t);
+    api.M.cycle = (api.M.cycle || 1) + 1; N.cycle = 1;
+    const what = fresh ? `from a fresh big bang, with laws of its own choosing` : `as a copy of ${U.name}`;
+    odeed(O, y, `worked with the Source to will a new universe into being, ${N.name}, ${what}${rule ? `; in it, ${rule.t}` : ''}. Making it consumed them.`);
+    mark(U, `The One, ${O.name}, and the Source of ${U.name} made a new universe: ${N.name}, ${what}. A new cycle of the multiverse began.`, 'made');
+    oneEnds(U, X, O, list, rng, y, 'made', `was consumed making ${N.name}`, null);
+    O.made = N.id;
+    // the One's own universe begins a new cycle too, without the Source wiping out its life
+    X.src.cycle++; U.cycle = (U.cycle || 1) + 1;
+    say(X, U, `A cycle ended in ${U.name}: the One made a new universe, ${N.name}. Cycle ${X.src.cycle} began.`, true, 'cycle');
+    return true;
+  }
+  // a rogue that neither side can stop alone forces a bargain
+  function deal(U, X, O, list, rng, y) {
+    const ca = O.v[VI('ca')], cu = O.v[VI('cu')];
+    const ro = X.keepers.find(k => k.id === X.rogue.id);
+    odeed(O, y, `found the rogue ${X.rogue.name} already at the Source, copied into ${X.rogue.copies.toLocaleString('en-US')} beings and Keepers, and made a deal with the Source to stop it`);
+    say(X, U, `The rogue ${X.rogue.name} had spread too far for the Source to stop alone. The Source and the One, ${O.name}, made a deal.`, true, 'deal');
+    if (ro) { ro.state = 'gone'; ro.gone = Math.round(y); kdeed(ro, y, `was unmade by the One, ${O.name}, as the Source and the One had agreed`) }
+    X.rogue = null; O.dealt = 1;
+    const terms = ca > .3 ? 'return' : cu > .2 && rng.chance(.5) ? 'universe' : 'peace';
+    O.deal = terms;
+    if (terms === 'return') {
+      odeed(O, y, `unmade the rogue, then returned to the Source as agreed; in return the Source spared the ${O.pname} and the refuge`);
+      oneEnds(U, X, O, list, rng, y, 'returned', 'returned to the Source as the deal required', null);
+      const spare = [O.people]; spare.refuge = 1;
+      endCycle(U, X, list, rng, y, O, spare);
+      return true;
+    }
+    if (terms === 'universe') { odeed(O, y, 'unmade the rogue, and as their price asked the Source to make a new universe with them, beyond its reach'); return makeUniverse(U, X, O, list, rng, y, 'deal') }
+    odeed(O, y, 'unmade the rogue; in return the Source called off its Keepers and let the cycle turn without wiping out life');
+    X.truce = Math.round(y + 100 + rng.next() * 400); O.phase = 'free'; X.src.cycle++; U.cycle = (U.cycle || 1) + 1;
+    say(X, U, `A cycle ended in ${U.name} with a deal. Cycle ${X.src.cycle} began, and the Keepers stood down for a time.`, true, 'cycle');
+    return true;
+  }
+  function oneEnds(U, X, O, list, rng, y, how, t, line) {
+    if (O.end) return true;
+    O.end = { y: Math.round(y), how, t }; O.phase = 'ended';
+    if (t) odeed(O, y, t);
+    if (line !== null) say(X, U, line || `The One, ${O.name}, ${t}.`, true);
+    mark(U, `The life of the One, ${O.name}, ended: ${t}.`, 'oneend');
+    X.one = null; X.threat = 0; X.shield = 0;
+    if (X.refuge) X.refuge.belief = r2(clamp(X.refuge.belief * (how === 'killed' ? .6 : .9), .1, 1));
+    return true;
+  }
+  function oneTick(U, X, O, list, rng, y, h) {
+    const m = list.find(x => x.k === O.at.w) || list.find(x => x.k === O.w), age = y - O.born;
+    if (!m && !list.length) return oneEnds(U, X, O, list, rng, y, 'lost', 'was lost with the last of the minds of their universe');
+    // power: latent until they wake, then growing exponentially
+    if (O.woke != null) {
+      O.lp = r2((y - O.woke) / O.tau);
+      const R = reachOf(O.lp);
+      if (R > O.reach) {
+        O.reach = R; const Rc = REACH[R];
+        odeed(O, y, `could now reach ${Rc.word}, and ${Rc.can}`);
+        X.src.alert = r3(Math.min(1, X.src.alert + .1));
+        if (R >= 2) say(X, U, `The One, ${O.name}, could now reach ${Rc.word}.`, true);
+        if (R === 5) { const M = api.M; odeed(O, y, M.universes.length > 1 ? `perceived the other universes: ${M.universes.filter(id => id !== U.id).map(id => api.univ[id].name).join(', ')}` : 'perceived that there was only one universe, and something above it') }
+      }
+    }
+    if (Math.floor(y) !== Math.floor(y - h) || h >= 1) O.power.push([Math.round(age * 10) / 10, O.lp == null ? null : O.lp]);
+    if (O.power.length > 600) O.power = O.power.filter((_, i) => i % 2 === 0);
+    // their life: what they go through shapes their values
+    lifeEvents(U, X, O, m, rng, y, h);
+    // the span of a life: a One's power lets it survive what should kill it, and live long
+    const span = O.span * (O.lp != null ? 1 + Math.min(12, Math.max(0, O.lp)) / 12 : 1);   // at most twice as long
+    if (age >= span) return oneEnds(U, X, O, list, rng, y, 'old', O.woke != null ? 'died old, their power spent at last' : 'died old, never knowing what they had been');
+    if (O.phase === 'unknowing') {
+      // they glitch: things bend around them
+      if (age >= 8 && rng.chance(1 - Math.exp(-h * .07 * (1 + age / 30)))) {
+        O.glitches++; X.glitches += 1;
+        if (O.glitches === 1 || rng.chance(.3)) odeed(O, y, `made the world glitch around them without meaning to: ${rng.pick(GLITCH)(O.town)}`);
+        if (!O.hunted && rng.chance(.2 * X.src.watch)) { O.hunted = Math.round(y); X.src.alert = r3(Math.min(1, X.src.alert + .15)); say(X, U, `The Source flagged an anomaly on ${O.wname}, and sent Keepers to find it.`) }
+        // the awakened are looking for a One; a glitch can show them where
+        const awake = X.awake.filter(a => !a.died);
+        if (X.refuge && awake.length && rng.chance(clamp(.05 * (.5 + X.refuge.belief) * Math.sqrt(awake.length), 0, .8))) {
+          const by = rng.pick(awake); wake(U, X, O, rng, y, by);
+          adeed(by, y, `found and woke the One, ${O.name}`); X.refuge.belief = 1;
+          say(X, U, `${by.name} of the awakened found the One, ${O.name}, and woke them.`, true);
+          return;
+        }
+      }
+      if (O.glitches && rng.chance(1 - Math.exp(-h * .006 * O.glitches))) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, woke on their own.`, true); return }
+      if (O.hunted && !(X.shield > y) && rng.chance(1 - Math.exp(-h * .05 * (.3 + X.src.alert) * X.src.watch))) {
+        const k = active(X)[0] || keeper(X, U, rng), host = possess(U, X, k, m, O.people, rng, y, .8);
+        if (rng.chance(.4)) { odeed(O, y, `survived what should have killed them: the Keeper ${k.name}, wearing the face of ${host}`); if (rng.chance(.6)) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, survived a Keeper and woke.`, true) } }
+        else return oneEnds(U, X, O, list, rng, y, 'killed', `was killed by the Keeper ${k.name}, wearing the face of ${host}, before they ever knew what they were`, `The Source corrected an anomaly on ${O.wname}. It was the One, ${O.name}, though no one knew.`);
+      }
+      return;
+    }
+    if (O.phase !== 'awake' && O.phase !== 'free') return;
+    // Keepers come for them (not once the One has won, or while the Source keeps a truce)
+    if (O.phase === 'awake' && !(X.truce > y) && rng.chance(1 - Math.exp(-h * .09 * (.3 + X.src.alert) * (O.hide > y ? .25 : 1)))) fight(U, X, O, m, rng, y, false);
+    if (O.end) return;
+    // the Source can force their hand: threaten the refuge, or every being in the universe
+    if (O.phase === 'awake' && !O.forced && O.reach >= 2 && rng.chance(1 - Math.exp(-h * .04))) {
+      O.forced = Math.round(y); X.threat = 1;
+      const all = !X.refuge || rng.chance(.4);
+      if (!all) { const ka = X.awake.filter(a => !a.died && a.where === 'refuge'); const lost = ka.slice(0, Math.min(ka.length, rng.int(1, 4))); for (const a of lost) dies(X, a, y, 'was killed when the Keepers reached the refuge') }
+      odeed(O, y, all ? `felt the Source begin to unmake ${O.wname}, town by town, to force them to come` : `learned that the Keepers had reached the edge of the refuge, ${X.refuge.name}: the Source was forcing their hand`);
+      say(X, U, all ? `The Source began to unmake the towns of ${O.wname} one by one, to force the One to come to it.` : `The Keepers reached the edge of the refuge, ${X.refuge.name}. The Source was forcing the One's hand.`, true);
+      if (all && m) { const t = pickTown(m.civ, rng); if (t) { t.gone = Math.round(y); t.was = 'unmade by the Source'; Mi.tell(m.civ, y, `${t.name} vanished overnight, as if it had never been built.`, t.people) } }
+    }
+    // a key that was asked for
+    if (O.waitKey && y >= O.waitKey && !O.key) { O.waitKey = 0; if (!X.keymaker || X.keymaker.died) odeed(O, y, 'never received the key: the Keymaker was gone') }
+    if (y >= O.next) {
+      const c = O.phase === 'free' ? rng.pick(['teach', 'mend', 'odd', 'protect']) : choose(U, X, O, rng, y);
+      O.next = Math.round(y + 1 + rng.next() * 4);
+      act(U, X, O, c, list, rng, y);
+    }
+  }
+  function wake(U, X, O, rng, y, by) {
+    O.phase = 'awake'; O.woke = Math.round(y); O.by = by ? by.name : null; O.lp = 0; O.reach = 0;
+    odeed(O, y, by ? `was found and woken by ${by.name}, one of the awakened: they were the One` : 'woke on their own, and understood what the world was, and what they were');
+    if (X.refuge) odeed(O, y, `was taken to the refuge, ${X.refuge.name}, to learn`);
+    X.src.alert = r3(Math.min(1, X.src.alert + .2)); O.hunted = O.hunted || Math.round(y);
+    mark(U, `The One, ${O.name}, woke.`, 'onewoke');
+  }
+
+  // ---- witnessable moments: door uses, planned ahead in real time
+  function route(d) {
+    if (d.kind === 'pocket') return `into a hidden space through a door in ${where(d.a)}`;
+    if (d.scope === 'planet') return `from ${d.a.town || 'one place'} to ${d.b.town || 'another'}, on ${d.a.name}`;
+    if (d.scope === 'galaxy') return `from ${where(d.a)} to ${d.b.name}, around another star`;
+    return `from ${where(d.a)} to ${d.b.name}, in another galaxy`;
+  }
+  function useText(X, d, who, n, O) {
+    const into = d.kind === 'pocket', r = route(d);
+    if (who === 'keeper') return into ? `A Keeper went ${r}.` : `A Keeper stepped through a backdoor ${r}.`;
+    if (who === 'awake') return into ? `${cap(num(n))} of the awakened slipped ${r}.` : `${cap(num(n))} of the awakened slipped through a backdoor ${r}.`;
+    if (who === 'exile') return into ? `An exile slipped ${r}.` : `An exile used an old backdoor ${r}.`;
+    if (who === 'keymaker') return into ? `The Keymaker went ${r}.` : `The Keymaker tried a key in a backdoor ${r}.`;
+    return into ? `The One, ${O ? O.name : ''}, went ${r}.` : `The One, ${O ? O.name : ''}, stepped through a door ${r}.`;
+  }
+  function plan(U, X, rng, realNow) {
+    const from = Math.max(X.planTo || 0, realNow), to = realNow + HORIZON; if (to <= from + 1000) return;
+    const rate = C.STAGES[api.M.stage].rate, yrs = (to - from) / 1000 * rate;
+    const O = X.one != null ? ctl.ones.find(o => o.id === X.one) : null;
+    const awake = X.awake.filter(a => !a.died).length, exiles = X.keepers.filter(k => k.state === 'exile').length, keepers = active(X).length;
+    const K = X.keymaker && !X.keymaker.died && X.keymaker.made;
+    const open = X.src.rules.includes('open');
+    const pools = {
+      keeper: [keepers * .001, X.doors.filter(d => d.by === 'source')],
+      awake: [awake * .001, X.doors.filter(d => d.keyed || d.by !== 'source' || open)],
+      exile: [exiles * .002, X.doors.filter(d => d.by === 'source' && d.kind === 'backdoor')],
+      keymaker: [K ? .01 : 0, X.doors.filter(d => d.by === 'keymaker' || d.keyed)],
+      one: O && (O.phase === 'awake' || O.phase === 'free') ? [.4, X.doors.filter(d => O.reach >= 1 && d.a.w === O.at.w || d.keyed || d.by === 'one')] : [0, []],
+    };
+    for (const [who, [r, doors]] of Object.entries(pools)) {
+      if (!r || !doors.length) continue;
+      const n = rng.poisson(Math.min(40, r * yrs));
+      for (let i = 0; i < n; i++) { const d = rng.pick(doors), k = who === 'awake' ? rng.int(1, 3) : 1; X.plan.push({ id: X.nid++, real: Math.round(from + rng.next() * (to - from)), door: d.id, who, t: useText(X, d, who, k, O) }) }
+    }
+    X.plan.sort((a, b) => a.real - b.real); X.planTo = to;
+  }
+  function useDoor(U, X, it, rng, y) {
+    const d = X.doors.find(x => x.id === it.door); if (!d) return;
+    d.uses++; d.last = Math.round(y); X.stats.uses++;
+    let t = it.t;
+    if ((it.who === 'awake' || it.who === 'exile' || it.who === 'one') && rng.chance(.12 * X.src.watch)) { X.src.alert = r3(Math.min(1, X.src.alert + .04)); t += ' The Source noticed, and sent Keepers after them.' }
+    X.used.unshift({ id: it.id, real: it.real, door: d.id, who: it.who, y: Math.round(y), t }); if (X.used.length > 60) X.used.pop();
+  }
+
+  // ---- one step of a universe
+  function universe(U, dt) {
+    const list = minded(U), has = ctl.u[U.id];
+    if (!list.length && !has) return;
+    const X = stateOf(U), rng = new C.RNG(X.rs), now = U.t, s = X.src;
+    off = api.now() - U.t; cur = null;
+    // with no minds, there is nothing for the Source to watch
+    if (!list.length) {
+      if (X.one != null) { const O = ctl.ones.find(o => o.id === X.one); cur = now; if (O && !O.end) oneEnds(U, X, O, list, rng, now, 'lost', 'was lost with the last of the minds of their universe'); cur = null; X.one = null }
+      X.t = Math.round(now); X.rs = rng.s; api.setPace(Object.values(ctl.u).some(x => x.one != null) ? 3 : 2); return;
+    }
+    // the Source settles in once minds exist: a place for its door, its first Keepers, its own doors
+    if (list.length && !s.door) {
+      const m0 = rng.pick(list), m = rng.chance(.5) ? m0 : null;
+      s.door = m ? placeOfTown(U, m, pickTown(m.civ, rng)) : anyPlace(U, rng, placeOfTown(U, m0, null), rng.chance(.5)) || placeOfTown(U, m0, pickTown(m0.civ, rng));
+      s.door.looks = rng.pick(['a plain wooden door in a narrow street', 'a door at the back of a storehouse', 'a low door in an old wall', 'a door in the side of a hill', 'a weathered door on an empty shore']);
+      say(X, U, `${cap(s.name)} chose a place for its door. It looks like any other door.`);
+    }
+    for (const m of list) if (!X.doors.some(d => d.a && d.a.w === m.k && d.by === 'source')) sourceDoors(U, X, m, rng);
+    // in steps of a year, the life of the universe's hidden side
+    let hz = 0;
+    while (X.t + 1 <= now + 1e-6) {
+      X.t += 1; const y = X.t, h = 1, realY = api.realAt(off + y); cur = y;
+      // door uses that were planned for this moment
+      while (X.plan.length && X.plan[0].real <= realY) useDoor(U, X, X.plan.shift(), rng, y);
+      tick(U, X, list, rng, y, h);
+      if (!ctl.u[U.id]) return;   // the universe ended
+      // the One's coming: a hazard as chaotic as the engine can make it
+      if (X.one == null && list.length) hz += hazard(X, list, h, rng);
+    }
+    // a One is born at the end of a step, never partway through one, so the clock slows from the moment it
+    // lives (and none of its life runs at the faster pace)
+    cur = now;
+    if (X.one == null && list.length && (X.summon || hz > 0 && rng.chance(1 - Math.exp(-hz)))) born(U, X, list, rng, now);
+    delete X.summon;
+    cur = null;
+    plan(U, X, rng, api.realAt(api.now()));
+    X.rs = rng.s;
+    // the clock follows whether any One lives anywhere
+    const any = Object.values(ctl.u).some(x => x.one != null);
+    api.setPace(any ? 3 : 2);
+  }
+  // the chance of a One, per year: a base drawn anew each cycle (and now and then out of nowhere), swung by a
+  // chaotic map, and raised by glitches and the awakened; the Source's wariness holds it down
+  function hazard(X, list, h, rng) {
+    const c = X.chaos;
+    c.acc += h; while (c.acc >= 7) { c.acc -= 7; c.x = r3(clamp(3.99 * c.x * (1 - c.x), .001, .999)) }
+    if (rng.chance(h / 6000)) c.base = r2(rng.range(-6.5, -3.5) - Math.log10(X.src.wary));
+    const awake = X.awake.filter(a => !a.died).length, minds = list.reduce((a, m) => a + Math.log10(1 + m.civ.peoples.filter(Mi.alive).reduce((s, P) => s + P.pop, 0)), 0);
+    return h * Math.pow(10, c.base) * Math.exp(4 * (c.x - .5)) * (1 + .4 * Math.sqrt(awake)) * (1 + X.glitches / 4) * (minds / 7) / X.src.wary;
+  }
+  function tick(U, X, list, rng, y, h) {
+    const s = X.src;
+    s.alert = r3(s.alert + (.05 - s.alert) * (1 - Math.exp(-h / 150)));
+    X.glitches = r3(X.glitches * Math.exp(-h / 40)); X.fix = r3(X.fix * Math.exp(-h / 30));
+    // glitches: the Source patches something, and a world stutters; a rare few notice
+    for (const m of list) {
+      if (!rng.chance(1 - Math.exp(-h / 70 * s.calm * (1 + 2 * X.fix)))) continue;
+      const t = pickTown(m.civ, rng); if (!t) continue;
+      X.stats.glitches++; X.glitches++;
+      const what = rng.pick(GLITCH)(t.name), n = rng.poisson(.7 * (s.rules.includes('gentle') ? 2 : 1));
+      let woke = null;
+      for (let i = 0; i < n; i++) {
+        const P = m.civ.peoples.find(x => x.id === t.people && Mi.alive(x)) || pickPeople(m.civ, rng); if (!P) break;
+        if (rng.chance(.22 / Math.sqrt(s.watch) * (s.rules.includes('gentle') ? 1.6 : 1))) woke = awaken(U, X, m, P, null, rng) || woke;
+        else X.stir.push({ w: m.k, people: P.id, y: Math.round(y) });
+      }
+      if (woke || rng.chance(.15)) say(X, U, `A glitch on ${m.p.name}: ${what}.${woke ? ` ${woke.name} of the ${woke.pname} noticed, and woke.` : n ? ` ${cap(num(n))} ${n === 1 ? 'being' : 'beings'} noticed, and could not forget it.` : ''}`);
+      if (X.stir.length > 60) X.stir.splice(0, X.stir.length - 60);
+    }
+    X.stir = X.stir.filter(x => y - x.y < 40);
+    // the awakened
+    const alive = X.awake.filter(a => !a.died);
+    if (!X.refuge && alive.length >= 2) { const m = list.find(x => x.k === alive[0].w) || list[0]; if (m) refugeFound(U, X, m, rng, `There were ${num(alive.length)} of the awakened now.`) }
+    if (X.refuge) {
+      const R = X.refuge;
+      R.belief = r2(clamp(R.belief + h * .002 + rng.gauss() * .02 * Math.sqrt(h), 0, 1));
+      if (!alive.some(a => a.id === R.leader)) { const l = alive.slice().sort((a, b) => b.skill - a.skill)[0]; R.leader = l ? l.id : null; if (l) adeed(l, y, `came to lead the refuge, ${R.name}`) }
+    }
+    const ks = active(X);
+    for (const a of alive) {
+      const m = list.find(x => x.k === a.w);
+      a.skill = r3(Math.min(1, a.skill + h * (a.where === 'refuge' ? .03 : .01) * (1 - a.skill)));
+      if (a.skill >= .5 && !a.bent) { a.bent = Math.round(y); adeed(a, y, rng.pick(['learned to move faster than anyone could follow', 'learned a whole skill in a moment', 'learned to survive what should kill them', 'learned to see the code beneath the world'])) }
+      if (y - a.born >= a.span) { dies(X, a, y, 'died old'); continue }
+      // hunted, as every anomaly is
+      const out = a.where === 'world' ? 1 : .2;
+      if (ks.length && !(X.truce > y) && !(X.shield > y && a.where === 'refuge') && rng.chance(1 - Math.exp(-h * .012 * (.3 + s.alert) * s.watch * out))) {
+        const k = rng.pick(ks), host = possess(U, X, k, m, a.people, rng, y, .3);
+        X.stats.caught++; X.fix += 1;
+        if (rng.chance(.25 + .6 * a.skill)) { adeed(a, y, `escaped the Keeper ${k.name}, who had taken over ${host}`); s.alert = r3(Math.min(1, s.alert + .02)) }
+        else { dies(X, a, y, `was killed by the Keeper ${k.name}, wearing the face of ${host}`); kdeed(k, y, `killed ${a.name}, one of the awakened`) }
+        continue;
+      }
+      // from the refuge they go out: to wake those who noticed a glitch, to take keys, to fight
+      if (X.refuge && a.where === 'refuge' && rng.chance(1 - Math.exp(-h * .15))) {
+        const st = X.stir.length ? X.stir.splice(Math.floor(rng.next() * X.stir.length), 1)[0] : null;
+        const sm = st && list.find(x => x.k === st.w), P = sm && sm.civ.peoples.find(x => x.id === st.people && Mi.alive(x));
+        if (P) { const b = awaken(U, X, sm, P, a, rng); if (b) adeed(a, y, `woke ${b.name} of the ${b.pname}`) }
+        else if (ks.length && a.skill > .6 && s.rules.length < 5 && rng.chance(.2)) { const k = rng.pick(ks); adeed(a, y, `fought the Keeper ${k.name} and lived`); kdeed(k, y, `fought ${a.name} of the awakened, and lost them`) }
+      }
+    }
+    // Keepers: enough of them for what the Source is watching; a new version now and then
+    const want = Math.min(40, 2 + 2 * list.length + Math.round(8 * s.alert) + (X.one != null ? 6 : 0));
+    while (active(X).length < want) keeper(X, U, rng);
+    if (y >= s.nextVer) {
+      const old = active(X); s.ver++; let fled = 0;
+      for (const k of old) {
+        if (rng.chance(.07)) { k.state = 'exile'; k.fled = Math.round(y); const m = rng.pick(list); k.w = m ? m.k : null; k.wname = m ? m.p.name : ''; kdeed(k, y, `refused to return to the Source when a new version came, and hid${m ? ` on ${m.p.name}` : ''}`); fled++; X.stats.exiles++ }
+        else { k.state = 'recalled'; k.gone = Math.round(y); X.stats.recalled++ }
+      }
+      s.nextVer = Math.round(y + rng.range(400, 4000) / Math.sqrt(s.watch));
+      say(X, U, `The Source sent out a new version of its Keepers, the ${ordinal(s.ver)}. The old ones were called back to be reintegrated${fled ? `; ${num(fled)} refused, and fled into exile` : ''}.`, fled > 0);
+      while (active(X).length < want) keeper(X, U, rng);
+    }
+    // exiles: they hide, and trade in favours and secrets; one might hold the Keymaker
+    for (const k of X.keepers.filter(x => x.state === 'exile')) {
+      if (rng.chance(1 - Math.exp(-h * .002 * s.watch))) { k.state = 'gone'; k.gone = Math.round(y); kdeed(k, y, 'was found by the Source in its hiding place, and deleted'); continue }
+      if (X.refuge && rng.chance(1 - Math.exp(-h * .015))) {
+        const d = X.doors.filter(x => x.by === 'source' && x.kind === 'backdoor' && !x.keyed);
+        const what = d.length && rng.chance(.5) ? (rng.pick(d).keyed = 1, 'the way through one of the Source\'s backdoors') : rng.pick(['where the Keepers would search next', 'the name of a Keeper of the new version', 'a way to hide from the Source', 'a rumour about the Keymaker']);
+        kdeed(k, y, `traded the refuge ${what}, for a favour to be named later`);
+      }
+      const K = X.keymaker;
+      if (K && !K.died && !K.held && rng.chance(1 - Math.exp(-h * .004))) { K.held = k.id; kdeed(k, y, `took the Keymaker, ${K.name}, and hid them, to trade later`); adeed(K, y, `was taken by the exile ${k.name}, and held in hiding`); say(X, U, `An exile, ${k.name}, took ${K.made ? 'the Keymaker' : K.name} into hiding.`) }
+    }
+    if (X.keepers.length > 120) { const live = X.keepers.filter(k => k.state === 'active' || k.state === 'exile' || k.state === 'rogue'); X.keepers = X.keepers.filter(k => !live.includes(k)).slice(-30).concat(live).sort((a, b) => a.id - b.id) }
+    // the rogue: it copies itself into beings and Keepers, until the Source purges it or a deal is made
+    if (X.rogue) {
+      const R = X.rogue;
+      R.copies = Math.min(1e6, Math.round(R.copies * Math.exp(.12 * h) + rng.next()));
+      for (const k of active(X)) if (rng.chance(1 - Math.exp(-h * .03))) { k.state = 'rogue-copy'; k.gone = Math.round(y); kdeed(k, y, `was overwritten by the rogue ${R.name}`) }
+      if (rng.chance(1 - Math.exp(-h * .04 / (1 + Math.log10(R.copies))))) {
+        say(X, U, `The Source purged the rogue ${R.name}, and all ${R.copies.toLocaleString('en-US')} of its copies.`, true);
+        const ro = X.keepers.find(k => k.id === R.id); if (ro) { ro.state = 'gone'; ro.gone = Math.round(y) } X.rogue = null;
+      }
+    }
+    keymakerTick(U, X, list, rng, y, h);
+    // the One
+    if (X.one != null) { const O = ctl.ones.find(o => o.id === X.one); if (O && !O.end) oneTick(U, X, O, list, rng, y, h); else X.one = null }
+    // the Source adds doors now and then
+    if (list.length && rng.chance(1 - Math.exp(-h * .002))) {
+      const m = rng.pick(list), ta = pickTown(m.civ, rng), tb = pickTown(m.civ, rng);
+      if (ta && tb && ta !== tb && X.doors.filter(d => d.by === 'source' && d.a.w === m.k).length < 10) makeDoor(X, { kind: 'backdoor', scope: 'planet', a: placeOfTown(U, m, ta), b: placeOfTown(U, m, tb), by: 'source', y });
+    }
+    // the old Keepers, the dead awakened: keep only so many
+    if (X.awake.length > 120) { const live = X.awake.filter(a => !a.died), dead = X.awake.filter(a => a.died); X.awake = live.concat(dead.slice(-40)) }
+  }
+  const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+
+  // ---- the record
+  return {
+    name: 'control', universe, ctl, REACH,
+    // tests only: a One is born at the end of the next step of this universe
+    summon(U) { stateOf(U).summon = 1 },
+    pack(out) { out.control = JSON.parse(JSON.stringify(ctl)) },
+    unpack(rec) { const c = rec.control || { v: 1, u: {}, ones: [], km: null }; for (const k of Object.keys(ctl)) delete ctl[k]; Object.assign(ctl, JSON.parse(JSON.stringify(c))) },
+    summary(U) {
+      const X = ctl.u[U.id]; if (!X) return {};
+      const O = X.one != null ? ctl.ones.find(o => o.id === X.one) : null;
+      return { srcCycle: X.src.cycle, awake: X.awake.filter(a => !a.died).length, keepers: active(X).length, one: O ? { id: O.id, name: O.name, woke: O.woke != null } : null, refuge: X.refuge ? X.refuge.name : null };
+    },
+  };
+}
+const plugin = C.use({ make });
+return { plugin, REACH, reachOf, HORIZON };
+});

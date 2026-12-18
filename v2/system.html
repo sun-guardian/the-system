@@ -34,6 +34,7 @@
 <div id="nogl" hidden></div>
 <script src="engine/cosmos.js"></script>
 <script src="assets/v2.js"></script>
+<script src="assets/hidden.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
 <script>
@@ -86,6 +87,7 @@ function build() {
 }
 const orbitPt = (p, ang) => CV.orbitAt(p, ang);
 function cometPt(o, ang) { const r = CV.disp(o.a * (1 - o.e * o.e) / (1 + o.e * Math.cos(ang))), x = r * Math.cos(ang + o.ph), z = r * Math.sin(ang + o.ph), i = o.inc * Math.PI / 180; return [x, z * Math.sin(i), z * Math.cos(i)] }
+let sysFlashes = [];
 function planetPos(p) { return orbitPt(p, clock * CV.angSpeed(p, S.star) + p.ph * 2.7) }
 function frame(now) {
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (moving) clock += dt;
@@ -129,6 +131,13 @@ function frame(now) {
     for (let k = 1; k <= 6; k++) bb.push({ p: pos.map(v => v + v / d * k * heat * 1.4), r: (.25 + k * .15) * heat, c: [.55, .75, 1, .35 * heat * (1 - k / 7)], kind: 1 });
   }
   if (st.st === 'remnant' && st.rem === 'ns') { const a = clock * 9, beam = [Math.cos(a) * 30, 12, Math.sin(a) * 30]; bb.push({ p: beam, r: 2, c: [.6, .75, 1, .25], kind: 1 }); bb.push({ p: beam.map(v => -v), r: 2, c: [.6, .75, 1, .25], kind: 1 }) }
+  // doors on this system's worlds: a flash when one is used while you watch, a faint ring once you have seen one
+  if (U) {
+    const mine = new Set(); for (const d of Hidden.seenDoors(U.id)) for (const e of [d.a, d.b]) if (e && e.s === S.id) mine.add(e.p);
+    for (const p of planets()) if (mine.has(p.id)) bb.push({ p: planetPos(p), r: CV.planetRadius(p) * 2.6, c: [1, .77, .43, .4], kind: 4 });
+    sysFlashes = sysFlashes.filter(f => now - f.t < 2600);
+    for (const f of sysFlashes) { const q = planets().find(x => x.id === f.p); if (!q) continue; const k = (now - f.t) / 2600, r = CV.planetRadius(q); bb.push({ p: planetPos(q), r: r * (2 + 6 * k), c: [1, .85, .55, 1 - k], kind: 4 }) }
+  }
   view.drawBillboards(bb, starAt);
   labels();
   if (now - lastDom > 1000) { lastDom = now; status() }
@@ -211,6 +220,7 @@ function panels() {
   if (!S) { $('st').textContent = 'The Source no longer keeps this star system in detail.'; return }
   document.title = `${S.name} · The System`; $('title').textContent = S.name;
   tabSet = V2.tabs({ p: { tab: 'tP', pane: 'pP' }, o: { tab: 'tO', pane: 'pO' }, c: { tab: 'tC', pane: 'pC' } });
+  Hidden.load().then(() => Hidden.watch({ u: U.id, ends: d => [d.a, d.b].filter(e => e && e.s === S.id && planets().some(q => q.id === e.p)), visible: () => true, flash: e => sysFlashes.push({ p: e.p, t: performance.now() }) }));
   panels(); status();
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
   build();

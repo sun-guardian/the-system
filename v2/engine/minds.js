@@ -216,9 +216,9 @@ function tick(ctx) {
     // ---- hard times: famine and plague (houses of healing and granaries soften them)
     const towns = civ.towns.filter(t => t.people === P0.id && !t.gone), has = k => towns.some(t => t.inst[k]);
     // famine: rarer once machines work the land; a people's story tells of the worst ones, not every lean year
-    const fed = P0.know.includes('power') ? .15 : P0.know.includes('engines') ? .35 : 1;
-    if (rng.chance(1 - Math.exp(-DY * .0015 * (P0.crowd > .9 ? 3 : 1) * fed))) { const f = (has('store') ? .05 : .15) * fed * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.famine++; P0.mood -= .3; if (f > .14 && P0.pop > 2000 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `Famine struck the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false) } }
-    if (towns.some(t => t.pop > 5000) && rng.chance(1 - Math.exp(-DY * .001 * towns.length))) { const f = (has('heal') ? .06 : .2) * (P0.know.includes('science') ? .5 : 1) * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.plague++; P0.mood -= .4; if (f > .14 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `A plague swept the towns of the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); notable(ctx, P0, 'healer', `tended the sick through the great plague of the ${P0.name}`) } }
+    const fed = P0.know.includes('power') ? .15 : P0.know.includes('engines') ? .35 : 1, mended = civ.mend && now < civ.mend.until;
+    if (!mended && rng.chance(1 - Math.exp(-DY * .0015 * (P0.crowd > .9 ? 3 : 1) * fed))) { const f = (has('store') ? .05 : .15) * fed * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.famine++; P0.mood -= .3; if (f > .14 && P0.pop > 2000 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `Famine struck the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false) } }
+    if (!mended && towns.some(t => t.pop > 5000) && rng.chance(1 - Math.exp(-DY * .001 * towns.length))) { const f = (has('heal') ? .06 : .2) * (P0.know.includes('science') ? .5 : 1) * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.plague++; P0.mood -= .4; if (f > .14 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `A plague swept the towns of the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); notable(ctx, P0, 'healer', `tended the sick through the great plague of the ${P0.name}`) } }
     if (P0.pop < 30) { end(ctx, P0, 'dwindled away'); continue }
     // ---- discoveries: the world's pace, shared out by size and curiosity (and schools)
     for (const K0 of KNOW) {
@@ -553,5 +553,41 @@ function summary(civ) {
 // a person's leaning: the choice its mind favours most when things are calm
 function leaning(mind) { const s = weigh(mind, [1, 0, 0, .5, .5, .5, .5, 0, 0, 0]); const j = s.indexOf(Math.max(...s)); return { war: 'war', peace: 'peace', trade: 'trade', explore: 'exploring', build: 'building', teach: 'teaching' }[CHOICES[j]] }
 
-return { begin, step, summary, valueWords, ageOf, density, leaning, townWord, KNOW, KN, INST, VALS, VAL, CHOICES, SEES, TENET, DY };
+// ---- from outside: what the Source, the Keepers and a One do to a world's minds
+// a line in a notable's life story, at a given year
+function note(b, y, t, fame) {
+  const last = b.deeds[b.deeds.length - 1];
+  if (last && last.t === t) { last.n = (last.n || 1) + 1; last.to = Math.round(y) } else { b.deeds.push({ y: Math.round(y), t }); if (b.deeds.length > 14) b.deeds.splice(1, 1) }
+  b.fame = (b.fame || 0) + (fame || 0);
+}
+// a line in the minds' own story
+function tell(civ, y, t, pid) { civ.chron.unshift({ y: Math.round(y), t, p: pid == null ? null : pid }); if (civ.chron.length > 160) civ.chron.pop() }
+// a cycle ends and the Source brings minds back: only the lineages it chose, each a small people again with
+// nothing but speech, in one town of its old lands; every other people is unmade, every notable life ends
+function restart(ctx, keep, words) {
+  const { W, rng } = ctx, civ = W.civ, now = Math.round(ctx.now()), live = civ.peoples.filter(alive);
+  const best = live.slice().sort((a, b) => b.know.length - a.know.length)[0];
+  civ.cycles = (civ.cycles || []).concat([{ to: now, age: best ? ageOf(best) : 'speech', peoples: live.length, pop: live.reduce((a, P0) => a + P0.pop, 0) }]).slice(-20);
+  for (const b of civ.beings.slice()) { deed(ctx, b, words.life, 0); b.died = now; b.how = 'when the cycle ended'; retire(ctx, b, 'when the cycle ended') }
+  for (const w of civ.wars) if (!w.to) { w.to = now; w.how = 'gone' }
+  for (const P0 of live) if (!keep.includes(P0.id)) {
+    P0.gone = now; P0.how = words.people; P0.pop = 0; P0.atWar = 0;
+    for (const t of civ.towns) if (t.people === P0.id && !t.gone) { t.gone = now; t.was = 'unmade' }
+  }
+  for (const P0 of live) if (keep.includes(P0.id)) {
+    for (const t of civ.towns) if (t.people === P0.id && !t.gone) { t.gone = now; t.was = 'unmade' }
+    const r = W.regions.find(x => x.id === P0.regs[0]) || W.regions.find(x => (x.kind === 'sea') === !!P0.sea);
+    if (r) P0.regs = [r.id];
+    P0.pop = P0.start = Math.round(2000 + rng.next() * 18000); P0.know = ['language']; P0.faith = null; P0.atWar = 0; P0.crowd = 0; P0.mood = 0; P0.told = null;
+    delete P0.clean; P0.cult = P0.cult.map(v => r2(clamp(v + rng.gauss() * .2, -1, 1)));
+    if (r) town(ctx, P0, r, true);
+    succeed(ctx, P0, null);
+  }
+  civ.rel = {}; civ.routes = []; civ.outposts = []; civ.warmed = 0; civ.met = []; civ.mend = null;
+  civ.past = (civ.past || []).concat([civ.firsts]).slice(-5); civ.firsts = {};
+  // whole kinds of thinking beings with no lineage brought back are gone
+  for (const id of new Set(live.map(P0 => P0.sp))) if (!civ.peoples.some(Q => alive(Q) && Q.sp === id)) ctx.extinct(id, 'unmade when the cycle ended');
+  say(ctx, words.world, null, true);
+}
+return { begin, step, summary, valueWords, ageOf, density, leaning, townWord, note, tell, restart, alive, KNOW, KN, INST, VALS, VAL, CHOICES, SEES, TENET, DY };
 });

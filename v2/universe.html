@@ -22,12 +22,13 @@
 <aside id="side">
   <button id="closeb" aria-label="Close the panel">×</button>
   <div class="tabs" role="tablist">
-    <button id="tG" role="tab">Galaxies</button><button id="tC" role="tab">Chronicle</button><button id="tH" role="tab">History</button><button id="tL" role="tab">Laws</button>
+    <button id="tG" role="tab">Galaxies</button><button id="tC" role="tab">Chronicle</button><button id="tH" role="tab">History</button><button id="tL" role="tab">Laws</button><button id="tS" role="tab">The Source</button>
   </div>
   <div class="pane" id="pG"><ul class="list" id="glist"></ul></div>
   <div class="pane" id="pC"></div>
   <div class="pane" id="pH"></div>
   <div class="pane" id="pL"></div>
+  <div class="pane" id="pS"></div>
 </aside>
 <button class="btn" id="sideb">Galaxies</button>
 <div id="tools"><button class="btn" id="replay">Watch it from the big bang</button><button class="btn" id="webb" aria-pressed="true">Cosmic web</button></div>
@@ -37,6 +38,7 @@
 <div id="nogl" hidden></div>
 <script src="engine/cosmos.js"></script>
 <script src="assets/v2.js"></script>
+<script src="assets/hidden.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
 <script>
@@ -46,7 +48,7 @@ const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let meta, U, view, ctl, F, webObj, galObj = null, galList = [], formingKey = '', hover = null, replay = null, showWeb = true, lastDom = 0, labelEls = new Map();
 
-const rateWords = st => st.rate >= 1e8 ? `${years(st.rate * 3600)} pass every real hour` : st.rate >= 1 ? `${years(st.rate * 3600)} pass every real hour` : `${(st.rate * 60).toFixed(0)} years pass every real minute`;
+const rateWords = st => V2.paceWords(st);
 
 // the galaxies to draw: those in the record, plus any whose time has come since the record was made
 function buildGalaxies(year) {
@@ -101,6 +103,8 @@ function frame(now) {
   if (fire > .01) bb.push({ p: [0, 0, 0], r: Math.max(Cosmos.UR * S * 1.8, 5), c: [1, .75 + .2 * fire, .5 + .45 * fire, .95 * fire], kind: 1 });
   const lit = year < firstLight ? .22 + .78 * fire : Math.min(1, .22 + (year - firstLight) / 1e8);
   if (showWeb) view.drawPoints(webObj, { D, S, k: 1, minS: 1, maxS: 5, amul: lit * (1 - .45 * Cosmos.clamp((year - 5e8) / 2e9, 0, 1)) });
+  // backdoors between galaxies: a flash when one is used while you watch, a faint line once you have seen one
+  if (!replay) hiddenMarks(bb, S, now);
   view.drawBillboards(bb);
   if (replay) { replayGalaxies(year); view.drawPoints(rep.obj, { S, k: 1, minS: 1.4, maxS: 30, hard: .3 }) }
   else {
@@ -112,6 +116,14 @@ function frame(now) {
   labels(S);
   if (now - lastDom > 500) { lastDom = now; status(year) }
   requestAnimationFrame(frame);
+}
+// ---------- the hidden side
+let flashes = [];
+const galAt = (id, S) => { const g = galList.find(x => x.G.id === id); return g ? [g.p[0] * S, g.p[1] * S, g.p[2] * S] : null };
+function hiddenMarks(bb, S, now) {
+  for (const d of Hidden.seenDoors(U.id, d => d.scope === 'universe')) for (const e of [d.a, d.b]) { const q = galAt(e.g, S); if (q) bb.push({ p: q, r: 2.2, c: [1, .77, .43, .35], kind: 4 }) }
+  flashes = flashes.filter(f => now - f.t < 2600);
+  for (const f of flashes) { const q = galAt(f.g, S); if (!q) continue; const k = (now - f.t) / 2600; bb.push({ p: q, r: 1.5 + 9 * k, c: [1, .85, .55, 1 - k], kind: 4 }); bb.push({ p: q, r: 3, c: [1, .9, .7, (1 - k) * .8], kind: 1 }) }
 }
 // keep the universe in the middle of the space the header and panel leave free
 let hdBottom = 0;
@@ -191,8 +203,15 @@ function panels() {
   document.title = `${U.name} · The System`; $('title').textContent = U.name;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name }]);
   V2.previewBar(); V2.sidePanel();
-  V2.tabs({ g: { tab: 'tG', pane: 'pG' }, c: { tab: 'tC', pane: 'pC' }, h: { tab: 'tH', pane: 'pH' }, l: { tab: 'tL', pane: 'pL' } });
+  const showPane = V2.tabs({ g: { tab: 'tG', pane: 'pG' }, c: { tab: 'tC', pane: 'pC' }, h: { tab: 'tH', pane: 'pH' }, l: { tab: 'tL', pane: 'pL' }, s: { tab: 'tS', pane: 'pS' } });
   panels(); status(V2.yearNow(meta));
+  // the Source of this universe, and those who resist it; years there count from when minds arose in it
+  await Hidden.load();
+  const t0 = U.firsts && U.firsts.minds ? U.firsts.minds : U.t;
+  const sourcePane = () => { $('pS').innerHTML = Hidden.sourcePane(U.id, U, t0); Hidden.sourceChronicles(U.id, t0) };
+  sourcePane(); setInterval(() => { if ($('pS').hidden) sourcePane() }, 180000);
+  if (V2.param('tab') === 'source') showPane('s');
+  Hidden.watch({ u: U.id, ends: d => d.scope === 'universe' ? [d.a, d.b] : [], visible: e => !replay && !!galAt(e.g, 1), flash: e => flashes.push({ g: e.g, t: performance.now() }) });
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); setInterval(() => status(V2.yearNow(meta)), 1000); return }
   F = Cosmos.makeField(U.seed);
   webObj = view.points(CV.web(U, F, phone ? 14000 : 34000));

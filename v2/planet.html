@@ -40,6 +40,7 @@
 <script src="engine/minds.js"></script>
 <script src="engine/life.js"></script>
 <script src="assets/v2.js"></script>
+<script src="assets/hidden.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
 <script src="assets/planet-view.js"></script>
@@ -135,7 +136,8 @@ function frame(now) {
   const close = look && look.on ? look : null;
   view.drawMesh(globe, Object.assign({ tex, clip: close }, surf));
   if (close) view.drawMesh(close.mesh, Object.assign({ tex: close.tex, nmap: close.nmap }, surf));
-  if (townPts.length) view.drawBillboards(townGlows(model, L));
+  lastModel = model;
+  if (townPts.length || hidPts.length || flashes.length) view.drawBillboards(townPts.length ? townGlows(model, L).concat(hiddenGlows(model, now)) : hiddenGlows(model, now));
   // clouds float just above the tallest (raised) mountains, which rise at most 0.4% of the radius, and thin
   // out as you come close so you can see the ground beneath
   if (cloudMesh && showClouds) view.drawMesh(cloudMesh, { model: GLKit.mul(GLKit.rotY(clock * .015), model), R: 1.008, tex: cloudTex, mode: 3, L, alpha: clamp((view.cam.dist - 1.1) / .8, .25, 1) });
@@ -153,7 +155,8 @@ function frame(now) {
 function status() {
   // once the world is shaped, its ice is measured on the map itself (that adds snow on very tall mountains)
   const T = p.T - 273, ice = m && m.wet ? m.stats.ice : p.ice;
-  const life = lifeNow() ? ` · ${lifeShort()}` : p.life && p.life.dead ? ' · its life has died out' : p.hab ? ' · life could begin here' : '';
+  const O = hX && Hidden.current(U.id), oneHere = O && O.at && O.at.p === p.id;
+  const life = (lifeNow() ? ` · ${lifeShort()}` : p.life && p.life.dead ? ' · its life has died out' : p.hab ? ' · life could begin here' : '') + (oneHere ? ` · a One lives here: ${O.name}` : '');
   if (giant()) $('st').textContent = `${cap(article(climateName(p)))} · ${fmt(T)} °C at the cloud tops · ${(p.moons || []).length + (p.small || 0)} moons${p.rings ? ' · rings' : ''}`;
   else $('st').textContent = `${cap(article(climateName(p)))} · ${fmt(T)} °C on average${ice > .01 ? ` · ice covers ${Math.round(ice * 100)}%` : ''}${p.locked ? ' · one side always faces its star' : ''}${life}`;
   $('stage').textContent = `Around ${S.name}, in ${G.name}, ${years(V2.yearNow(meta))} after the big bang.`;
@@ -251,6 +254,31 @@ function townsOf() {
     return { t, P: peopleById(t.people), d: PL.dirOf((t.lat + (j - .5) * 2) * Math.PI / 180, (t.lon + (k - .5) * 2.5) * Math.PI / 180), q: null, on: false };
   }) : [];
 }
+// ---- the hidden side: where the One is, the door of the Source once its key is made, doors you have seen
+// used (faintly), and a flash where one is used while you watch
+let hidPts = [], flashes = [], lastModel = null, hX = null;
+const dirAt = (lat, lon) => PL.dirOf(lat * Math.PI / 180, lon * Math.PI / 180);
+const turn = (model, d, r) => [0, 1, 2].map(i => (model[i] * d[0] + model[4 + i] * d[1] + model[8 + i] * d[2]) * (r || 1.003));
+const facing = q => { const E = view.cam.eye(); return dot3(q, E) > dot3(q, q) };
+function hiddenOf() {
+  hidPts = []; if (!hX) return;
+  const O = Hidden.current(U.id);
+  if (O && O.at && O.at.p === p.id) hidPts.push({ kind: 'one', O, d: dirAt(O.at.lat, O.at.lon), name: `The One, ${O.name}` });
+  if (hX.src.doorShown && hX.src.door && hX.src.door.p === p.id) hidPts.push({ kind: 'source', d: dirAt(hX.src.door.lat, hX.src.door.lon), name: 'The door of the Source' });
+  for (const dr of Hidden.seenDoors(U.id, dr => dr.a.p === p.id || (dr.b && dr.b.p === p.id))) for (const e of [dr.a, dr.b]) if (e && e.p === p.id) hidPts.push({ kind: 'door', dr, d: dirAt(e.lat, e.lon), name: dr.kind === 'pocket' ? `A door into a hidden space, in ${e.town || p.name}` : `A backdoor in ${e.town || p.name}` });
+}
+function hiddenGlows(model, now) {
+  const out = [], h = clamp(view.cam.dist - 1, .004, 3), pulse = .75 + .25 * Math.sin(now * .004);
+  for (const T of hidPts) {
+    const q = T.q = turn(model, T.d, 1.004); T.on = facing(q); if (!T.on) continue;
+    if (T.kind === 'one') { out.push({ p: q, r: h * .045, c: [1, .95, .8, .35 * pulse], kind: 1 }); out.push({ p: q, r: h * .009, c: [1, 1, .95, 1], kind: 5 }) }
+    else if (T.kind === 'source') { out.push({ p: q, r: h * .03, c: [1, .77, .43, .9], kind: 4 }); out.push({ p: q, r: h * .006, c: [1, .85, .6, 1], kind: 5 }) }
+    else out.push({ p: q, r: h * .016, c: [1, .77, .43, .45], kind: 4 });
+  }
+  flashes = flashes.filter(f => now - f.t < 2600);
+  for (const f of flashes) { const q = turn(model, f.d, 1.004); if (!facing(q)) continue; const k = (now - f.t) / 2600; out.push({ p: q, r: h * (.012 + .07 * k), c: [1, .85, .55, 1 - k], kind: 4 }); out.push({ p: q, r: h * .02, c: [1, .9, .7, (1 - k) * .9], kind: 1 }) }
+  return out;
+}
 // how brightly a people's towns shine at night: firelight at first, then lamps, then whole lit cities
 const lightOf = P => !P ? .3 : P.know.includes('power') ? 1 : P.know.includes('engines') ? .8 : P.know.includes('metal') ? .6 : P.know.includes('farming') ? .45 : .3;
 // each town: a dot in its people's colour by day, a warm light by night; about the same size on screen however
@@ -287,12 +315,19 @@ function townLabels() {
 }
 function pickTown(x, y) {
   let best = null, bd = (phone ? 22 : 14) ** 2;
+  for (const T of hidPts) { if (!T.on) continue; const pr = view.project(T.q); if (!pr) continue; const d = (pr.x - x) ** 2 + (pr.y - y) ** 2; if (d < bd) { bd = d; best = T } }
+  if (best) return best;
   for (const T of townPts) { if (!T.on) continue; const pr = view.project(T.q); if (!pr) continue; const d = (pr.x - x) ** 2 + (pr.y - y) ** 2; if (d < bd) { bd = d; best = T } }
   return best;
 }
 function townTip(T, x, y) {
   const tp = $('tip'); hoverTown = T;
   if (!T) { tp.hidden = true; return }
+  if (T.kind) {
+    tp.innerHTML = T.kind === 'one' ? `<b>${esc(T.name)}</b>A One, ${esc(Hidden.PHASE[T.O.phase] || T.O.phase)}. <a href="${V2.link('one.html', { o: T.O.id })}">Their record</a>` : T.kind === 'source' ? `<b>${esc(T.name)}</b>${esc(cap(hX.src.door.looks || 'an ordinary door'))}, ${esc(Hidden.whereWord(hX.src.door))}. Its place is known since the Keymaker made its key.` : `<b>${esc(T.name)}</b>You saw it being used${T.dr.kind === 'pocket' ? '' : `: it leads ${T.dr.scope === 'planet' ? `to ${esc(T.dr.b.town || 'another place')} on ${esc(T.dr.b.name)}` : `to ${esc(T.dr.b.name)}, ${T.dr.scope === 'galaxy' ? 'around another star' : 'in another galaxy'}`}`}. Made by ${T.dr.by === 'source' ? 'the Source' : T.dr.by === 'keymaker' ? 'the Keymaker' : 'a One'}.`;
+    tp.hidden = false; tp.style.left = Math.min(innerWidth - 290, x + 14) + 'px'; tp.style.top = Math.min(innerHeight - 120, y + 14) + 'px'; tp.style.pointerEvents = T.kind === 'one' ? 'auto' : 'none'; return;
+  }
+  tp.style.pointerEvents = 'none';
   const t = T.t, P = T.P, inst = Object.entries(t.inst || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => MI.INST[k] ? MI.INST[k].names[n - 1] : '').filter(Boolean);
   tp.innerHTML = `<b>${esc(t.name)}</b>${cap(article(MI.townWord(t.pop)))} of the ${esc(P ? P.name : 'unknown')}, ${V2.big(t.pop)} ${t.pop === 1 ? 'being' : 'beings'}. Founded in ${yearOf(t.founded)}.${inst.length ? ` It has ${inst.join(', ')}.` : ''}`;
   tp.hidden = false; tp.style.left = Math.min(innerWidth - 290, x + 14) + 'px'; tp.style.top = Math.min(innerHeight - 120, y + 14) + 'px';
@@ -332,6 +367,7 @@ function peoplesPane() {
     ${civ.wars.length ? `<h3>Wars</h3><ul class="chron">${civ.wars.slice().sort((a, b) => (!b.to) - (!a.to) || b.from - a.from).slice(0, 12).map(war).join('')}</ul>` : ''}
     ${gone ? `<h3>Peoples now gone</h3><ul class="species">${gone}</ul>` : ''}`;
   // the latest of their story, and the rest (as far back as it is kept) when asked for
+  if (hX) el.insertAdjacentHTML('beforeend', Hidden.worldPane(U.id, `${U.id}/${p.id}`, p.name, civT0()));
   V2.chronicle($('mchron'), civ.chron.slice(0, 20), { when: yearOf, empty: 'Nothing has happened among them yet.' });
   if (civ.chron.length > 20) { const d = document.createElement('details'); d.className = 'more'; d.innerHTML = `<summary>${civ.chron.length - 20} earlier lines</summary><div></div>`; $('mchron').appendChild(d); V2.chronicle(d.lastChild, civ.chron.slice(20), { when: yearOf }) }
 }
@@ -353,6 +389,11 @@ function livesPane() {
     ${living.length ? `<h3>Living now</h3><div class="lives">${living.map(b => lifeItem(b, now)).join('')}</div>` : ''}
     ${past.length ? `<h3>Remembered</h3><div class="lives">${past.map(b => lifeItem(b, now)).join('')}</div><p class="note">The most remembered ${past.length === 1 ? 'life' : `${past.length} lives`}, out of all who have lived here.</p>` : ''}
     <p class="note">Years are counted from when minds arose on ${esc(p.name)}. Click a name to read their life.</p>`;
+  if (hX) {
+    const ones = Hidden.onesOf(U.id).filter(O => O.w === `${U.id}/${p.id}`);
+    if (ones.length) el.insertAdjacentHTML('afterbegin', `<h3>Ones born here</h3><ul class="species">${ones.map(O => `<li>${Hidden.oneLink(O)}, of the ${esc(O.pname)}: ${O.end ? esc(Hidden.ENDS[O.end.how] || O.end.how) : esc(Hidden.PHASE[O.phase] || O.phase)}</li>`).join('')}</ul>`);
+    el.insertAdjacentHTML('beforeend', Hidden.awakeLives(U.id, `${U.id}/${p.id}`, civT0()));
+  }
 }
 function overview() {
   const R = PL.radiusOf(p), Rkm = R * PL.EARTH_KM, g = p.mass / (R * R), yr = Math.sqrt(Math.pow(p.a, 3) / Math.max(.08, S.star.m)), st = m ? m.stats : null;
@@ -426,10 +467,15 @@ function climatePane() {
   if (p.life && LF) { try { W = await V2.loadWorld(U.id, p.id) } catch (e) { W = null } }
   if (m && W && lifeNow() && W.stage >= LF.ST.SUN) m.life = LF.looks(W, V2.yearNow(meta));
   civ = W && W.civ && MI ? W.civ : null;
+  // the hidden side of this universe
+  await Hidden.load(); hX = Hidden.control && Hidden.control.u[U.id] || null; hiddenOf();
   if (civ) { $('tP').hidden = $('tV').hidden = false; townsOf(); document.querySelector('#hd .wide').textContent += ` Towns show as dots in the colour of their people by day and as lights at night: ${phone ? 'tap' : 'point at'} one to see it.` }
   overview(); mapPane(); climatePane(); lifePane(); peoplesPane(); livesPane(); status();
   if (civ && V2.param('tab') === 'peoples') showPane('pe');
   if (civ && V2.param('tab') === 'lives') showPane('v');
+  // doors used while you watch: you see it happen if the door is on the side of the world facing you
+  Hidden.watch({ u: U.id, ends: d => [d.a, d.b].filter(e => e && e.p === p.id), visible: e => !!lastModel && facing(turn(lastModel, dirAt(e.lat, e.lon), 1.004)), flash: e => { flashes.push({ d: dirAt(e.lat, e.lon), t: performance.now() }); setTimeout(() => { hiddenOf(); peoplesPane() }, 50) } });
+  setInterval(() => { hX = Hidden.control && Hidden.control.u[U.id] || null; hiddenOf() }, 60000);
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
   seaColours();
   globe = view.mesh(PV.sphere(m, phone ? 192 : 256, phone ? 96 : 128, p));
@@ -447,7 +493,7 @@ function climatePane() {
   // turning and zooming go by the height above the world, so close up a small drag is a small move
   ctl = GLKit.Controls($('cv'), view.cam, { surface: 1 });
   // pointing at a town (or tapping one) names it
-  if (civ) {
+  if (civ || hX) {
     let downAt = null;
     $('cv').addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) townTip(pickTown(e.clientX, e.clientY), e.clientX, e.clientY); else if (e.buttons) townTip(null) });
     $('cv').addEventListener('pointerleave', () => townTip(null));

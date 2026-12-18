@@ -49,11 +49,19 @@ async function loadMeta() {
   return meta;
 }
 // a preview snapshot behaves as if it had just been saved: every real time moves forward together
+let offset = 0;
 function shift(meta) {
   const k = 'shift:' + label; let saved = Date.now();
   try { saved = +sessionStorage.getItem(k) || saved; sessionStorage.setItem(k, saved) } catch (e) {}
-  const off = saved - meta.savedAt;
+  const off = offset = saved - meta.savedAt;
   meta.savedAt += off; meta.launched += off; for (const m of meta.marks || []) m.real += off;
+}
+// the hidden side of the multiverse: each universe's Source, its Keepers, the awakened, doors, and every One's
+// record (moments when a door will be used are planned a little ahead, in real time)
+async function loadControl() {
+  let c; try { c = await getJSON(base + 'control.json') } catch (e) { return null }
+  if (offset) for (const X of Object.values(c.u || {})) { for (const it of X.plan || []) it.real += offset; for (const it of X.used || []) it.real += offset }
+  return c;
 }
 const loadUniverse = id => getJSON(base + `universes/${id}.json`);
 // life on a world, in a few words (or '' if none lives there)
@@ -76,7 +84,33 @@ function yearNow(meta, at) {
   const st = (meta.stages || [])[meta.stage || 0]; const rate = st ? st.rate : 1e9 / 3600;
   return meta.year + Math.max(0, ((at || Date.now()) - meta.savedAt) / 1000) * rate;
 }
+// the clock's stages up to the record: [year, stage] from the big bang on (the first life and the first minds
+// slow it for good; after that it moves between the pace of minds and the slower pace of a One's life)
+function clockMarks(meta) {
+  const m = [[0, 0]];
+  if (meta.firstLife) m.push([meta.firstLife.year, 1]);
+  if (meta.firstMinds) m.push([meta.firstMinds.year, 2]);
+  for (const sh of meta.shifts || []) m.push(sh);
+  return m;
+}
+// the real moment (ms) a year was reached, and the year at a real moment
+function realAt(meta, years) {
+  const marks = clockMarks(meta), st = meta.stages; let s = 0;
+  for (let i = 0; i < marks.length && marks[i][0] < years; i++) { const end = i + 1 < marks.length ? Math.min(years, marks[i + 1][0]) : years; s += (end - marks[i][0]) / st[marks[i][1]].rate }
+  return meta.launched + s * 1000;
+}
+function yearAt(meta, ms) {
+  const marks = clockMarks(meta), st = meta.stages; let left = Math.max(0, ms - meta.launched) / 1000;
+  for (let i = 0; i < marks.length; i++) {
+    const rate = st[marks[i][1]].rate, span = i + 1 < marks.length ? marks[i + 1][0] - marks[i][0] : Infinity;
+    if (left * rate <= span) return marks[i][0] + left * rate;
+    left -= span / rate;
+  }
+  return meta.year;
+}
 const stageOf = meta => (meta.stages || [])[meta.stage || 0] || { label: '' };
+// how fast time runs at a stage of the clock, in words
+const paceWords = st => st.rate >= 1 ? `${years(st.rate * 3600)} pass every real hour` : st.rate * 60 >= 1.5 ? `${Math.round(st.rate * 60)} years pass every real minute` : `a year passes every ${Math.round(1 / st.rate / 60)} real minutes`;
 
 // ---------- page furniture
 function crumbs(items) {
@@ -115,5 +149,5 @@ const CLIMATE = {
   desert: ['desert world', [.85, .68, .42]], hot: ['steaming world', [.78, .62, .5]], ice: ['ice world', [.82, .9, .97]], barren: ['barren rock', [.55, .53, .5]], molten: ['molten world', [1, .42, .16]], scorched: ['scorched world', [.6, .3, .2]],
 };
 
-window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, loadWorld, alive, lifeWord, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
+window.V2 = { $, esc, param, fmt, big, years, when, real, mass, loadMeta, loadUniverse, loadWorld, loadControl, clockMarks, realAt, yearAt, paceWords, alive, lifeWord, link, yearNow, stageOf, crumbs, chronicle, tabs, sidePanel, previewBar, noGL, rgb, CLIMATE, get label() { return label }, get preview() { return !!previewList } };
 })();

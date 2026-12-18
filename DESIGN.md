@@ -175,9 +175,10 @@ Each stage ends with a private preview to watch and steer before anything goes l
 4. **Control and resistance:** the System and Sources, Keepers and possession, glitches and the awakened, the refuge, the Keymaker and keys, doors and pocket dimensions, exiles, the rogue, the One and its record, the contest at the Source.
 5. **Launch:** credit on every page, watching only, testing at full size and speed, then the switch.
 
-### Still to settle while building
+### Settled while building
 
-- The rates for each stage of the clock (how fast each stage runs in real time).
-- How fast a One's power grows, and what each level of power can reach.
-- How often glitches happen and how often beings wake.
-- How Keepers choose whom to take over.
+- **The clock:** a billion years every real hour while the cosmos forms; a billion years every six real hours once life appears; 36 years a real minute once minds exist; and a year every ten real minutes whenever a One is alive anywhere, back to 36 years a minute when no One is.
+- **When a One comes:** as unpredictably as possible. Each cycle draws a base chance (from about once in three thousand years to once in three million), which now and then jumps to a new value out of nowhere; a chaotic map swings it up and down; glitches and the number of the awakened raise it; the Source's wariness, which grows every time it wins a cycle, holds it down.
+- **A One's power:** nothing until they wake, then growing exponentially, multiplying by e every 1.5 to 8 years (different for each One). What it reaches: the place around them at once; their world at a hundredfold; their galaxy at a hundred thousandfold; their universe (and the door of the Source without a key) at a hundred millionfold; their universe's laws at a billionfold; the System at a trillionfold. Their power lets them live up to twice as long as they otherwise would.
+- **Glitches and waking:** a world with minds glitches about once every 70 years, more often just after the Source corrects something. Each glitch is noticed by a few beings at most; about one in five of those wakes on their own (fewer as the Source learns), and the rest can be found and woken by the awakened within about forty years.
+- **Whom Keepers take over:** someone near the one they hunt, who hasn't woken. Most often a stranger in the street; more and more often, as the hunt closes in, someone the hunted knows and trusts.

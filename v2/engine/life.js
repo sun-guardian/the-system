@@ -547,7 +547,24 @@ function make(api) {
     o.sp = W.sp.map(s => { const c = {}; for (const [k, v] of Object.entries(s)) if (k[0] !== '_') c[k] = v; c.ab = Number(s.ab.toPrecision(3)); return c });
     return o;
   }
+  // the minds of a world, for the parts of the simulation that act on them from outside (the Source and
+  // those who resist it): fn gets the same view of the world its minds have
+  function withMinds(U, p, fn) {
+    const W = worlds[keyOf(U, p)]; if (!W || W.dead || !W.civ) return null;
+    let G = null, S = null;
+    for (const g of U.galaxies) { const s = g.systems.find(x => x.planets.includes(p)); if (s) { G = g; S = s; break } }
+    if (!S) return null;
+    const rng = rngOf(W), out = fn(ctxOf(U, G, S, p, W, rng));
+    W.rs = rng.s; summarise(S, p, W);
+    return out;
+  }
+  // a copied universe carries copies of its worlds' life
+  function copyWorlds(from, to) {
+    for (const [k, W] of Object.entries(worlds)) if (k.startsWith(from.id + '/')) { const V = JSON.parse(JSON.stringify(packWorld(W))); worlds[to.id + k.slice(from.id.length)] = V }
+  }
+  function dropWorlds(U) { for (const k of Object.keys(worlds)) if (k.startsWith(U.id + '/')) delete worlds[k] }
   return {
+    name: 'life', withMinds, copyWorlds, dropWorlds, keyOf,
     world,
     pack(out) { out.worlds = {}; for (const [k, W] of Object.entries(worlds)) out.worlds[k] = packWorld(W) },
     unpack(rec) { for (const k of Object.keys(worlds)) delete worlds[k]; for (const [k, W] of Object.entries(rec.worlds || {})) worlds[k] = JSON.parse(JSON.stringify(W)) },

@@ -34,6 +34,7 @@
 <div id="nogl" hidden></div>
 <script src="engine/cosmos.js"></script>
 <script src="assets/v2.js"></script>
+<script src="assets/hidden.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
 <script>
@@ -53,6 +54,7 @@ function layoutShift() {
 }
 // a system's place, turning with the galaxy
 const where = S => { const p = CV.sysPos(S), c = Math.cos(angle), s = Math.sin(angle); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c] };
+let galFlashes = [];
 function systemMarks() {
   const out = [];
   for (const S of G.systems) {
@@ -66,6 +68,13 @@ function systemMarks() {
   const feed = Cosmos.clamp(G.acc * 4, 0, 1);
   if (feed > .05) out.push({ p: [0, 0, 0], r: rd * (.25 + .5 * feed), c: [1, .8, .55, .5 * feed], kind: 1 });
   out.push({ p: [0, 0, 0], r: rd * .03, c: [1, .7, .4, 1], kind: 2 });
+  // backdoors that reach between stars: a flash when one is used while you watch, a faint ring once seen
+  if (U) {
+    const mine = new Set(); for (const d of Hidden.seenDoors(U.id, d => d.scope !== 'planet')) for (const e of [d.a, d.b]) if (e && e.g === G.id) mine.add(e.s);
+    for (const S of G.systems) if (mine.has(S.id)) out.push({ p: where(S), r: rd * .1, c: [1, .77, .43, .65], kind: 4 });
+    const now = performance.now(); galFlashes = galFlashes.filter(f => now - f.t < 2600);
+    for (const f of galFlashes) { const S = G.systems.find(x => x.id === f.s); if (!S) continue; const k = (now - f.t) / 2600; out.push({ p: where(S), r: rd * (.06 + .25 * k), c: [1, .85, .55, 1 - k], kind: 4 }) }
+  }
   return out;
 }
 function frame(now) {
@@ -139,6 +148,7 @@ function panels() {
   if (seenMerged.length) $('stage').textContent = 'The galaxy you followed has merged into this one.';
   document.title = `${G.name} · The System`; $('title').textContent = G.name;
   V2.tabs({ o: { tab: 'tO', pane: 'pO' }, s: { tab: 'tS', pane: 'pS' }, c: { tab: 'tC', pane: 'pC' } });
+  Hidden.load().then(() => Hidden.watch({ u: U.id, ends: d => d.scope === 'planet' ? [] : [d.a, d.b].filter(e => e && e.g === G.id && G.systems.some(S => S.id === e.s)), visible: () => true, flash: e => galFlashes.push({ s: e.s, t: performance.now() }) }));
   panels(); status();
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); return }
   const g = CV.galaxyNear(G, phone ? 26000 : 60000, Cosmos.censusOf(U.laws, U.t, G)); rd = g.rd;
