@@ -3,13 +3,38 @@
  "era": 2,
  "cycle": 1,
  "stage": 0,
- "year": 517046388.8888889,
+ "year": 775947777.7777777,
  "launched": 1797561499014,
- "savedAt": 1797563360381,
+ "savedAt": 1797564292426,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 712046389,
+   "t": "The first world where life could one day begin: Dros, around Oraslish in Lehia. It has water and a mild sky.",
+   "k": "hab"
+  },
+  {
+   "y": 697046389,
+   "t": "The first quasar blazed at the heart of Vruqes.",
+   "k": "quasar"
+  },
+  {
+   "y": 692046389,
+   "t": "For the first time, two galaxies collided: Vruqes and Kacax.",
+   "k": "merger"
+  },
+  {
+   "y": 692046389,
+   "t": "For the first time, two giant black holes merged, in Vruqes.",
+   "k": "bhmerge"
+  },
+  {
+   "y": 682046389,
+   "t": "The first rocky world formed: Sytan, around Ruselisu in Vruqes.",
+   "k": "rocky"
+  },
   {
    "y": 190000000,
    "t": "The first galaxy formed: Brair.",
@@ -71,6 +96,41 @@
    "k": "galaxy",
    "t": "The first galaxy formed: Brair.",
    "u": "u1"
+  },
+  {
+   "y": 682046389,
+   "real": 1797563954381,
+   "k": "rocky",
+   "t": "The first rocky world formed: Sytan, around Ruselisu in Vruqes.",
+   "u": "u1"
+  },
+  {
+   "y": 692046389,
+   "real": 1797563990381,
+   "k": "bhmerge",
+   "t": "For the first time, two giant black holes merged, in Vruqes.",
+   "u": "u1"
+  },
+  {
+   "y": 692046389,
+   "real": 1797563990381,
+   "k": "merger",
+   "t": "For the first time, two galaxies collided: Vruqes and Kacax.",
+   "u": "u1"
+  },
+  {
+   "y": 697046389,
+   "real": 1797564008381,
+   "k": "quasar",
+   "t": "The first quasar blazed at the heart of Vruqes.",
+   "u": "u1"
+  },
+  {
+   "y": 712046389,
+   "real": 1797564062381,
+   "k": "hab",
+   "t": "The first world where life could one day begin: Dros, around Oraslish in Lehia. It has water and a mild sky.",
+   "u": "u1"
   }
  ],
  "firstLife": null,
@@ -108,13 +168,13 @@
    "parent": null,
    "by": null,
    "copyOf": null,
-   "galaxies": 76,
-   "forming": 180,
-   "stars": 58400000000,
-   "sfr": 190,
-   "bh": 98800000,
-   "systems": 48,
-   "planets": 16,
+   "galaxies": 107,
+   "forming": 147,
+   "stars": 157000000000,
+   "sfr": 258,
+   "bh": 343000000,
+   "systems": 128,
+   "planets": 53,
    "hab": 0,
    "seed": 1249925610,
    "living": 0,
@@ -123,6 +183,6 @@
    "minds": 0
   }
  ],
- "record": 3,
- "stateSha": "8729ef3a2f725085c6f1f50ee9fb5cf5e51d43e7"
+ "record": 4,
+ "stateSha": "90a77929e1cc13b3dfbe25d3b466bfc2b5a19b7f"
 }
