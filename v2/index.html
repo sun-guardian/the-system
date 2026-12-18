@@ -46,12 +46,14 @@ const COLORS = { bang: '#fffaf0', stars: '#ffd27a', sn: '#ff9a6b', bh: '#c9a0ff'
 function yearAt(ms) { return V2.yearAt(meta, ms) }
 // the view: which stretch of real time is on screen
 function fit(all) {
-  const now = Date.now(), span = Math.max(60000, now - meta.launched);
+  const now = clockNow(), span = Math.max(60000, now - meta.launched);
   view = { a: meta.launched - span * (all ? .2 : .06), b: now + span * .12 };
 }
 // time runs across the space the panel leaves free
 let Wv = 1;
 const freeWidth = () => { const side = $('side'); return side.hidden || innerWidth <= 700 ? W : Math.max(200, side.getBoundingClientRect().left - 12) };
+// now, on the real clock: never earlier than the record itself (a viewer's clock can run a little behind)
+const clockNow = () => Math.max(Date.now(), meta.savedAt || 0, meta.launched || 0);
 const X = ms => (ms - view.a) / (view.b - view.a) * Wv;
 const T = x => view.a + x / Wv * (view.b - view.a);
 function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr }
@@ -60,7 +62,7 @@ function threadY() {
   return Math.max(hd + 140, (hd + bottom) / 2);
 }
 function draw(nowP) {
-  const t = (nowP - t0) / 1000, now = Date.now();
+  const t = (nowP - t0) / 1000, now = clockNow();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#03100f'; ctx.fillRect(0, 0, W, H);
   Wv = freeWidth(); const right = Wv;
   const y0 = threadY(), xNow = X(now), xL = X(meta.launched);
@@ -72,7 +74,7 @@ function draw(nowP) {
   // time ticks: real time below, the world's years above them
   ctx.strokeStyle = 'rgba(163,188,182,.12)'; ctx.fillStyle = '#6f8a84'; ctx.font = '12px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 1;
   const span = view.b - view.a, steps = [60e3, 300e3, 900e3, 1800e3, 3600e3, 7200e3, 21600e3, 43200e3, 86400e3, 172800e3, 604800e3], step = steps.find(s => span / s < Math.max(3, W / 140)) || 604800e3;
-  for (let k = Math.ceil((view.a - meta.launched) / step); ; k++) {
+  for (let k = Math.ceil((view.a - meta.launched) / step), n = 0; n < 400; k++, n++) {
     const ms = meta.launched + k * step, x = X(ms); if (x > right) break; if (ms < meta.launched || ms > now) continue;
     ctx.beginPath(); ctx.moveTo(x, y0 + 80); ctx.lineTo(x, y0 + 88); ctx.stroke();
     ctx.fillText(k === 0 ? 'launch' : '+' + real(k * step).replace(' minutes', ' min'), x, y0 + 103); ctx.fillText(k === 0 ? 'year 0' : years(yearAt(ms)).replace(' years', ' yrs'), x, y0 + 118);
@@ -136,7 +138,7 @@ function draw(nowP) {
   requestAnimationFrame(draw);
 }
 function status() {
-  const now = Date.now(), y = V2.yearNow(meta), st = V2.stageOf(meta);
+  const now = clockNow(), y = V2.yearNow(meta), st = V2.stageOf(meta);
   $('st').textContent = `Cycle ${meta.cycle} · ${meta.universes.length} universe${meta.universes.length === 1 ? '' : 's'} · ${years(y)} since the big bang · launched ${real(now - meta.launched)} ago`;
   $('stage').textContent = `${st.label}: ${V2.paceWords(st)}.`;
 }
@@ -156,7 +158,7 @@ cv.addEventListener('pointermove', e => {
 cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.moved < 6) { const th = threadAt(e.clientX, e.clientY); if (th && !th.ended && !markAt(e.clientX, e.clientY)) location.href = V2.link('universe.html', { u: th.id }); else { const m = markAt(e.clientX, e.clientY); if (m) { hover = m; cv.dispatchEvent(new PointerEvent('pointermove', { clientX: e.clientX, clientY: e.clientY })) } } } });
 cv.addEventListener('wheel', e => { e.preventDefault(); const at = T(e.clientX), k = Math.exp(e.deltaY * .0015), a = at - (at - view.a) * k, b = at + (view.b - at) * k; if (b - a > 20000) { view.a = a; view.b = b } }, { passive: false });
 addEventListener('resize', resize);
-$('nowb').onclick = () => { const span = view.b - view.a, now = Date.now(); view.b = now + span * .14; view.a = view.b - span };
+$('nowb').onclick = () => { const span = view.b - view.a, now = clockNow(); view.b = now + span * .14; view.a = view.b - span };
 $('allb').onclick = () => fit(true);
 function panels() {
   $('ulist').innerHTML = (meta.summaries || []).map(s => `<li><a href="${V2.link('universe.html', { u: s.id })}"><span class="dot" style="background:#7fe0d0"></span><span>${esc(s.name)}<small>${s.kind === 'made' ? `made by ${esc(s.by || 'a One')}` : 'the anchor'} · cycle ${s.srcCycle || s.cycle || 1}${s.one ? ` · <b>a One lives: ${esc(s.one.name)}</b>` : ''}${s.awake ? ` · ${s.awake} awakened` : ''} · ${s.galaxies} galaxies${s.forming ? `, ${s.forming} gathering` : ''} · ${s.systems} star systems in detail · ${s.hab} worlds where life could begin${s.living ? ` · ${s.living} with life${s.minds ? `, ${s.minds} with minds` : ''}` : ''}</small></span><span class="n">${big(s.stars)} stars</span></a></li>`).join('');
