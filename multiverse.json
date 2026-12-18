@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "era": 2,
+ "cycle": 1,
+ "stage": 0,
+ "year": 0,
+ "launched": 1797561499014,
+ "savedAt": 1797561499014,
+ "universes": [
+  "u1"
+ ],
+ "chron": [
+  {
+   "y": 0,
+   "t": "The big bang. The Iron Reach began.",
+   "k": "bang"
+  }
+ ],
+ "marks": [
+  {
+   "y": 0,
+   "real": 1797561499014,
+   "k": "bang",
+   "t": "The big bang. The Iron Reach began.",
+   "u": "u1"
+  }
+ ],
+ "firstLife": null,
+ "firstMinds": null,
+ "shifts": [],
+ "stages": [
+  {
+   "id": "cosmic",
+   "label": "The cosmos forms",
+   "rate": 277777.77777777775
+  },
+  {
+   "id": "life",
+   "label": "Life builds up",
+   "rate": 46296.2962962963
+  },
+  {
+   "id": "minds",
+   "label": "Minds",
+   "rate": 0.6
+  },
+  {
+   "id": "one",
+   "label": "A One lives",
+   "rate": 0.0016666666666666668
+  }
+ ],
+ "summaries": [
+  {
+   "id": "u1",
+   "name": "The Iron Reach",
+   "kind": "anchor",
+   "born": 0,
+   "cycle": 1,
+   "parent": null,
+   "by": null,
+   "copyOf": null,
+   "galaxies": 0,
+   "forming": 256,
+   "stars": 0,
+   "sfr": 0,
+   "bh": 0,
+   "systems": 0,
+   "planets": 0,
+   "hab": 0,
+   "seed": 1249925610,
+   "living": 0,
+   "many": 0,
+   "land": 0,
+   "minds": 0
+  }
+ ],
+ "record": 1,
+ "stateSha": "ef05a135e0570ca221ffa43fabb8d758eec603ac"
+}
