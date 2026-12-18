@@ -3,13 +3,33 @@
  "era": 2,
  "cycle": 1,
  "stage": 0,
- "year": 0,
+ "year": 255276388.8888889,
  "launched": 1797561499014,
- "savedAt": 1797561499014,
+ "savedAt": 1797562418009,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 190000000,
+   "t": "The first galaxy formed: Brair.",
+   "k": "galaxy"
+  },
+  {
+   "y": 90000000,
+   "t": "The first black hole formed, from the collapse of one of the first giant stars.",
+   "k": "bh"
+  },
+  {
+   "y": 90000000,
+   "t": "The first stars died in great explosions, forging the first heavy elements and scattering them into space.",
+   "k": "sn"
+  },
+  {
+   "y": 85000000,
+   "t": "The first stars ignited in the densest knot of the young web. Light came into the universe.",
+   "k": "stars"
+  },
   {
    "y": 0,
    "t": "The big bang. The Iron Reach began.",
@@ -22,6 +42,34 @@
    "real": 1797561499014,
    "k": "bang",
    "t": "The big bang. The Iron Reach began.",
+   "u": "u1"
+  },
+  {
+   "y": 85000000,
+   "real": 1797561805014,
+   "k": "stars",
+   "t": "The first stars ignited in the densest knot of the young web. Light came into the universe.",
+   "u": "u1"
+  },
+  {
+   "y": 90000000,
+   "real": 1797561823014,
+   "k": "sn",
+   "t": "The first stars died in great explosions, forging the first heavy elements and scattering them into space.",
+   "u": "u1"
+  },
+  {
+   "y": 90000000,
+   "real": 1797561823014,
+   "k": "bh",
+   "t": "The first black hole formed, from the collapse of one of the first giant stars.",
+   "u": "u1"
+  },
+  {
+   "y": 190000000,
+   "real": 1797562183014,
+   "k": "galaxy",
+   "t": "The first galaxy formed: Brair.",
    "u": "u1"
   }
  ],
@@ -60,11 +108,11 @@
    "parent": null,
    "by": null,
    "copyOf": null,
-   "galaxies": 0,
-   "forming": 256,
-   "stars": 0,
-   "sfr": 0,
-   "bh": 0,
+   "galaxies": 23,
+   "forming": 233,
+   "stars": 852000000,
+   "sfr": 12,
+   "bh": 1650000,
    "systems": 0,
    "planets": 0,
    "hab": 0,
@@ -75,6 +123,6 @@
    "minds": 0
   }
  ],
- "record": 1,
- "stateSha": "ef05a135e0570ca221ffa43fabb8d758eec603ac"
+ "record": 2,
+ "stateSha": "261b87fe43efe07d56e10316c42b345387b14b85"
 }
