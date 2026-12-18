@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 1,
- "year": 4195706712.9629626,
+ "year": 4280439444.444444,
  "launched": 1797561499014,
- "savedAt": 1797633929219,
+ "savedAt": 1797635759446,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 4225706713,
+   "t": "All 256 galaxies have formed.",
+   "k": "galaxies"
+  },
   {
    "y": 1005947778,
    "t": "For the first time, life began: simple cells around warm vents on Seipia, in Lehia.",
@@ -143,6 +148,13 @@
    "k": "life",
    "t": "For the first time, life began: simple cells around warm vents on Seipia, in Lehia.",
    "u": "u1"
+  },
+  {
+   "y": 4225706713,
+   "real": 1797634577219,
+   "k": "galaxies",
+   "t": "All 256 galaxies have formed.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -188,20 +200,20 @@
    "by": null,
    "copyOf": null,
    "galaxies": 181,
-   "forming": 1,
-   "stars": 1280000000000,
+   "forming": 0,
+   "stars": 1290000000000,
    "sfr": 108,
-   "bh": 5280000000,
-   "systems": 609,
-   "planets": 975,
-   "hab": 111,
+   "bh": 5310000000,
+   "systems": 613,
+   "planets": 993,
+   "hab": 114,
    "seed": 1249925610,
-   "living": 164,
-   "many": 6,
+   "living": 170,
+   "many": 8,
    "land": 1,
    "minds": 0
   }
  ],
- "record": 59,
- "stateSha": "47a5fd73c5175f54fb0793cdb17e75ead77b1a80"
+ "record": 60,
+ "stateSha": "767f68c0f6f6c2e3c992cd89636be4dc7da01b8a"
 }
