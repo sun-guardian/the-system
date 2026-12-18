@@ -37,12 +37,13 @@
 <script src="assets/hidden.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
+<script src="assets/replay.js"></script>
 <script>
 {
 const { $, esc, big, years, mass } = V2, CV = CosmosView;
 const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let meta, U, G, view, ctl, cloud, rd = 1, hover = null, spin = !REDUCE, angle = 0, lastT = performance.now(), lastDom = 0, labelEls = new Map(), hdBottom = 0, model = null;
+let RP = null, meta, U, G, view, ctl, cloud, rd = 1, hover = null, spin = !REDUCE, angle = 0, lastT = performance.now(), lastDom = 0, labelEls = new Map(), hdBottom = 0, model = null;
 const KIND = { spiral: 'spiral galaxy', elliptical: 'elliptical galaxy', irregular: 'irregular galaxy', dwarf: 'dwarf galaxy' };
 const starWords = st => st.st === 'remnant' ? { wd: 'a white dwarf', ns: 'a neutron star', bh: 'a black hole' }[st.rem] : st.st === 'giant' ? (st.m > 8 ? 'a red supergiant' : 'a red giant') : { O: 'a blue-white giant star', B: 'a blue star', A: 'a white star', F: 'a yellow-white star', G: 'a yellow star', K: 'an orange star', M: 'a red dwarf' }[st.cls];
 
@@ -55,8 +56,9 @@ function layoutShift() {
 // a system's place, turning with the galaxy
 const where = S => { const p = CV.sysPos(S), c = Math.cos(angle), s = Math.sin(angle); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c] };
 let galFlashes = [];
-function systemMarks() {
+function systemMarks(fx) {
   const out = [];
+  if (fx && fx.hideMarks) return out;
   for (const S of G.systems) {
     const st = S.star, col = CV.starColor(st), p = where(S), life = S.planets.some(q => !q.gone && (q.hab || V2.alive(q)));
     if (st.st === 'remnant' && st.rem === 'bh') { out.push({ p, r: rd * .035, c: [1, .55, .3, .9], kind: 2 }); continue }
@@ -66,8 +68,10 @@ function systemMarks() {
   }
   // the giant black hole at the centre, glowing when it feeds
   const feed = Cosmos.clamp(G.acc * 4, 0, 1);
-  if (feed > .05) out.push({ p: [0, 0, 0], r: rd * (.25 + .5 * feed), c: [1, .8, .55, .5 * feed], kind: 1 });
-  out.push({ p: [0, 0, 0], r: rd * .03, c: [1, .7, .4, 1], kind: 2 });
+  if (!(fx && fx.hideCore)) {
+    if (feed > .05) out.push({ p: [0, 0, 0], r: rd * (.25 + .5 * feed), c: [1, .8, .55, .5 * feed], kind: 1 });
+    out.push({ p: [0, 0, 0], r: rd * .03, c: [1, .7, .4, 1], kind: 2 });
+  }
   // backdoors that reach between stars: a flash when one is used while you watch, a faint ring once seen
   if (U) {
     const mine = new Set(); for (const d of Hidden.seenDoors(U.id, d => d.scope !== 'planet')) for (const e of [d.a, d.b]) if (e && e.g === G.id) mine.add(e.s);
@@ -84,9 +88,11 @@ function frame(now) {
   view.cam.tick(now); ctl.tick(now); layoutShift();
   model = GLKit.rotY(angle);
   view.begin([.01, .04, .038]);
-  view.drawPoints(cloud, { model, k: 1, minS: 1, maxS: 14, amul: phone ? .7 : .5 });
-  view.drawBillboards(systemMarks());
-  labels();
+  const fx = RP ? RP.frame(now) : null;
+  view.drawPoints(cloud, { model, k: 1, minS: 1, maxS: fx && fx.maxS || 14, amul: (phone ? .7 : .5) * (fx ? fx.amul : 1) });
+  if (RP) RP.draw();
+  view.drawBillboards(fx ? systemMarks(fx).concat(fx.bb) : systemMarks());
+  if (fx && fx.hideMarks) { for (const el of labelEls.values()) el.remove(); labelEls.clear() } else labels();
   if (now - lastDom > 1000) { lastDom = now; status() }
   requestAnimationFrame(frame);
 }
@@ -164,6 +170,9 @@ function panels() {
   addEventListener('resize', () => view.resize());
   $('spinb').onclick = () => { spin = !spin; $('spinb').setAttribute('aria-pressed', spin); $('spinb').textContent = spin ? 'Turning' : 'Still' };
   if (REDUCE) { $('spinb').setAttribute('aria-pressed', false); $('spinb').textContent = 'Still' }
+  // as a scene in the highlights, an event can be acted out here: a black hole tearing a star apart, two black
+  // holes merging, a quasar, a galaxy falling in, or a look down into the galaxy's heart
+  if (V2.show && V2.param('ev')) RP = Replay.galaxy(V2.param('ev'), { view, G, rd, CV, data: g, mass: CV.living(G) + G.gas, model: () => model });
   status(); requestAnimationFrame(frame);
 })();
 }

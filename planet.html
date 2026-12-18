@@ -44,12 +44,13 @@
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
 <script src="assets/planet-view.js"></script>
+<script src="assets/replay.js"></script>
 <script>
 {
 const { $, esc, years, fmt } = V2, PV = PlanetView, C = Cosmos, PL = Planet;
 const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let meta, U, G, S, p, m, view, ctl, globe, cloudMesh, tex, cloudTex, ringObj, starObj, moonMesh, spin = !REDUCE, showClouds = true, clock = 0, lastT = performance.now(), lastDom = 0, hdBottom = 0;
+let RP = null, meta, U, G, S, p, m, view, ctl, globe, cloudMesh, tex, cloudTex, ringObj, starObj, moonMesh, spin = !REDUCE, showClouds = true, clock = 0, lastT = performance.now(), lastDom = 0, hdBottom = 0;
 const cap = s => s[0].toUpperCase() + s.slice(1), clamp = C.clamp;
 let white = null, baseTex = null, look = null, building = null, emTex = null, drawnFrames = 0;
 let W = null;   // this world's own record of its life, if it has ever had any
@@ -150,6 +151,7 @@ function frame(now) {
     const d = (giant() ? 3 : 2.6) + i * (giant() ? 1.2 : 1.6), a = clock * .35 / (1 + i * .7) + i * 2.3, r = clamp(mo.r || .1, .05, .45) * (giant() ? .5 : 1);
     view.drawMesh(moonMesh, { model: GLKit.translate(d * Math.cos(a), d * .08 * Math.sin(a), -d * Math.sin(a)), R: r, tex: white, mode: 4, tint: mo.ocean ? [.82, .88, .95] : [.62, .6, .58], L, detail: .15 });
   });
+  if (RP) RP.draw(now);
   if (townPts.length) townLabels();
   if (now - lastDom > 1000) { lastDom = now; status() }
   requestAnimationFrame(frame);
@@ -311,9 +313,10 @@ function routesOf() {
 // turn the view to a point on the world (d, in the world's own frame), from a distance, at a moment chosen so
 // that it is day or night there (when: 'day', 'night' or nothing)
 function lookAtDir(d, dist, when) {
-  if (when === 'day' || when === 'night') {
+  // (dusk: late in the day, the sun low, the night not far off)
+  if (when === 'day' || when === 'night' || when === 'dusk') {
     let best = clock, bv = when === 'night' ? Infinity : -Infinity;
-    for (let c = 0; c < 3000; c += 1.3) { clock = c; const v = dot3(turn(GLKit.rotY(spinAngle()), d, 1), sunDir()); if (when === 'night' ? v < bv : v > bv) { bv = v; best = c } }
+    for (let c = 0; c < 3000; c += 1.3) { clock = c; const v = dot3(turn(GLKit.rotY(spinAngle()), d, 1), sunDir()); if (when === 'dusk' ? -Math.abs(v - .32) > bv : when === 'night' ? v < bv : v > bv) { bv = when === 'dusk' ? -Math.abs(v - .32) : v; best = c } }
     clock = best;
   }
   const q = turn(GLKit.rotY(spinAngle()), d, 1);
@@ -558,6 +561,8 @@ function climatePane() {
     spin = false; $('spinb').setAttribute('aria-pressed', false); $('spinb').textContent = 'Still';
     lookAtDir(d, +V2.param('zoom') || (T0 ? clamp(1 + (T0.coreRad || .002) * 18, 1.03, 1.6) : 1.5), V2.param('when'));
   }
+  // as a scene in the highlights, an impact can be acted out here: a comet or asteroid striking this world
+  if (V2.show && V2.param('ev')) RP = Replay.planet(V2.param('ev'), { view, id: p.id + (V2.param('ey') || ''), what: V2.param('imp'), giant: giant(), model: () => lastModel || GLKit.rotY(spinAngle()), sun: sunDir, lookAt: (d, dist, when) => { spin = false; lookAtDir(d, dist, when) } });
   requestAnimationFrame(frame);
 })();
 }

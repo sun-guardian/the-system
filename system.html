@@ -37,6 +37,7 @@
 <script src="assets/hidden.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
+<script src="assets/replay.js"></script>
 <script>
 {
 const { $, esc, big, years, fmt } = V2, CV = CosmosView, C = Cosmos;
@@ -45,7 +46,7 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // how fast the orbits go: a name, a speed, and what it means
 const PACES = [['Calm', .15, 'calm, a year in about 40 seconds'], ['Fast', 1, 'fast, a year in about 6 seconds'], ['Still', 0, 'still']], PACE_KEY = 'the-system:pace';
 let savedPace = null; try { savedPace = localStorage.getItem(PACE_KEY) } catch (e) {}
-let meta, U, G, S, view, ctl, orbits, belts = [], rings = new Map(), hz = null, disk = null, clock = 0, lastT = performance.now(), pace = Math.max(0, PACES.findIndex(x => x[0] === (savedPace || (REDUCE ? 'Still' : 'Calm')))), hover = null, chosen = null, follow = null, followAt = null, labelEls = new Map(), hdBottom = 0, lastDom = 0;
+let RP = null, meta, U, G, S, view, ctl, orbits, belts = [], rings = new Map(), hz = null, disk = null, clock = 0, lastT = performance.now(), pace = Math.max(0, PACES.findIndex(x => x[0] === (savedPace || (REDUCE ? 'Still' : 'Calm')))), hover = null, chosen = null, follow = null, followAt = null, labelEls = new Map(), hdBottom = 0, lastDom = 0;
 const planets = () => S.planets.filter(p => !p.gone);
 const climate = p => (V2.CLIMATE[p.climate] || ['world', [.6, .6, .6]]);
 const starWords = st => st.st === 'remnant' ? { wd: 'a white dwarf', ns: 'a neutron star', bh: 'a black hole' }[st.rem] : st.st === 'giant' ? (st.m > 8 ? 'a red supergiant' : 'a red giant') : { O: 'a blue-white giant star', B: 'a blue star', A: 'a white star', F: 'a yellow-white star', G: 'a yellow star', K: 'an orange star', M: 'a red dwarf' }[st.cls];
@@ -104,10 +105,13 @@ function frame(now) {
   }
   view.cam.tick(now); ctl.tick(now); layoutShift();
   if (follow && !view.cam.fly) { followAt = planetPos(follow); view.cam.target = followAt.slice() }
+  const fx = RP ? RP.frame(now) : null, rem = fx ? fx.remnant : 1;
   view.begin([.008, .03, .03]);
-  if (hz) view.drawPoints(hz, { k: 1, minS: 1, maxS: 30 });
-  for (const b of belts) view.drawPoints(b, { k: 1, minS: 1, maxS: 6 });
-  view.drawLines(orbits);
+  if (!fx || !fx.quiet) {
+    if (hz) view.drawPoints(hz, { k: 1, minS: 1, maxS: 30 });
+    for (const b of belts) view.drawPoints(b, { k: 1, minS: 1, maxS: 6 });
+    view.drawLines(orbits);
+  }
   const bb = [], st = S.star, sr = CV.starRadius(st), sc = CV.starColor(st);
   // the star, or what's left of it
   let starAt = [0, 0, 0], compAt = null;
@@ -116,12 +120,17 @@ function frame(now) {
     if (S.comp.a < 1) { const k = r * 2.2; starAt = [-Math.cos(ca) * k * m2 / (m1 + m2), 0, -Math.sin(ca) * k * m2 / (m1 + m2)]; compAt = [Math.cos(ca) * k * m1 / (m1 + m2), 0, Math.sin(ca) * k * m1 / (m1 + m2)] }
     else compAt = [Math.cos(ca) * r, 0, Math.sin(ca) * r];
   }
-  if (st.st === 'remnant' && st.rem === 'bh') { if (disk) view.drawPoints(disk, { k: 1, minS: 1, maxS: 8, model: GLKit.rotY(clock * .8) }); bb.push({ p: starAt, r: sr, c: [1, .6, .3, 1], kind: 2 }) }
-  else { bb.push({ p: starAt, r: sr * 4.5, c: [sc[0], sc[1], sc[2], .55], kind: 1 }); bb.push({ p: starAt, r: sr, c: sc.concat(1), kind: 3 }) }
+  // (a replay may draw a star of its own instead: the one this was, before the event)
+  if (fx && fx.star) { bb.push({ p: starAt, r: fx.star.r * (fx.star.glow || 4.5), c: [fx.star.c[0], fx.star.c[1], fx.star.c[2], fx.star.ga || .55], kind: 1 }); bb.push({ p: starAt, r: fx.star.r, c: fx.star.c.concat(1), kind: 3 }) }
+  if (rem > .01) {
+    if (st.st === 'remnant' && st.rem === 'bh') { if (disk) view.drawPoints(disk, { k: 1, minS: 1, maxS: 8, model: GLKit.rotY(clock * .8), amul: rem }); bb.push({ p: starAt, r: sr * Math.min(1, rem * 1.5), c: [1, .6, .3, 1], kind: 2 }) }
+    else { bb.push({ p: starAt, r: sr * 4.5, c: [sc[0], sc[1], sc[2], .55 * rem], kind: 1 }); bb.push({ p: starAt, r: sr * rem, c: sc.concat(1), kind: 3 }) }
+  }
   if (compAt) { const c2 = C.starRGB(S.comp.T), r2 = CV.starRadius({ m: S.comp.m, st: 'main' }); bb.push({ p: compAt, r: r2 * 4, c: [c2[0], c2[1], c2[2], .5], kind: 1 }); bb.push({ p: compAt, r: r2, c: c2.concat(1), kind: 3 }) }
   // planets, their moons, and comets with tails pointing away from the star
   for (const p of planets()) {
-    const pos = planetPos(p), r = CV.planetRadius(p), col = climate(p)[1];
+    const grow = fx && fx.planetScale ? fx.planetScale(p) : 1; if (grow <= .01) continue;
+    const pos = planetPos(p), r = CV.planetRadius(p) * grow, col = climate(p)[1];
     bb.push({ p: pos, r, c: col.concat(1), kind: 0 });
     if (p.climate === 'molten') bb.push({ p: pos, r: r * 2, c: [1, .45, .2, .35], kind: 1 });
     if (p === chosen) bb.push({ p: pos, r: r * 1.8, c: [1, 1, 1, .9], kind: 4 });
@@ -134,7 +143,7 @@ function frame(now) {
     bb.push({ p: pos, r: .12 + .3 * heat, c: [.8, .9, 1, .9], kind: 1 });
     for (let k = 1; k <= 6; k++) bb.push({ p: pos.map(v => v + v / d * k * heat * 1.4), r: (.25 + k * .15) * heat, c: [.55, .75, 1, .35 * heat * (1 - k / 7)], kind: 1 });
   }
-  if (st.st === 'remnant' && st.rem === 'ns') { const a = clock * 9, beam = [Math.cos(a) * 30, 12, Math.sin(a) * 30]; bb.push({ p: beam, r: 2, c: [.6, .75, 1, .25], kind: 1 }); bb.push({ p: beam.map(v => -v), r: 2, c: [.6, .75, 1, .25], kind: 1 }) }
+  if (st.st === 'remnant' && st.rem === 'ns' && rem > .5) { const a = clock * 9, beam = [Math.cos(a) * 30, 12, Math.sin(a) * 30]; bb.push({ p: beam, r: 2, c: [.6, .75, 1, .25], kind: 1 }); bb.push({ p: beam.map(v => -v), r: 2, c: [.6, .75, 1, .25], kind: 1 }) }
   // doors on this system's worlds: a flash when one is used while you watch, a faint ring once you have seen one
   if (U) {
     const mine = new Set(); for (const d of Hidden.seenDoors(U.id)) for (const e of [d.a, d.b]) if (e && e.s === S.id) mine.add(e.p);
@@ -142,6 +151,7 @@ function frame(now) {
     sysFlashes = sysFlashes.filter(f => now - f.t < 2600);
     for (const f of sysFlashes) { const q = planets().find(x => x.id === f.p); if (!q) continue; const k = (now - f.t) / 2600, r = CV.planetRadius(q); bb.push({ p: planetPos(q), r: r * (2 + 6 * k), c: [1, .85, .55, 1 - k], kind: 4 }) }
   }
+  if (RP) { RP.draw(); bb.push(...fx.bb) }
   view.drawBillboards(bb, starAt);
   labels();
   if (now - lastDom > 1000) { lastDom = now; status() }
@@ -244,6 +254,9 @@ function panels() {
   showPace();
   // ?p=<id>: open on one planet, following it round its star
   if (V2.param('p')) focusOn(planets().find(q => q.id === V2.param('p')));
+  // as a scene in the highlights, an event can be acted out here: a star exploding, swelling, shedding its
+  // layers, or igniting
+  if (V2.show && V2.param('ev')) RP = Replay.system(V2.param('ev'), { view, S, CV, far, planetPos, colour: p => climate(p)[1] });
   status(); requestAnimationFrame(frame);
 })();
 }

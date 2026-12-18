@@ -419,6 +419,13 @@ function create() {
       G.quasar = t; glog(U, G, `The black hole at the heart of ${G.name} blazed as a quasar, outshining every star around it.`);
       first(U, 'quasar', `The first quasar blazed at the heart of ${G.name}.`, 'quasar', true);
     }
+    // now and then a star strays too close to the central black hole. Below a hundred million Suns the hole tears it
+    // apart and flares as it feeds; a bigger one swallows it whole. Drawn from its own random numbers, so the rest
+    // of the universe goes on exactly as it would have
+    if (G.bh > 1e5 && dt >= 1e5) {
+      const r = rngFor('star-eaten', U.seed, G.id, Math.round(t));
+      if (r.next() < Math.min(.5, dt / (1.2 * GYR))) glog(U, G, G.bh < 1e8 ? `The black hole at the heart of ${G.name} tore apart a star that strayed too close, and flared as it fed on the wreckage.` : `The black hole at the heart of ${G.name} swallowed a passing star whole, without a flicker.`);
+    }
     // enrichment milestones
     if (Z >= Z_ROCK && !G.rocky) { G.rocky = Math.round(t); glog(U, G, `Enough heavy elements have built up in ${G.name} for rocky worlds to form.`) }
   }

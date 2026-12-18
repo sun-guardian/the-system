@@ -74,7 +74,7 @@ if (![15, 25, 45, 90].includes(dur)) dur = 25;
 const TITLES = {
   supernova: 'A supernova', giant: 'A star swells', nebula: 'A star fades', ignite: 'A new star', impact: 'An impact', boil: 'Oceans boil away',
   freeze: 'A world freezes', thaw: 'A world thaws', quasar: 'A quasar blazes', bhmerge: 'Two black holes merge', merger: 'Galaxies collide',
-  flare: 'A black hole flares', born: 'A galaxy is born',
+  flare: 'A black hole flares', born: 'A galaxy is born', tde: 'A star torn apart', swallowstar: 'A star swallowed whole',
   life: 'Life begins', many: 'Life grows complex', land: 'Life reaches the land', oxygen: 'Oxygen fills the air', minds: 'Minds awaken',
   farming: 'The first farms', writing: 'The first writing', space: 'Into space', starship: 'The first starship', met: 'Two worlds meet',
 };
@@ -85,7 +85,9 @@ function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^
 function scenesOf(U) {
   const uYear = U.t + (V2.yearNow(meta) - meta.year), ago = y => uYear - y < 1e5 ? 'just now' : `${years(uYear - y)} ago`;
   const L = (page, q) => V2.link(page, Object.assign({ u: U.id }, q));
-  const scene = (o, page, q) => Object.assign(o, { url: L(page, Object.assign({}, q, { show: 1 })), open: L(page, q), page });
+  // a scene: the page as it is, or with ev, the event acted out in it (ev and its details are only for the scene,
+  // not for the link that opens the page itself); acted-out events stay on screen long enough to play through
+  const scene = (o, page, q, ev) => Object.assign(o, { url: L(page, Object.assign({}, q, { show: 1 }, ev || {})), open: L(page, q), page, min: ev ? (ev.ev === 'heart' ? 28 : 24) : 0 });
   const planetsByName = new Map(), out = [], ev = [];
   for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) if (!p.gone) planetsByName.set(p.name, { G, S, p });
   const planetQ = (G, S, p, extra) => Object.assign({ g: G.id, s: S.id, p: p.id }, extra || {});
@@ -95,25 +97,27 @@ function scenesOf(U) {
   for (const G of U.galaxies) {
     for (const c of G.chron || []) {
       const t = c.t; let kind = null;
-      if (/blazed as a quasar/.test(t)) kind = 'quasar'; else if (/spiralled together and merged/.test(t)) kind = 'bhmerge';
-      else if (/swallowed the smaller galaxy|collided/.test(t)) kind = 'merger'; else if (/flared and drove/.test(t)) kind = 'flare';
+      let act = null;
+      if (/blazed as a quasar/.test(t)) kind = act = 'quasar'; else if (/spiralled together and merged/.test(t)) kind = act = 'bhmerge';
+      else if (/collided/.test(t)) { kind = 'merger'; act = 'merger' } else if (/swallowed the smaller galaxy/.test(t)) { kind = 'merger'; act = 'swallow' }
+      else if (/flared and drove/.test(t)) kind = act = 'flare'; else if (/tore apart a star/.test(t)) kind = act = 'tde'; else if (/swallowed a passing star/.test(t)) kind = act = 'swallowstar';
       else if (/gathered out of the dark/.test(t)) kind = 'born';
       if (!kind) continue;
-      ev.push(kind === 'born' ? scene({ kind, y: c.y, text: t, where: `In ${U.name}` }, 'universe.html', { g: G.id }) : scene({ kind, y: c.y, text: t, where: `${G.name}, in ${U.name}` }, 'galaxy.html', { g: G.id }));
+      ev.push(kind === 'born' ? scene({ kind, y: c.y, text: t, where: `In ${U.name}` }, 'universe.html', { g: G.id }) : scene({ kind, y: c.y, text: t, where: `${G.name}, in ${U.name}`, title: kind === 'merger' && act === 'swallow' ? 'A galaxy swallowed' : null }, 'galaxy.html', { g: G.id }, { ev: act, ey: c.y }));
     }
     for (const S of G.systems) for (const c of S.chron || []) {
-      const t = c.t; let kind = null, q = { g: G.id, s: S.id }, page = 'system.html', m;
-      if (/exploded as a supernova/.test(t)) kind = 'supernova';
-      else if (/swelled into a/.test(t)) kind = 'giant';
-      else if (/shed its outer layers/.test(t)) kind = 'nebula';
-      else if (/ignited: (a blue|a blue-white|a white)/.test(t)) kind = 'ignite';
-      else if ((m = /^A (comet|great asteroid) struck (.+)\.$/.exec(t))) { const f = planetsByName.get(m[2]); if (!f) continue; kind = 'impact'; q.p = f.p.id }
+      const t = c.t; let kind = null, q = { g: G.id, s: S.id }, page = 'system.html', m, act = null;
+      if (/exploded as a supernova/.test(t)) kind = act = 'supernova';
+      else if (/swelled into a/.test(t)) kind = act = 'giant';
+      else if (/shed its outer layers/.test(t)) kind = act = 'nebula';
+      else if (/ignited: /.test(t)) kind = act = 'ignite';
+      else if ((m = /^A (comet|great asteroid) struck (.+)\.$/.exec(t))) { const f = planetsByName.get(m[2]); if (!f) continue; kind = 'impact'; page = 'planet.html'; q = planetQ(G, S, f.p); act = { ev: 'impact', imp: m[1] === 'comet' ? 'comet' : 'asteroid', ey: c.y } }
       else if ((m = /too bright for (.+?)\. .*oceans boiled away/.exec(t))) { const f = planetsByName.get(m[1]); if (!f) continue; kind = 'boil'; page = 'planet.html'; q = planetQ(G, S, f.p) }
       else if ((m = /^(.+?) froze over from pole to pole/.exec(t))) { const f = planetsByName.get(m[1]); if (!f) continue; kind = 'freeze'; page = 'planet.html'; q = planetQ(G, S, f.p) }
       if (!kind) continue;
       const o = { kind, y: c.y, text: t, where: `${S.name}, in ${G.name}` };
       if (kind === 'impact') o.title = /^A comet/.test(t) ? 'A comet strikes' : 'An asteroid strikes';
-      ev.push(scene(o, page, q));
+      ev.push(scene(o, page, q, act && (typeof act === 'string' ? { ev: act, ey: c.y } : act)));
     }
   }
   // the universe's firsts in the life of its worlds
@@ -140,10 +144,10 @@ function scenesOf(U) {
   let stars = 0; for (const G of U.galaxies) stars += C.censusOf(U.laws, U.t, G).alive;
   const overview = scene({ kind: 'overview', title: U.name, text: `A whole universe: ${U.galaxies.length} galaxies and ${big(stars)} stars, strung along the threads of its cosmic web.`, where: `${years(uYear)} after its big bang`, kick: 'A universe' }, 'universe.html', {});
   const bySfr = U.galaxies.filter(G => G.sfr >= .3).sort((a, b) => b.sfr - a.sfr);
-  if (bySfr[0]) { const G = bySfr[0]; add(scene({ kind: 'sfr', title: 'Where stars are being born', text: `${G.name} is forming new stars faster than any other galaxy here: ${G.sfr.toFixed(G.sfr < 10 ? 1 : 0)} Suns' worth every year.`, where: `${G.name}, in ${U.name}` }, 'galaxy.html', { g: G.id })) }
+  if (bySfr[0]) { const G = bySfr[0]; add(scene({ kind: 'sfr', title: 'Where stars are being born', text: `${G.name} is forming new stars faster than any other galaxy here: ${G.sfr.toFixed(G.sfr < 10 ? 1 : 0)} Suns' worth every year.`, where: `${G.name}, in ${U.name}` }, 'galaxy.html', { g: G.id }, { ev: 'sfr' })) }
   const byBH = U.galaxies.filter(G => G.bh > 0).sort((a, b) => b.bh - a.bh);
   const bhG = byBH.find(G => !bySfr[0] || G !== bySfr[0]) || byBH[0];
-  if (bhG) add(scene({ kind: 'bigbh', title: 'The biggest black hole', text: `${mass(bhG.bh)} of matter crushed into the heart of ${bhG.name}${bhG.acc > .25 ? ', and still feeding hard' : ''}.`, where: `${bhG.name}, in ${U.name}` }, 'galaxy.html', { g: bhG.id }));
+  if (bhG) add(scene({ kind: 'bigbh', title: 'The biggest black hole', text: `${mass(bhG.bh)} of matter crushed into the heart of ${bhG.name}${bhG.acc > .25 ? ', and still feeding hard' : ''}. Stars whip round it on orbits that take years, not ages.`, where: `${bhG.name}, in ${U.name}` }, 'galaxy.html', { g: bhG.id }, { ev: 'heart' }));
   const systems = []; for (const G of U.galaxies) for (const S of G.systems) systems.push({ G, S });
   const sbh = pick(systems.filter(x => x.S.star.st === 'remnant' && x.S.star.rem === 'bh'));
   if (sbh) add(scene({ kind: 'sbh', title: 'A black hole and its disk', text: `${sbh.S.name} was once a great star. Now it is a black hole, wrapped in a disk of gas heated until it glows.`, where: `${sbh.S.name}, in ${sbh.G.name}` }, 'system.html', { g: sbh.G.id, s: sbh.S.id }));
@@ -210,6 +214,7 @@ function swap() {
   const p = pending; pending = null;
   const old = cur; cur = { el: p.el, i: p.i, s: p.s }; at = p.i;
   p.el.classList.add('on'); p.el.setAttribute('aria-hidden', 'false');
+  try { const w = p.el.contentWindow; if (w.__show) w.__show() } catch (e) {} // an acted-out event starts now, as it comes into view
   if (old) { old.el.classList.remove('on'); old.el.setAttribute('aria-hidden', 'true'); const e = old.el; setTimeout(() => { if (!cur || cur.el !== e) { if (!pending || pending.el !== e) e.src = 'about:blank' } }, REDUCE ? 50 : 1800) }
   $('wait').hidden = true;
   caption(p.s); shownAt = performance.now(); held = 0;
@@ -219,7 +224,8 @@ function caption(s) {
   setTimeout(() => {
     $('kick').textContent = `${s.kick} · ${at + 1} of ${scenes.length}`;
     $('ttl').textContent = s.title; $('txt').textContent = s.text;
-    $('when').textContent = [s.where, s.when].filter(Boolean).join(' · ');
+    // an acted-out event is a reconstruction from the record, and says so
+    $('when').textContent = [s.where, s.when, s.min ? 'a reconstruction' : ''].filter(Boolean).join(' · ');
     $('open').href = s.open;
     cap.classList.remove('fade');
   }, REDUCE ? 0 : 350);
@@ -227,7 +233,7 @@ function caption(s) {
 const nextIndex = d => scenes.length ? ((at < 0 ? 0 : at + d) % scenes.length + scenes.length) % scenes.length : 0;
 function go(d) { if (!scenes.length) return; const from = pending && pending.soon ? pending.i : at; prepare(((from < 0 ? 0 : from + d) % scenes.length + scenes.length) % scenes.length, true) }
 function tick() {
-  const now = performance.now(), L = dur * 1000, el = paused ? held : held + (cur ? now - shownAt : 0);
+  const now = performance.now(), L = Math.max(dur, cur && cur.s.min || 0) * 1000, el = paused ? held : held + (cur ? now - shownAt : 0);
   $('fill').style.width = (cur ? Math.min(1, el / L) * 100 : 0) + '%';
   if (pending && ready(pending, now) && (pending.soon || !cur || el >= L)) swap();
   else if (!paused && cur && !pending && el >= L - leadOf(scenes[nextIndex(1)])) prepare(nextIndex(1), false);

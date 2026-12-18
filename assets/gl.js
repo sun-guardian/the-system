@@ -192,7 +192,7 @@ function View(canvas, opts) {
   const bind = (loc, buf, size) => { if (loc === undefined || loc < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0) };
   view.drawPoints = function (o, u) {
     if (!o.visible || !o.n) return; u = u || {};
-    gl.useProgram(pts.p); if (u.depth) { gl.enable(gl.DEPTH_TEST); gl.depthMask(false) } else gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(pts.p); if (u.depth) { gl.enable(gl.DEPTH_TEST); gl.depthMask(false) } else gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, u.over ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); // u.over: laid over what is behind (smoke, dust) instead of adding light
     gl.uniformMatrix4fv(pts.u.V, false, V); gl.uniformMatrix4fv(pts.u.P, false, P); gl.uniformMatrix4fv(pts.u.Mo, false, u.model || o.model);
     gl.uniform1f(pts.u.k, (u.k || o.k) * H * dpr / (2 * Math.tan(cam.fov / 2)));
     gl.uniform1f(pts.u.D, u.D != null ? u.D : o.D); gl.uniform1f(pts.u.S, u.S != null ? u.S : o.S);

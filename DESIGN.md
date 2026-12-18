@@ -73,7 +73,7 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 
 ## A galaxy
 
-- Galaxies form where early matter clumps together: spirals, ellipticals, irregulars and dwarfs, each with a giant black hole at its centre.
+- Galaxies form where early matter clumps together: spirals, ellipticals, irregulars and dwarfs, each with a giant black hole at its centre. Now and then a star strays too close to that black hole: one under a hundred million Suns tears it apart and flares as it feeds; a bigger one swallows it whole.
 - They turn, collide and merge, and a collision sets off a burst of new stars.
 - Most of a galaxy's stars are tracked as populations (how many, what kind, how old, how rich in heavy elements). A star gets its own full detail when something there matters.
 - **What you see:** a 3D view of the galaxy.
