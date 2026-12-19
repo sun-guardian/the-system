@@ -1,5 +1,5 @@
 // Tests for life. Run: node tests/life.test.js
-// Authored by Ryan Yorke.
+// Created by Ryan Yorke.
 const C = require('../engine/cosmos.js'), P = require('../engine/planet.js'), L = require('../engine/life.js');
 let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('FAIL', msg) } else console.log('ok  ', msg) };
 const bad = o => { const out = []; (function walk(x, path) { if (typeof x === 'number' && !isFinite(x)) out.push(path); else if (x && typeof x === 'object') for (const k in x) walk(x[k], path + '.' + k) })(o, ''); return out };

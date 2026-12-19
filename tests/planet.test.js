@@ -1,4 +1,5 @@
 // Tests for the geography of worlds. Run: node tests/planet.test.js
+// Created by Ryan Yorke.
 const C = require('../engine/cosmos.js'), P = require('../engine/planet.js');
 let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('FAIL', msg) } else console.log('ok  ', msg) };
 const E = C.create(); const U = E.start({ seed: 777 }); E.advanceYears(5e9);

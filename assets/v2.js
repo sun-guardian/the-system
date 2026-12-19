@@ -1,5 +1,5 @@
 /* Shared helpers for The System's pages: the record, the live clock, words and numbers.
-   Authored by Ryan Yorke. */
+   Created by Ryan Yorke. */
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);

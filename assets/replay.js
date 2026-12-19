@@ -2,7 +2,7 @@
 // view: a comet striking a world, a star exploding, a black hole tearing a star apart, two galaxies merging.
 // They are reconstructions, drawn from what the record says happened (which star, which world, which worlds
 // were lost), not recordings; the record keeps what happened, not every frame of it.
-// Authored by Ryan Yorke.
+// Created by Ryan Yorke.
 (function () {
 'use strict';
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;

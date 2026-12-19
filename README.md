@@ -1,6 +1,6 @@
 # The System
 
-*Authored by Ryan Yorke*
+*Created by Ryan Yorke*
 
 A living multiverse that lives in this repository and runs on the real clock. It began with a big bang. Galaxies gather along a cosmic web, generations of stars live and die, and planets form with real geography and changing climates. Life starts on its own where it can and evolves; where a way of life rewards thinking, minds arise, and become peoples with towns, faiths, wars, knowledge and spaceflight. Each universe is run by its own Source, which keeps it going and corrects what is anomalous, and its Keepers hunt anyone who sees the simulation for what it is. Now and then a One is born.
 
@@ -18,7 +18,7 @@ This is the second era. The first era, the earlier System that lived here, has e
 
 ## What you see
 
-Every page says who authored it, and the pages are for watching only.
+Every page says who created it, and the pages are for watching only.
 
 - **The multiverse** (`index.html`): every universe as a thread through time, live, with the moments that mattered marked along it. Threads branch where a One made a new universe.
 - **A universe** (`universe.html`): its galaxies in 3D along the cosmic web, its history and laws, and its Source: Keepers, the awakened and their refuge, the Keymaker, the Ones.

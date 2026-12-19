@@ -1,5 +1,5 @@
 /* The System, reimagined: minds.
-   Authored by Ryan Yorke.
+   Created by Ryan Yorke.
 
    When a species becomes able to think about its own thoughts, its members begin to live as peoples:
    bands at first, then villages, towns and cities placed on their world's own geography. A people grows

@@ -1,6 +1,6 @@
 /* The shapes the 3D views draw: the cosmic web, galaxies seen from afar and up close, and star
    systems. Everything is drawn from the record and the universe's seed, so every viewer sees the same
-   universe. Authored by Ryan Yorke. */
+   universe. Created by Ryan Yorke. */
 (function () {
 'use strict';
 const C = window.Cosmos;

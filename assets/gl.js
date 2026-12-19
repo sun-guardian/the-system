@@ -1,6 +1,6 @@
 /* A small WebGL kit for The System's 3D views: point clouds, lines, lit spheres and glows, an orbit
    camera that works with a mouse or fingers, and projection for picking and labels.
-   Authored by Ryan Yorke. */
+   Created by Ryan Yorke. */
 (function () {
 'use strict';
 

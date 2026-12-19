@@ -1,6 +1,6 @@
 // Builds a preview of the new System: one universe run from its big bang, saved at several ages.
 // Usage: node scripts/preview.mjs <out dir> [seed], then serve the repository with that folder as data/
-// Authored by Ryan Yorke.
+// Created by Ryan Yorke.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

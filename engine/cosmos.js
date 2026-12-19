@@ -1,5 +1,5 @@
 /* The System, reimagined: the cosmos.
-   Authored by Ryan Yorke.
+   Created by Ryan Yorke.
 
    The first stage of the new engine: the big bang, the cosmic web, galaxies that form, live, collide
    and merge, generations of stars, black holes, star systems with their planets, moons, belts and

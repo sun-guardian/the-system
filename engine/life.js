@@ -1,5 +1,5 @@
 /* The System, reimagined: life.
-   Authored by Ryan Yorke.
+   Created by Ryan Yorke.
 
    Life starts on its own wherever there is liquid water, the right elements and energy, and builds up in
    stages: simple cells, then cells that live on starlight, oxygen in the air, complex cells, many-celled

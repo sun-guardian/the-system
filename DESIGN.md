@@ -1,6 +1,6 @@
 # The System, reimagined
 
-*Authored by Ryan Yorke*
+*Created by Ryan Yorke*
 
 This is the design for the next version of the living multiverse. It was worked out level by level, from the multiverse down to the beings, and then checked from the beings back up. Nothing here is live yet: the current multiverse keeps running on `main` until the switch.
 
@@ -157,7 +157,7 @@ The ending is a contest, and whoever comes out ahead decides:
 - **The One:** its own record and story.
 - **Backdoors and pocket dimensions** appear only when you witness one being used, by watching that place as it happens. After that it stays faintly marked for you (stored in your browser, so each viewer discovers their own). Uses no one watched appear in the chronicle but not on the map.
 - **The door to the Source** isn't marked until the Keymaker makes its key.
-- Every page says **Authored by Ryan Yorke**.
+- Every page says **Created by Ryan Yorke**.
 
 ---
 

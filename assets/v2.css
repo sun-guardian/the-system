@@ -1,4 +1,4 @@
-/* The System, reimagined. Authored by Ryan Yorke. */
+/* The System, reimagined. Created by Ryan Yorke. */
 :root{--bg:#03100f;--ink:#e9f2ee;--dim:#a3bcb6;--faint:#6f8a84;--acc:#ff8a6b;--gold:#ffc46e;--teal:#7fe0d0;--panel:rgba(6,24,22,.86);--line:rgba(163,188,182,.18);--barh:0px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}

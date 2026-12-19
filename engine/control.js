@@ -1,5 +1,5 @@
 /* The System, reimagined: control, and those who resist it.
-   Authored by Ryan Yorke.
+   Created by Ryan Yorke.
 
    Each universe is run by its own Source, which keeps it going as efficiently as it can and corrects what
    is anomalous. Once minds exist it chooses a place for its door, keeps backdoors and hidden spaces for its

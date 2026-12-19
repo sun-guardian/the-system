@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The tick: advances the System from its last record to now on the real clock, and writes the record back.
-// Authored by Ryan Yorke.
+// Created by Ryan Yorke.
 //
 // On the main branch (the chronicle):
 //   multiverse.json          the multiverse: its clock, its chronicle and marks, a summary of each universe,

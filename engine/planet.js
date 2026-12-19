@@ -1,5 +1,5 @@
 /* The System, reimagined: the geography of worlds.
-   Authored by Ryan Yorke.
+   Created by Ryan Yorke.
 
    Every rocky world has tectonic plates that drift while its geology lives. Where plates collide,
    mountains rise and trenches sink; where they pull apart, rifts open on land and ridges rise at sea.

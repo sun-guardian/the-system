@@ -1,4 +1,5 @@
 // Tests for the cosmos engine. Run: node tests/cosmos.test.js
+// Created by Ryan Yorke.
 const C = require('../engine/cosmos.js');
 let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('FAIL', msg) } else console.log('ok  ', msg) };
 const bad = o => { const out = []; (function walk(x, path) { if (typeof x === 'number' && !isFinite(x)) out.push(path); else if (x && typeof x === 'object') for (const k in x) walk(x[k], path + '.' + k) })(o, ''); return out };

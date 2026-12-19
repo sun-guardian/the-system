@@ -1,6 +1,6 @@
 /* Building a world's globe: a sphere with its mountains raised, its surface painted from its map
    (with rivers and lakes), its clouds, a giant's bands and rings, and the stars behind it.
-   Authored by Ryan Yorke. */
+   Created by Ryan Yorke. */
 (function () {
 'use strict';
 const C = window.Cosmos, P = window.Planet, clamp = C.clamp;

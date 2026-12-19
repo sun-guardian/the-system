@@ -1,5 +1,5 @@
 /* The System, reimagined: the hidden side, as the pages show it.
-   Authored by Ryan Yorke.
+   Created by Ryan Yorke.
 
    Each universe's Source, its Keepers and exiles, the awakened and their refuge, the Keymaker, and the
    Ones. Backdoors and hidden spaces are never shown until you witness one being used: watch the place where

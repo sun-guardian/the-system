@@ -1,5 +1,5 @@
 // Tests for minds: peoples, towns, faiths, wars and notable lives. Run: node tests/minds.test.js
-// Authored by Ryan Yorke.
+// Created by Ryan Yorke.
 const C = require('../engine/cosmos.js'), L = require('../engine/life.js'), Mi = L.Minds;
 let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('FAIL', msg) } else console.log('ok  ', msg) };
 const bad = o => { const out = []; (function walk(x, path) { if (typeof x === 'number' && !isFinite(x)) out.push(path); else if (x && typeof x === 'object') for (const k in x) walk(x[k], path + '.' + k) })(o, ''); return out };
