@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="assets/v2.css">
 <link rel="icon" href="data:,">
 <style>
+.watch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 html,body{overflow:auto;height:auto}
 #hd{position:static;max-width:none;margin:16px 20px 0;pointer-events:auto}
 main{max-width:780px;margin:0 auto;padding:18px 20px 24px}
@@ -84,7 +85,9 @@ function record(O) {
   const vals = H.VALS.map((k, i) => { const a = O.v0[i], b = O.v[i], pos = v => `${50 + v * 50}%`; return `<span>${H.VAL[k][1]}</span><div class="bar"><span class="mid"></span><i style="left:calc(${pos(a)} - 1px);background:#6f8a84" title="when they were born"></i><i style="left:calc(${pos(b)} - 1px);background:#ffc46e" title="${O.end ? 'at the end' : 'now'}"></i></div><span class="r">${H.VAL[k][0]}</span>` }).join('');
   const words = H.valueWords(O.v, 3);
   const deeds = O.deeds.map(d => `<li><span class="y">age ${fmt(Math.max(0, d.y - t0))}</span><span>${esc(cap(d.t))}${d.n > 1 ? ` (${d.n === 2 ? 'twice' : `${d.n} times`})` : ''}</span></li>`).join('');
-  $('main').innerHTML = `<div class="card"><p>${esc(O.name)} was born ${O.woke != null ? `not knowing what they were, and woke at the age of ${fmt(O.woke - O.born)}${O.by ? `, found by ${esc(O.by)} of the awakened` : ', on their own'}` : 'not knowing what they were'}${O.end ? '' : ', and is still alive'}. ${O.reach >= 0 ? `At the height of their power they could reach ${esc(H.reachWord(O.reach))}.` : 'They never came into their power.'}${words.length ? ` What they lived through made them ${esc(words.join(', '))}.` : ''}</p>
+  // a living One can be watched where they live, at street level
+  const watch = !O.end && O.at && O.at.town ? `<p class="watch"><a class="btn" href="${V2.link('town.html', { one: O.id })}">Watch them in ${esc(O.at.town)}</a> <a class="btn" href="${V2.link('planet.html', { u: O.u, g: O.at.g, s: O.at.s, p: O.at.p, one: O.id })}">See ${esc(O.at.name || O.wname)}</a></p>` : '';
+  $('main').innerHTML = `${watch}<div class="card"><p>${esc(O.name)} was born ${O.woke != null ? `not knowing what they were, and woke at the age of ${fmt(O.woke - O.born)}${O.by ? `, found by ${esc(O.by)} of the awakened` : ', on their own'}` : 'not knowing what they were'}${O.end ? '' : ', and is still alive'}. ${O.reach >= 0 ? `At the height of their power they could reach ${esc(H.reachWord(O.reach))}.` : 'They never came into their power.'}${words.length ? ` What they lived through made them ${esc(words.join(', '))}.` : ''}</p>
       ${O.end ? `<p><b>How it ended:</b> ${esc(O.end.t)}.</p>` : ''}${O.contest ? `<p class="note">At the Source, their strength against its defences: ${O.contest.one} to ${O.contest.source}${O.contest.allies ? `, with ${O.contest.allies} of the awakened behind them` : ''}.</p>` : ''}</div>
     <h2>Their power</h2><p class="note">Power grows exponentially from the day a One wakes. The lines mark what it lets them reach.</p><div class="card"><canvas class="chart" id="pchart" width="760" height="300" role="img" aria-label="How ${esc(O.name)}'s power grew"></canvas></div>
     <h2>Their mind</h2><div class="card"><div class="vals">${vals}</div><p class="note">Grey: the values they were born with. Gold: ${O.end ? 'the values they died with' : 'their values now'}. What they live through moves them.</p>

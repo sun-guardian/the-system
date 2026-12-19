@@ -189,22 +189,55 @@ function scenesOf(U) {
   for (let i = 0; i < Math.max(recent.length, show.length); i++) { if (recent[i]) out.push(recent[i]); if (show[i]) out.push(show[i]) }
   return out;
 }
-// the Ones alive now come first: the rarest sight there is
-function onesScenes(ctl, us) {
+// ---------- while a One lives, the highlights follow them: down from high above to their town, a day in its
+// streets, and what the record says they have done, acted out where they live (a year passes every ten minutes
+// while a One lives, so there is something new most hours); the rest of the multiverse only now and then
+const ACT_OF = [
+  [/^was born/, 'born'], [/^woke on their own|^was found and woken/, 'wake'], [/glitch/, 'glitch'],
+  [/ to what the world is|tried to wake others/, 'teach'], [/fought|fight|unmade|survived what should|wounded|came out ahead/, 'fight'],
+  [/went into hiding|^hid from/, 'hide'], [/stood guard|kept watch over/, 'protect'], [/questioned by/, 'questioned'],
+  [/driven out/, 'leave'], [/came to love/, 'love'], [/^crossed to/, 'cross'], [/rewrote the harvests|^cooled /, 'mend'],
+];
+const actOf = t => (ACT_OF.find(([re]) => re.test(t)) || [0, 'wonder'])[1];
+const howOf = t => /unmade|came out ahead/.test(t) ? 'unmade' : /wounded|barely escaped/.test(t) ? 'wounded' : /survived/.test(t) ? 'survived' : '';
+const ACT_TITLE = { born: 'The One is born', wake: 'The One wakes', glitch: 'The world glitches around them', teach: 'The One wakes others', fight: 'The One fights', hide: 'The One hides', protect: 'The One stands guard', questioned: 'The One is questioned', leave: 'The One is driven out', love: 'The One falls in love', cross: 'The One crosses to another world', mend: 'The One mends the world', wonder: 'Something only the One could do' };
+const PHASE_WORDS = { unknowing: 'not yet knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free, after the contest' };
+const CHOICE_WORDS = { protect: 'They keep watch over their people.', teach: 'They wake those who are ready.', fight: 'They are hunted, and fight back.', seek: 'They are searching for the Keymaker.', source: 'They are making for the Source.', mend: 'They are quietly mending the world.' };
+function doingOf(O) {
+  if (O.phase === 'unknowing') return `${O.name} lives as an ordinary ${O.trade}, as far as anyone can tell, and does not yet know what they are. Here is their town, going about its day.`;
+  if (O.hide && O.hide > V2.yearNow(meta)) return `${O.name} is in hiding from the Keepers, and goes about their town unseen.`;
+  const c = O.choices && O.choices.length ? O.choices[O.choices.length - 1].c : null;
+  return `${O.name} is awake, and knows what they are. ${CHOICE_WORDS[c] || ''}`.trim();
+}
+function onesScenes(ctl) {
   const out = [];
-  for (const O of (ctl && ctl.ones || []).filter(O => !O.end)) {
-    const U = us.find(u => u.id === O.u), a = O.at; if (!U || !a) continue;
-    const q = { u: U.id, g: a.g, s: a.s, p: a.p, look: `${a.lat},${a.lon}`, zoom: 1.25, when: 'day' };
-    out.push({ kind: 'one', kick: 'The rarest sight', title: 'A One lives', text: `${O.name}, of the ${O.pname}, born in ${O.town} on ${O.wname}: ${{ unknowing: 'not yet knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free' }[O.phase] || O.phase}.`, where: `${O.wname}, in ${O.uname}`, url: V2.link('planet.html', Object.assign({ show: 1 }, q)), open: V2.link('one.html', { o: O.id }), page: 'planet.html' });
+  for (const O of (ctl && ctl.ones || []).filter(O => !O.end && O.at && O.at.town)) {
+    const a = O.at, yrs = Math.max(0, Math.floor(V2.yearNow(meta) - O.born));
+    const ago = y => { const ms = Date.now() - V2.realAt(meta, y); return ms < 90000 ? 'just now' : `${V2.real(ms)} ago` };
+    const where = `${a.town}, on ${O.wname}`, kick = 'Following the One';
+    out.push({ kind: 'one', key: `one:${O.id}`, kick, title: `${O.name}, the One`, text: `${O.name} of the ${O.pname}, ${PHASE_WORDS[O.phase] || O.phase}. While a One lives, the clock slows to a year every ten minutes, and these highlights follow them.`, where, when: `${yrs === 1 ? 'a year' : `${V2.fmt(yrs)} years`} old`, url: V2.link('planet.html', { u: O.u, g: a.g, s: a.s, p: a.p, one: O.id, zoom: 1.7, when: 'day', dive: 1, show: 1 }), open: V2.link('one.html', { o: O.id }), page: 'planet.html', min: 24 });
+    out.push({ kind: 'oneday', key: `day:${O.id}`, kick, title: `A day in ${a.town}`, text: doingOf(O), where, url: V2.link('town.html', { one: O.id, when: 'morning', show: 1 }), open: V2.link('town.html', { one: O.id }), page: 'town.html', min: 30 });
+    for (const d of O.deeds.slice(-6).reverse()) {
+      const k = actOf(d.t), q = { one: O.id, act: k, when: k === 'hide' || k === 'born' ? 'night' : k === 'love' ? 'dusk' : 'day', ey: d.y, show: 1 }, how = howOf(d.t);
+      if (how) q.how = how;
+      out.push({ kind: 'onedeed', key: `deed:${O.id}:${d.y}:${d.t.slice(0, 24)}`, kick: 'What the One did', title: ACT_TITLE[k], text: `${O.name} ${d.t}.`, where, when: `Year ${V2.fmt(Math.max(0, Math.floor(d.y - O.born)))} of their life · ${ago(d.y)}`, url: V2.link('town.html', q), open: V2.link('one.html', { o: O.id }), page: 'town.html', min: k === 'love' || k === 'leave' ? 28 : 24 });
+    }
+    out.push({ kind: 'onenight', key: `night:${O.id}`, kick, title: `Night in ${a.town}`, text: `The lights of ${a.town} after dark, and ${O.name} among its people.`, where, url: V2.link('town.html', { one: O.id, when: 'night', show: 1 }), open: V2.link('town.html', { one: O.id }), page: 'town.html', min: 26 });
   }
   return out;
 }
+let following = false;
 async function gather() {
   const us = []; for (const id of (meta.universes || []).slice(0, 4)) { try { us.push(await V2.loadUniverse(id)) } catch (e) { console.warn(e) } }
   let ctl = null; try { ctl = await V2.loadControl() } catch (e) {}
-  const list = onesScenes(ctl, us);
-  for (const U of us) list.push(...scenesOf(U));
-  list.push({ kind: 'multiverse', kick: 'All of it', title: 'The multiverse', text: 'Every universe is a thread through time, from its big bang to now.', where: `${(meta.universes || []).length} universe${(meta.universes || []).length === 1 ? '' : 's'}`, url: V2.link('index.html', { show: 1 }), open: V2.link('index.html'), page: 'index.html' });
+  const ones = onesScenes(ctl), rest = [];
+  for (const U of us) rest.push(...scenesOf(U));
+  rest.push({ kind: 'multiverse', kick: 'All of it', title: 'The multiverse', text: 'Every universe is a thread through time, from its big bang to now.', where: `${(meta.universes || []).length} universe${(meta.universes || []).length === 1 ? '' : 's'}`, url: V2.link('index.html', { show: 1 }), open: V2.link('index.html'), page: 'index.html' });
+  following = ones.length > 0;
+  if (!following) return rest;
+  // the One first, and most of the time; a few of the rest between (what has just happened, acted out, first)
+  const others = rest.filter(s => s.min).concat(rest.filter(s => !s.min)).slice(0, 5), list = [];
+  let j = 0; ones.forEach((s, i) => { list.push(s); if (i % 2 === 1 && others[j]) list.push(others[j++]) });
   return list;
 }
 
@@ -274,13 +307,18 @@ function setPaused(v) {
   if (document.fullscreenEnabled) { $('fullb').hidden = false; $('fullb').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); document.addEventListener('fullscreenchange', () => { $('fullb').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen' }) }
   setInterval(tick, 200); tick();
   // the live record moves on: every few minutes, gather the highlights again from the newest snapshot
+  // (sooner while a One lives, and anything new they have done comes next)
+  let lastCheck = Date.now();
   setInterval(async () => {
+    if (Date.now() - lastCheck < (following ? 150000 : 300000)) return; lastCheck = Date.now();
     const m = await V2.refresh(); if (!m || m.stateSha === meta.stateSha) return;
-    meta = m; const fresh = await gather(); if (!fresh.length) return;
+    meta = m; const old = new Set(scenes.map(s => s.key).filter(Boolean)), fresh = await gather(); if (!fresh.length) return;
     const curUrl = cur && cur.s.url; scenes = fresh;
     at = Math.max(-1, scenes.findIndex(s => s.url === curUrl)); if (at < 0 && cur) at = 0;
+    const nu = scenes.findIndex(s => s.key && s.key.startsWith('deed:') && !old.has(s.key));
+    if (nu >= 0) at = nu - 1;
     if (pending && !pending.soon) { pending.el.src = 'about:blank'; pending = null }
-  }, 300000);
+  }, 30000);
 })();
 }
 </script>

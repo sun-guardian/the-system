@@ -154,7 +154,9 @@ The ending is a contest, and whoever comes out ahead decides:
 
 - **Multiverse:** universes as threads through time, live.
 - **Universe, galaxy, star system:** 3D views you can turn and zoom.
-- **Planet:** a 3D globe you can zoom into, down to the beings.
+- **Planet:** a 3D globe you can zoom into, down to its towns.
+- **Town:** street level, from above: a reconstruction of one town from its record, with its beings going about their day, the watch (and any Keeper hidden in it), and the One when they live there.
+- **Highlights:** a slideshow of what is happening; while a One lives, it follows the One: their town, their day, and their deeds acted out in its streets.
 - **The One:** its own record and story.
 - **Backdoors and pocket dimensions** appear only when you witness one being used, by watching that place as it happens. After that it stays faintly marked for you (stored in your browser, so each viewer discovers their own). Uses no one watched appear in the chronicle but not on the map.
 - **The door to the Source** isn't marked until the Keymaker makes its key.
