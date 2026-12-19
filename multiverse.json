@@ -2,14 +2,19 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 2,
- "year": 6959027728.968734,
+ "stage": 3,
+ "year": 6959028729.243833,
  "launched": 1797561499014,
- "savedAt": 1797694692998,
+ "savedAt": 1797696524724,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959028729,
+   "t": "A One was born: Pecogu, of the Vres, on Selazyani. No one knew it, least of all Pecogu.",
+   "k": "one"
+  },
   {
    "y": 6959027332,
    "t": "For the first time, a being saw the simulation for what it is: Dyvas of the Vres, on Selazyani.",
@@ -179,6 +184,13 @@
    "k": "awake",
    "t": "For the first time, a being saw the simulation for what it is: Dyvas of the Vres, on Selazyani.",
    "u": "u1"
+  },
+  {
+   "y": 6959028729,
+   "real": 1797696360272,
+   "k": "one",
+   "t": "A One was born: Pecogu, of the Vres, on Selazyani. No one knew it, least of all Pecogu.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -198,7 +210,12 @@
   "name": "Selazyani",
   "species": "Selemir"
  },
- "shifts": [],
+ "shifts": [
+  [
+   6959028728.968734,
+   3
+  ]
+ ],
  "stages": [
   {
    "id": "cosmic",
@@ -234,7 +251,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 83.6,
+   "sfr": 23,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -245,12 +262,16 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 1,
-   "awake": 0,
-   "keepers": 5,
-   "one": null,
-   "refuge": null
+   "awake": 8,
+   "keepers": 11,
+   "one": {
+    "id": 1,
+    "name": "Pecogu",
+    "woke": false
+   },
+   "refuge": "Drami"
   }
  ],
- "record": 92,
- "stateSha": "8db194699375688b88a9fee7f49b852f370fdbe5"
+ "record": 93,
+ "stateSha": "3105c993fa872a9db5a69d21945cd5cdbc50ccee"
 }
