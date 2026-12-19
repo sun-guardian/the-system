@@ -3,7 +3,9 @@
 
    Each universe is run by its own Source, which keeps it going as efficiently as it can and corrects what
    is anomalous. Once minds exist it chooses a place for its door, keeps backdoors and hidden spaces for its
-   upkeep, and sends out Keepers: enforcers that never die, change by version, and can take over any being
+   upkeep, and sends out Keepers: enforcers that never die, change by version, and can take over any being.
+   Where beings govern themselves and keep the law, it hides Keepers inside the law, as officers who look
+   like anyone else
    who hasn't woken.
 
    Now and then the Source patches something and a world glitches. A rare few notice; some wake on their
@@ -219,9 +221,29 @@ function make(api) {
   }
   const active = X => X.keepers.filter(k => k.state === 'active');
   const kdeed = (k, y, t) => { k.deeds.push({ y: Math.round(y), t }); if (k.deeds.length > 10) k.deeds.shift() };
+  // ---- Keepers in the law. Where thinking beings govern themselves and keep the law, the Source hides Keepers
+  // inside it: watch officers, constables, magistrates, inspectors, in bodies it made to look like anyone else.
+  // A hunt that looks like the law at work draws far less notice than a stranger whose face is suddenly
+  // someone else's, so it stirs fewer beings to wonder what the world is; and it needs no one taken over
+  const RANKS = [null, ['Watch Officer', 'Sergeant', 'Watch Captain'], ['Constable', 'Magistrate', 'Warden'], ['Inspector', 'Detective', 'Police Captain']];
+  const forceOf = t => ['', `the watch of ${t.name}`, `the watch and magistrates of ${t.name}`, `the ${t.name} police`][Math.min(3, t.inst.law || 0)];
+  let covertHunt = false; // whether the last hunt came as the law (it reads differently)
+  const taken = host => covertHunt ? `posing as ${host}` : `who had taken over ${host}`;
+  const face = host => covertHunt ? `posing as ${host}` : `wearing the face of ${host}`;
+  // the Keeper sent on a hunt on a world: most often one already there in the law, if there are any
+  function hunter(X, U, m, rng) {
+    const ks = active(X), inLaw = m ? ks.filter(k => k.cover && k.cover.w === m.k) : [];
+    if (inLaw.length && rng.chance(.8)) return rng.pick(inLaw);
+    return ks.length ? rng.pick(ks) : keeper(X, U, rng);
+  }
   // how Keepers choose whom to take over: someone close to the one they hunt, who hasn't woken; most often a
-  // stranger in the street, but more and more often (the closer the hunt) someone the hunted trusts
+  // stranger in the street, but more and more often (the closer the hunt) someone the hunted trusts. A Keeper
+  // hidden in the law takes no one over: it comes as itself, an officer doing its job. Taking someone over is
+  // seen: now and then a witness starts to wonder, and may be woken
   function possess(U, X, k, m, peopleId, rng, y, near) {
+    covertHunt = false;
+    if (k.cover && m && k.cover.w === m.k) { covertHunt = true; X.stats.lawful = (X.stats.lawful || 0) + 1; kdeed(k, y, `hunted as ${k.cover.as} of ${k.cover.force}`); if (m && peopleId != null && rng.chance(.02)) X.stir.push({ w: m.k, people: peopleId, y: Math.round(y) }); return `${k.cover.as} of ${k.cover.force}` }
+    if (m && peopleId != null && rng.chance(.15)) X.stir.push({ w: m.k, people: peopleId, y: Math.round(y) });
     if (X.src.rules.includes('no-taking')) { kdeed(k, y, 'hunted in its own form, as the One had made the Source agree'); return 'its own form' }
     let host = null, b = null;
     if (m && rng.chance(.25 + .35 * (near || 0))) {
@@ -232,6 +254,39 @@ function make(api) {
     if (b) Mi.note(b, y, 'was taken over by a Keeper for a time, and remembered nothing of it');
     X.stats.possessed++; kdeed(k, y, `took over ${host}`);
     return host;
+  }
+
+  // how many Keepers the Source keeps in the law, where: in the towns that keep the law, most of all where the
+  // One is, or the awakened, or beings who have started to wonder; a town has at most as many as its law has
+  // ranks. Covers in towns that no longer keep the law (or are gone) are given up; covers found out are moved
+  function placeInLaw(U, X, list, rng, y) {
+    const s = X.src, towns = [];
+    for (const m of list) for (const t of m.civ.towns) if (!t.gone && t.inst.law && t.pop > 0) towns.push({ m, t });
+    for (const k of active(X)) {
+      if (!k.cover) continue;
+      const at = towns.find(x => x.m.k === k.cover.w && x.t.id === k.cover.town);
+      if (!at || k.cover.known) { if (at && k.cover.known) kdeed(k, y, `left ${k.cover.force}, its cover found out, to be placed somewhere else`); k.cover = null; continue }
+      const force = forceOf(at.t); if (force !== k.cover.force) { k.cover.force = force; k.cover.as = `${RANKS[Math.min(3, at.t.inst.law)][k.cover.rank]} ${k.cover.name}` }
+    }
+    if (!towns.length) return;
+    const want = Math.min(towns.length * 2, 16, Math.round(2 + 6 * s.watch + 6 * s.alert + (s.lessons.some(l => /in the law/.test(l.t)) ? 4 : 0)));
+    const O = X.one != null ? ctl.ones.find(o => o.id === X.one) : null, worry = new Set(X.stir.map(st => st.w).concat(X.awake.filter(a => !a.died).map(a => a.w), O ? [O.w, O.at && O.at.w] : []));
+    let placed = active(X).filter(k => k.cover).length, guard = 0;
+    while (placed < want && guard++ < 40) {
+      // (it keeps some Keepers free of any post, to go wherever they are needed)
+      const free = active(X).filter(x => !x.cover);
+      let k = free.length > Math.max(2, Math.ceil(active(X).length * .3)) ? free[0] : null;
+      if (!k) { if (active(X).length >= 40) break; k = keeper(X, U, rng) }
+      const weight = x => Math.sqrt(x.t.pop) * (worry.has(x.m.k) ? 3 : 1) * (active(X).filter(q => q.cover && q.cover.w === x.m.k && q.cover.town === x.t.id).length >= Math.min(3, x.t.inst.law) ? 0 : 1);
+      const tot = towns.reduce((a, x) => a + weight(x), 0); if (tot <= 0) break;
+      let r = rng.next() * tot, at = towns[0]; for (const x of towns) { r -= weight(x); if (r <= 0) { at = x; break } }
+      const rank = rng.chance(.7) ? 0 : rng.chance(.7) ? 1 : 2, name = C.properName(rng), lvl = Math.min(3, at.t.inst.law);
+      k.cover = { w: at.m.k, town: at.t.id, tname: at.t.name, people: at.t.people, rank, name, as: `${RANKS[lvl][rank]} ${name}`, force: forceOf(at.t), since: Math.round(y) };
+      const P = at.m.civ.peoples.find(q => q.id === at.t.people);
+      kdeed(k, y, `joined ${k.cover.force} as ${k.cover.as}, in a body made to look like any of the ${P ? P.name : 'people there'}`);
+      X.stats.covert = (X.stats.covert || 0) + 1; placed++;
+      if (!(X.lawWorlds || (X.lawWorlds = [])).includes(at.m.k)) { X.lawWorlds.push(at.m.k); say(X, U, `On ${at.m.p.name}, the Source began hiding Keepers in the law: officers like any others, watching from inside.`, false) }
+    }
   }
 
   // ---- the awakened
@@ -461,18 +516,19 @@ function make(api) {
   // Keepers and the One: the Keepers lose more as its power grows, and a Keeper that fights it may break
   function fight(U, X, O, m, rng, y, chose) {
     O.fights++;
-    const ks = active(X); let k = ks.length ? rng.pick(ks) : keeper(X, U, rng);
-    const host = possess(U, X, k, m, O.people, rng, y, .6);
+    const ks = active(X); let k = hunter(X, U, m, rng);
+    const host = possess(U, X, k, m, O.people, rng, y, .6), served = k.cover ? Math.round(y - k.cover.since) : 0;
     const lp = O.lp == null ? -2 : O.lp;
     if (lp < 2 && rng.chance(.3 * Math.exp(-Math.max(0, lp)))) {
-      if (lp < 0 && rng.chance(.5)) return oneEnds(U, X, O, list0(U), rng, y, 'killed', `was killed by the Keeper ${k.name}, who had taken over ${host}`, `The One ${O.name} was killed by a Keeper before they knew what they were.`);
-      odeed(O, y, `was wounded in a fight with the Keeper ${k.name}, wearing the face of ${host}, and barely escaped`); return;
+      if (lp < 0 && rng.chance(.5)) return oneEnds(U, X, O, list0(U), rng, y, 'killed', `was killed by the Keeper ${k.name}, ${taken(host)}`, `The One ${O.name} was killed by a Keeper before they knew what they were.`);
+      odeed(O, y, `was wounded in a fight with the Keeper ${k.name}, ${face(host)}, and barely escaped`); return;
     }
     const n = Math.max(1, Math.min(ks.length || 1, Math.round(1 + Math.max(0, lp) / 3 + rng.next() * 2)));
-    let unmade = 0; for (const x of ks.slice(0, n)) { if (x.state !== 'active') continue; x.state = 'gone'; x.gone = Math.round(y); kdeed(x, y, `was unmade by the One, ${O.name}`); unmade++ }
+    let unmade = 0; for (const x of [k].concat(ks.filter(q => q !== k)).slice(0, n)) { if (x.state !== 'active') continue; x.state = 'gone'; x.gone = Math.round(y); kdeed(x, y, `was unmade by the One, ${O.name}`); unmade++ }
     if (!ks.length) { k.state = 'gone'; k.gone = Math.round(y); unmade = 1 }
     O.unmade += unmade; X.stats.keepersUnmade += unmade; X.src.alert = r3(Math.min(1, X.src.alert + .05 * unmade));
-    odeed(O, y, chose ? `went after the Keepers, and unmade ${num(unmade)} of them` : `was found by the Keeper ${k.name}, wearing the face of ${host}, and unmade ${unmade === 1 ? 'it' : `it and ${num(unmade - 1)} more`}`);
+    const post = k.cover && covertHunt ? `, who had served ${served >= 2 ? `${num(served)} years` : 'a while'} as ${host}` : '';
+    odeed(O, y, chose ? `went after the Keepers, and unmade ${num(unmade)} of them${post ? `, among them ${k.name}${post}` : ''}` : `was found by the Keeper ${k.name}, ${face(host)}, and unmade ${unmade === 1 ? 'it' : `it and ${num(unmade - 1)} more`}`);
     // a Keeper that fights a One can break from its directives
     if (!X.rogue && rng.chance(.05)) {
       const ro = ks.find(x => x.state === 'active') || keeper(X, U, rng);
@@ -537,7 +593,7 @@ function make(api) {
     // it learns from every cycle: a One has to come despite it
     const s = X.src; s.cycle++; U.cycle = (U.cycle || 1) + 1;
     s.watch = r2(s.watch * 1.25); s.wary = r2(s.wary * rng.range(1.5, 3)); s.calm = r2(s.calm * .85);
-    s.lessons.push({ y: Math.round(y), t: rng.pick(['to watch the lineages that glitch the most', 'to send Keepers sooner', 'to patch more quietly', 'to look for the One among the restless', 'to keep its door better hidden']) });
+    s.lessons.push({ y: Math.round(y), t: rng.pick(['to watch the lineages that glitch the most', 'to send Keepers sooner', 'to patch more quietly', 'to look for the One among the restless', 'to keep its door better hidden', 'to hide more of its Keepers in the law']) });
     X.chaos.base = r2(rng.range(-6.5, -3.5) - Math.log10(s.wary));
     say(X, U, `A cycle ended in ${U.name}: the Source won. Cycle ${s.cycle} began.`, true, 'cycle');
   }
@@ -699,10 +755,13 @@ function make(api) {
         }
       }
       if ((O.glitches || O.seams) && rng.chance(1 - Math.exp(-h * .006 * (O.glitches + (O.seams ? 2 : 0))))) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, woke on their own.`, true); return }
+      // the law asks questions first, where the Source has Keepers in it
+      const asks = O.hunted && !O.asked && active(X).find(k => k.cover && k.cover.w === m.k);
+      if (asks && rng.chance(1 - Math.exp(-h * .3))) { O.asked = 1; odeed(O, y, `was questioned by ${asks.cover.as} of ${asks.cover.force} about the strange things that kept happening around them`) }
       if (O.hunted && !(X.shield > y) && rng.chance(1 - Math.exp(-h * .05 * (.3 + X.src.alert) * X.src.watch))) {
-        const k = active(X)[0] || keeper(X, U, rng), host = possess(U, X, k, m, O.people, rng, y, .8);
-        if (rng.chance(.4)) { odeed(O, y, `survived what should have killed them: the Keeper ${k.name}, wearing the face of ${host}`); if (rng.chance(.6)) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, survived a Keeper and woke.`, true) } }
-        else return oneEnds(U, X, O, list, rng, y, 'killed', `was killed by the Keeper ${k.name}, wearing the face of ${host}, before they ever knew what they were`, `The Source corrected an anomaly on ${O.wname}. It was the One, ${O.name}, though no one knew.`);
+        const k = hunter(X, U, m, rng), host = possess(U, X, k, m, O.people, rng, y, .8);
+        if (rng.chance(.4)) { odeed(O, y, `survived what should have killed them: the Keeper ${k.name}, ${face(host)}`); if (rng.chance(.6)) { wake(U, X, O, rng, y, null); say(X, U, `The One, ${O.name}, survived a Keeper and woke.`, true) } }
+        else return oneEnds(U, X, O, list, rng, y, 'killed', `was killed by the Keeper ${k.name}, ${face(host)}, before they ever knew what they were`, `The Source corrected an anomaly on ${O.wname}. It was the One, ${O.name}, though no one knew.`);
       }
       return;
     }
@@ -868,11 +927,16 @@ function make(api) {
       // hunted, as every anomaly is
       const out = a.where === 'world' ? 1 : .2;
       if (ks.length && !(X.truce > y) && !(X.shield > y && a.where === 'refuge') && rng.chance(1 - Math.exp(-h * .012 * (.3 + s.alert) * s.watch * out))) {
-        const k = rng.pick(ks), host = possess(U, X, k, m, a.people, rng, y, .3);
+        const k = hunter(X, U, m, rng), host = possess(U, X, k, m, a.people, rng, y, .3);
         X.stats.caught++; X.fix += 1;
-        if (rng.chance(.25 + .6 * a.skill)) { adeed(a, y, `escaped the Keeper ${k.name}, who had taken over ${host}`); s.alert = r3(Math.min(1, s.alert + .02)) }
-        else { dies(X, a, y, `was killed by the Keeper ${k.name}, wearing the face of ${host}`); kdeed(k, y, `killed ${a.name}, one of the awakened`) }
+        if (rng.chance(.25 + .6 * a.skill)) { adeed(a, y, covertHunt ? `escaped arrest by ${host}, who was really the Keeper ${k.name}` : `escaped the Keeper ${k.name}, ${taken(host)}`); s.alert = r3(Math.min(1, s.alert + .02)) }
+        else { dies(X, a, y, covertHunt ? `was arrested by ${host}, and never seen again: it was the Keeper ${k.name}` : `was killed by the Keeper ${k.name}, ${face(host)}`); kdeed(k, y, `killed ${a.name}, one of the awakened`) }
         continue;
+      }
+      // the skilled among them learn to see which officers of the law are not what they seem
+      if (a.skill > .5 && rng.chance(1 - Math.exp(-h * .03))) {
+        const hid = ks.filter(k => k.cover && k.cover.w === a.w && !k.cover.known);
+        if (hid.length) { const k = rng.pick(hid); k.cover.known = Math.round(y); adeed(a, y, `found out that ${k.cover.as} of ${k.cover.force} was a Keeper`); kdeed(k, y, `was found out by ${a.name}, one of the awakened`); s.alert = r3(Math.min(1, s.alert + .03)) }
       }
       // from the refuge they go out: to wake those who noticed a glitch, to take keys, to fight
       if (X.refuge && a.where === 'refuge' && rng.chance(1 - Math.exp(-h * .15))) {
@@ -885,15 +949,22 @@ function make(api) {
     // Keepers: enough of them for what the Source is watching; a new version now and then
     const want = Math.min(40, 2 + 2 * list.length + Math.round(8 * s.alert) + (X.one != null ? 6 : 0));
     while (active(X).length < want) keeper(X, U, rng);
+    placeInLaw(U, X, list, rng, y);
     if (y >= s.nextVer) {
       const old = active(X); s.ver++; let fled = 0;
       for (const k of old) {
-        if (rng.chance(.07)) { k.state = 'exile'; k.fled = Math.round(y); const m = rng.pick(list); k.w = m ? m.k : null; k.wname = m ? m.p.name : ''; kdeed(k, y, `refused to return to the Source when a new version came, and hid${m ? ` on ${m.p.name}` : ''}`); fled++; X.stats.exiles++ }
-        else { k.state = 'recalled'; k.gone = Math.round(y); X.stats.recalled++ }
+        if (rng.chance(.07)) {
+          k.state = 'exile'; k.fled = Math.round(y);
+          if (k.cover && !k.cover.known) { const m = list.find(x => x.k === k.cover.w); k.w = k.cover.w; k.wname = m ? m.p.name : ''; kdeed(k, y, `refused to return to the Source when a new version came, and stayed on as ${k.cover.as} of ${k.cover.force}, as if nothing had happened`) }
+          else { k.cover = null; const m = rng.pick(list); k.w = m ? m.k : null; k.wname = m ? m.p.name : ''; kdeed(k, y, `refused to return to the Source when a new version came, and hid${m ? ` on ${m.p.name}` : ''}`) }
+          fled++; X.stats.exiles++;
+        }
+        else { k.state = 'recalled'; k.gone = Math.round(y); k.cover = null; X.stats.recalled++ }
       }
       s.nextVer = Math.round(y + rng.range(400, 4000) / Math.sqrt(s.watch));
       say(X, U, `The Source sent out a new version of its Keepers, the ${ordinal(s.ver)}. The old ones were called back to be reintegrated${fled ? `; ${num(fled)} refused, and fled into exile` : ''}.`, fled > 0);
       while (active(X).length < want) keeper(X, U, rng);
+      placeInLaw(U, X, list, rng, y);
     }
     // exiles: they hide, and trade in favours and secrets; one might hold the Keymaker
     for (const k of X.keepers.filter(x => x.state === 'exile')) {

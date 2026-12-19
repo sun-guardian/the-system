@@ -106,6 +106,7 @@ function sourcePane(u, U, t0) {
   const rows = [
     ['Cycle', `${s.cycle}${s.won + s.lost ? ` (the Source has won ${s.won}, a One ${s.lost})` : ''}`],
     ['Keepers', `${keepers.length} at work, of the ${ordinal(s.ver)} version${exiles.length ? `; ${exiles.length} in exile` : ''}${X.rogue ? `; one has gone rogue, copied into ${Number(X.rogue.copies).toLocaleString('en-US')} beings and Keepers` : ''}`],
+    ['In the law', (() => { const cov = keepers.filter(k => k.cover), towns = new Set(cov.map(k => k.cover.w + ':' + k.cover.town)).size, worlds = new Set(cov.map(k => k.cover.w)).size, known = cov.filter(k => k.cover.known).length; return cov.length ? `${cov.length} of its Keepers serve as officers of the law, in ${towns} ${towns === 1 ? 'town' : 'towns'} on ${worlds} ${worlds === 1 ? 'world' : 'worlds'}, in bodies made to look like anyone else${known ? `; the awakened have found out ${known}` : ''}` : (X.lawWorlds || []).length ? 'none placed just now' : 'none yet: no world it watches keeps the law' })()],
     ['The Source is', watchWord(s.alert)],
     ['The awakened', `${awake.length} alive${X.refuge ? `, in the refuge ${esc(X.refuge.name)}` : ''}`],
     ['The Keymaker', KM],
@@ -147,7 +148,9 @@ function worldPane(u, w, wname, t0) {
   if (here) lines.push(`<p><b>A One lives here:</b> ${oneLink(O)}, ${esc(PHASE[O.phase] || O.phase)}.</p>`);
   if (X.refuge && X.refuge.w === w && X.refuge.kind === 'hidden') lines.push(`<p>The refuge of the awakened, <b>${esc(X.refuge.name)}</b>, is hidden somewhere on ${esc(wname)}.</p>`);
   if (K) lines.push(`<p>${K.made ? 'The Keymaker' : 'Someone learning keycraft'}, <b>${esc(K.name)}</b>, lives here${K.held ? ', held in hiding by an exile' : ''}.</p>`);
-  if (ex.length) lines.push(`<p>${ex.length === 1 ? 'An exile hides' : `${ex.length} exiles hide`} here: old Keepers that refused to be recalled.</p>`);
+  if (ex.length) lines.push(`<p>${ex.length === 1 ? 'An exile hides' : `${ex.length} exiles hide`} here: old Keepers that refused to be recalled${ex.some(k => k.cover) ? `, ${ex.filter(k => k.cover).length === ex.length && ex.length === 1 ? 'still serving' : 'some still serving'} in the law as if nothing had happened` : ''}.</p>`);
+  const law = X.keepers.filter(k => k.state === 'active' && k.cover && k.cover.w === w), lawKnown = law.filter(k => k.cover.known);
+  if (law.length) lines.push(`<p>${law.length === 1 ? 'One of the officers of the law here is a Keeper' : `${law.length} of the officers of the law here are Keepers`}, in ${law.length === 1 ? 'a body' : 'bodies'} the Source made to look like anyone else. A hunt that looks like the law at work draws less notice than a stranger whose face is suddenly someone else's.${lawKnown.length ? ` The awakened have found out ${lawKnown.map(k => `${esc(k.cover.as)} of ${esc(k.cover.force)}`).join(', ')}.` : ''}</p>`);
   if (X.src.doorShown && X.src.door.w === w) lines.push(`<p>The door of the Source is here, in ${esc(whereWord(X.src.door))}: ${esc(X.src.door.looks)}.</p>`);
   const table = [['The awakened', `${alive.length} alive of ${awake.length} remembered`], ['Doors you have seen', mine.length ? `${mine.length}, marked on the globe` : 'none yet']];
   return `<h3>Beneath the surface</h3>${lines.join('')}

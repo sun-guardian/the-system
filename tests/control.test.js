@@ -68,7 +68,7 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
 // a One's life, lived at a year every ten minutes
 {
   const c = ctlOf(E), X = c.ctl.u.u1;
-  while (X.one != null) E.advanceYears(1);   // let any One living now finish their life first
+  while (c.ctl.ones.some(o => !o.end)) E.advanceYears(1);   // let any One living now, in any universe, finish their life first
   if (E.M.stage === 3) E.advanceYears(1);
   const n0 = c.ctl.ones.length, shifts0 = E.M.shifts.length;
   c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);

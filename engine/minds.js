@@ -9,7 +9,8 @@
    (cooperative, traditional, curious, devout, warlike, caring), which drift with what it lives through.
    Prophets found faiths, with a god drawn from their people's experience and tenets drawn from the
    prophet's own values; faiths spread, pull their followers' values and split into sects. Towns build
-   schools, houses of healing, granaries, councils, temples, armies and halls of song. Peoples trade,
+   schools, houses of healing, granaries, councils, temples, armies, halls of song, and (where a town governs
+   itself) a watch, magistrates, police. Peoples trade,
    quarrel and go to war; famine and plague strike them; several thinking species may share a world.
 
    Some notables do heroic deeds; a few become legends, in their lifetime or long after, and their people go on
@@ -85,6 +86,8 @@ const INST = {
   council: { v: 'co', know: 'writing', names: ['a council of elders', 'an assembly', 'a great assembly'], eff: 'counsel' },
   temple: { v: 'pi', know: 'building', names: ['a shrine', 'a temple', 'a great temple'], eff: 'faith' },
   guard: { v: 'ma', know: 'metal', names: ['a war band', 'a garrison', 'a standing army'], eff: 'defence' },
+  // law: only where a town governs itself (has a council of its own)
+  law: { v: 'tr', know: 'writing', needs: 'council', names: ['a town watch', 'magistrates and a watch', 'a police force'], eff: 'law and order' },
   art: { v: 'cu', know: 'art', names: ['storytellers', 'a theatre', 'a great hall of songs'], eff: 'culture' },
 };
 const townWord = pop => pop < 400 ? 'camp' : pop < 5000 ? 'village' : pop < 60000 ? 'town' : pop < 1e6 ? 'city' : 'great city';
@@ -415,7 +418,7 @@ function town_step(ctx, P0, towns) {
     if (townWord(t.pop) === 'great city' && before !== 'great city' && !t.great) t.great = 1, say(ctx, `${t.name} of the ${P0.name} grew into a great city.`, P0, false);
     // institutions: a town builds what its people values, once it knows how
     for (const [k, I] of Object.entries(INST)) {
-      if (!P0.know.includes(I.know) || t.pop < 2000) continue;
+      if (!P0.know.includes(I.know) || t.pop < 2000 || (I.needs && !t.inst[I.needs])) continue;
       const lvl = t.inst[k] || 0, can = t.pop > 2e5 ? 3 : t.pop > 2e4 ? 2 : 1;
       if (lvl < can && rng.chance(DY * .01 * (1 + P0.cult[vi(I.v)]))) { t.inst[k] = lvl + 1; if (lvl + 1 === 3 && rng.chance(.5)) say(ctx, `${t.name} of the ${P0.name} built ${I.names[2]}.`, P0, false) }
     }
@@ -500,7 +503,7 @@ function act(ctx, P0, L, choice, near, x) {
   if (choice === 'explore') { deed(ctx, L, `sent the ${P0.name} out to explore`, 1); P0.start = Math.min(P0.start, P0.pop / 3.01); return { reward: 0 } }
   if (choice === 'build') {
     const t = civ.towns.filter(x => x.people === P0.id && !x.gone).sort((a, b) => b.pop - a.pop)[0]; if (!t) return null;
-    const ks = Object.entries(INST).filter(([k, I]) => P0.know.includes(I.know) && (t.inst[k] || 0) < 3); if (!ks.length) return null;
+    const ks = Object.entries(INST).filter(([k, I]) => P0.know.includes(I.know) && (!I.needs || t.inst[I.needs]) && (t.inst[k] || 0) < 3); if (!ks.length) return null;
     const [k, I] = ks.sort((a, b) => P0.cult[vi(b[1].v)] - P0.cult[vi(a[1].v)])[0];
     t.inst[k] = (t.inst[k] || 0) + 1; deed(ctx, L, `built ${I.names[t.inst[k] - 1]} in ${t.name}`, t.inst[k]);
     return { reward: .1 };
