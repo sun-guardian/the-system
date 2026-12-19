@@ -2,14 +2,24 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 1,
- "year": 6924027083.333334,
+ "stage": 2,
+ "year": 6959027728.968734,
  "launched": 1797561499014,
- "savedAt": 1797692860939,
+ "savedAt": 1797694692998,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959027332,
+   "t": "For the first time, a being saw the simulation for what it is: Dyvas of the Vres, on Selazyani.",
+   "k": "awake"
+  },
+  {
+   "y": 6954027083,
+   "t": "For the first time, minds arose: the Selemir of Selazyani, in Qufil, began to think about their own thoughts.",
+   "k": "minds"
+  },
   {
    "y": 4225706713,
    "t": "All 256 galaxies have formed.",
@@ -155,6 +165,20 @@
    "k": "galaxies",
    "t": "All 256 galaxies have formed.",
    "u": "u1"
+  },
+  {
+   "y": 6954027083,
+   "real": 1797693508939,
+   "k": "minds",
+   "t": "For the first time, minds arose: the Selemir of Selazyani, in Qufil, began to think about their own thoughts.",
+   "u": "u1"
+  },
+  {
+   "y": 6959027332,
+   "real": 1797694031939,
+   "k": "awake",
+   "t": "For the first time, a being saw the simulation for what it is: Dyvas of the Vres, on Selazyani.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -165,7 +189,15 @@
   "p": "p253",
   "name": "Seipia"
  },
- "firstMinds": null,
+ "firstMinds": {
+  "year": 6959027083,
+  "u": "u1",
+  "g": "g20",
+  "s": "s701",
+  "p": "p702",
+  "name": "Selazyani",
+  "species": "Selemir"
+ },
  "shifts": [],
  "stages": [
   {
@@ -202,18 +234,23 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 84,
-   "bh": 6240000000,
+   "sfr": 83.6,
+   "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
    "hab": 172,
    "seed": 1249925610,
    "living": 241,
-   "many": 101,
+   "many": 102,
    "land": 80,
-   "minds": 0
+   "minds": 1,
+   "srcCycle": 1,
+   "awake": 0,
+   "keepers": 5,
+   "one": null,
+   "refuge": null
   }
  ],
- "record": 91,
- "stateSha": "35f25f76841e778bbfd7662d0dc2a874f278e585"
+ "record": 92,
+ "stateSha": "8db194699375688b88a9fee7f49b852f370fdbe5"
 }
