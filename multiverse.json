@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959028744.65289,
+ "year": 6959028747.70044,
  "launched": 1797561499014,
- "savedAt": 1797705770159,
+ "savedAt": 1797707598689,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959028747,
+   "t": "The One, Pecogu, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959028729,
    "t": "A One was born: Pecogu, of the Vres, on Selazyani. No one knew it, least of all Pecogu.",
@@ -191,6 +196,13 @@
    "k": "one",
    "t": "A One was born: Pecogu, of the Vres, on Selazyani. No one knew it, least of all Pecogu.",
    "u": "u1"
+  },
+  {
+   "y": 6959028747,
+   "real": 1797707178980,
+   "k": "onewoke",
+   "t": "The One, Pecogu, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -251,7 +263,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.09,
+   "sfr": 3.98,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -262,16 +274,16 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 1,
-   "awake": 7,
+   "awake": 6,
    "keepers": 11,
    "one": {
     "id": 1,
     "name": "Pecogu",
-    "woke": false
+    "woke": true
    },
    "refuge": "Drami"
   }
  ],
- "record": 98,
- "stateSha": "b05e1397fca09d02430c5ff1951b3d648808ed51"
+ "record": 99,
+ "stateSha": "4cb6960ad06ae653842bcb5ccdd26bcef7a1777b"
 }
