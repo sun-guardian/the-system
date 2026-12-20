@@ -100,6 +100,20 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   ok(top >= 3 && said(/against them alone/), `the Source feared ${O.name} (a threat of ${O.threat}) and stopped holding back, as far as step ${top}: ${seen.join('; ')}${O.end ? `; their life ended: ${O.end.t}` : ''}`);
   const firsts = {}; for (const o of c.ctl.ones) for (const d of o.deeds) if (/for the first time/.test(d.t)) firsts[o.id + d.t] = (firsts[o.id + d.t] || 0) + (d.n || 1);
   ok(Object.values(firsts).every(n => n === 1), `no One's record tells the same first time twice (${Object.keys(firsts).length} first times told)`);
+  // a One's choices are its own: what it can think of doing comes from what it has come to understand
+  const I = (O.mind || {}).ideas || {};
+  ok(Object.keys(I).length >= 3 && O.mind.aim, `${O.name} came to understand ${Object.keys(I).length} things (${Object.keys(I).join(', ')}), and chose by them`);
+  const X = c.ctl.u.u1, wrong = [];
+  for (const o of c.ctl.ones) {
+    const J = (o.mind || {}).ideas || {}, at = re => (o.deeds.find(d => re.test(d.t)) || {}).y;
+    const rw = at(/^rewrote the Source itself|^took neither door/), sp = at(/^set out to speak with the Source|^spoke (with|to) the Source/), mk = at(/^worked with the Source to will/);
+    if (rw != null && !(J.rewritable && J.rewritable.y <= rw)) wrong.push(`${o.name} rewrote or went for the Source without understanding it could be`);
+    if (sp != null && !(J.alive && J.alive.y <= sp)) wrong.push(`${o.name} spoke to the Source without understanding it could be spoken to`);
+    if (mk != null && !(J.making || o.dealt)) wrong.push(`${o.name} made a universe without understanding one could be made`);
+    if (J.universes && E.M.universes.length < 2) wrong.push(`${o.name} believed in other universes, and there were none`);
+    if (J.cycles && !X.src.won) wrong.push(`${o.name} believed the Source had wiped out life before, and it never had`);
+  }
+  ok(!wrong.length, `no One did what it had not come to understand it could, or believed what was not true${wrong.length ? ': ' + wrong.join('; ') : ''}`);
   check(E, 'after a One the Source feared');
 }
 // the record: read back unchanged, and two reloads carry on exactly the same way

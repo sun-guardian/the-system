@@ -369,6 +369,9 @@ SC.doors = { close: true, draw(t) {
     g.strokeStyle = 'rgba(60,70,76,.35)'; g.strokeRect(x, y, fw, fh);
   }
   const yd = H * .8, dw = H * .13, dh = H * .34, doorsAt = [[W * .3, [150, 230, 220], 'source'], [W * .7, [255, 220, 150], 'back']];
+  const fade = v === 'neither' ? ease((t - 6) / 4) : 0;
+  if (fade) { g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.strokeStyle = `rgba(255,236,190,${.5 * fade * (1 - i / 6)})`; g.beginPath(); g.ellipse(W * .5, H * .42, W * (.05 + i * .04) * (1 + fade), H * (.03 + i * .022) * (1 + fade), 0, 0, TAU); g.stroke() } }
+  g.globalAlpha = 1 - fade;
   for (const [x, col, k] of doorsAt) {
     const open = v === k ? ease((t - 11) / 3) : 0, gl = g.createRadialGradient(x, yd - dh * .5, 0, x, yd - dh * .5, dh * (1 + open * 2));
     gl.addColorStop(0, css(col, .55 + open * .4)); gl.addColorStop(1, css(col, 0)); g.fillStyle = gl; g.fillRect(x - dh * 3, yd - dh * 3, dh * 6, dh * 4);
@@ -376,8 +379,45 @@ SC.doors = { close: true, draw(t) {
     g.fillStyle = css(mix([70, 64, 58], col, .15)); g.fillRect(x - dw / 2, yd - dh, dw * (1 - open * .85), dh);
     g.fillStyle = css(mix(col, [255, 255, 255], .4)); g.beginPath(); g.arc(x + dw * .3 * (1 - open * .85), yd - dh * .45, 3, 0, TAU); g.fill();
   }
+  g.globalAlpha = 1;
   const to = v === 'source' ? doorsAt[0][0] : v === 'back' ? doorsAt[1][0] : W * .5, k = v ? ease((t - 6) / 5) : 0, x = lerp(W * .5, to, k), gone = v ? ease((t - 13) / 2.5) : 0;
-  g.globalAlpha = 1 - gone; theOne(x, yd, oneH() * .78, { t, pose: 'stand', dir: to < W * .5 ? -1 : 1, glow: 1 + gone }); g.globalAlpha = 1;
+  const up = v === 'neither' ? ease((t - 8) / 7) : 0;   // (neither: on, toward the Source itself)
+  g.globalAlpha = 1 - gone * (v === 'neither' ? .3 : 1); theOne(x, lerp(yd, H * .5, up), oneH() * .78 * (1 - up * .5), { t, pose: up ? 'reach' : 'stand', dir: to < W * .5 ? -1 : 1, glow: 1 + gone + up * 2 }); g.globalAlpha = 1;
+} };
+// understanding: the One under the night sky, and above them everything they have come to understand, each a light
+// joined to what it grew from; the newest lights up as they work it out. v=speak: speaking with the Source, whose
+// rings fill the sky, a thread of light between them. v=peace: peace made with it, its cold lights going out
+const DEPS = { source: ['made', 'keepers'], door: ['source'], before: ['source'], cycles: ['before', 'source'], wants: ['watched', 'feared'], written: ['laws', 'source'], rewritable: ['written', 'change'], alive: ['wants'], universes: ['laws', 'before'], making: ['written', 'laws'] };
+SC.insight = { when: 'night', draw(t) {
+  L.top = mix(L.top, [10, 12, 26], .4); sky(t); landOrSea(t);
+  const M = O && O.mind, at = ey != null ? ey + .5 : Infinity, ideas = M ? Object.entries(M.ideas || {}).filter(([, i]) => i.y <= at).sort((a, b) => a[1].y - b[1].y) : [];
+  const nw = v ? null : ideas.length ? ideas[ideas.length - 1][0] : null, pos = {}, n = Math.max(1, ideas.length);
+  ideas.forEach(([k], i) => { const R = new C.RNG(C.hashStr('idea|' + k)), a = Math.PI * (.1 + .8 * (i + .5) / n); pos[k] = [W * .5 - Math.cos(a) * W * .4 + (R.next() - .5) * W * .05, H * .52 - Math.sin(a) * H * .4 + (R.next() - .5) * H * .06] });
+  const dim = v ? .45 : 1, lit = nw ? ease((t - 3) / 3) : 1;
+  for (const [k] of ideas) for (const d of DEPS[k] || []) if (pos[d]) {   // threads: what each grew from
+    const [x0, y0] = pos[d], [x1, y1] = pos[k], f = k === nw ? lit : 1; if (f <= 0) continue;
+    g.strokeStyle = `rgba(255,220,160,${(k === nw ? .7 : .22) * dim})`; g.lineWidth = k === nw ? 2 : 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(lerp(x0, x1, f), lerp(y0, y1, f)); g.stroke();
+  }
+  for (const [k] of ideas) {   // the lights
+    const [x, y] = pos[k], isNew = k === nw, a = isNew ? ease((t - 5.5) / 1.5) : 1; if (a <= 0) continue;
+    const r = (isNew ? 7 : 3.5) * Math.min(W, H) / 700, gl = g.createRadialGradient(x, y, 0, x, y, r * 6); gl.addColorStop(0, `rgba(255,226,170,${.5 * a * dim})`); gl.addColorStop(1, 'rgba(255,226,170,0)'); g.fillStyle = gl; g.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+    g.fillStyle = `rgba(255,244,220,${a * dim})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    if (isNew && t > 5.5) { const k2 = ease((t - 5.5) / 2.5); g.strokeStyle = `rgba(255,236,190,${.8 * (1 - k2)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + k2 * 60, 0, TAU); g.stroke() }
+  }
+  const cx = W * .5, cy = H * .26;
+  if (v === 'speak' || v === 'peace') {   // the Source, all around: rings that turn, cold, or warm once there is peace
+    const warm = v === 'peace' ? ease((t - 3) / 6) : 0;
+    for (let i = 0; i < 12; i++) { g.strokeStyle = css(mix([150, 230, 220], [255, 220, 160], warm), .1 + .06 * Math.sin(t * .8 + i)); g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, cy, W * (.05 + i * .045), H * (.025 + i * .022), (i % 2 ? 1 : -1) * t * .02, 0, TAU); g.stroke() }
+  }
+  if (v === 'peace') {   // its cold lights across the land going out, one by one
+    const R = new C.RNG(seed + 11);
+    for (let i = 0; i < 40; i++) { const x = R.next() * W, y = lerp(YG() - H * .06, H * .97, R.next()), off = 3 + R.next() * 9, a = 1 - ease((t - off) / 1.2); if (a > 0) { g.fillStyle = `rgba(160,240,230,${.8 * a})`; g.beginPath(); g.arc(x, y, 2.2, 0, TAU); g.fill() } }
+  }
+  const ox = oneX(), oy = YG() - oneH() * .9;
+  if (v === 'speak' && t > 2.5) {   // a thread of light between them and it, carrying what they say
+    g.save(); g.setLineDash([6, 10]); g.lineDashOffset = -t * 30; g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo(lerp(ox, cx, .5), lerp(oy, cy, .2), cx, cy); g.stroke(); g.restore();
+  }
+  placeOne(t, { pose: v === 'speak' ? 'reach' : 'look up', glow: 1 + (nw ? ease((t - 5.5) / 1.5) * .8 : 0) + (v === 'peace' ? ease((t - 4) / 6) : 0) });
 } };
 // a way of counting, invented for fun: marks in the sand, grouped and grouped again
 SC.numbers = { close: true, draw(t) {

@@ -50,7 +50,7 @@ const REACH = [
   { k: 'world', at: Math.log(1e2), word: 'their world', can: 'rewrite its weather, sicknesses and harvests, open any door on it, make hidden spaces, and hide from Keepers there' },
   { k: 'galaxy', at: Math.log(1e5), word: 'their galaxy', can: 'cross between its stars at will, and unmake Keepers' },
   { k: 'universe', at: Math.log(1e8), word: 'their universe', can: 'perceive all of it, and find the door to the Source without a key' },
-  { k: 'laws', at: Math.log(1e9), word: "their universe's laws", can: 'change the laws it runs by, and with them, if they chose, the Source itself' },
+  { k: 'laws', at: Math.log(1e9), word: "their universe's laws", can: 'change the laws it runs by' },
   { k: 'system', at: Math.log(1e12), word: 'the System', can: 'perceive other universes and their Ones' },
 ];
 function reachOf(lp) { let i = -1; for (let j = 0; j < REACH.length; j++) if (lp >= REACH[j].at) i = j; return i }
@@ -100,15 +100,7 @@ const WATCH = [P => `kept watch over the ${P}, turning Keepers away from them`, 
 const MEND = [w => `rewrote the harvests and the sicknesses of ${w}, so that for years no famine or plague came`, w => `renewed what they had rewritten on ${w}, as the old rewriting wore thin`, w => `rewrote the harvests of ${w} again, and the sicknesses with them`];
 // ---------------------------------------------------------------- a One's mind
 // Not a bigger brain: a One is born in an ordinary body of its people. What sets it apart is its capacity for
-// thought, far beyond any other being's. A notable being's mind takes in ten things about its situation and
-// weighs six courses, learning slowly from how each turns out. A One takes in everything around it, the hidden
-// side included; weighs every course it has by where it expects each to lead in the years ahead, not just now;
-// learns from every outcome several times faster and forgets nothing it has learned; and, once awake, studies
-// the lives of the Ones before it. Its values still decide what it wants; its mind decides how to get it.
-const OSEES = ['hunted', 'alert', 'watch', 'threat', 'shield', 'awake', 'belief', 'key', 'keymaker', 'reach', 'left', 'persecution', 'love', 'loss', 'wonder', 'promise', 'forced', 'rogue', 'lessons'];
-const OCOURSES = ['hide', 'protect', 'teach', 'fight', 'seek', 'source', 'mend', 'odd'];
-// how a One's life ended, as the Ones after it judge it
-const END_WORTH = { beyond: 1, made: .9, became: .8, returned: .6, old: .2, ended: 0, lost: -.2, defeated: -.8, killed: -1 };
+// thought, far beyond any other being's (see its consciousness, below).
 // before it knows what it is, its mind still shows
 const BRILLIANCE = [
   { k: 'teachers', t: (O, a) => `by the age of ${a}, had learned everything the teachers of the ${O.pname} could teach` },
@@ -378,7 +370,7 @@ function make(api) {
     X.src.doorShown = Math.round(y); K.keys++; X.keys++;
     adeed(K, y, 'made the key to the door of the Source');
     say(X, U, `The Keymaker ${K.name} made the key to the door of the Source. Its place could be known now: ${where(X.src.door)}.`, true, 'srckey');
-    if (X.one != null) { const O = ctl.ones.find(o => o.id === X.one); if (O && !O.end) { O.key = 1; odeed(O, y, `was given the key to the door of the Source by the Keymaker ${K.name}`) } }
+    if (X.one != null) { const O = ctl.ones.find(o => o.id === X.one); if (O && !O.end) { O.key = 1; realize(O, 'door', y, 'told'); odeed(O, y, `was given the key to the door of the Source by the Keymaker ${K.name}`) } }
   }
 
   // ---- the One
@@ -460,67 +452,214 @@ function make(api) {
     if (O.woke == null && age >= 3 && age < 40 && (O.bright || 0) < 3 && rng.chance(1 - Math.exp(-h * .07))) { const o = tell(O, BRILLIANCE, rng, O, Math.round(age)); if (o) { O.bright = (O.bright || 0) + 1; odeed(O, y, o.t) } }
     if (O.woke == null && !O.seams && age >= 12 && rng.chance(1 - Math.exp(-h * .02))) { O.seams = 1; odeed(O, y, SEAMS(O, Math.round(age))) }
   }
-  // what the One takes in about its situation, each about 0 to 1 (the first is always 1)
-  function oneSees(U, X, O, y) {
-    const K = X.keymaker && !X.keymaker.died && X.keymaker.made, e = O.exp, awake = X.awake.filter(a => !a.died).length;
-    return [1, O.hunted ? 1 : 0, clamp(X.src.alert, 0, 1), clamp(X.src.watch / 2, 0, 1), X.threat ? 1 : 0, X.shield > y ? 1 : 0, Math.min(1, Math.log10(1 + awake) / 2), X.refuge ? X.refuge.belief : 0,
-      O.key ? 1 : 0, K ? 1 : 0, clamp(O.reach / 5, 0, 1), clamp(1 - (y - O.born) / O.span, 0, 1), Math.min(1, e.persecution / 3), O.loved ? 1 : 0, Math.min(1, e.loss / 3), Math.min(1, e.wonder / 4), Math.min(1, e.promise / 3),
-      O.forced ? 1 : 0, X.rogue ? 1 : 0, Math.min(1, (X.src.lessons || []).length / 5)].map(r3);
+  // ---------------------------------------------------------------- a One's consciousness
+  // Nothing a One does is chosen for it. What it can even think of doing grows out of what it has come to
+  // understand: from what happens to it, what the awakened tell it, what it reads in the lives of the Ones before
+  // it, and what it works out for itself by thinking (a greater mind works things out faster, and thinks hardest
+  // about what matters to it). Why it does anything grows out of what it cares about: its values, the people its
+  // life has tied it to, and what the Source has done to them. How it expects each course to turn out grows out of
+  // what it understands and what it has seen come of its own choices. It weighs every course it can think of by
+  // what it expects that course to bring to everything it cares about, keeps to what it has set out to do unless
+  // something better appears, and is never quite predictable, even to itself.
+  const mindOf = O => O.mind || (O.mind = { ideas: {}, est: {}, n: {}, grief: {}, aim: null, last: null });
+  // what can be understood, and how: some only by living through it or being told; some by thinking, once what it
+  // rests on is understood (think: the ideas it needs; rate: how quickly a mind gets there; reach: how far a One's
+  // power must reach for it to see that far)
+  const IDEAS = {
+    made: { t: 'the world was a made thing, running on rules' },
+    change: { t: 'what was made could be changed, and that they could change it' },
+    keepers: { t: 'Keepers hunted whoever woke, and could wear any face they liked' },
+    source: { t: 'something ran the world and corrected whatever did not fit: the Source', think: ['made', 'keepers'], rate: .3 },
+    door: { t: 'the Source could be reached: somewhere there was a door to it', think: ['source'], rate: .06, reach: 2 },
+    keymaker: { t: 'there could be a Keymaker, who could make the key to that door' },
+    before: { t: 'there had been Ones before them', think: ['source'], rate: .05, reach: 2, so: (X, O) => ctl.ones.some(o => o !== O && o.u === O.u && o.end) },
+    cycles: { t: 'whenever the Source won, it wiped out life and began again, and that it had done so before', think: ['before', 'source'], rate: .08, so: X => X.src.won > 0 },
+    watched: { t: 'the Source was watching them' },
+    feared: { t: 'the Source was afraid of them' },
+    wants: { t: 'the Source wanted something: it was trying to understand choice, and watching them to learn it', think: ['watched', 'feared'], rate: .05 },
+    laws: { t: 'the laws themselves were code they could read' },
+    written: { t: 'the Source was written in the same code as the laws they could now read', think: ['laws', 'source'], rate: .12 },
+    rewritable: { t: 'what is written can be rewritten, and the Source was written', think: ['written', 'change'], rate: .15 },
+    alive: { t: 'the Source was a mind, not a machine, and could be spoken to', think: ['wants'], rate: .1 },
+    universes: { t: 'theirs was not the only universe', think: ['laws', 'before'], rate: .03, so: () => api.M.universes.length > 1 },
+    making: { t: 'a universe could be made, by a One working with its Source', think: ['written', 'laws'], rate: .04 },
+    beyond: { t: 'something stood above every universe and every Source: the System' },
+  };
+  // they come to understand something; how: 'saw' (lived through it), 'told', 'read' (the Ones before), 'thought'
+  function realize(O, k, y, how, say) {
+    const I = mindOf(O).ideas; if (I[k] || !IDEAS[k]) return false;
+    const X = ctl.u[O.u]; if (IDEAS[k].so && X && !IDEAS[k].so(X, O)) return false;   // (only what is true)
+    I[k] = { y: Math.round(y), how };
+    if (say !== false && how === 'thought') odeed(O, y, `came to understand that ${IDEAS[k].t}`);
+    return true;
   }
-  // how things stand, as the One judges it: by what it values
-  function oneWorth(U, X, O, y) {
-    const v = k => O.v[VI(k)], awake = X.awake.filter(a => !a.died).length;
-    return (1 + v('tr') * .3) * (O.hunted ? -.4 : 0) - X.src.alert * .4 + (X.shield > y ? .3 : 0)
-      + (.5 + v('ca') * .5) * (Math.log10(1 + awake) * .4 - (X.threat ? 1 : 0))
-      + (.5 + v('co') * .4) * (X.refuge ? X.refuge.belief * .4 : 0)
-      + (.4 + v('ma') * .3) * Math.max(0, O.reach) * .15 + (O.key ? .4 : 0) + (.3 + v('cu') * .3) * Math.min(1, O.exp.wonder / 4) * .3;
+  // thinking: every year, what they already understand may lead them somewhere new (only to what is true: so)
+  function think(X, O, y, h, rng, care) {
+    const I = mindOf(O).ideas, depth = 1 + Math.max(0, O.lp || 0) / 8;
+    for (const k in IDEAS) {
+      const it = IDEAS[k]; if (I[k] || !it.think || !it.think.every(n => I[n]) || (it.reach && O.reach < it.reach) || (it.so && !it.so(X, O))) continue;
+      // (they think hardest about what matters to them: the Source, once it has hurt what they care about)
+      const pull = .5 + care.truth + (/source|written|rewritable|wants|alive|cycles/.test(k) ? Math.min(1, griefOf(O)) : 0);
+      if (rng.chance(1 - Math.exp(-h * it.rate * depth * pull))) { realize(O, k, y, 'thought'); return }
+    }
   }
-  const mindOf = O => O.mi || (O.mi = { w: OCOURSES.map(() => new Array(OSEES.length + 1).fill(0)), xp: 0, studied: 0, last: null });
-  const expect = (mi, c, x) => { const w = mi.w[OCOURSES.indexOf(c)]; let s = 0; for (let i = 0; i < x.length; i++) s += w[i] * x[i]; return s };
-  // learning: how its last course turned out, judged by its own values, plus where it now expects things to go
-  // from here (years ahead, not just now); a One learns from an outcome several times faster than any other mind
-  function oneLearn(O, x, worth, final) {
-    const mi = mindOf(O), L = mi.last; if (!L) return;
-    const ahead = final != null ? 0 : .85 * Math.max(...OCOURSES.map(c => expect(mi, c, x)));
-    const got = (final != null ? final : worth - L.worth) + ahead, err = clamp(got - expect(mi, L.c, L.x), -2, 2), w = mi.w[OCOURSES.indexOf(L.c)];
-    for (let i = 0; i < w.length; i++) w[i] = r3(clamp(w[i] + .3 * err * L.x[i], -4, 4));
-    mi.xp++; mi.last = null;
-  }
-  // once awake, the One studies the lives of the Ones before it in its universe: what each chose, and how it ended
-  function study(O) {
-    const mi = mindOf(O), before = ctl.ones.filter(o => o !== O && o.u === O.u && o.end && (o.choices || []).length);
-    for (const o of before) { const worth = END_WORTH[o.end.how] != null ? END_WORTH[o.end.how] : 0, n = o.choices.length; for (const ch of o.choices) { const j = OCOURSES.indexOf(ch.c); if (j >= 0) mi.w[j][0] = r3(clamp(mi.w[j][0] + .6 * worth / n, -4, 4)) } }
-    mi.studied = before.length;
-    return before.length;
-  }
-  // the One's choices, from its values and what it has lived through
-  function choose(U, X, O, rng, y) {
-    const v = k => O.v[VI(k)], e = O.exp, R = O.reach, K = X.keymaker && !X.keymaker.died && X.keymaker.made ? X.keymaker : null;
-    const belief = X.refuge ? X.refuge.belief : 0;
-    const w = {
-      hide: .35 - v('ma') * .4 + e.persecution * .08 + (O.hunted && R < 1 ? .7 : 0) - R * .08,
-      protect: .25 + v('ca') * .5 + e.love * .25 + e.loss * .08 + (X.threat ? 1 : 0) + (X.siege ? 1.4 : 0) + (O.lovedHeld && !O.lovedHeld.freed ? .6 : 0),
-      teach: .25 + v('co') * .4 + e.promise * .1 + v('cu') * .15,
-      fight: .15 + v('ma') * .6 + e.persecution * .12 + (O.hunted ? .3 : 0),
-      seek: !O.key && !O.noKM && R < 3 ? .3 + v('cu') * .35 + belief * .4 + (K ? .5 : 0) : 0,
-      // (to end it at its root: the more the Source does, and the more the One can do, the more this calls)
-      source: O.key || R >= 3 ? .35 + v('pi') * .3 + (O.forced ? 1.6 : 0) + (y - O.born) / O.span * .8 + (X.siege ? 1 : 0) + (O.doors === 'back' ? .5 : 0) + (R >= 4 ? .6 : 0) : 0,
-      mend: R >= 1 ? .25 + v('ca') * .5 + e.wonder * .05 : 0,
-      odd: .2 + v('cu') * .35 + e.wonder * .06,
+  // what the Source has done to what they care about: it stays with them
+  function grieve(O, k, a) { const g = mindOf(O).grief; g[k] = r2(Math.min(.8, (g[k] || 0) + (a || .15))) }
+  const griefOf = O => { const g = mindOf(O).grief; let s = 0; for (const k in g) s += g[k]; return s };
+  // what they care about, and how much: their values, the people their life has tied them to, how far they can see
+  // (a One who can reach their whole world comes to care for all of it), and what the Source has done
+  function cares(U, X, O, y) {
+    const v = k => O.v[VI(k)], e = O.exp, I = mindOf(O).ideas, g = O.mind.grief, R = Math.max(-1, O.reach), pos = x => Math.max(0, x), lim = (x, n) => Math.min(n, x);
+    const c = {
+      self: .45 + .35 * v('ma') - .2 * v('ca') + .05 * lim(e.persecution, 4),
+      loved: O.loved || O.friend ? .3 + .4 * pos(v('ca')) + .25 * lim(e.love, 2) + (g.loved || 0) : 0,
+      awake: O.woke != null && (X.refuge || X.awake.some(a => !a.died)) ? .2 + .25 * pos(v('co')) + .2 * pos(v('ca')) + .02 * lim(O.woken || 0, 15) + (g.awake || 0) : 0,
+      people: .3 + .3 * pos(v('ca')) + .15 * v('tr') + .06 * lim(e.promise, 4) + (g.people || 0),
+      kind: R >= 1 ? .15 + .25 * pos(v('ca')) + .05 * lim(e.promise, 4) + (g.kind || 0) : 0,
+      world: R >= 1 ? .12 + .2 * pos(v('ca')) + .02 * lim(e.wonder, 10) + .1 * pos(v('pi')) + (g.world || 0) : 0,
+      all: R >= 3 || I.cycles ? .1 + .25 * pos(v('ca')) + .03 * lim(e.wonder, 10) + .15 * pos(v('pi')) + (g.all || 0) : 0,
+      truth: .15 + .5 * pos(v('cu')) + .02 * lim(e.wonder, 10),
+      free: I.source ? .15 + .25 * pos(v('co')) + .05 * lim(e.persecution, 4) + .15 * pos(-v('tr')) + (g.free || 0) : 0,
+      peace: .15 + .35 * pos(v('co')) - .2 * v('ma'),
+      power: .05 + .4 * pos(v('ma')),
     };
-    // its values say what it wants; its mind weighs where each course is likely to lead, from everything it has
-    // learned, and the more it has learned the more it trusts that over its first leanings. Never certain: a One
-    // can still surprise even itself
-    const mi = mindOf(O), x = oneSees(U, X, O, y), worth = oneWorth(U, X, O, y);
-    oneLearn(O, x, worth);
-    const trust = mi.xp / (mi.xp + 5) * .75 + (mi.studied ? .25 : 0), score = {};
-    let top = -Infinity; for (const k in w) { if ((k === 'seek' || k === 'source' || k === 'mend') && w[k] <= 0) continue; score[k] = Math.log(Math.max(.02, w[k])) + trust * 4 * expect(mi, k, x); top = Math.max(top, score[k]) }
-    let tot = 0; for (const k in score) { score[k] = Math.exp(score[k] - top); tot += score[k] }
-    let r = rng.next() * tot, c = 'odd'; for (const k in score) { r -= score[k]; if (r <= 0) { c = k; break } }
-    mi.last = { c, x, worth: r3(worth), y: Math.round(y) };
+    for (const k in c) c[k] = r3(Math.max(0, c[k]));
     return c;
   }
-  function act(U, X, O, c, list, rng, y) {
+  // how things stand, in everything a One can care about (for learning what its choices bring)
+  function gauge(U, X, O, m, y) {
+    const awake = X.awake.filter(a => !a.died).length, held = (X.held || []).filter(h => !h.freed), civ = m && m.civ;
+    const P = civ && civ.peoples.find(p => p.id === O.people), wars = civ ? civ.wars.filter(w => !w.to).length : 0, mended = civ && civ.mend && civ.mend.until > y ? 1 : 0;
+    const hit = O.hit && y - O.hit < 3 ? 1 : 0, here = held.filter(h => h.w === O.at.w);
+    return {
+      self: -.6 * hit - (O.spent > y ? .4 : 0) + (O.hide > y ? .2 : 0), loved: O.lovedHeld && !O.lovedHeld.freed ? -1 : 0,
+      awake: Math.log10(1 + awake) + (X.refuge ? .3 : 0) - (X.siege ? .8 : 0) + (X.shield > y ? .2 : 0),
+      people: (P && P.atWar ? -.3 : 0) + .3 * mended - (here.some(h => h.people === O.people) ? .6 : 0),
+      kind: .2 * mended - .2 * here.length - .05 * wars, world: .2 * mended - .3 * here.length - .1 * wars, all: -.1 * held.length,
+      truth: Object.keys(mindOf(O).ideas).length / 10,
+      free: -X.src.alert - active(X).length / 40 - .3 * held.length - (X.siege ? .5 : 0) - (X.against && X.against.one === O.id ? .3 : 0) + (X.truce > y ? 1 : 0),
+      peace: (X.truce > y ? .5 : 0) - .2 * hit - .1 * wars, power: Math.max(0, O.reach) / 5,
+    };
+  }
+  const worthOf = (im, care) => { let s = 0; for (const k in im) s += (care[k] || 0) * im[k]; return s };
+  // why they did it: what it was most for
+  function whyOf(O, im, care) {
+    let best = null, bv = 0; for (const k in im) { const x = (care[k] || 0) * im[k]; if (x > bv) { bv = x; best = k } }
+    const sp = O.sp || 'their kind';
+    return { self: 'to stay alive and free', loved: `for ${O.loved || O.friend}`, awake: 'for the awakened', people: `for the ${O.pname}`, kind: `for every one of their kind, the ${O.pname} and all the ${sp} like them`,
+      world: `for everything living on ${O.wname}`, all: `for every living thing in ${O.uname}`, truth: 'to understand', free: 'to free the world of the Source', peace: 'for peace', power: 'to grow stronger' }[best] || '';
+  }
+  // what they hope for from the Source if they come out ahead, as far as they can see it
+  function afterWin(U, X, O, y) {
+    const I = mindOf(O).ideas, R = O.reach, others = api.M.universes.length > 1, consumed = ctl.ones.some(o => o.u === O.u && o.end && o.end.how === 'made');
+    const opts = [
+      { k: 'stay', im: { people: .3, loved: .25, awake: .15, free: .3, peace: .2 } },
+      { k: 'free', im: { self: .4, peace: .25, free: .3, loved: .15 } },
+    ];
+    if (I.making) opts.push({ k: 'universe', im: { truth: .5, all: .25, free: .3, self: consumed ? -.7 : -.2, power: .2 } });
+    if (I.beyond && R >= 5) opts.push({ k: 'system', im: { truth: .9, power: .4, self: .1 } });
+    if (I.rewritable) {
+      // how they would rewrite it: so that it understands at last (if they have understood what it wants), or so that
+      // it can never again do what it has done; or, for one who wants it, to take its place
+      opts.push(I.wants ? { k: 'rewrite', how: 'taught', im: { free: 1, peace: .7, all: .6, awake: .5, people: .4, kind: .4, world: .4, truth: .3 } } : { k: 'rewrite', how: 'bound', im: { free: 1, all: .6, awake: .5, people: .4, kind: .4, world: .4, peace: .2 } });
+      opts.push({ k: 'rewrite', how: 'took', im: { power: 1.2, free: .6, all: .4, truth: .3, self: -.3, peace: -.1 } });
+    }
+    if (I.alive) opts.push({ k: 'peace', im: { peace: .8, free: .4, all: .3, truth: .2, awake: .2 } });
+    if (I.universes && others && X.src.lost > 0) opts.push({ k: 'end', im: { all: -1, world: -1, kind: -1, people: -1, awake: -1, loved: -1, self: -1, peace: .8 } });
+    return opts;
+  }
+  // what they believe their chances at the Source are: their own power, against what they know of it
+  function believedWin(X, O) {
+    const I = mindOf(O).ideas, lost = ctl.ones.filter(o => o.u === O.u && o.end && o.end.how === 'defeated').length;
+    const guess = 14 + (I.feared ? -1 : 0) + lost * 1.5 + (I.cycles ? 1 : 0);
+    return 1 / (1 + Math.exp(-((O.lp || 0) + (O.reach >= 4 ? 3 : 0) - guess) / 2.5));
+  }
+  // what they would lose if the Source won, as they understand it
+  const WIPE = { self: -1, all: -.8, world: -.9, kind: -.9, people: -1, awake: -1, loved: -.8 };
+  const losing = O => mindOf(O).ideas.cycles ? WIPE : { self: -1, awake: -.3 };
+  // what is spared, when a One gives itself up for something: what that covers
+  const COVERS = { all: ['all', 'world', 'kind', 'people', 'loved'], world: ['world', 'kind', 'people', 'loved'], kind: ['kind', 'people', 'loved'], people: ['people', 'loved'], awake: ['awake'] };
+  // giving oneself up: their own life, and whatever the Source does not promise to spare (it still ends the cycle)
+  function giving(dear, L) { const im = { self: -1 }; for (const k in L) if (k !== 'self' && !COVERS[dear.k].includes(k)) im[k] = L[k] * .8; return im }
+  // what they most want to protect, of the great things: all life, their world, their kind, their people, the
+  // awakened (never one person: the one they love is what the other way is for)
+  function dearest(U, X, O, care) {
+    const sp = O.sp || 'their kind';
+    const groups = [
+      { k: 'all', w: `every living thing in ${U.name}` }, { k: 'world', w: `everything living on ${O.wname}` }, { k: 'kind', w: `every one of the ${sp} on ${O.wname}, the ${O.pname} among them` },
+      { k: 'people', w: `the ${O.pname}` }, { k: 'awake', w: X.refuge ? `the refuge, ${X.refuge.name}, and every one of the awakened` : 'the awakened' },
+    ].filter(g => care[g.k] > 0 && g.w);
+    return groups.sort((a, b) => care[b.k] - care[a.k])[0] || { k: 'people', w: `the ${O.pname}` };
+  }
+  // what a One can think of doing now: only what it understands makes a course thinkable at all. Each comes with
+  // what they expect it to bring: their first understanding, and then more and more what their own choices taught
+  function courses(U, X, O, m, list, y) {
+    const I = mindOf(O).ideas, R = O.reach, out = [], hunted = O.hunted && !(X.truce > y) && O.phase === 'awake', theirs = (X.held || []).filter(h => !h.freed && h.w === O.at.w);
+    const add = (k, im, extra) => out.push(Object.assign({ k, im }, extra || {}));
+    add('odd', { truth: .15, self: .05, peace: .03 });
+    if (I.keepers && hunted) add('hide', { self: .35 + (O.hit && y - O.hit < 3 ? .2 : 0), awake: -.03, power: -.02 });
+    if (I.keepers) add('protect', X.siege ? { awake: 1.1, self: -.15, free: .1 } : X.refuge ? { awake: .25 + (X.threat ? .4 : 0), people: .05, self: -.05 } : { people: .2 + (X.threat ? .3 : 0), self: -.05 });
+    if (I.made) add('teach', { awake: .25, truth: .05, free: .05, self: -.06, peace: -.03 });
+    if (I.keepers && O.phase === 'awake') add('fight', { free: .12, self: -.15 + Math.min(.2, Math.max(0, O.lp || 0) * .01), power: .05, peace: -.12 });
+    if (I.change && R >= 1) add('mend', { people: .25, world: .15, kind: .1, peace: .05 });
+    if (theirs.length && R >= 1 && I.change) add('free', { people: theirs.some(h => h.people === O.people) ? .6 : .2, world: .35, kind: .2, free: .2 });
+    if (O.lovedHeld && !O.lovedHeld.freed) add('rescue', { loved: 1, self: -.1 });
+    if (I.alive && O.phase === 'awake' && !X.src.rewritten && !(X.truce > y)) add('talk', { peace: .35, truth: .25, free: .15 * lifeWeight(X), self: -.05 });
+    // the Source: only once they know it is there and that it can be reached; worth what they expect to do there,
+    // weighed by what they believe their chances are, and what losing would cost
+    if (O.phase === 'awake' && I.source && I.door && (O.key || R >= 3)) {
+      const care = cares(U, X, O, y), p = believedWin(X, O), best = afterWin(U, X, O, y).map(o => ({ o, v: worthOf(o.im, care) })).sort((a, b) => b.v - a.v)[0];
+      const im = {}; for (const k in best.o.im) im[k] = p * best.o.im[k]; const L = losing(O); for (const k in L) im[k] = (im[k] || 0) + (1 - p) * L[k];
+      add('source', im, { plan: best.o });
+    }
+    if (O.phase === 'awake' && I.door && I.keymaker && !O.key && !O.noKM && R < 3 && I.source) {
+      const care = cares(U, X, O, y), best = afterWin(U, X, O, y).map(o => ({ o, v: worthOf(o.im, care) })).sort((a, b) => b.v - a.v)[0], p = believedWin(X, O);
+      const im = {}; for (const k in best.o.im) im[k] = .5 * p * best.o.im[k]; add('seek', im);
+    }
+    // what their own choices have taught them shapes what they expect
+    const mi = mindOf(O);
+    for (const o of out) { const e = mi.est[o.k], n = mi.n[o.k] || 0; if (!e || o.k === 'source' || o.k === 'seek') continue; const tr = n / (n + 4); for (const d in e) o.im[d] = r3((o.im[d] || 0) * (1 - tr) + e[d] * tr) }
+    return out;
+  }
+  // choosing: each course weighed by what it should bring to everything they care about; a pull toward what they
+  // have already set out to do; and never quite certain (a greater mind is more decisive)
+  function decide(O, opts, care, rng) {
+    const mi = mindOf(O), T = .12 / (1 + Math.max(0, O.lp || 0) / 10);
+    let top = -Infinity; for (const o of opts) { o.v = worthOf(o.im, care) + (o.pull || 0) + (mi.aim && mi.aim.k === o.k && !o.pull ? .06 : 0); top = Math.max(top, o.v) }
+    let tot = 0; for (const o of opts) { o.p = Math.exp((o.v - top) / T); tot += o.p }
+    let r = rng.next() * tot; for (const o of opts) { r -= o.p; if (r <= 0) return o }
+    return opts[0];
+  }
+  // learning: what came of their last choice, in everything they care about
+  function learn(U, X, O, m, y) {
+    const mi = mindOf(O), L = mi.last; if (!L) return;
+    const g = gauge(U, X, O, m, y), e = mi.est[L.k] || (mi.est[L.k] = {});
+    for (const d of L.dims || Object.keys(g)) if (d in g) e[d] = r3((e[d] || 0) + .35 * ((g[d] - (L.g[d] || 0)) - (e[d] || 0)));
+    mi.n[L.k] = (mi.n[L.k] || 0) + 1; mi.last = null;
+  }
+  // once awake, the One reads the lives of the Ones before it: what they understood, and how each life ended
+  function study(O) {
+    const before = ctl.ones.filter(o => o !== O && o.u === O.u && o.end);
+    if (before.length) realize(O, 'before', O.woke || 0, 'read');
+    if (before.some(o => o.end.how === 'defeated' || o.end.how === 'returned')) realize(O, 'cycles', O.woke || 0, 'read');
+    if (before.some(o => o.end.how === 'made')) realize(O, 'making', O.woke || 0, 'read');
+    if (before.some(o => o.mind && o.mind.ideas && o.mind.ideas.written)) realize(O, 'written', O.woke || 0, 'read');
+    mindOf(O).studied = before.length;
+    return before.length;
+  }
+  // the One's choice of what to do with the coming years
+  function choose(U, X, O, m, list, rng, y) {
+    learn(U, X, O, m, y);
+    const care = cares(U, X, O, y), opts = courses(U, X, O, m, list, y), c = decide(O, opts, care, rng), mi = mindOf(O);
+    const why = whyOf(O, c.im, care), was = mi.aim; mi.care = care;
+    mi.aim = { k: c.k, y: was && was.k === c.k ? was.y : Math.round(y), why, plan: c.plan ? { k: c.plan.k, how: c.plan.how } : null };
+    mi.last = { k: c.k, g: gauge(U, X, O, m, y), dims: Object.keys(c.im).filter(d => c.im[d]) };
+    return c;
+  }
+  // what they mean to do at the Source, in words
+  const PLAN = { stay: 'to change how the Source may deal with the living, and then stay among them', free: 'to change how the Source may deal with the living, and then live as they chose', universe: 'to make a new universe with it', system: 'to reach past it to the System itself',
+    'rewrite/taught': 'to rewrite it, so that it could understand what it had been trying to', 'rewrite/bound': 'to rewrite it, so that it could never again do what it had done', 'rewrite/took': 'to rewrite it, and take its place', peace: 'to make peace with it', end: 'to end their universe with it' };
+  function act(U, X, O, c, list, rng, y, course) {
     const m = list.find(x => x.k === O.at.w) || list.find(x => x.k === O.w), R = O.reach;
     O.choices.push({ y: Math.round(y), c }); if (O.choices.length > 200) O.choices.shift();
     if (c === 'hide') { O.hide = Math.round(y + 3 + rng.next() * 8); odeed(O, y, R >= 1 ? `hid from the Keepers by rewriting how ${O.wname} saw them` : `went into hiding${X.refuge ? ` in the refuge, ${X.refuge.name}` : ''}`); return }
@@ -534,7 +673,6 @@ function make(api) {
         say(X, U, `The One, ${O.name}, stopped the Harrows at the walls of ${S.refuge}: ${fell.toLocaleString('en-US')} of them fell at once. The rest drew back, and came on again.`, true);
         return;
       }
-      if (O.lovedHeld && !O.lovedHeld.freed && y - O.lovedHeld.y >= 1) { freeLoved(U, X, O, rng, y); return }
       odeed(O, y, X.refuge ? nth(O, 'guard', GUARD)(X.refuge.name) : nth(O, 'watch', WATCH)(O.pname));
       return;
     }
@@ -542,6 +680,7 @@ function make(api) {
       let n = 0; const k = O.phase === 'free' ? Math.floor(rng.next() * 2) : 1 + Math.floor(rng.next() * (2 + Math.max(0, R)));
       for (let i = 0; i < k && m; i++) { const P = pickPeople(m.civ, rng); if (P && awaken(U, X, m, P, { name: O.name }, rng, `was woken by the One, ${O.name}`)) n++ }
       if (X.refuge) X.refuge.belief = r2(Math.min(1, X.refuge.belief + .05));
+      O.woken = (O.woken || 0) + n;
       odeed(O, y, n ? `woke ${num(n)} ${n === 1 ? 'being' : 'beings'} to what the world is` : 'tried to wake others, but no one was ready'); return;
     }
     if (c === 'fight') { fight(U, X, O, m, rng, y, true); return }
@@ -553,7 +692,8 @@ function make(api) {
       }
       if (K.held) {
         const ex = X.keepers.find(k => k.id === K.held && k.state === 'exile');
-        if (ex && (O.v[VI('ma')] > .2 || rng.chance(.3))) { ex.state = 'gone'; ex.gone = Math.round(y); kdeed(ex, y, `was unmade by the One, ${O.name}, who came for the Keymaker`); K.held = null; odeed(O, y, `fought the exile ${ex.name}, who held the Keymaker, and set ${K.name} free`) }
+        // fight the exile for the Keymaker, or bargain: their choice
+        if (ex && decide(O, [{ k: 'fight', im: { power: .15, free: .1, peace: -.25, self: -.1 } }, { k: 'bargain', im: { peace: .15, self: .05, truth: .05 } }], cares(U, X, O, y), rng).k === 'fight') { ex.state = 'gone'; ex.gone = Math.round(y); kdeed(ex, y, `was unmade by the One, ${O.name}, who came for the Keymaker`); K.held = null; odeed(O, y, `fought the exile ${ex.name}, who held the Keymaker, and set ${K.name} free`) }
         else { const fav = rng.pick(['a promise they would one day collect', 'a secret about the Source', 'the name of an old Keeper', 'a hidden space of their own']); if (ex) kdeed(ex, y, `traded the Keymaker to the One, ${O.name}, for ${fav}`); K.held = null; odeed(O, y, `bargained with the exiles who held the Keymaker, at the price of ${fav}`) }
       }
       const km = list.find(x => x.k === K.w); if (km && km.k !== O.at.w) { O.at = placeOfTown(U, km, pickTown(km.civ, rng)); odeed(O, y, `crossed to ${km.p.name}`) }
@@ -561,7 +701,13 @@ function make(api) {
       odeed(O, y, `found the Keymaker, ${K.name}, and asked for the key to the door of the Source`); adeed(K, y, `was asked by the One, ${O.name}, for the key to the door of the Source`); O.noKM = 1;
       return;
     }
-    if (c === 'source') { contest(U, X, O, list, rng, y); return }
+    if (c === 'source') { contest(U, X, O, list, rng, y, course && course.plan); return }
+    // the town the Source holds still on their world: they undo it
+    if (c === 'free') { const hd = (X.held || []).find(h => !h.freed && h.w === O.at.w); if (hd) release(U, X, list, hd, y, 'one', O); else odeed(O, y, nth(O, 'watch', WATCH)(O.pname)); return }
+    // the one they love, taken by the Source: they go after them
+    if (c === 'rescue') { if (O.lovedHeld && !O.lovedHeld.freed) freeLoved(U, X, O, rng, y); return }
+    // speaking with the Source itself: it listens, and what comes of it depends on what it has learned
+    if (c === 'talk') { talk(U, X, O, list, rng, y); return }
     if (c === 'mend') {
       const civ = m ? m.civ : null; if (!civ) { odeed(O, y, 'wanted to mend the world, but was far from it'); return }
       if (civ.warmed > 1 && rng.chance(.5)) { const was = civ.warmed; O.mends = (O.mends || 0) + 1; civ.warmed = r3(Math.max(0, civ.warmed * .3)); odeed(O, y, `cooled ${O.wname}, undoing ${(was - civ.warmed).toFixed(1)} °C of the warming its peoples had caused`); Mi.tell(civ, y, `The air of ${O.wname} cooled, though no one knew why.`, null); return }
@@ -579,7 +725,7 @@ function make(api) {
   }
   // Keepers and the One: the Keepers lose more as its power grows, and a Keeper that fights it may break
   function fight(U, X, O, m, rng, y, chose) {
-    O.fights++;
+    O.fights++; if (!chose) O.hit = Math.round(y); realize(O, 'keepers', y, 'saw');
     if (X.against && X.against.one === O.id) return fightThree(U, X, O, m, rng, y, chose);
     const ks = active(X); let k = hunter(X, U, m, rng);
     const host = possess(U, X, k, m, O.people, rng, y, .6), served = k.cover ? Math.round(y - k.cover.since) : 0;
@@ -618,6 +764,7 @@ function make(api) {
     else if (r < .55 && aw.length && X.shield > y) {
       const lost = aw.slice(0, Math.min(aw.length, rng.int(1, 2)));
       for (const a of lost) { dies(X, a, y, `was killed by Keepers made against the One, ${O.name}, fighting at their side`); X.stats.caught++ }
+      grieve(O, 'awake');
       tail = `, but not before the Keepers had killed ${lost.map(a => a.name).join(' and ')}, at their side`;
     }
     // something of the One can go into a Keeper they unmake: it does not come apart, and breaks from its directives
@@ -641,10 +788,11 @@ function make(api) {
     X.stats.possessed += Math.min(1e6, Math.round(t.pop * .02));
     odeed(O, y, `was set on by the whole of ${t.name} at once: every being in its streets taken over by the Source in the same instant, and coming for them${pull ? '. They pulled the Source out of every one of them with a single thought, and the people stood blinking in the street, remembering nothing' : '. They would not hurt a single one of them, and slipped away through the crowd until the Source let the people go'}`);
     Mi.tell(m.civ, y, `For a moment every being in ${t.name} turned the same way at once, and then went on with their day, remembering nothing.`, t.people);
+    grieve(O, 'people', .1);
   }
   const list0 = U => minded(U);
   // the contest at the Source: through the door, past its defences, and then whoever comes out ahead decides
-  function contest(U, X, O, list, rng, y) {
+  function contest(U, X, O, list, rng, y, plan) {
     const door = X.src.door, how = O.key ? 'with the key the Keymaker made' : 'having found the door by their own power';
     odeed(O, y, `went to the door of the Source, ${door ? `in ${where(door)}` : 'wherever it was'}, ${how}`);
     say(X, U, `The One, ${O.name}, came through the door of the Source.`, true);
@@ -656,16 +804,19 @@ function make(api) {
     O.contest = { y: Math.round(y), one: r2(one), source: r2(src), allies };
     // a rogue that has spread far enough is a threat neither side can face alone: they bargain
     if (X.rogue && X.rogue.copies > 40 && rng.chance(.65)) return deal(U, X, O, list, rng, y);
-    // a One shaped by care can be pushed into giving itself up, to spare the others
-    // (one who chose the Source's door has already agreed to be taken in, more often than not)
-    if (O.doors === 'source' ? rng.chance(.5) : O.forced && O.v[VI('ca')] > .3 && rng.chance(.35)) {
-      if (O.doors !== 'source') odeed(O, y, 'chose to return to the Source, so the Source would spare the others');
-      let spare = null; if (O.doors === 'source') { spare = [O.people]; spare.refuge = 1 }
-      return sourceWins(U, X, O, list, rng, y, 'returned', O.doors === 'source' ? `let the Source take them in, as it had offered, so that it would spare ${X.refuge ? `the refuge, ${X.refuge.name}, and ` : ''}the ${O.pname}` : 'returned to the Source to spare the others', spare);
+    // face to face with it, a last choice: give themselves up, for what they most want to protect (only one who
+    // knows what the Source does when it wins would think of it), or face it, for what they came to do
+    const care = cares(U, X, O, y), I = mindOf(O).ideas, pl = plan || afterWin(U, X, O, y).map(o => ({ o, v: worthOf(o.im, care) })).sort((a, b) => b.v - a.v)[0].o;
+    if (I.cycles && O.doors !== 'neither') {
+      const p = believedWin(X, O), dear = dearest(U, X, O, care), L = losing(O), face = {}, give = giving(dear, L);
+      for (const k in pl.im) face[k] = p * pl.im[k]; for (const k in L) face[k] = (face[k] || 0) + (1 - p) * L[k];
+      if (decide(O, [{ k: 'face', im: face }, { k: 'give', im: give }], care, rng).k === 'give') {
+        odeed(O, y, `chose, at the door, to give themselves up, so that the Source would spare ${dear.w}`);
+        return sourceWins(U, X, O, list, rng, y, 'returned', `gave themselves up to the Source, so that it would spare ${dear.w}`, spareOf(U, X, O, dear.k));
+      }
     }
-    if (O.doors === 'source') odeed(O, y, 'went through the door meaning to be taken in, and found, face to face with the Source, that they would not be');
     const pOne = 1 / (1 + Math.exp(-(one - src) / 2.5));
-    if (rng.chance(pOne)) return oneWins(U, X, O, list, rng, y);
+    if (rng.chance(pOne)) return oneWins(U, X, O, list, rng, y, pl);
     odeed(O, y, `was defeated by the defences of the Source`);
     return sourceWins(U, X, O, list, rng, y, 'defeated', 'was defeated at the Source');
   }
@@ -677,14 +828,28 @@ function make(api) {
     endCycle(U, X, list, rng, y, O, spare);
     return true;
   }
+  // what the Source spares when a One gives itself up for it: all life, their world, every people of their kind,
+  // their people, or the refuge (and the awakened in it)
+  function spareOf(U, X, O, k) {
+    const m = minded(U).find(x => x.k === O.w), sp = { k, w: O.w, peoples: [O.people] };
+    if (k === 'all') sp.all = 1;
+    if (k === 'world') sp.world = 1;
+    if (k === 'kind' && m) { const P = m.civ.peoples.find(q => q.id === O.people); if (P) sp.peoples = m.civ.peoples.filter(q => q.sp === P.sp).map(q => q.id) }
+    if (k === 'awake') sp.refuge = 1;
+    return sp;
+  }
   function endCycle(U, X, list, rng, y, O, spare) {
     releaseAll(U, X, list, y, 'ended'); X.siege = null; X.against = null;
     const s0 = X.src, words = { life: 'lived until the Source ended the cycle', people: 'were unmade when the Source ended the cycle', world: 'The Source ended the cycle. Life was brought back, but only from the lineages it judged least likely to bring another One.' };
     // a One may have taken from the Source the right to wipe out life
-    if (!s0.rules.includes('mercy')) for (const m of list) {
+    // (a One who gave itself up may have bought all life, their world, or their kind)
+    if (spare && spare.all) say(X, U, `The Source let every living thing in ${U.name} go on, as it had promised the One, ${O ? O.name : ''}.`, true);
+    if (!s0.rules.includes('mercy') && !(spare && spare.all)) for (const m of list) {
+      if (spare && spare.world && m.k === spare.w) continue;
       const live = m.civ.peoples.filter(Mi.alive); if (!live.length) continue;
-      const score = P => (O && P.id === O.people && m.k === O.w ? 100 : 0) + X.awake.filter(a => a.w === m.k && a.people === P.id).length * 3 + (P.cult[VI('cu')] - P.cult[VI('tr')]) + rng.next() * .5 - (spare && O && m.k === O.w && spare.includes(P.id) ? 1000 : 0);
-      const keep = live.slice().sort((a, b) => score(a) - score(b)).slice(0, live.length > 6 ? 2 : 1).map(P => P.id);
+      const spared = P => spare && m.k === spare.w && (spare.peoples || []).includes(P.id);
+      const score = P => (O && P.id === O.people && m.k === O.w ? 100 : 0) + X.awake.filter(a => a.w === m.k && a.people === P.id).length * 3 + (P.cult[VI('cu')] - P.cult[VI('tr')]) + rng.next() * .5 - (spared(P) ? 1000 : 0);
+      const keep = live.slice().sort((a, b) => score(a) - score(b)).slice(0, Math.max(live.length > 6 ? 2 : 1, live.filter(spared).length)).map(P => P.id);
       life().withMinds(U, m.p, ctx => Mi.restart(ctx, keep, words));
       // settlements this world's peoples made on other worlds go with them
       for (const q of m.S.planets) if (q.outposts) q.outposts = q.outposts.filter(o => o.from !== m.p.name);
@@ -710,28 +875,27 @@ function make(api) {
     X.chaos.base = r2(rng.range(-6.5, -3.5) - Math.log10(s.wary));
     say(X, U, `A cycle ended in ${U.name}: the Source won. Cycle ${s.cycle} began.`, true, 'cycle');
   }
-  // the One wins, and does as it chooses
-  function oneWins(U, X, O, list, rng, y) {
+  // the One wins, and does as it chooses: whatever it can think of, from what it has come to understand, weighed
+  // by what it cares about (what it came meaning to do pulls, but it can change its mind once it is there)
+  function oneWins(U, X, O, list, rng, y, plan) {
     X.src.lost++;
-    const v = k => O.v[VI(k)], e = O.exp, R = O.reach, others = api.M.universes.length > 1;
     odeed(O, y, 'came out ahead of the Source');
     say(X, U, `The One, ${O.name}, came out ahead of the Source.`, true, 'onewins');
     if (X.siege) { say(X, U, `The Harrows stopped where they were, at the walls of ${X.siege.refuge}, and did not move again.`, true); X.siege = null }
     X.against = null;
-    const w = {
-      universe: .45 + v('cu') * .35 + e.wonder * .05 + e.promise * .05 + (R >= 4 ? .4 : 0),
-      stay: .35 + v('ca') * .45 + e.love * .25,
-      free: .3 + v('co') * .3 + e.persecution * .1,
-      system: R >= 5 ? .3 + v('cu') * .4 : 0,
-      // the Source itself: a One who can reach the laws can rewrite it
-      source: R >= 4 ? .6 + v('ma') * .25 + v('cu') * .1 + (O.doors === 'back' ? .3 : 0) + (O.slept ? .4 : 0) + (O.fear ? .15 * Math.max(0, O.fear.step - 3) : 0) + e.loss * .05 : 0,
-      end: others && X.src.lost > 0 ? Math.max(0, .03 + e.loss * .02 - v('ca') * .1) : 0,
-    };
-    let tot = 0; for (const k in w) { w[k] = Math.max(0, w[k]); tot += w[k] }
-    let r = rng.next() * tot, c = 'stay'; for (const k in w) { r -= w[k]; if (r <= 0) { c = k; break } }
+    const care = cares(U, X, O, y), opts = afterWin(U, X, O, y);
+    if (plan) for (const o of opts) if (o.k === plan.k && o.how === plan.how) o.pull = .08;
+    const ch = decide(O, opts, care, rng), c = ch.k;
     O.won = c;
     if (c === 'universe') return makeUniverse(U, X, O, list, rng, y, 'won');
-    if (c === 'source') return rewriteSource(U, X, O, list, rng, y);
+    if (c === 'rewrite') return rewriteSource(U, X, O, list, rng, y, ch.how);
+    if (c === 'peace') {
+      X.truce = Math.round(y + 1e6); O.phase = 'free'; X.src.cycle++; U.cycle = (U.cycle || 1) + 1;
+      odeed(O, y, 'made peace with the Source: it would watch, and no longer hunt or correct the awakened, and the One would live among the living as they chose');
+      say(X, U, `The One, ${O.name}, made peace with the Source. Cycle ${X.src.cycle} began, and the Keepers stood down.`, true, 'cycle');
+      learnt(X, y, 'that a One that could end it may choose peace instead', .1);
+      return true;
+    }
     if (c === 'end' && rng.chance(.4)) {
       // a universe ends only when its Source and a One both decide it
       odeed(O, y, `and its Source decided together that ${U.name} should end`);
@@ -749,33 +913,34 @@ function make(api) {
       return oneEnds(U, X, O, list, rng, y, 'beyond', 'went beyond the System\'s sight', null);
     }
     // free its universe from some of the Source's ways, then live out its life (free), or just live on (stay)
-    const rule = pickRule(O, rng, X.src.rules);
+    const rule = pickRule(O, rng, X.src.rules, care);
     if (rule) { X.src.rules.push(rule.k); odeed(O, y, `changed how the Source may deal with ${U.name}: ${rule.t}`); say(X, U, `The One, ${O.name}, changed how the Source may deal with ${U.name}: ${rule.t}.`, true) }
     O.phase = 'free'; X.src.cycle++; U.cycle = (U.cycle || 1) + 1;
     say(X, U, `A cycle ended in ${U.name}: the One won. Cycle ${X.src.cycle} began.`, true, 'cycle');
     odeed(O, y, c === 'stay' ? 'stayed among the living, to look after them' : 'went back among the living, to live the rest of their life as they chose');
     return true;
   }
+  // how a One may change the way the Source deals with its universe; each worth to them what they expect it to
+  // spare what they care about (they would only think to forbid the wiping out of life if they knew it happened)
   const RULES = [
-    { k: 'mercy', t: 'the Source may no longer wipe out life when it wins a cycle', v: 'ca' },
-    { k: 'no-taking', t: 'the Keepers may no longer take over beings', v: 'co' },
-    { k: 'gentle', t: 'glitches must be gentle, so that more of those who notice them wake', v: 'cu' },
-    { k: 'mercy-refuge', t: 'the Source may no longer destroy the refuge', v: 'ca' },
-    { k: 'open', t: 'backdoors are open to anyone who finds them', v: 'co' },
+    { k: 'mercy', t: 'the Source may no longer wipe out life when it wins a cycle', im: O => mindOf(O).ideas.cycles ? { all: .7, world: .6, kind: .6, people: .5, loved: .3 } : { all: .15, people: .1 } },
+    { k: 'no-taking', t: 'the Keepers may no longer take over beings', im: () => ({ free: .35, people: .15, loved: .1 }) },
+    { k: 'gentle', t: 'glitches must be gentle, so that more of those who notice them wake', im: () => ({ awake: .3, truth: .15 }) },
+    { k: 'mercy-refuge', t: 'the Source may no longer destroy the refuge', im: () => ({ awake: .7 }) },
+    { k: 'open', t: 'backdoors are open to anyone who finds them', im: () => ({ free: .3, awake: .15 }) },
   ];
-  function pickRule(O, rng, have) {
+  function pickRule(O, rng, have, care) {
     const can = RULES.filter(r => !have.includes(r.k)); if (!can.length) return null;
-    const w = can.map(r => Math.max(.05, .4 + O.v[VI(r.v)]));
-    let r = rng.next() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < can.length; i++) { r -= w[i]; if (r <= 0) return can[i] }
-    return can[0];
+    const k = decide(O, can.map(r => ({ k: r.k, im: r.im(O) })), care || { people: 1 }, rng).k;
+    return RULES.find(r => r.k === k);
   }
   // the One rewrites the Source itself. Most often so that it understands at last what it was trying to: it stops
   // correcting life and only watches it, calls back its Keepers, and is bound never to wipe out life or the refuge
   // again. A One set on mastery may instead take its place, and run their universe themselves
-  function rewriteSource(U, X, O, list, rng, y) {
-    const s = X.src, take = O.v[VI('ma')] > .3 && rng.chance(.5), was = s.name;
+  function rewriteSource(U, X, O, list, rng, y, how) {
+    const s = X.src, take = how === 'took', was = s.name;
     for (const k of ['mercy', 'mercy-refuge', 'no-taking', 'gentle']) if (!s.rules.includes(k)) s.rules.push(k);
-    s.rewritten = { by: O.name, y: Math.round(y), how: take ? 'took' : 'taught' }; s.life = 1;
+    s.rewritten = { by: O.name, y: Math.round(y), how: how || 'taught' }; s.life = 1;
     X.truce = Math.round(y + 1e7); X.siege = null; X.against = null; X.threat = 0; releaseAll(U, X, list, y, 'ended');
     for (const k of active(X)) { k.state = 'recalled'; k.gone = Math.round(y); k.cover = null; X.stats.recalled++ }
     s.cycle++; U.cycle = (U.cycle || 1) + 1;
@@ -786,20 +951,27 @@ function make(api) {
       if (!s.lessons.some(l => /took its place/.test(l.t))) s.lessons.push({ y: Math.round(y), t: `what a One would do with it: one took its place` });
       return oneEnds(U, X, O, list, rng, y, 'became', `became the Source of ${U.name}`, null);
     }
-    odeed(O, y, 'rewrote the Source itself, so that it could understand what it had been trying to: from then on it would watch life, and no longer correct it');
-    say(X, U, `The One, ${O.name}, rewrote the Source of ${U.name}. It called back its Keepers, and from then on watched life without correcting it. Cycle ${s.cycle} began.`, true, 'cycle');
-    s.lessons.push({ y: Math.round(y), t: 'what choice is, from the inside: the One rewrote it so that it could understand' });
+    if (how === 'bound') {
+      odeed(O, y, 'rewrote the Source itself, so that it could never again do what it had done: it would watch life, and no longer correct it');
+      say(X, U, `The One, ${O.name}, rewrote the Source of ${U.name}, so that it could never again do what it had done. It called back its Keepers. Cycle ${s.cycle} began.`, true, 'cycle');
+      s.lessons.push({ y: Math.round(y), t: 'that it could be rewritten: a One bound it, so that it would only watch' });
+    } else {
+      odeed(O, y, 'rewrote the Source itself, so that it could understand what it had been trying to: from then on it would watch life, and no longer correct it');
+      say(X, U, `The One, ${O.name}, rewrote the Source of ${U.name}. It called back its Keepers, and from then on watched life without correcting it. Cycle ${s.cycle} began.`, true, 'cycle');
+      s.lessons.push({ y: Math.round(y), t: 'what choice is, from the inside: the One rewrote it so that it could understand' });
+    }
     O.phase = 'free';
     odeed(O, y, 'went back among the living, to live the rest of their life as they chose');
     return true;
   }
   // a One working with its Source wills a new universe into being; it is consumed, and a new cycle begins
   function makeUniverse(U, X, O, list, rng, y, why) {
-    // most often a copy of the universe they knew; a fresh big bang only for the most restless
-    const fresh = O.v[VI('tr')] < -.5 || (O.exp.wonder > 8 && rng.chance(.3)) || rng.chance(.08);
+    // a copy of the universe they knew, carrying its life with it, or a fresh big bang, something no one has seen:
+    // what they care for decides
+    const care = cares(U, X, O, y), fresh = decide(O, [{ k: 'copy', im: { people: .3, kind: .3, world: .3, all: .3, loved: .2, peace: .1 } }, { k: 'fresh', im: { truth: .6, free: .3, power: .15 } }], care, rng).k === 'fresh';
     const L0 = U.laws, lean = (base, k, s) => r3(clamp(base * Math.exp(O.v[VI(k)] * s + rng.gauss() * .08), .5, 2));
     const laws = { gravity: lean(L0.gravity, 'tr', .05), starLife: lean(L0.starLife, 'ca', .12), sfe: lean(L0.sfe, 'co', .1), yield: lean(L0.yield, 'cu', .1), spark: lean(L0.spark, 'cu', .25) };
-    const rules = [], rule = pickRule(O, rng, []); if (rule) rules.push(rule);
+    const rules = [], rule = pickRule(O, rng, [], care); if (rule) rules.push(rule);
     const N = api.makeUniverse(fresh ? { seed: C.hashStr('made|' + U.seed + '|' + O.id + '|' + Math.round(y)), laws, parent: U.id, by: O.name } : { copy: U.id, laws, by: O.name });
     N.parent = U.id;
     if (!fresh) {
@@ -827,19 +999,20 @@ function make(api) {
   }
   // a rogue that neither side can stop alone forces a bargain
   function deal(U, X, O, list, rng, y) {
-    const ca = O.v[VI('ca')], cu = O.v[VI('cu')];
     const ro = X.keepers.find(k => k.id === X.rogue.id);
     odeed(O, y, `found the rogue ${X.rogue.name} already at the Source, copied into ${X.rogue.copies.toLocaleString('en-US')} beings and Keepers, and made a deal with the Source to stop it`);
     say(X, U, `The rogue ${X.rogue.name} had spread too far for the Source to stop alone. The Source and the One, ${O.name}, made a deal.`, true, 'deal');
     if (ro) { ro.state = 'gone'; ro.gone = Math.round(y); kdeed(ro, y, `was unmade by the One, ${O.name}, as the Source and the One had agreed`) }
     X.rogue = null; O.dealt = 1;
-    const terms = ca > .3 ? 'return' : cu > .2 && rng.chance(.5) ? 'universe' : 'peace';
+    // what they ask for in return: their choice (the Source offers to make a universe with them, if they want it)
+    realize(O, 'making', y, 'told');
+    const care = cares(U, X, O, y), L = losing(O), back = { self: -1, people: 1, awake: .8 }; for (const k in L) if (!(k in back)) back[k] = L[k] * .8;
+    const terms = decide(O, [{ k: 'return', im: back }, { k: 'universe', im: { truth: .5, free: .3, all: .2, self: -.5 } }, { k: 'peace', im: { peace: .8, free: .5, all: .3, people: .3, awake: .3 } }], care, rng).k;
     O.deal = terms;
     if (terms === 'return') {
       odeed(O, y, `unmade the rogue, then returned to the Source as agreed; in return the Source spared the ${O.pname} and the refuge`);
       oneEnds(U, X, O, list, rng, y, 'returned', 'returned to the Source as the deal required', null);
-      const spare = [O.people]; spare.refuge = 1;
-      endCycle(U, X, list, rng, y, O, spare);
+      endCycle(U, X, list, rng, y, O, { k: 'people', w: O.w, peoples: [O.people], refuge: 1 });
       return true;
     }
     if (terms === 'universe') { odeed(O, y, 'unmade the rogue, and as their price asked the Source to make a new universe with them, beyond its reach'); return makeUniverse(U, X, O, list, rng, y, 'deal') }
@@ -851,7 +1024,6 @@ function make(api) {
   function oneEnds(U, X, O, list, rng, y, how, t, line) {
     if (O.end) return true;
     O.end = { y: Math.round(y), how, t }; O.phase = 'ended'; releaseAll(U, X, list, y, 'ended');
-    if (O.mi && O.mi.last) oneLearn(O, null, 0, END_WORTH[how] != null ? END_WORTH[how] : 0);
     if (t) odeed(O, y, t);
     if (line !== null) say(X, U, line || `The One, ${O.name}, ${t}.`, true);
     mark(U, `The life of the One, ${O.name}, ended: ${t}.`, 'oneend');
@@ -862,6 +1034,19 @@ function make(api) {
   // (once) a record from before: what it had lived through, counted
   function settle(X, O) {
     retell(O);
+    // (a One awake before Ones had a consciousness of their own: what its life had shown it, and done to it)
+    if (!O.mind && O.woke != null) {
+      // (each when the record first shows it)
+      const at = re => { const d = O.deeds.find(d => d.y >= O.woke && re.test(d.t)); return d ? d.y : null }, y0 = O.woke, F = O.fear || { step: O.press ? O.press.stage : 0 };
+      for (const [k, re, ok] of [['made', /^woke|^was found and woken/, 1], ['change', /^woke|^was found and woken/, 1], ['keepers', /Keeper/, O.fights || O.hunted], ['source', /Source/], ['door', /door of the Source|Keymaker/, O.key], ['keymaker', /Keymaker/], ['before', /^studied the lives/],
+        ['watched', /a warning that harmed no one|turn its whole attention/], ['feared', /stop holding back/], ['wants', /what the One would give/], ['laws', /could now reach their universe's laws/], ['universes', /could now reach the System/], ['beyond', /could now reach the System/]]) {
+        const y1 = at(re); if (y1 != null || ok) realize(O, k, y1 != null ? y1 : y0, 'saw');
+      }
+      if (O.lovedHeld) grieve(O, 'loved', .3);
+      if ((X.held || []).some(h => h.w === O.w)) grieve(O, 'people', .2);
+      if (F.step >= 3) grieve(O, 'free', .3);
+      O.woken = O.deeds.reduce((a, d) => { const mm = /^woke (\w+) beings? to what the world is/.exec(d.t); return a + (mm ? Math.max(1, NUM.indexOf(mm[1])) : 0) * (d.n || 1) }, 0);
+    }
     if (O.reachMax == null) O.reachMax = O.reach;
     if (O.mends == null) O.mends = O.deeds.filter(d => /^rewrote the harvests|^cooled |^ended a war/.test(d.t)).reduce((a, d) => a + (d.n || 1), 0);
     if (O.freed == null) O.freed = O.deeds.filter(d => /^rewrote what the Source had done to/.test(d.t)).length;
@@ -880,6 +1065,8 @@ function make(api) {
         if (R > O.reachMax) {
           O.reachMax = R;
           odeed(O, y, `could now reach ${Rc.word}, and ${Rc.can}`);
+          if (R >= 4) realize(O, 'laws', y, 'saw');
+          if (R >= 5) { realize(O, 'universes', y, 'saw'); realize(O, 'beyond', y, 'saw') }
           X.src.alert = r3(Math.min(1, X.src.alert + .1));
           if (R >= 2) say(X, U, `The One, ${O.name}, could now reach ${Rc.word}.`, true);
           if (R === 5) { const M = api.M; odeed(O, y, M.universes.length > 1 ? `perceived the other universes: ${M.universes.filter(id => id !== U.id).map(id => api.univ[id].name).join(', ')}` : 'perceived that there was only one universe, and something above it') }
@@ -933,10 +1120,15 @@ function make(api) {
     if (O.end || (O.phase !== 'awake' && O.phase !== 'free')) return;
     // a key that was asked for
     if (O.waitKey && y >= O.waitKey && !O.key) { O.waitKey = 0; if (!X.keymaker || X.keymaker.died) odeed(O, y, 'never received the key: the Keymaker was gone') }
+    // they think: what they understand may lead them somewhere new
+    think(X, O, y, h, rng, cares(U, X, O, y));
     if (y >= O.next && !(O.spent > y)) {
-      const c = O.phase === 'free' ? rng.pick(['teach', 'mend', 'odd', 'protect']) : choose(U, X, O, rng, y);
+      const was = mindOf(O).aim, c = choose(U, X, O, m, list, rng, y);
       O.next = Math.round(y + 1 + rng.next() * 4);
-      act(U, X, O, c, list, rng, y);
+      // a new purpose is worth telling: where they set out for, and why
+      const A = mindOf(O).aim, AIM = { source: () => `set out for the Source${c.plan ? `, meaning ${PLAN[c.plan.k + (c.plan.how ? '/' + c.plan.how : '')] || 'to face it'}` : ''}, ${A.why}`, seek: () => `set out to find the Keymaker, and through them the door to the Source, ${A.why}`, rescue: () => `set out to bring ${O.lovedHeld.name} back from the Source`, free: () => `set out to undo what the Source had done to their world, ${A.why}`, talk: () => `set out to speak with the Source itself, ${A.why}` };
+      if (AIM[c.k] && (!was || was.k !== c.k) && A.why != null) odeed(O, y, AIM[c.k]());
+      act(U, X, O, c.k, list, rng, y, c);
     }
   }
   // ---- what the Source fears. It runs its universe to watch life: it is trying to understand choice, and does not
@@ -971,11 +1163,7 @@ function make(api) {
     const F = fearOf(O), T = O.threat = threatOf(O);
     // what it holds, it lets go once it has seen that holding them did not move the One
     for (const hd of (X.held || [])) if (!hd.freed && y - hd.y > 10 + 20 * life) release(U, X, list, hd, y, 'source');
-    // the One can undo it, once their reach covers the world it was done on
-    const mine = (X.held || []).filter(hd => !hd.freed && hd.w === O.at.w);
-    if (mine.length && O.reach >= 1 && rng.chance(1 - Math.exp(-h * .3))) { release(U, X, list, mine[0], y, 'one', O); return }
-    // the one they love, if the Source has taken them: the One goes after them
-    if (O.lovedHeld && !O.lovedHeld.freed && y - O.lovedHeld.y >= 1 && rng.chance(1 - Math.exp(-h * .25 * (.6 + Math.max(0, O.v[VI('ca')]))))) { freeLoved(U, X, O, rng, y); return }
+    // (what the One does about what it holds is the One's to choose: see courses)
     // once it hunts them with Keepers made against them, it turns whole towns on them now and then
     if (F.step >= 3 && rng.chance(1 - Math.exp(-h * .04 * (F.step - 2)))) swarm(U, X, O, m, rng, y);
     // what it could not do when its turn came, it does when it can
@@ -990,7 +1178,7 @@ function make(api) {
   }
   // a warning that harms no one
   function warn(U, X, O, m, list, rng, y) {
-    X.threat = 1;
+    X.threat = 1; realize(O, 'watched', y, 'saw'); realize(O, 'source', y, 'saw');
     const sign = rng.pick(SIGNS)(O.wname);
     odeed(O, y, `felt the Source turn its whole attention on ${O.wname}: ${sign}, a warning that harmed no one`);
     say(X, U, `The Source warned the One, ${O.name}: ${sign}. No one was harmed.`, true);
@@ -1004,6 +1192,7 @@ function make(api) {
       const taken = ka.slice(0, Math.min(ka.length, rng.int(1, 3)));
       for (const a of taken) dies(X, a, y, 'was taken by the Keepers when they reached the refuge, and put back into the world asleep, remembering nothing');
       odeed(O, y, `learned that the Keepers had reached the edge of the refuge, ${X.refuge.name}, and put ${num(taken.length)} of the awakened back to sleep: the Source was forcing their hand`);
+      grieve(O, 'awake'); grieve(O, 'free');
       say(X, U, `The Keepers reached the edge of the refuge, ${X.refuge.name}, and put ${num(taken.length)} of the awakened back into the world, asleep. The Source was forcing the One's hand, without taking a life.`, true);
       return;
     }
@@ -1013,6 +1202,7 @@ function make(api) {
     t.held = Math.round(y);
     X.held = (X.held || []).concat([{ w: m.k, wname: m.p.name, town: t.id, tname: t.name, people: t.people, y: Math.round(y), pop: t.pop }]);
     odeed(O, y, `felt the Source still ${t.name}: every being in it stopped where they stood, unharmed, held until the One should come`);
+    realize(O, 'watched', y, 'saw'); grieve(O, t.people === O.people ? 'people' : 'world', .2); grieve(O, 'free');
     say(X, U, `The Source held ${t.name}, on ${O.wname}, still: every being in it stopped where they stood. It did not harm them; it needs the lives it watches. It was waiting for the One, ${O.name}.`, true);
     Mi.tell(m.civ, y, `Every being in ${t.name} stopped where they stood, and the town fell silent. They were not harmed: something was holding them.`, t.people);
   }
@@ -1022,6 +1212,7 @@ function make(api) {
     X.against = { one: O.id, ver: s.ver, y: Math.round(y) };
     for (let i = 0; i < 3; i++) { const k = keeper(X, U, rng); k.vs = O.id; kdeed(k, y, `was made against the One, ${O.name}, alone`) }
     odeed(O, y, 'saw the Source stop holding back: it made a new version of its Keepers against them alone, that came in threes, and that it took everything they had to unmake');
+    realize(O, 'feared', y, 'saw'); grieve(O, 'free');
     say(X, U, `The Source stopped holding back. It made a new version of its Keepers, the ${ordinal(s.ver)}, against the One, ${O.name}, alone: they came in threes. It still would not touch the lives it watched; it would no longer spare the One.`, true);
     learnt(X, y, 'that a One who can undo what it does must be met with force', -.1);
   }
@@ -1042,11 +1233,13 @@ function make(api) {
       say(X, U, `The Source rewrote ${who}, ${theirs}, into a stranger with another life, and watched what the One, ${O.name}, would do.`, true);
     }
     learnt(X, y, 'to watch what a One will give for the one it loves', 0);
+    realize(O, 'wants', y, 'saw'); grieve(O, 'loved', .3); grieve(O, 'free');
     return true;
   }
   function freeLoved(U, X, O, rng, y) {
     const L = O.lovedHeld; L.freed = Math.round(y); O.freed = (O.freed || 0) + 1;
-    if (L.how === 'forgot' && O.v[VI('ca')] > .5 && rng.chance(.3)) {
+    // one rewritten into a stranger may be happy in that life: take them back, or leave them be (their choice)
+    if (L.how === 'forgot' && decide(O, [{ k: 'back', im: { loved: .6, self: .15 } }, { k: 'leave', im: { loved: .65, peace: .1 } }], cares(null, ctl.u[O.u], O, y), rng).k === 'leave') {
       L.left = 1;
       odeed(O, y, `found ${L.name} living their new life, happy in it, and left them as they were rather than take it from them`);
       say(X, U, `The One, ${O.name}, found ${L.name} and let them keep the life the Source had given them. The Source did not understand why.`, true);
@@ -1068,6 +1261,7 @@ function make(api) {
     odeed(O, y, `learned that the Source had made Harrows, things shaped like no being, made to cut through the walls of hidden places, and had sent ${n.toLocaleString('en-US')} of them to break into the refuge, ${R.name}`);
     say(X, U, `The Source made Harrows: things shaped like no being, made to cut through the walls of hidden places. It sent ${n.toLocaleString('en-US')} of them to break into the refuge, ${R.name}. They would be through in about ${num(yrs)} years.`, true);
     learnt(X, y, 'that the awakened are lives it can no longer watch', -.05);
+    grieve(O, 'awake', .25); grieve(O, 'free');
     return true;
   }
   function refugeFalls(U, X, list, rng, y) {
@@ -1086,33 +1280,69 @@ function make(api) {
     X.refuge = null;
     learnt(X, y, 'that the awakened are lives it can no longer watch', -.05);
     // (a One the Source has rewritten into an ordinary life never knows)
-    if (O && !O.asleep) { experience(O, 'loss', y, toldOf(O).fell ? `lost another refuge, ${R.name}, to the Harrows${killed ? `, and ${num(killed)} more of the awakened with it` : ''}` : `could not be everywhere at once: the Harrows broke into the refuge, ${R.name}${killed ? `, and ${num(killed)} of the awakened died there` : ''}`); toldOf(O).fell = 1; O.forced = O.forced || Math.round(y) }
+    if (O && !O.asleep) { grieve(O, 'awake', .4); grieve(O, 'free', .2); experience(O, 'loss', y, toldOf(O).fell ? `lost another refuge, ${R.name}, to the Harrows${killed ? `, and ${num(killed)} more of the awakened with it` : ''}` : `could not be everywhere at once: the Harrows broke into the refuge, ${R.name}${killed ? `, and ${num(killed)} of the awakened died there` : ''}`); toldOf(O).fell = 1; O.forced = O.forced || Math.round(y) }
     const m = alive.length && list.find(x => x.k === alive[0].w) || list[0];
     if (m && out >= 2) refugeFound(U, X, m, rng, 'The few who got out found a new place to hide.');
   }
   // once the One can rewrite it, the Source speaks to them for the first time, and sets them a choice between two
-  // doors: one to the Source, to be taken in, and it will spare the others; one back into the world, to those they
-  // love, and everything else is left to it. It wants to watch them choose
+  // doors. It has watched them all their life, and knows what they care for most: through one door they can give
+  // themselves up to it, and it will spare that (their people, their kind, all life, whatever is greatest to them);
+  // through the other they go on their own way, and everything else is left to it. It wants to watch them choose.
+  // What they choose is theirs: what they care for, what they believe it will do, what they believe they can do,
+  // and whether they have come to see a way that is neither door
   function doors(U, X, O, m, list, rng, y) {
-    const v = k => O.v[VI(k)], L = O.lovedHeld && !O.lovedHeld.freed ? O.lovedHeld.name : O.loved || null;
-    const spare = X.refuge ? `the refuge, ${X.refuge.name}` : `the ${O.pname}`;
-    odeed(O, y, `was brought before the Source, which spoke to them for the first time. It showed them two doors: through one they could come to it and be taken in, and it would spare ${spare}; through the other they could go back${L ? ` to ${L}` : ''}, and everything else would be left to it`);
-    say(X, U, `The Source spoke to the One, ${O.name}, for the first time, and set them a choice between two doors. It wanted to watch them choose.`, true);
-    // what they choose: their values, what they have lived through, and whom they love
-    const back = .4 + v('ca') * .2 + O.exp.love * .35 + (O.lovedHeld && !O.lovedHeld.freed ? .8 : 0) + v('ma') * .3 + O.exp.persecution * .05 + O.exp.loss * .05;
-    const toSource = .4 + v('co') * .35 + v('pi') * .3 + O.exp.promise * .1 + (X.siege ? .4 : 0);
-    if (rng.chance(Math.max(.05, toSource) / (Math.max(.05, toSource) + Math.max(.05, back)))) {
+    const care = cares(U, X, O, y), dear = dearest(U, X, O, care), I = mindOf(O).ideas;
+    odeed(O, y, `was brought before the Source, which spoke to them for the first time. It showed them two doors: through one they could give themselves up to it, and it would spare ${dear.w}; through the other they could go their own way, and everything else would be left to it`);
+    say(X, U, `The Source spoke to the One, ${O.name}, for the first time, and set them a choice between two doors: give themselves up, and it would spare ${dear.w}; or go their own way. It wanted to watch them choose.`, true);
+    realize(O, 'alive', y, 'saw'); realize(O, 'wants', y, 'told'); realize(O, 'before', y, 'told'); realize(O, 'cycles', y, 'told');
+    // it tells them what it will do if they don't: what it has always done (now they know). What they believe will
+    // become of everything if they go their own way rests on how sure they are of finding another way
+    const p = believedWin(X, O), sure = Math.min(.95, Math.max(p * .9, I.rewritable ? .6 + .3 * p : 0)), feared = 1 - sure;
+    const own = courses(U, X, O, m, list, y).filter(c => c.k !== 'source').map(c => ({ c, v: worthOf(c.im, care) })).sort((a, b) => b.v - a.v)[0];
+    const ownIm = Object.assign({}, own ? own.c.im : {}); for (const k in WIPE) ownIm[k] = (ownIm[k] || 0) + WIPE[k] * feared * (k === 'self' ? .5 : 1);
+    const opts = [{ k: 'give', im: giving(dear, WIPE) }, { k: 'own', im: ownIm, course: own && own.c }];
+    // a One who has come to understand that the Source itself is written can see a way that is neither door
+    if (I.rewritable) { const im = {}, best = afterWin(U, X, O, y).filter(o => o.k === 'rewrite').map(o => ({ o, v: worthOf(o.im, care) })).sort((a, b) => b.v - a.v)[0]; for (const k in best.o.im) im[k] = p * best.o.im[k]; const L = losing(O); for (const k in L) im[k] = (im[k] || 0) + (1 - p) * L[k]; opts.push({ k: 'neither', im, plan: best.o }) }
+    const c = decide(O, opts, care, rng), why = whyOf(O, c.im, care);
+    if (c.k === 'give') {
       O.doors = 'source';
-      odeed(O, y, 'chose the door to the Source');
-      learnt(X, y, 'that a One will give itself up for the many, as the Ones before seemed always to', 0);
-      contest(U, X, O, list, rng, y);
-      return;
+      odeed(O, y, `chose the door to the Source, and gave themselves up, so that it would spare ${dear.w}`);
+      learnt(X, y, 'that a One will give itself up for what it loves most, as the Ones before seemed always to', 0);
+      return sourceWins(U, X, O, list, rng, y, 'returned', `gave themselves up to the Source, so that it would spare ${dear.w}`, spareOf(U, X, O, dear.k));
+    }
+    if (c.k === 'neither') {
+      O.doors = 'neither';
+      odeed(O, y, 'took neither door: they had come to understand that the Source itself was written, and what is written can be rewritten. They went for the Source itself');
+      say(X, U, `The One, ${O.name}, took neither door, and came for the Source itself.`, true);
+      learnt(X, y, 'that a One can see a way that is neither of the ways it is offered', .05);
+      return contest(U, X, O, list, rng, y, c.plan);
     }
     O.doors = 'back';
-    odeed(O, y, `chose the other door, back into the world${L ? `, to ${L}` : ''}. The Source watched them choose it, and could not see why`);
-    say(X, U, `The One, ${O.name}, chose the door back into the world. The Source watched them choose it, and could not see why.`, true);
-    learnt(X, y, 'that a One will choose one life over everything it is offered, and that it does not yet understand why', .05);
+    odeed(O, y, `chose the other door, and went their own way${why ? `, ${why}` : ''}. The Source watched them choose it, and could not see why`);
+    say(X, U, `The One, ${O.name}, chose the other door, and went their own way. The Source watched them choose it, and could not see why.`, true);
+    learnt(X, y, 'that a One will choose its own way over everything it is offered, and that it does not yet understand why', .05);
     if (X.siege) X.siege.at = Math.min(X.siege.at, Math.round(y + rng.int(2, 4)));
+  }
+  // speaking with the Source itself, through the code of the world: it listens. It may stand down for a while, to
+  // watch what the One does with peace; it may tell them what it is; or it may answer only by watching closer
+  function talk(U, X, O, list, rng, y) {
+    const s = X.src, F = fearOf(O), heard = clamp(.15 + .6 * (lifeWeight(X) - .5) + .04 * s.lessons.length - .05 * F.step, .05, .7);
+    O.talked = (O.talked || 0) + 1;
+    if (rng.chance(heard)) {
+      X.truce = Math.round(y + rng.range(20, 80)); X.siege = null; X.against = null; F.step = Math.min(F.step, 2); F.at = Math.round(y);
+      odeed(O, y, 'spoke with the Source through the code of the world, and for a while it listened: it called off its Keepers and drew back its Harrows, to watch what the One would do with peace');
+      say(X, U, `The One, ${O.name}, spoke with the Source, and it listened. It called off its Keepers for a time, to watch what the One would do with peace.`, true);
+      learnt(X, y, 'what a One says of choice, when it is asked', .08);
+      realize(O, 'wants', y, 'told'); realize(O, 'cycles', y, 'told');
+      return;
+    }
+    if (rng.chance(.5)) {
+      odeed(O, y, `spoke with the Source through the code of the world. It answered them: it was trying to understand choice, and ${s.won ? 'it had wiped out life and begun again before, whenever a One had lost' : 'if a One lost, it would wipe out life and begin again'}`);
+      realize(O, 'wants', y, 'told'); realize(O, 'cycles', y, 'told'); learnt(X, y, 'what a One says of choice, when it is asked', .04);
+      return;
+    }
+    odeed(O, y, 'spoke to the Source through the code of the world, and it answered only by watching them more closely');
+    s.alert = r3(Math.min(1, s.alert + .1));
   }
   // last of all, the One themselves: caught, and not killed, but rewritten into an ordinary life, remembering
   // nothing, and kept close, so that the Source can watch what they choose when they don't know what they are.
@@ -1176,7 +1406,13 @@ function make(api) {
     }
     O.phase = 'awake'; O.woke = Math.round(y); O.by = by ? by.name : null; O.lp = 0; O.reach = 0;
     odeed(O, y, by ? `was found and woken by ${by.name}, one of the awakened: they were the One` : 'woke on their own, and understood what the world was, and what they were');
-    if (X.refuge) odeed(O, y, `was taken to the refuge, ${X.refuge.name}, to learn`);
+    realize(O, 'made', y, 'saw'); realize(O, 'change', y, 'saw'); if (O.hunted) realize(O, 'keepers', y, 'saw');
+    if (X.refuge) {
+      odeed(O, y, `was taken to the refuge, ${X.refuge.name}, to learn`);
+      // what the awakened know, and tell them: Keepers, the Source, and (if they believe it) a door, a Keymaker
+      const told = ['keepers', 'source'].concat(X.refuge.belief > .3 ? ['door'] : [], X.keymaker && !X.keymaker.died ? ['keymaker'] : []).filter(k => realize(O, k, y, 'told'));
+      if (told.length) odeed(O, y, `learned from the awakened what they knew: that ${told.map(k => IDEAS[k].t).join('; that ')}`);
+    }
     const n = study(O); if (n) odeed(O, y, `studied the lives of the ${n === 1 ? 'One' : `${num(n)} Ones`} before them, every choice and how each life ended`);
     X.src.alert = r3(Math.min(1, X.src.alert + .2)); O.hunted = O.hunted || Math.round(y);
     mark(U, `The One, ${O.name}, woke.`, 'onewoke');
