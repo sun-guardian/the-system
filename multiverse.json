@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959028836.612144,
+ "year": 6959028839.692601,
  "launched": 1797561499014,
- "savedAt": 1797760945711,
+ "savedAt": 1797762793985,
  "universes": [
   "u1"
  ],
@@ -263,7 +263,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.89,
+   "sfr": 6.73,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -274,7 +274,7 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 1,
-   "awake": 3,
+   "awake": 2,
    "keepers": 17,
    "one": {
     "id": 1,
@@ -284,6 +284,6 @@
    "refuge": "Drami"
   }
  ],
- "record": 128,
- "stateSha": "ba73bd59494c2268b82662beaf26bdf75823af78"
+ "record": 129,
+ "stateSha": "689c7f0905dee48f992700c1db9ca2d010bd6367"
 }
