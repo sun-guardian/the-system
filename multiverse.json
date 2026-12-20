@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959028851.886191,
+ "year": 6959028854.93837,
  "launched": 1797561499014,
- "savedAt": 1797770110139,
+ "savedAt": 1797771941446,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959028852,
+   "t": "The Keeper Povem fought the One, Pecogu, and broke from its directives. It began copying itself into beings and into other Keepers.",
+   "k": "rogue"
+  },
   {
    "y": 6959028747,
    "t": "The One, Pecogu, woke.",
@@ -203,6 +208,13 @@
    "k": "onewoke",
    "t": "The One, Pecogu, woke.",
    "u": "u1"
+  },
+  {
+   "y": 6959028852,
+   "real": 1797770178980,
+   "k": "rogue",
+   "t": "The Keeper Povem fought the One, Pecogu, and broke from its directives. It began copying itself into beings and into other Keepers.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -263,7 +275,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.35,
+   "sfr": 4.36,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -275,7 +287,7 @@
    "minds": 1,
    "srcCycle": 1,
    "awake": 0,
-   "keepers": 18,
+   "keepers": 16,
    "one": {
     "id": 1,
     "name": "Pecogu",
@@ -284,6 +296,6 @@
    "refuge": "Drami"
   }
  ],
- "record": 133,
- "stateSha": "699ef6c3a11b2d850250217a0bb9926c22b02098"
+ "record": 134,
+ "stateSha": "0630d5617af38105b3c366d3c9803a4e8bc6fdfa"
 }
