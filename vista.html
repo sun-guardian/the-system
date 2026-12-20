@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ryan Yorke">
+<title>A moment in a One's life · The System</title>
+<meta name="claude:search" content="A moment from the life of a One in The System, shown as a scene: the waves they counted, the flock they read, the shell whose pattern repeated too perfectly, the storm they stopped halfway, a message in the night sky, their town unmade on the horizon. Drawn from their world's sky, star, sea and town, with the One and their people as their own species.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cap{position:fixed;left:20px;bottom:calc(64px + var(--barh));max-width:min(560px,calc(100vw - 40px));background:rgba(5,22,20,.72);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.5;color:var(--ink);z-index:2}
+#cap .w{display:block;font-size:12px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.show #cap{display:none}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="A moment from a One's life, as a scene"></canvas>
+<header id="hd"><nav class="crumbs" id="crumbs"></nav><h1 id="title">A moment</h1><p id="st">Opening the record…</p></header>
+<div id="cap" hidden></div>
+<div id="tools"><a class="btn" id="backb">Their life</a><button class="btn" id="againb">Again</button></div>
+<div id="credit">Created by Ryan Yorke</div>
+<script src="engine/cosmos.js"></script>
+<script src="engine/planet.js"></script>
+<script src="engine/minds.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/beings.js"></script>
+<script>
+/* The System, reimagined: a moment from a One's life, as a scene.
+   Created by Ryan Yorke.
+
+   Some of what a One does is not something a town would show: counting the waves for a whole night, reading a
+   flock as it rises, a shell whose grain repeats a little too perfectly, a storm stopped halfway, a message left
+   in the night sky, their own town unmade on the horizon. Each is drawn here as itself (?scene=), from what the
+   record keeps of the One's world: the colour of its star and how many moons it has, its seas and its climate,
+   their town and how far their people have come, and the One and their people as the species they are. */
+{
+const { $, esc } = V2, C = Cosmos, MI = window.Minds;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const cv = $('cv'), g = cv.getContext('2d');
+let W = innerWidth, H = innerHeight, dpr = 1;
+function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
+resize(); addEventListener('resize', resize);
+const css = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a == null ? 1 : a})`, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const STAR = { M: [255, 160, 100], K: [255, 205, 150], G: [255, 242, 215], F: [246, 246, 255], A: [215, 225, 255], B: [190, 210, 255], O: [175, 195, 255] };
+
+let meta, O, U, G, S, p, civ, town, P, F, age = 0, sea = false, clim = 'mild', scene = 'sea', v = '', tod = .9, seed = 1, t0 = null, frames = 0, last = performance.now();
+let Rn = null;   // a seeded random, so a scene is the same each time
+const rnd = () => Rn.next();
+
+// ---------- the world around them
+const Y0 = () => H * .56, YS = () => H * .79, YG = () => H * .93;   // the horizon, the shore, and where the One stands
+let L = null;
+function light(tt) {
+  const day = clamp(Math.sin((tt - .25) * TAU) * 3 + .4, 0, 1), warm = day > 0 ? clamp(1 - Math.abs(Math.sin((tt - .25) * TAU)) * 2.2, 0, 1) : 0;
+  const sun = STAR[(S && S.star && S.star.cls) || 'G'] || STAR.G;
+  const top = mix([6, 9, 22], mix([70, 120, 190], sun.map(v => v * .45), .25), day), hor = mix([18, 24, 46], mix([190, 205, 225], sun, .3), day);
+  return { day, warm, sun, top: mix(top, [60, 40, 70], warm * .5), hor: mix(hor, [250, 150, 90], warm * .7), fig: mix([.42, .48, .7], [1, .96, .9], day).map((x, i) => x * (1 - warm * .2) + [1, .7, .5][i] * warm * .2) };
+}
+const stars = [];
+function makeStars() { for (let i = 0; i < 420; i++) stars.push({ x: rnd(), y: rnd() * .62, m: Math.pow(rnd(), 3), tw: rnd() * 6 }) }
+function sky(t, o) {
+  o = o || {};
+  const gr = g.createLinearGradient(0, 0, 0, Y0()); gr.addColorStop(0, css(L.top)); gr.addColorStop(1, css(L.hor)); g.fillStyle = gr; g.fillRect(0, 0, W, Y0() + 2);
+  const night = 1 - L.day;
+  if (night > .05 && !o.noStars) for (const s of stars) { const a = night * (.25 + .75 * s.m) * (.75 + .25 * Math.sin(t * 2 + s.tw)); if (s.y * H > Y0()) continue; g.fillStyle = `rgba(255,250,240,${a})`; g.fillRect(s.x * W, s.y * H, 1 + s.m * 1.6, 1 + s.m * 1.6) }
+  if (!o.noSun) {   // the star: big and red for a red dwarf, smaller and whiter for hotter ones
+    const cls = (S && S.star && S.star.cls) || 'G', r = H * ({ M: .07, K: .05, G: .04, F: .035 }[cls] || .03), el = Math.sin((tod - .25) * TAU), x = W * (.15 + .7 * ((tod - .2) / .6)), y = Y0() - el * H * .45;
+    if (y < Y0() + r) { const gl = g.createRadialGradient(x, y, 0, x, y, r * 6); gl.addColorStop(0, css(L.sun, .55)); gl.addColorStop(1, css(L.sun, 0)); g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 6, 0, TAU); g.fill(); g.fillStyle = css(mix(L.sun, [255, 255, 255], .5)); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill() }
+    L.sunAt = [x, y, r];
+  }
+  const moons = p && p.moons ? p.moons.length : 0;
+  for (let i = 0; i < Math.min(3, moons); i++) { const x = W * (.62 + i * .1), y = H * (.12 + i * .07), r = H * (.022 - i * .005); g.fillStyle = css(mix([200, 200, 210], [255, 250, 235], L.day), .92); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = css(L.top, .9); g.beginPath(); g.arc(x + r * .45, y - r * .15, r * .92, 0, TAU); g.fill() }
+}
+function seaBand(t, o) {
+  o = o || {};
+  const y0 = Y0(), y1 = o.to || YS(), gr = g.createLinearGradient(0, y0, 0, y1);
+  gr.addColorStop(0, css(mix(L.hor, [40, 80, 110], .5))); gr.addColorStop(1, css(mix([12, 30, 48], [40, 96, 130], L.day))); g.fillStyle = gr; g.fillRect(0, y0, W, y1 - y0);
+  if (L.sunAt && L.day > .05) { const [x] = L.sunAt; for (let i = 0; i < 26; i++) { const yy = y0 + (y1 - y0) * (i / 26) ** 1.4, w = (8 + i * 4) * (.6 + .4 * Math.sin(t * 2 + i)); g.fillStyle = css(L.sun, .25 * L.day * (1 - i / 30)); g.fillRect(x - w / 2, yy, w, 2) } }
+  if (L.day < .5) { const mx = W * .62; for (let i = 0; i < 22; i++) { const yy = y0 + (y1 - y0) * (i / 22) ** 1.4, w = (5 + i * 3) * (.6 + .4 * Math.sin(t * 2.4 + i)); g.fillStyle = `rgba(235,240,255,${.16 * (1 - L.day)})`; g.fillRect(mx - w / 2, yy, w, 1.5) } }
+  g.strokeStyle = css(mix([150, 180, 200], [255, 255, 255], L.day), .12 + .1 * L.day); g.lineWidth = 1;
+  for (let i = 0; i < 16; i++) { const f = ((i / 16) + t * .01) % 1, yy = y0 + (y1 - y0) * f ** 1.6; g.beginPath(); for (let x = 0; x <= W; x += 16) { const yv = yy + Math.sin(x * .02 + t * 1.2 + i) * (1 + f * 3); if (x) g.lineTo(x, yv); else g.moveTo(x, yv) } g.stroke() }
+}
+function hills(o) {
+  o = o || {};
+  const base = { mild: [58, 92, 56], cold: [210, 218, 228], dry: [176, 150, 104], hot: [120, 110, 70] }[clim];
+  for (let layer = 0; layer < 3; layer++) {
+    const yb = o.y != null ? o.y : Y0(), k = layer / 2, col = mix(mix(L.hor, base, .35 + k * .4), [10, 14, 22], (1 - L.day) * .65);
+    g.fillStyle = css(col); g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W; x += 10) { const n = Math.sin(x * .004 + layer * 2 + seed) * .5 + Math.sin(x * .011 + layer * 5) * .3 + Math.sin(x * .027 + seed * 3) * .2; g.lineTo(x, yb - (8 + 26 * (1 - k)) * (1 + n) + layer * 10) }
+    g.lineTo(W, H); g.fill();
+  }
+}
+function shore(t, o) {
+  o = o || {};
+  const ys = YS(), sand = clim === 'cold' ? [220, 224, 230] : clim === 'dry' ? [210, 180, 130] : [196, 180, 140];
+  const gr = g.createLinearGradient(0, ys, 0, H); gr.addColorStop(0, css(mix(sand, [16, 18, 30], (1 - L.day) * .75))); gr.addColorStop(1, css(mix(sand.map(v => v * .7), [8, 10, 18], (1 - L.day) * .8))); g.fillStyle = gr;
+  g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 12) g.lineTo(x, ys + Math.sin(x * .01 + seed) * 4); g.lineTo(W, H); g.fill();
+}
+// a people of the sea are seen at the sea, whatever the scene; the rest on their land
+function landOrSea(t) { if (sea || F.swim) { seaBand(t); shore(t) } else { hills(); ground() } }
+function ground() {
+  const col = { mild: [52, 80, 44], cold: [214, 220, 228], dry: [168, 140, 96], hot: [110, 100, 64] }[clim];
+  const gr = g.createLinearGradient(0, YS(), 0, H); gr.addColorStop(0, css(mix(col, [10, 14, 22], (1 - L.day) * .7))); gr.addColorStop(1, css(mix(col.map(v => v * .6), [6, 8, 14], (1 - L.day) * .8))); g.fillStyle = gr;
+  g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 12) g.lineTo(x, YS() + Math.sin(x * .006 + seed) * 14 - 10); g.lineTo(W, H); g.fill();
+}
+// their town on the horizon, built the way their people build (huts, houses, a dome, chimneys, towers); a people of
+// the sea live under it, so their homes show as domes in the shallows and lights beneath the water
+function skyline(x0, x1, yb, o) {
+  o = o || {}; const R = new C.RNG(seed * 7 + 3 + (o.k ? 5 : 0)), out = [], z = o.k || 1;
+  for (let x = x0; x < x1;) {
+    const w = age === 0 ? 10 + R.next() * 8 : age === 1 ? 14 + R.next() * 10 : age === 2 ? 14 + R.next() * 14 : age === 3 ? 16 + R.next() * 16 : 14 + R.next() * 22;
+    const h = sea ? w * .55 : age === 0 ? w * .8 : age === 1 ? 10 + R.next() * 8 : age === 2 ? 12 + R.next() * 18 : age === 3 ? 18 + R.next() * 30 : 24 + R.next() * 90;
+    out.push({ x, w: w * z, h: h * z, k: R.next(), dome: sea || (age === 2 && R.next() < .1), chim: age === 3 && R.next() < .4 }); x += (w + (age <= 1 ? 4 + R.next() * 10 : 1 + R.next() * 3)) * z;
+  }
+  return out;
+}
+function drawSkyline(list, yb, t, o) {
+  o = o || {}; const night = 1 - L.day, col = mix(mix(L.hor, [40, 44, 56], .55), [8, 10, 16], night * .7), lightK = [.3, .45, .6, .8, 1][age];
+  for (const b of list) {
+    const gone = o.gone ? o.gone(b) : 0; if (gone >= 1) continue;
+    g.globalAlpha = 1 - gone;
+    if (b.dome || sea) { g.fillStyle = css(o.near ? mix([170, 205, 210], [40, 60, 80], night * .6) : sea ? mix(col, [90, 140, 150], .3) : col); g.beginPath(); g.ellipse(b.x + b.w / 2, yb, b.w / 2, b.h, 0, Math.PI, TAU); g.fill(); if (sea && (night > .2 || o.near)) { const gl = g.createRadialGradient(b.x + b.w / 2, yb + 4, 0, b.x + b.w / 2, yb + 4, b.w * 1.4); gl.addColorStop(0, `rgba(120,240,225,${.35 * Math.max(night, o.near ? .7 : 0) * (1 - gone)})`); gl.addColorStop(1, 'rgba(120,240,225,0)'); g.fillStyle = gl; g.fillRect(b.x - b.w, yb - b.w, b.w * 3, b.w * 2.4) } }
+    else if (age === 0) { g.fillStyle = css(col); g.beginPath(); g.moveTo(b.x, yb); g.lineTo(b.x + b.w / 2, yb - b.h); g.lineTo(b.x + b.w, yb); g.fill() }
+    else { g.fillStyle = css(col); g.fillRect(b.x, yb - b.h, b.w, b.h); if (age <= 2) { g.beginPath(); g.moveTo(b.x - 2, yb - b.h); g.lineTo(b.x + b.w / 2, yb - b.h - b.w * .35); g.lineTo(b.x + b.w + 2, yb - b.h); g.fill() } if (b.chim) g.fillRect(b.x + b.w * .7, yb - b.h - 8, 3, 8);
+      if (night > .25) { g.fillStyle = `rgba(255,205,130,${.8 * night})`; for (let yy = yb - b.h + 4; yy < yb - 3; yy += 6) for (let xx = b.x + 2; xx < b.x + b.w - 3; xx += 5) if (((xx * 13 + yy * 7 + b.k * 100) | 0) % 10 < lightK * 6) g.fillRect(xx, yy, 2, 2) } }
+    if (gone > 0) { g.fillStyle = `rgba(160,240,230,${.85 * (1 - gone)})`; const n = o.near ? 30 : 8, sz = o.near ? 3 : 2; for (let i = 0; i < n; i++) { const px = b.x + ((b.k * 97 + i * .618) % 1) * b.w, py = yb - b.h * ((i * .37 + b.k) % 1) - gone * (o.near ? 120 : 40) - i * 2; g.fillRect(px, py, sz, sz) } }
+    g.globalAlpha = 1;
+    if (age === 0 && !sea && night > .2) { const gl = g.createRadialGradient(b.x + b.w / 2, yb - 2, 0, b.x + b.w / 2, yb - 2, 14); gl.addColorStop(0, `rgba(255,160,80,${.5 * night * (1 - gone)})`); gl.addColorStop(1, 'rgba(255,160,80,0)'); g.fillStyle = gl; g.fillRect(b.x - 10, yb - 16, b.w + 20, 24) }
+  }
+}
+// the One, as their species, lit by the scene and edged with gold; in the water up to their middle if they live in the sea
+function theOne(x, y, h, o) {
+  o = o || {};
+  const glow = o.glow == null ? 1 : o.glow;
+  if (glow > 0) { const gl = g.createRadialGradient(x, y - h * .5, 0, x, y - h * .5, h * 1.1); gl.addColorStop(0, `rgba(255,214,140,${.22 * glow})`); gl.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gl; g.fillRect(x - h * 1.2, y - h * 1.6, h * 2.4, h * 2.2) }
+  Beings.side(g, F, x, y, h, { dir: o.dir || 1, t: o.t || 0, light: L.fig, rim: glow > .05 ? [255, 214, 140] : null, pose: o.pose || 'stand', child: o.child });
+  if (o.water != null) { const gr = g.createLinearGradient(0, o.water, 0, H); gr.addColorStop(0, css(mix([20, 60, 90], [60, 125, 150], L.day), .42)); gr.addColorStop(1, css(mix([6, 20, 36], [24, 70, 96], L.day), .8)); g.fillStyle = gr; g.fillRect(0, o.water, W, H - o.water);
+    g.strokeStyle = `rgba(230,245,255,${.25 + .25 * L.day})`; g.lineWidth = 1.5; g.beginPath(); for (let xx = 0; xx <= W; xx += 8) { const yy = o.water + Math.sin(xx * .05 + (o.t || 0) * 2.4) * 2.5; if (xx) g.lineTo(xx, yy); else g.moveTo(xx, yy) } g.stroke();
+    const rg = g.createRadialGradient(x, o.water, 0, x, o.water, h * .9); rg.addColorStop(0, 'rgba(255,240,210,.18)'); rg.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = rg; g.fillRect(x - h, o.water - 4, h * 2, 12) }
+}
+function others(n, x0, x1, y, h, o) {
+  o = o || {}; const R = new C.RNG(seed + 11); if (F.swim) y = YS() + H * .02 + h * F.scale / 1.7 * .55;   // (in the water, with the One)
+  for (let i = 0; i < n; i++) { const x = lerp(x0, x1, (i + .5) / n) + (R.next() - .5) * 20; Beings.side(g, Object.assign({}, F, { col: F.col.map(v => v * (.85 + R.next() * .3)) }), x, y + (R.next() - .5) * 4, h * (.85 + R.next() * .3), { dir: R.next() < .5 ? 1 : -1, t: (o.t || 0) + i, light: L.fig.map(v => v * .8), pose: o.pose || (R.next() < .4 ? 'look up' : 'stand') }) }
+}
+const oneX = () => W * .3, oneH = () => H * .46 / F.scale * Math.pow(F.scale, .25);
+const child = () => { const y = ey != null ? ey : V2.yearNow(meta); return y - O.born < 13 };
+let ey = null;
+// the One's place in the scene: standing or sitting on the shore, or in the shallows if they live in the sea
+function placeOne(t, o) {
+  o = o || {}; const x = o.x != null ? o.x : oneX(), h = oneH() * (o.scale || 1);
+  if (F.swim && o.water !== false) { const wl = YS() + H * .02, k = h * F.scale / 1.7; theOne(x, wl + k * .55, h, Object.assign({ t, water: wl }, o)) }
+  else theOne(x, o.y != null ? o.y : YG(), h, Object.assign({ t, child: child() }, o));
+}
+// a glyph of an invented script (strokes and arcs from a seed), for the message in the sky and the scribes' pages
+function glyph(R, cx, cy, sz) {
+  const out = [], n = 2 + Math.floor(R.next() * 3);
+  for (let i = 0; i < n; i++) { const k = R.next(); if (k < .5) out.push(['l', cx + (R.next() - .5) * sz, cy + (R.next() - .5) * sz, cx + (R.next() - .5) * sz, cy + (R.next() - .5) * sz]); else out.push(['a', cx + (R.next() - .5) * sz * .5, cy + (R.next() - .5) * sz * .5, sz * (.2 + R.next() * .3), R.next() * TAU, R.next() * Math.PI + .8]) }
+  return out;
+}
+function strokeGlyph(gl, k) { g.beginPath(); for (const s of gl) { if (s[0] === 'l') { g.moveTo(s[1], s[2]); g.lineTo(lerp(s[1], s[3], k), lerp(s[2], s[4], k)) } else { g.moveTo(s[1] + Math.cos(s[4]) * s[3], s[2] + Math.sin(s[4]) * s[3]); g.arc(s[1], s[2], s[3], s[4], s[4] + s[5] * k) } } g.stroke() }
+
+// ---------- the scenes
+const SC = {};
+// counting the waves for a whole night: each wave breaks, a mark is made in the sand, and the rhythm shows
+SC.waves = { when: 'night', draw(t) {
+  sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  const period = 2.6, ys = YS(), n = Math.floor(t / period), glitch = v === 'glitch' && t > 9 && t < 13;
+  for (let i = 0; i < 6; i++) { const ph = ((t / period) + i / 6) % 1, ff = glitch ? (ph * 2) % 1 : ph, y = lerp(Y0() + 6, ys, ff ** 1.7), a = .15 + ff * .55; g.strokeStyle = `rgba(235,245,255,${a})`; g.lineWidth = 1 + ff * 2.5; g.beginPath(); for (let x = 0; x <= W; x += 10) { const yy = y + Math.sin(x * .015 + i * 2) * (2 + ff * 6); if (x) g.lineTo(x, yy); else g.moveTo(x, yy) } g.stroke() }
+  const fo = (t % period) / period; g.fillStyle = `rgba(240,248,255,${.35 * (1 - fo)})`; g.beginPath(); for (let x = 0; x <= W; x += 12) g.lineTo(x, ys + 2 + fo * 26 + Math.sin(x * .03) * 4); g.lineTo(W, ys); g.lineTo(0, ys); g.fill();
+  if (glitch && Math.floor(t * 8) % 3 === 0) { g.fillStyle = 'rgba(150,240,230,.08)'; g.fillRect(0, 0, W, H) }
+  placeOne(t, { pose: 'sit' });
+  // the marks: one for each wave
+  const mx = oneX() + H * .2, my = YS() + H * .1; g.strokeStyle = 'rgba(255,214,140,.95)'; g.lineWidth = 3; g.lineCap = 'round'; g.shadowColor = 'rgba(255,214,140,.8)'; g.shadowBlur = 8;
+  for (let i = 0; i < Math.min(n, 40); i++) { const grp = Math.floor(i / 5), j = i % 5, x = mx + (grp % 4) * 66 + j * 11, y = my + Math.floor(grp / 4) * 38; g.beginPath(); if (j === 4) { g.moveTo(x - 50, y + 4); g.lineTo(x + 4, y - 24) } else { g.moveTo(x, y); g.lineTo(x, y - 24) } g.stroke() }
+  g.shadowBlur = 0;
+  // the rhythm no one had noticed
+  if (t > 10) { const a = ease((t - 10) / 3) * .8; g.strokeStyle = `rgba(255,214,140,${a})`; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= W; x += 4) { const ph = ((x / W) * 9) % 1, y = H * .2 - (ph < .1 ? Math.sin(ph / .1 * Math.PI) * 30 : 0) - Math.sin(x * .05) * 3; if (x) g.lineTo(x, y); else g.moveTo(x, y) } g.stroke() }
+} };
+// the sea at night, and wondering why the world is as it is
+SC.sea = { when: 'night', draw(t) {
+  sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  for (let i = 0; i < 4; i++) { const ph = ((t / 4) + i / 4) % 1, y = lerp(Y0() + 6, YS(), ph ** 1.7); g.strokeStyle = `rgba(235,245,255,${.1 + ph * .4})`; g.lineWidth = 1 + ph * 2; g.beginPath(); for (let x = 0; x <= W; x += 10) { const yy = y + Math.sin(x * .015 + i) * (2 + ph * 5); if (x) g.lineTo(x, yy); else g.moveTo(x, yy) } g.stroke() }
+  placeOne(t, { pose: 'sit' });
+  if (t > 6) { const a = ease((t - 6) / 4) * .35; g.strokeStyle = `rgba(255,214,140,${a})`; g.lineWidth = 1; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(W * .62, H * .3, 30 + i * 26 + Math.sin(t + i) * 4, 0, TAU); g.stroke() } }
+} };
+// a flock rising from the water: they know where each one will turn before it does
+const flock = [];
+SC.flock = { when: 'dawn', init() { for (let i = 0; i < 46; i++) flock.push({ a: rnd() * TAU, r: .6 + rnd() * .6, ph: rnd() * TAU, off: rnd() }) }, draw(t) {
+  sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  const cxAt = tt => W * (.62 + .18 * Math.sin(tt * .35)), cyAt = tt => H * (.3 + .08 * Math.cos(tt * .5)), turnK = tt => Math.floor(tt / 3.2);
+  const pos = (b, tt) => { if (tt < 3) return [W * (.45 + b.off * .4), Y0() + 18 + b.r * 18]; const k = turnK(tt), u = tt - 3, rise = ease(u / 2.5), ang = b.a + (k % 2 ? -1 : 1) * u * .9 + k * 1.3, R = W * .08 * b.r; return [lerp(W * (.45 + b.off * .4), cxAt(tt) + Math.cos(ang) * R, rise), lerp(Y0() + 18 + b.r * 18, cyAt(tt) + Math.sin(ang) * R * .5, rise)] };
+  // just before each turn, where each one will go
+  const nk = (turnK(t) + 1) * 3.2, before = nk - t;
+  if (t > 4 && before < 1.4) { g.strokeStyle = `rgba(255,214,140,${.7 * (1 - before / 1.4)})`; g.setLineDash([3, 5]); g.lineWidth = 1.2; for (const b of flock) { g.beginPath(); for (let s = 0; s <= 12; s++) { const q = pos(b, t + s * .12); if (s) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]) } g.stroke() } g.setLineDash([]) }
+  g.fillStyle = css(mix([30, 30, 40], [20, 20, 26], L.day)); g.strokeStyle = g.fillStyle; g.lineWidth = 2;
+  for (const b of flock) { const [x, y] = pos(b, t), fl = t < 3 ? 0 : Math.sin(t * 14 + b.ph) * 5; g.beginPath(); g.moveTo(x - 7, y - fl); g.quadraticCurveTo(x - 3, y - 2, x, y); g.quadraticCurveTo(x + 3, y - 2, x + 7, y - fl); g.stroke() }
+  placeOne(t, { pose: 'look up' });
+} };
+// a shoal turning over their town, every fish at the very same instant, twice (under the water)
+SC.shoal = { when: 'day', init() { for (let i = 0; i < 140; i++) flock.push({ x: rnd(), y: rnd(), ph: rnd() * TAU }) }, draw(t) {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(mix([20, 60, 90], [70, 150, 180], L.day))); gr.addColorStop(1, css(mix([6, 16, 30], [20, 60, 80], L.day))); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(255,255,240,${.05 * L.day})`; g.beginPath(); const x = W * (i / 6 + .05) + Math.sin(t * .3 + i) * 30; g.moveTo(x, 0); g.lineTo(x + 60, 0); g.lineTo(x + 160, H); g.lineTo(x + 100, H); g.fill() }
+  drawSkyline(sky0, H * .9, t);
+  const flips = [6, 9.5], dir = flips.filter(f => t > f).length % 2 ? -1 : 1, jolt = flips.some(f => t > f && t < f + .15);
+  for (const f of flock) { const x = ((f.x + t * .04 * dir) % 1 + 1) % 1 * W, y = H * (.2 + f.y * .4) + Math.sin(t + f.ph) * 6; g.fillStyle = css(mix([170, 200, 210], [230, 240, 245], L.day), .85); g.beginPath(); g.ellipse(x, y, 7, 2.5, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(x - 6 * dir, y); g.lineTo(x - 11 * dir, y - 3); g.lineTo(x - 11 * dir, y + 3); g.fill() }
+  if (jolt) { g.fillStyle = 'rgba(160,240,230,.12)'; g.fillRect(0, 0, W, H) }
+  theOne(W * .3, H * .82, oneH(), { t, pose: 'look up' });
+} };
+// a shell, close: its grain repeats a little too perfectly
+SC.shell = { close: true, draw(t) {
+  const gr = g.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, W * .7); gr.addColorStop(0, css(mix([190, 170, 130], [120, 110, 90], 1 - L.day * .5))); gr.addColorStop(1, css([40, 36, 30])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 400; i++) { const R = (i * 7919) % 1000 / 1000, Q = (i * 104729) % 1000 / 1000; g.fillStyle = `rgba(0,0,0,${.08 + R * .08})`; g.fillRect(R * W, Q * H, 2, 2) }
+  const cx = W * .52, cy = H * .5, sc = Math.min(W, H) * .34 * (1 + t * .008), b = .19;
+  g.save(); g.translate(cx, cy); g.rotate(-.3);
+  const sp = th => Math.exp(b * th) * Math.min(W, H) * .44 / Math.exp(b * 3 * TAU) * (1 + t * .006), pt = (th, r) => [Math.cos(th) * r, Math.sin(th) * r * .8];
+  for (let turn = 0; turn < 2; turn++) {   // each whorl: the band between a turn of the spiral and the one inside it
+    const a0 = (turn + 1) * TAU, a1 = a0 + TAU, gr2 = g.createRadialGradient(0, 0, sp(a0 - TAU), 0, 0, sp(a1));
+    gr2.addColorStop(0, css([150, 110, 80])); gr2.addColorStop(1, css(turn === 1 ? [236, 214, 186] : [214, 186, 150]));
+    g.fillStyle = gr2; g.beginPath(); for (let th = a0; th <= a1; th += .04) g.lineTo(...pt(th, sp(th))); for (let th = a1; th >= a0; th -= .04) g.lineTo(...pt(th, sp(th - TAU))); g.closePath(); g.fill();
+    for (let i = 0; i < 26; i++) { const th = a0 + i / 26 * TAU, rep = i % 6 < 2, a = rep && t > 5 ? ease((t - 5 - turn) / 2) : 0; g.strokeStyle = a ? `rgba(255,196,100,${.4 + .6 * a})` : 'rgba(120,88,60,.5)'; g.lineWidth = a ? 2.2 : 1.1; g.beginPath(); g.moveTo(...pt(th, sp(th - TAU))); g.lineTo(...pt(th, sp(th))); g.stroke() }
+  }
+  g.strokeStyle = 'rgba(100,70,48,.9)'; g.lineWidth = 2; g.beginPath(); for (let th = TAU; th <= 3 * TAU; th += .04) g.lineTo(...pt(th, sp(th))); g.stroke();
+  // and its copies, a breath apart: the same piece of the pattern, over and over, exactly
+  if (t > 10 && (t - 10) % 2.4 < .45) { g.globalAlpha = .5; g.strokeStyle = 'rgba(160,240,230,.95)'; g.lineWidth = 2; for (let turn = 0; turn < 2; turn++) for (let i = 0; i < 26; i += 6) { const th = (turn + 1) * TAU + i / 26 * TAU; g.beginPath(); g.moveTo(...pt(th, sp(th - TAU))); g.lineTo(...pt(th, sp(th))); g.stroke() } g.globalAlpha = 1 }
+  g.restore();
+  limbIn(t);
+} };
+// the tip of the One's own limb, reaching into a close scene (a tentacle, a fin, a hand, a claw: their species')
+function limbIn(t) {
+  const x = W * .12 + Math.sin(t * .4) * 10, y = H * .86, c = css(mix(F.col, [0, 0, 0], .15)), c2 = css(F.lite);
+  g.save(); g.translate(x, y);
+  if (F.limbs === 't' || F.limbs === '0') { g.strokeStyle = c; g.lineCap = 'round'; g.lineWidth = H * .05; g.beginPath(); g.moveTo(-W * .1, H * .2); g.bezierCurveTo(W * .02, H * .05, W * .05, -H * .05, W * .14 + Math.sin(t) * 6, -H * .08); g.stroke(); g.lineWidth = H * .02; g.strokeStyle = c2; g.beginPath(); g.moveTo(W * .1, -H * .06); g.lineTo(W * .14 + Math.sin(t) * 6, -H * .08); g.stroke() }
+  else if (F.limbs === 'f') { g.fillStyle = c; g.beginPath(); g.ellipse(W * .05, -H * .02, W * .08, H * .03, -.4, 0, TAU); g.fill() }
+  else { g.strokeStyle = c; g.lineCap = 'round'; g.lineWidth = H * .045; g.beginPath(); g.moveTo(-W * .1, H * .2); g.lineTo(W * .08, -H * .04); g.stroke(); g.lineWidth = H * .014; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(W * .08, -H * .04); g.lineTo(W * .12 + i * 6, -H * .08 + i * 9); g.stroke() } }
+  g.restore();
+}
+// the stars and the seasons keeping time together: the sky turning, the star's path through the year, and how they match
+SC.stars = { when: 'night', draw(t) {
+  sky(t, { noStars: true });
+  const px = W * .3, py = H * .1, rot = t * .02, glitch = v === 'stutter' && (Math.floor(t * 3) === 21 || Math.floor(t * 3) === 30);
+  for (const s of stars) { const dx = s.x * W - px, dy = s.y * H - py, r = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx), a = a0 + rot + (glitch ? .03 : 0); if (py + Math.sin(a) * r > Y0()) continue; g.strokeStyle = `rgba(255,250,240,${.15 + .5 * s.m})`; g.lineWidth = 1 + s.m; g.beginPath(); g.arc(px, py, r, a - Math.min(.25, t * .01), a); g.stroke() }
+  if (v !== 'stutter') {
+    const a = ease((t - 4) / 4); g.strokeStyle = `rgba(255,214,140,${.75 * a})`; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.ellipse(W * .55, Y0() - H * .08, W * .36, H * .3, -.08, Math.PI * 1.04, Math.PI * (1.04 + .92 * a)); g.stroke(); g.setLineDash([]);
+    for (let i = 0; i < 4; i++) { const k = ease((t - 8 - i * 1.4) / 1.2); if (k <= 0) continue; const an = Math.PI * (1.15 + i * .22), x = W * .55 + Math.cos(an) * W * .36, y = Y0() - H * .08 + Math.sin(an) * H * .3; g.fillStyle = `rgba(255,214,140,${k})`; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); const s = stars[(i * 37) % stars.length]; g.strokeStyle = `rgba(255,214,140,${.5 * k})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(s.x * W, s.y * H * .8); g.stroke() }
+  }
+  if (glitch) { g.fillStyle = 'rgba(160,240,230,.08)'; g.fillRect(0, 0, W, Y0()) }
+  if (sea || F.swim) { seaBand(t); shore(t) } else hills(); placeOne(t, { pose: 'look up' });
+} };
+// a storm, stopped halfway through: the rain hangs in the air, the lightning holds, and then they let it go on
+const rain = [];
+SC.storm = { when: 'day', init() { for (let i = 0; i < 520; i++) rain.push({ x: rnd() * 1.2, y: rnd(), s: .7 + rnd() * .6 }) }, draw(t) {
+  const still = v === 'still' ? t > 6 && t < 7.6 : t > 7 && t < 14, tt = still ? (v === 'still' ? 6 : 7) : v === 'still' ? (t > 7.6 ? t - 1.6 : t) : (t > 14 ? t - 7 : t);
+  L = light(tod); L.top = mix(L.top, [40, 46, 56], .7); L.hor = mix(L.hor, [70, 76, 86], .7); L.day *= .5;
+  sky(tt, { noSun: true }); seaBand(tt); drawSkyline(sky0, Y0(), tt); shore(tt);
+  for (let i = 0; i < 9; i++) { const x = ((i / 9 + tt * .01) % 1.2 - .1) * W, y = H * (.08 + (i % 3) * .06); g.fillStyle = `rgba(${50 + i * 4},${54 + i * 4},${64 + i * 4},.92)`; g.beginPath(); g.ellipse(x, y, W * .16, H * .08, 0, 0, TAU); g.fill() }
+  const bolt = Math.floor(tt / 2.3) % 2 === 0 && (tt % 2.3) < .18 || (still && v !== 'still');
+  if (bolt) { const R = new C.RNG(Math.floor(tt / 2.3) + 5); let x = W * (.5 + R.next() * .3), y = H * .15; g.strokeStyle = still ? 'rgba(255,240,200,.95)' : 'rgba(240,245,255,.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); while (y < Y0()) { x += (R.next() - .5) * 40; y += 20 + R.next() * 20; g.lineTo(x, y) } g.stroke(); if (!still) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, W, H) } }
+  g.strokeStyle = 'rgba(200,215,230,.5)'; g.fillStyle = 'rgba(220,230,240,.85)'; g.lineWidth = 1;
+  for (const r of rain) { const y = ((r.y + tt * .9 * r.s) % 1) * H, x = r.x * W - y * .15; if (still) { g.fillRect(x, y, 2, 2) } else { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 16 * r.s); g.stroke() } }
+  if (still && v !== 'still') { const k = (t - 7) / 7; g.strokeStyle = `rgba(255,214,140,${.6 * (1 - k)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(oneX(), YG() - oneH() * .5, 40 + k * W * .6, 20 + k * H * .3, 0, 0, TAU); g.stroke() }
+  placeOne(t, { pose: still ? 'reach' : 'look up' });
+} };
+// a message left in the night sky that no one there could read: the stars drift into its letters
+SC.message = { when: 'night', init() { const R = new C.RNG(seed * 13 + 1); this.gl = []; for (let i = 0; i < 6; i++) this.gl.push(glyph(R, W * (.18 + i * .13), H * (.2 + (i % 2) * .08), Math.min(W, H) * .09)) }, draw(t) {
+  sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  const k = ease((t - 3) / 7); g.strokeStyle = `rgba(255,236,200,${.85 * k})`; g.lineWidth = 2.5; g.shadowColor = 'rgba(255,214,140,.9)'; g.shadowBlur = 12;
+  for (const gl of this.gl) strokeGlyph(gl, k); g.shadowBlur = 0;
+  others(5, W * .5, W * .9, YG() - 4, oneH() * .55, { t, pose: 'look up' });
+  placeOne(t, { pose: 'look up' });
+} };
+// following a single ray of light from its star to the ground, to see if it was real
+SC.ray = { when: 'day', draw(t) {
+  sky(t); landOrSea(t);
+  const [sx, sy] = L.sunAt || [W * .7, H * .15], lx = W * .62, ly = YS() + 30;
+  g.strokeStyle = 'rgba(255,240,200,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, sy); g.lineTo(lx, ly); g.stroke();
+  for (let i = 0; i < 14; i++) { const k = ((t * .4 + i / 14) % 1); g.fillStyle = 'rgba(255,250,230,.9)'; g.beginPath(); g.arc(lerp(sx, lx, k), lerp(sy, ly, k), 3, 0, TAU); g.fill() }
+  const gl = g.createRadialGradient(lx, ly, 0, lx, ly, 60); gl.addColorStop(0, 'rgba(255,240,200,.6)'); gl.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gl; g.fillRect(lx - 60, ly - 60, 120, 120);
+  if (t > 16 && Math.floor(t * 6) % 4 === 0) { g.fillStyle = 'rgba(160,240,230,.07)'; g.fillRect(0, 0, W, H) }
+  placeOne(t, { x: lerp(W * .18, lx - oneH() * .35, ease(t / 14)), y: ly + 8, pose: t > 14 ? 'reach' : 'stand' });
+} };
+// counting every living thing on their world: the lights of living things, more and more, and the count running on
+SC.count = { when: 'dusk', draw(t) {
+  sky(t); if (sea || F.swim) { seaBand(t); shore(t) } else { seaBand(t, { to: YS() - 30 }); hills({ y: YS() - 30 }); ground() }
+  const n = Math.min(3000, Math.floor(Math.pow(t, 2.6) * 2)), R = new C.RNG(seed);
+  for (let i = 0; i < n; i++) { const x = R.next() * W, y = Y0() - H * .05 + R.next() * (H - Y0()); g.fillStyle = `rgba(${200 + R.next() * 55},${220 + R.next() * 35},${160 + R.next() * 60},${.35 + R.next() * .5})`; g.fillRect(x, y, 1.6, 1.6) }
+  // (no number: the record keeps only that they counted, and wept at it) — a mark for each thousand, filling the sky
+  g.strokeStyle = 'rgba(255,236,200,.55)'; g.lineWidth = 1.2; const m = Math.min(600, Math.floor(t * t * 1.6)); g.beginPath(); for (let i = 0; i < m; i++) { const x = W * .1 + (i % 60) * W * .0133, y = H * .08 + Math.floor(i / 60) * H * .028; g.moveTo(x, y); g.lineTo(x, y - H * .016) } g.stroke();
+  placeOne(t, {});
+  if (t > 15) { const k = (t - 15) / 3, x = oneX() + oneH() * .1, y = YG() - oneH() * .85 + k * oneH() * .6; if (k < 1) { g.fillStyle = 'rgba(255,220,150,.9)'; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill() } }
+} };
+// a season listening to the oldest songs (and, as a glitch, a song whose echo comes back with a different end)
+SC.songs = { when: 'night', draw(t) {
+  sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  const fx = W * .55, fy = YG() - 8;
+  if (!sea) { const gl = g.createRadialGradient(fx, fy, 0, fx, fy, 160); gl.addColorStop(0, 'rgba(255,170,80,.45)'); gl.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gl; g.fillRect(fx - 160, fy - 160, 320, 200); g.fillStyle = `rgba(255,${180 + Math.sin(t * 9) * 40 | 0},90,.95)`; g.beginPath(); g.moveTo(fx - 12, fy); g.quadraticCurveTo(fx, fy - 40 - Math.sin(t * 7) * 8, fx + 12, fy); g.fill() }
+  else { const gl = g.createRadialGradient(fx, fy, 0, fx, fy, 140); gl.addColorStop(0, 'rgba(120,240,225,.35)'); gl.addColorStop(1, 'rgba(120,240,225,0)'); g.fillStyle = gl; g.fillRect(fx - 140, fy - 140, 280, 180) }
+  others(5, fx - 160, fx + 160, YG(), oneH() * .6, { t, pose: 'sit' });
+  for (let i = 0; i < 5; i++) { const x0 = fx - 120 + i * 60, hue = (P ? P.hue : 40) + i * 30; g.strokeStyle = `hsla(${hue},70%,70%,.5)`; g.lineWidth = 2; g.beginPath(); for (let y = fy - 40; y > H * .1; y -= 6) { const x = x0 + Math.sin(y * .03 + t * 2 + i) * 18 + (fy - y) * .1; if (y === fy - 40) g.moveTo(x, y); else g.lineTo(x, y) } g.stroke() }
+  if (v === 'echo' && t > 9) { const k = ease((t - 9) / 3); g.strokeStyle = `rgba(160,240,230,${.6 * k})`; g.lineWidth = 2; g.beginPath(); for (let x = W; x > fx; x -= 6) { const y = H * .35 + Math.sin(x * .03 + t * 2) * 14 * (x < fx + 120 ? 2.5 : 1); if (x === W) g.moveTo(x, y); else g.lineTo(x, y) } g.stroke() }
+  placeOne(t, { x: W * .22, pose: 'sit' });
+} };
+// seeing rules in the weather, the tides and the markets that no one else can see (and suspecting the world is made)
+SC.rules = { when: 'day', draw(t) {
+  sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  const a = ease((t - 2) / 4);
+  g.strokeStyle = `rgba(255,214,140,${.18 * a})`; g.lineWidth = 1; for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Y0()); g.stroke() } for (let y = 0; y < Y0(); y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke() }
+  g.strokeStyle = `rgba(255,236,200,${.6 * a})`; g.lineWidth = 1.5; for (let i = 0; i < 8; i++) { const y0 = H * (.08 + i * .05), off = (t * 40 + i * 70) % (W + 200) - 100; g.beginPath(); for (let x = off - 120; x < off; x += 6) { const y = y0 + Math.sin(x * .01 + i) * 10; if (x === off - 120) g.moveTo(x, y); else g.lineTo(x, y) } g.stroke(); g.beginPath(); g.moveTo(off, y0 + Math.sin(off * .01 + i) * 10); g.lineTo(off - 8, y0 - 5 + Math.sin(off * .01 + i) * 10); g.stroke() }
+  g.font = '12px system-ui, sans-serif'; g.fillStyle = `rgba(255,214,140,${.7 * a})`; for (let i = 0; i < 6; i++) { const y = lerp(Y0(), YS(), (i + .5) / 6), x = W * .2 + i * W * .12; g.fillText(((Math.sin(i * 1.7) * .5 + .5) * 9.9).toFixed(1), x, y); g.fillRect(x - 20, y + 4, 40, 1) }
+  for (let i = 0; i < 12; i++) { const x = (i * 97 % 13) / 13 * W, y = (i * 53 % 7) / 7 * Y0(); if (Math.sin(t * 2 + i) > .7) { g.fillStyle = `rgba(255,236,200,${a})`; g.beginPath(); g.arc(Math.round(x / 40) * 40, Math.round(y / 40) * 40, 3, 0, TAU); g.fill() } }
+  if (v === 'seams' && t > 12 && Math.floor(t * 5) % 5 === 0) { const y = H * (.2 + (t % 1) * .5); g.drawImage(cv, 0, y * dpr, cv.width, 30 * dpr, 14 * dpr / dpr, y, W, 30) }
+  placeOne(t, { pose: 'look up' });
+} };
+// a way of counting, invented for fun: marks in the sand, grouped and grouped again
+SC.numbers = { close: true, draw(t) {
+  const gr = g.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, W * .7); gr.addColorStop(0, css([200, 180, 140])); gr.addColorStop(1, css([70, 60, 46])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const n = Math.min(125, Math.floor(t * 7)), sz = Math.min(W, H) * .022;
+  for (let i = 0; i < n; i++) { const a = i % 5, b = Math.floor(i / 5) % 5, c = Math.floor(i / 25), x = W * .22 + c * sz * 13 + b * sz * 2.4, y = H * .3 + a * sz * 2.2; g.fillStyle = i === n - 1 ? 'rgba(255,214,140,1)' : 'rgba(80,60,40,.85)'; g.beginPath(); g.arc(x, y, sz * .45, 0, TAU); g.fill() }
+  for (let c = 0; c * 25 < n; c++) { const k = ease((n - c * 25) / 25); g.strokeStyle = `rgba(255,214,140,${.8 * k})`; g.lineWidth = 2; g.strokeRect(W * .22 + c * sz * 13 - sz, H * .3 - sz, sz * 11.6, sz * 11) }
+  limbIn(t);
+} };
+// their town unmade, on the horizon: the Source takes it apart from the far end, and the lights of other towns go out
+SC.unmaking = { when: 'dusk', draw(t) {
+  L.top = mix(L.top, [30, 22, 40], ease(t / 16) * .7); L.hor = mix(L.hor, [60, 40, 70], ease(t / 16) * .6);
+  sky(t); seaBand(t); shore(t);
+  // their town, near and large, taken apart from the far end towards them
+  if (!this.near) this.near = skyline(W * .36, W * 1.02, 0, { k: 3.4 });
+  const yb = sea ? lerp(Y0(), YS(), .55) : lerp(Y0(), YS(), .35), gone = b => ease((t - 3 - (b.x - W * .36) / (W * .66) * 12) / 1.4);
+  drawSkyline(this.near, yb, t, { gone, near: 1 });
+  for (let i = 0; i < 9; i++) { const x = W * (.05 + i * .035), on = t < 4 + i * 1.4; if (on) { g.fillStyle = 'rgba(255,200,130,.7)'; g.beginPath(); g.arc(x, Y0() - 2, 2, 0, TAU); g.fill() } }
+  if (Math.floor(t * 4) % 7 === 0 && t > 3 && t < 16) { g.fillStyle = 'rgba(160,240,230,.06)'; g.fillRect(0, 0, W, H) }
+  placeOne(t, { x: W * .26, pose: 'stand', glow: 1 + ease((t - 10) / 6) });
+} };
+// coming into their power, over their whole world: it goes out from them across the land and the sea, and into the sky
+SC.power = { when: 'dusk', draw(t) {
+  sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  const k = ease((t - 2) / 8), x = oneX(), y = YG();
+  g.strokeStyle = `rgba(255,214,140,${.7 * (1 - k * .6)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, W * 1.4 * k, (H - Y0()) * .9 * k, 0, Math.PI, TAU); g.stroke();
+  if (t > 6) { const a = ease((t - 6) / 4); for (let i = 0; i < 7; i++) { const cx = W * (.1 + i * .14), gr = g.createLinearGradient(cx, H * .05, cx, Y0()); gr.addColorStop(0, 'rgba(255,214,140,0)'); gr.addColorStop(.5, `rgba(255,220,150,${.18 * a})`); gr.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(cx, H * .05); for (let yy = H * .05; yy < Y0(); yy += 10) g.lineTo(cx + Math.sin(yy * .02 + t + i) * 30, yy); for (let yy = Y0(); yy > H * .05; yy -= 10) g.lineTo(cx + 50 + Math.sin(yy * .02 + t + i) * 30, yy); g.fill() } }
+  placeOne(t, { pose: 'reach', glow: 1 + k * 1.5 });
+} };
+// their galaxy within reach: stars brighten one after another, and a path of light between them
+SC.galaxy = { when: 'night', draw(t) {
+  sky(t);
+  g.save(); g.translate(W * .5, H * .3); g.rotate(-.35); const gr = g.createLinearGradient(0, -H * .12, 0, H * .12); gr.addColorStop(0, 'rgba(200,190,230,0)'); gr.addColorStop(.5, 'rgba(220,210,240,.22)'); gr.addColorStop(1, 'rgba(200,190,230,0)'); g.fillStyle = gr; g.fillRect(-W, -H * .12, W * 2, H * .24);
+  const R = new C.RNG(seed + 5); for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(255,250,240,${R.next() * .7})`; g.fillRect((R.next() - .5) * W * 2, (R.next() - .5) * H * .2 * (R.next() + .2), 1.3, 1.3) }
+  const path = []; for (let i = 0; i < 8; i++) path.push([(i - 4) * W * .12, Math.sin(i * 1.3) * H * .05]);
+  const k = Math.min(path.length, (t - 3) / 1.3);
+  g.strokeStyle = 'rgba(255,214,140,.7)'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < Math.floor(k) + 1 && i < path.length; i++) { if (i) g.lineTo(...path[i]); else g.moveTo(...path[i]) } g.stroke();
+  for (let i = 0; i < Math.min(path.length, Math.floor(k) + 1); i++) { const gl = g.createRadialGradient(path[i][0], path[i][1], 0, path[i][0], path[i][1], 22); gl.addColorStop(0, 'rgba(255,240,200,.95)'); gl.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gl; g.fillRect(path[i][0] - 22, path[i][1] - 22, 44, 44) }
+  g.restore(); if (sea || F.swim) { seaBand(t); shore(t) } else hills(); placeOne(t, { pose: 'look up', glow: 1.6 });
+} };
+// the System itself within reach: other universes, each a thread of light, and the Ones in them
+SC.cosmos = { when: 'night', draw(t) {
+  sky(t); const n = 6, k = ease((t - 2) / 6);
+  for (let i = 0; i < n; i++) { const x = W * (.12 + i * .15), a = k * (.5 + .5 * Math.sin(t + i)); g.strokeStyle = `rgba(${170 + i * 12},${200 - i * 8},255,${.55 * a})`; g.lineWidth = 3; g.beginPath(); for (let y = 0; y < Y0(); y += 8) { const xx = x + Math.sin(y * .012 + t * .5 + i) * 26; if (y) g.lineTo(xx, y); else g.moveTo(xx, y) } g.stroke(); const oy = (t * 30 + i * 80) % Y0(); g.fillStyle = `rgba(255,214,140,${a})`; g.beginPath(); g.arc(x + Math.sin(oy * .012 + t * .5 + i) * 26, oy, 4, 0, TAU); g.fill() }
+  if (t > 12) { const a = ease((t - 12) / 4); g.strokeStyle = `rgba(255,255,255,${.25 * a})`; g.lineWidth = 1; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(W * .5, -H * .6, H * (.9 + i * .08), 0, Math.PI); g.stroke() } }
+  if (sea || F.swim) { seaBand(t); shore(t) } else hills(); placeOne(t, { pose: 'look up', glow: 2 });
+} };
+// a small hidden space, shaped like the house they grew up in: its lines draw themselves in the air
+SC.house = { when: 'dusk', draw(t) {
+  sky(t); landOrSea(t);
+  const cx = W * .6, cy = YS() + 30, s = Math.min(W, H) * .16, k = ease((t - 2) / 6);
+  g.strokeStyle = `rgba(255,226,170,${.85 * k})`; g.lineWidth = 2.5; g.shadowColor = 'rgba(255,214,140,.9)'; g.shadowBlur = 10; g.beginPath();
+  if (age === 0 || sea) { g.ellipse(cx, cy, s, s * .25, 0, 0, TAU * k); g.moveTo(cx - s, cy); g.lineTo(cx, cy - s * 1.3 * k); g.lineTo(cx + s, cy) }
+  else { g.rect(cx - s, cy - s * k, s * 2, s * k); g.moveTo(cx - s * 1.1, cy - s); g.lineTo(cx, cy - s - s * .7 * k); g.lineTo(cx + s * 1.1, cy - s) }
+  g.stroke(); g.shadowBlur = 0;
+  if (k > .9) { g.fillStyle = `rgba(255,226,170,${.08 + .04 * Math.sin(t * 3)})`; g.fillRect(cx - s, cy - s, s * 2, s) }
+  placeOne(t, { x: lerp(W * .22, cx - s * .3, ease((t - 9) / 6)), y: cy + 8, glow: 1 });
+} };
+// a cup dropped, falling slowly, and then all at once
+SC.cup = { close: true, draw(t) {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css([60, 50, 44])); gr.addColorStop(1, css([28, 24, 20])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = css([110, 84, 60]); g.fillRect(0, H * .78, W, H * .22);
+  const cx = W * .55, fall = t < 3 ? 0 : t < 13 ? (t - 3) / 10 * .45 : 1, y = lerp(H * .18, H * .7, fall), broken = t >= 13;
+  if (!broken) { g.save(); g.translate(cx, y); g.rotate(fall * 2.2); g.fillStyle = css([200, 180, 150]); g.beginPath(); g.moveTo(-40, -40); g.lineTo(40, -40); g.lineTo(30, 40); g.lineTo(-30, 40); g.closePath(); g.fill(); g.restore(); if (t > 3) for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(160,200,230,.8)'; g.beginPath(); g.arc(cx + Math.sin(i * 2) * 50 * fall, y - 50 - i * 9, 4, 0, TAU); g.fill() } }
+  else { for (let i = 0; i < 9; i++) { const k = Math.min(1, (t - 13) * 3), a = i / 9 * Math.PI + Math.PI; g.fillStyle = css([200, 180, 150]); g.save(); g.translate(cx + Math.cos(a) * 80 * k, H * .78 - 8 + Math.sin(a) * 20 * k); g.rotate(i); g.fillRect(-10, -6, 20, 12); g.restore() } }
+  if (t > 3 && t < 13 && Math.floor(t * 4) % 9 === 0) { g.fillStyle = 'rgba(160,240,230,.06)'; g.fillRect(0, 0, W, H) }
+  limbIn(t);
+} };
+// two scribes writing down a whole day's words identically, to the letter
+SC.pages = { close: true, draw(t) {
+  g.fillStyle = css([40, 34, 28]); g.fillRect(0, 0, W, H);
+  const R0 = new C.RNG(seed + 21), lines = [];
+  for (let i = 0; i < 12; i++) { const row = []; for (let j = 0; j < 9; j++) row.push(glyph(R0, 0, 0, 16)); lines.push(row) }
+  const n = Math.min(12 * 9, Math.floor(t * 6));
+  for (const side of [0, 1]) { const x0 = W * (.1 + side * .44), y0 = H * .12; g.fillStyle = css([226, 214, 186]); g.fillRect(x0, y0, W * .38, H * .76); g.strokeStyle = 'rgba(40,30,20,.85)'; g.lineWidth = 1.6;
+    for (let i = 0; i < n; i++) { const r = Math.floor(i / 9), c = i % 9, gl = lines[r][c]; g.save(); g.translate(x0 + 24 + c * W * .038, y0 + 30 + r * H * .058); strokeGlyph(gl, 1); g.restore() } }
+  if (t > 12) { const r = Math.floor(((t - 12) * 2) % 12); g.fillStyle = 'rgba(255,214,140,.25)'; for (const side of [0, 1]) g.fillRect(W * (.1 + side * .44) + 10, H * .12 + 18 + r * H * .058, W * .36, H * .04) }
+} };
+// every bell in the town ringing the same note at once, though no one rang them
+SC.bells = { when: 'day', draw(t) {
+  sky(t); if (!(sea || F.swim)) hills(); else seaBand(t); drawSkyline(sky0, Y0(), t); if (sea || F.swim) shore(t); else ground();
+  const ring = t > 4 && (t - 4) % 3 < 1.5;
+  for (let i = 0; i < 4; i++) { const x = W * (.45 + i * .12), y = Y0() - 34; g.fillStyle = css(mix(L.hor, [40, 44, 56], .6)); g.fillRect(x - 6, y - 30, 12, 64); g.fillStyle = css([190, 150, 70]); g.save(); g.translate(x, y - 22); g.rotate(ring ? Math.sin(t * 8) * .4 : 0); g.beginPath(); g.moveTo(-8, 10); g.quadraticCurveTo(0, -12, 8, 10); g.fill(); g.restore(); if (ring) { const k = ((t - 4) % 3) / 1.5; g.strokeStyle = `rgba(255,236,200,${.6 * (1 - k)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y - 22, 10 + k * 120, 0, TAU); g.stroke() } }
+  others(5, W * .55, W * .95, YG(), oneH() * .55, { t, pose: 'look up' });
+  placeOne(t, { pose: 'look up' });
+} };
+// their star (or a moon) rising, and the feeling that something is watching back
+SC.rise = { when: 'dawn', draw(t) {
+  tod = .23 + t * .004; L = light(tod); sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
+  if (L.sunAt && t > 8) { const [x, y, r] = L.sunAt, a = ease((t - 8) / 4) * (.6 + .4 * Math.sin(t * 2)); g.strokeStyle = `rgba(160,240,230,${.45 * a})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, r * 2.2, r * 1.1, 0, 0, TAU); g.stroke(); g.beginPath(); g.arc(x, y, r * .5, 0, TAU); g.stroke() }
+  placeOne(t, { pose: 'stand' });
+} };
+
+// ---------- running a scene
+let sky0 = [];
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const t = t0 == null ? 0 : Math.max(0, (now - t0) / 1000);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (scene !== 'rise') L = light(tod);
+  SC[scene].draw(t);
+  frames++; if (!window.__drawn && frames > 2) window.__drawn = performance.now();
+  requestAnimationFrame(frame);
+}
+window.__show = () => { if (t0 == null) t0 = performance.now() };
+(async () => {
+  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached.'; return }
+  const q = V2.param;
+  let ctl = null; try { ctl = await V2.loadControl() } catch (e) {}
+  O = ctl && (ctl.ones || []).find(o => String(o.id) === q('one')) || ctl && (ctl.ones || []).find(o => !o.end) || null;
+  if (!O || !O.at) { $('st').textContent = 'There is no such One in the record.'; return }
+  U = await V2.loadUniverse(O.u);
+  for (const g2 of U.galaxies) for (const s2 of g2.systems) for (const p2 of s2.planets) if (p2.id === O.at.p) { G = g2; S = s2; p = p2 }
+  let Wr = null; try { Wr = await V2.loadWorld(U.id, O.at.p); civ = Wr.civ } catch (e) {}
+  town = civ ? civ.towns.filter(t => t.name === O.at.town).sort((a, b) => (a.gone ? 1 : 0) - (b.gone ? 1 : 0))[0] : null;
+  P = civ ? civ.peoples.find(x => x.id === (town ? town.people : O.people)) || civ.peoples.find(x => x.id === O.people) : null;
+  F = Beings.form(Wr && P ? (Wr.sp || []).find(x => x.id === P.sp) : null, P);
+  const k = P ? P.know : []; age = k.includes('power') ? 4 : k.includes('engines') ? 3 : k.includes('building') || k.includes('metal') ? 2 : k.includes('farming') ? 1 : 0;
+  sea = !!(P && P.sea); clim = p && (p.climate === 'desert' ? 'dry' : p.climate === 'hot' ? 'hot' : p.climate === 'ice' || p.T < 262 ? 'cold' : 'mild') || 'mild';
+  scene = SC[q('scene')] ? q('scene') : 'sea'; v = q('v') || ''; ey = q('ey') != null && isFinite(+q('ey')) ? +q('ey') : null;
+  const when = { dawn: .25, morning: .33, day: .42, noon: .5, afternoon: .6, dusk: .74, evening: .8, night: .93 };
+  tod = when[q('when')] != null ? when[q('when')] : when[SC[scene].when] != null ? when[SC[scene].when] : .42;
+  seed = (O.id * 7919 + (town ? town.id : 1)) % 1000 + 1; Rn = new C.RNG(seed); makeStars();
+  sky0 = skyline(W * .35, W * .95, 0); if (SC[scene].init) SC[scene].init();
+  document.title = `${O.name} · The System`; $('title').textContent = O.name;
+  $('st').textContent = `${O.name}, the One, of the ${O.pname} on ${O.wname}: ${F.words}`;
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: O.name, href: V2.link('one.html', { o: O.id }) }, { label: 'A moment' }]);
+  $('backb').href = V2.link('story.html', { o: O.id }); $('againb').onclick = () => { t0 = performance.now() };
+  if (q('text')) { $('cap').hidden = false; $('cap').innerHTML = `<span class="w">${esc(q('title') || '')}</span>${esc(q('text'))}` }
+  let framed = false; try { framed = window.parent !== window && !!window.parent.__v2cache } catch (e) {}
+  if (!framed) { const tm = setInterval(() => { if (window.__drawn) { clearInterval(tm); setTimeout(window.__show, 600) } }, 100) }
+  requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>

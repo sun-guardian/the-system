@@ -158,6 +158,9 @@ The ending is a contest, and whoever comes out ahead decides:
 - **Town:** street level, from above: a reconstruction of one town from its record, with its beings going about their day, the watch (and any Keeper hidden in it), and the One when they live there.
 - **Highlights:** a slideshow of what is happening; while a One lives, it follows the One: their town, their day, and their deeds acted out in its streets.
 - **The One:** its own record and story.
+- **Beings as their species:** drawn from what the record keeps of their body, so a people of soft, clear, tentacled sea beings looks like one.
+- **Moments as scenes:** what a One does that a town would not show (waves, a flock, a shell, the stars, a storm, their town unmade) is drawn as itself, from their world's sky, sea and town.
+- **No blank screens:** a scene is only shown once it has drawn; one that does not draw is skipped, and the last scene stays until the next has faded in.
 - **A One's life, as a film:** from their birth, a chapter for each thing they did, acted out in their town and told underneath; then live, following them in their town as it is now, with what they do next played as it arrives.
 - **Backdoors and pocket dimensions** appear only when you witness one being used, by watching that place as it happens. After that it stays faintly marked for you (stored in your browser, so each viewer discovers their own). Uses no one watched appear in the chronicle but not on the map.
 - **The door to the Source** isn't marked until the Keymaker makes its key.

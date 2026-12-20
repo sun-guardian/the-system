@@ -49,10 +49,13 @@ const stateOf = meta => onPages && meta && meta.stateSha ? `https://raw.githubus
 // there: a snapshot never changes, so each one is downloaded once rather than once a scene
 const cacheHost = (() => { try { if (window.__v2cache) return window; if (window.parent !== window && window.parent.__v2cache) return window.parent } catch (e) {} return null })();
 async function fetchText(url, fresh, win) { const r = await (win || window).fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now() : url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.text() }
+// a page that hosts scenes (the highlights, a film) fetches for them entirely by itself, start to finish, so a fetch
+// still finishes when the scene that asked for it is gone (a scene's own code stops running when it is unloaded)
+window.__v2fetch = url => fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.text() });
 async function getJSON(url, fresh) {
   if (fresh || !cacheHost) return JSON.parse(await fetchText(url, fresh));
   const C = cacheHost.__v2cache;
-  if (!C.has(url)) { const pr = fetchText(url, false, cacheHost); // fetched by the page that keeps it, so it finishes even if this scene is gone
+  if (!C.has(url)) { const pr = cacheHost.__v2fetch ? cacheHost.__v2fetch(url) : fetchText(url, false, cacheHost); // fetched by the page that keeps it, so it finishes even if this scene is gone
     C.set(url, pr); pr.catch(() => C.delete(url)); while (C.size > 8) C.delete(C.keys().next().value) }
   return JSON.parse(await C.get(url));
 }

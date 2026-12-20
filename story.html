@@ -10,9 +10,10 @@
 <link rel="icon" href="data:,">
 <style>
 html,body{background:#000;overflow:hidden}
-#stage{position:fixed;inset:0;background:#000}
-#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1.4s ease;background:#000}
-#stage iframe.on{opacity:1}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#12243a,#05101a 70%,#02070c)}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1.4s ease;background:transparent}
+#stage iframe.on{opacity:1;z-index:1}
+#stage iframe.was{opacity:1;z-index:0;transition:none}
 #shade{position:fixed;left:0;right:0;bottom:0;height:42vh;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.35) 45%,rgba(0,0,0,0));z-index:2}
 #top{position:fixed;left:22px;top:18px;right:280px;z-index:4;transition:opacity .6s;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 #top .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
@@ -101,12 +102,29 @@ const ACT = [
   [/driven out/, 'leave'], [/came to love/, 'love'], [/^crossed to|door of the Source|given the key|^chose to return to the Source/, 'cross'],
   [/rewrote the harvests|^cooled /, 'mend'], [/^lost /, 'loss'], [/^was taken to the refuge/, 'refuge'],
   [/a kindness worth protecting|^sat with /, 'friend'], [/learned everything|worked out alone|settled a question the elders/, 'learn'],
-  [/lived for a while as an ordinary/, 'ordinary'], [/^saw strangers|^watched the |^ended a war/, 'witness'],
+  [/lived for a while as an ordinary/, 'ordinary'], [/rebuild after a hard year/, 'rebuild'], [/^saw strangers|^watched the |^ended a war/, 'witness'],
   [/went looking for|^found the Keymaker|^searched/, 'seek'],
 ];
 const actOf = t => (ACT.find(([re]) => re.test(t)) || [0, 'wonder'])[1];
+// what is shown as a scene of its own (vista.html): the sea, the sky, a shell up close, the town on the horizon
+const VISTA = [
+  [/counted the waves/, 'waves'], [/tide reached the shore .* twice/, 'waves', 'glitch'], [/watched the sea at night/, 'sea'], [/^watched .* rise and felt/, 'rise'],
+  [/flock rise from the water/, 'flock'], [/a shoal turned/, 'shoal'], [/grain of a shell/, 'shell'],
+  [/seasons and the stars keep time/, 'stars'], [/stars over .* stuttered/, 'stars', 'stutter'],
+  [/stopped a storm/, 'storm'], [/rain hung still/, 'storm', 'still'], [/message in the night sky/, 'message'], [/single ray of light/, 'ray'],
+  [/counting every living thing/, 'count'], [/oldest songs/, 'songs'], [/came back as an echo/, 'songs', 'echo'],
+  [/saw rules in the weather/, 'rules'], [/that the world ran on rules/, 'rules', 'seams'], [/a way of counting/, 'numbers'],
+  [/^felt the Source begin to unmake|decided together that .* should end/, 'unmaking'],
+  [/^could now reach (the System|other universes)|perceived that there was only one universe|^reached past the Source|^worked with the Source to will|^was consumed/, 'cosmos'],
+  [/^could now reach their galaxy|between its stars/, 'galaxy'], [/^could now reach/, 'power'],
+  [/hidden space shaped like the house|opened onto a room that was gone/, 'house'], [/a cup dropped/, 'cup'], [/two scribes .* wrote/, 'pages'], [/every bell in/, 'bells'],
+];
+const vistaOf = t => VISTA.find(([re]) => re.test(t));
+const VTITLE = { waves: 'The waves', sea: 'The sea at night', rise: 'Something watching back', flock: 'The flock', shoal: 'The world slips', shell: 'The shell', stars: 'The stars and the seasons', storm: 'The storm', message: 'A message in the sky', ray: 'A ray of light', count: 'Counting', songs: 'The oldest songs', rules: 'Rules', numbers: 'A way of counting', unmaking: 'The unmaking', cosmos: 'Beyond', galaxy: 'The stars within reach', power: 'Power', house: 'A hidden house', cup: 'The world slips', pages: 'The world slips', bells: 'The world slips' };
+// a glitch in a town: which kind, so it can be shown as itself
+const glitchV = t => /stranger/.test(t) ? 'stranger' : /shadows/.test(t) ? 'shadows' : /street/.test(t) ? 'street' : '';
 const howOf = t => /unmade|came out ahead/.test(t) ? 'unmade' : /wounded|barely escaped|defeated/.test(t) ? 'wounded' : /survived/.test(t) ? 'survived' : '';
-const TITLE = { born: 'Born', wake: 'Waking', glitch: 'The world slips', unmaking: 'The unmaking', power: 'Power', teach: 'Waking others', tutor: 'Teaching', fight: 'Keepers', hide: 'Hiding', protect: 'Standing guard', questioned: 'Questioned', leave: 'Driven out', love: 'Love', cross: 'A door', mend: 'Mending the world', loss: 'Loss', refuge: 'The refuge', friend: 'A friend', learn: 'Learning', ordinary: 'An ordinary life', witness: 'Watching', seek: 'Searching', wonder: 'Something no one else could see' };
+const TITLE = { rebuild: 'Rebuilding', born: 'Born', wake: 'Waking', glitch: 'The world slips', unmaking: 'The unmaking', power: 'Power', teach: 'Waking others', tutor: 'Teaching', fight: 'Keepers', hide: 'Hiding', protect: 'Standing guard', questioned: 'Questioned', leave: 'Driven out', love: 'Love', cross: 'A door', mend: 'Mending the world', loss: 'Loss', refuge: 'The refuge', friend: 'A friend', learn: 'Learning', ordinary: 'An ordinary life', witness: 'Watching', seek: 'Searching', wonder: 'Something no one else could see' };
 const WHEN = { born: 'night', loss: 'dusk', hide: 'night', love: 'dusk', unmaking: 'day', glitch: 'afternoon', wonder: 'dusk', witness: 'afternoon', friend: 'evening', refuge: 'dawn' };
 const DUR = { unmaking: 25, fight: 21, power: 20, witness: 22, loss: 22, born: 18, ordinary: 15, wonder: 16, seek: 21, love: 24 };
 const PARTS = ['', 'Not knowing', 'Awake', 'Power', 'The Source'];
@@ -131,13 +149,17 @@ function build(O) {
     if (p2 === part && REPEAT.has(k) && last[k] != null && d.y - last[k] < 6) continue;
     last[k] = d.y;
     const q = { one: O.id, act: k, when: WHEN[k] || ['morning', 'day', 'afternoon'][n % 3], ey: Math.round(d.y), show: 1, cine: 1 }; if (how) q.how = how;
-    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: V2.link('town.html', q), dur: DUR[k] || 19 };
+    const vs = vistaOf(d.t);
+    if (vs) { const vq = { one: O.id, scene: vs[1], ey: Math.round(d.y), show: 1 }; if (vs[2]) vq.v = vs[2]; q.url = V2.link('vista.html', vq) }
+    else if (k === 'glitch') q.v = glitchV(d.t);
+    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : vs ? (vs[2] && vs[1] !== 'rules' ? 'The world slips' : VTITLE[vs[1]] || TITLE[k]) : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: q.url || V2.link('town.html', q), dur: vs ? 20 : DUR[k] || 19, vista: !!vs };
     if (p2 > part) { part = p2; c.part = part; c.card = { k: PART_N[part], t: PARTS[part], s: '' } }
     out.push(c); n++;
   }
   if (O.end) {
     const k = actOf(O.end.t) === 'wonder' ? 'loss' : actOf(O.end.t), age = Math.max(0, Math.floor(O.end.y - O.born));
-    out.push({ k, key: 'end', y: O.end.y, age, title: 'The end', text: `In their ${ord(age + 1)} year, ${O.name} ${O.end.t}.`, url: V2.link('town.html', { one: O.id, act: k, when: 'dusk', ey: Math.round(O.end.y), show: 1, cine: 1 }), dur: 22, end: 1 });
+    const vs = vistaOf(O.end.t);
+    out.push({ k, key: 'end', y: O.end.y, age, title: 'The end', text: `In their ${ord(age + 1)} year, ${O.name} ${O.end.t}.`, url: vs ? V2.link('vista.html', { one: O.id, scene: vs[1], ey: Math.round(O.end.y), show: 1 }) : V2.link('town.html', { one: O.id, act: k, when: 'dusk', ey: Math.round(O.end.y), show: 1, cine: 1 }), dur: 22, end: 1 });
   }
   return out;
 }
@@ -146,23 +168,23 @@ const liveScene = wide => wide
   : { k: 'live', key: 'live', live: 1, dur: 330, url: V2.link('town.html', { one: O.id, show: 1, cine: 1 }), title: O.at.town };
 
 // ---------- the player: two frames, the next scene readied behind the one showing, then a slow cross-fade
-const lead = s => s.planet ? 11000 : 6500;
+const lead = s => s.planet ? 11000 : s.vista ? 4500 : 6500;
 function prepare(s, soon, cardIn) {
   const el = frames[1 - front];
-  pending = { s, el, soon: !!soon, loaded: 0, drawnAt: 0, card: cardIn || null };
+  pending = { s, el, soon: !!soon, loaded: 0, drawnAt: 0, card: cardIn || null, t0: performance.now() };
   el.onload = () => { if (pending && pending.el === el) pending.loaded = performance.now() };
   el.src = s.url;
 }
 function ready(p, now) {
   try { if (!p.drawnAt && p.el.contentWindow && p.el.contentWindow.__drawn) p.drawnAt = now } catch (e) {}
-  return p.drawnAt ? now - p.drawnAt > 700 : p.loaded && now - p.loaded > 25000;
+  return !!p.drawnAt && now - p.drawnAt > 700;
 }
 function swap() {
   const p = pending; pending = null;
   const old = frames[front]; front = 1 - front;
-  p.el.classList.add('on'); old.classList.remove('on');
-  // let the old scene go once it has faded (unless the next scene is already loading into it)
-  setTimeout(() => { if (!old.classList.contains('on') && !(pending && pending.el === old)) old.src = 'about:blank' }, 1800);
+  // the new scene fades in over the old one, which stays until it has (so there is never a dip to black)
+  p.el.classList.add('on'); if (old.classList.contains('on')) { old.classList.remove('on'); old.classList.add('was') }
+  setTimeout(() => { old.classList.remove('was'); if (!old.classList.contains('on') && !(pending && pending.el === old)) old.src = 'about:blank' }, 1800);
   try { p.el.contentWindow.__show && p.el.contentWindow.__show() } catch (e) {}
   cur = { s: p.s, t0: performance.now() }; held = 0;
   if (p.s.live) { mode = 'live'; idx = list.length } else { mode = 'film'; idx = list.indexOf(p.s); if (p.s.key) try { const was = localStorage.getItem(KEY(O.id)), wi = list.findIndex(c => c.key === was); if (idx > wi) localStorage.setItem(KEY(O.id), p.s.key) } catch (e) {} }
@@ -176,7 +198,11 @@ function nextScene() {
 }
 function tick() {
   const now = performance.now();
-  if (pending && ready(pending, now) && (pending.soon || !cur || elapsed(now) >= cur.s.dur * 1000)) swap();
+  if (pending && !pending.drawnAt && now - pending.t0 > 35000) {   // it never drew: skip to the one after it, rather than show nothing
+    const s = pending.s, i = list.indexOf(s); pending.el.src = 'about:blank'; pending = null;
+    if (s.live) prepare(liveScene(s.k !== 'live'), !cur); else if (i >= 0 && i + 1 < list.length) prepare(list[i + 1], !cur); else if (!O.end) prepare(liveScene(false), !cur);
+  }
+  else if (pending && ready(pending, now) && (pending.soon || !cur || elapsed(now) >= cur.s.dur * 1000)) swap();
   else if (cur && !pending && !paused && elapsed(now) >= cur.s.dur * 1000 - lead(nextScene() || cur.s)) { const n = nextScene(); if (n) prepare(n, false); else if (!endShown && elapsed(now) >= cur.s.dur * 1000) theEnd() }
   progress(now);
 }

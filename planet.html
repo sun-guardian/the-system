@@ -137,7 +137,8 @@ function frame(now) {
   // the star itself, far off in the direction its light comes from
   const st = S.star, sc = CosmosView.starColor(st);
   view.drawBillboards([{ p: L.map(v => v * 120), r: 14, c: [sc[0], sc[1], sc[2], .7], kind: 1 }, { p: L.map(v => v * 120), r: 3, c: sc.concat(1), kind: 3 }, { p: [0, 0, 0], r: giant() ? 1.12 : 1.18, c: [rim[0], rim[1], rim[2], rim[3] * .5], kind: 1 }]);
-  const surf = { model, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: seaShallow, deep: seaDeep };
+  // (as a scene in the highlights or a film, the night side shows faintly, as if by starlight, so it is never just black)
+  const surf = { model, mode: p.climate === 'molten' ? 1 : giant() ? 2 : 0, L, rim, detail: giant() ? .05 : .2, shallow: seaShallow, deep: seaDeep, amb: V2.show ? .14 : 0 };
   const close = look && look.on ? look : null;
   view.drawMesh(globe, Object.assign({ tex, emap: emTex, clip: close }, surf));
   if (close) view.drawMesh(close.mesh, Object.assign({ tex: close.tex, nmap: close.nmap, emap: close.emap }, surf));

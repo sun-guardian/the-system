@@ -46,6 +46,7 @@
 <script src="engine/minds.js"></script>
 <script src="assets/v2.js"></script>
 <script src="assets/hidden.js"></script>
+<script src="assets/beings.js"></script>
 <script>
 /* The System, reimagined: a town at street level.
    Created by Ryan Yorke.
@@ -117,6 +118,7 @@ function lighting(t) {
   if (sea) { const tt = [.55, .82, 1]; amb = amb.map((x, i) => x * tt[i] + [0, .03, .06][i]); sun = sun.map((x, i) => x * tt[i] * .8) }
   const face = n => { const k = Math.max(0, n[0] * v[0] + n[1] * v[1] + n[2] * v[2]); return [amb[0] + sun[0] * k, amb[1] + sun[1] * k, amb[2] + sun[2] * k] };
   const off = v[2] > .06 ? [-v[0] / v[2], -v[1] / v[2]] : [0, 0], ol = Math.hypot(off[0], off[1]);
+  if (performance.now() < shadowFlip) { off[0] = -off[0]; off[1] = -off[1] }
   if (ol > 3.2) { off[0] *= 3.2 / ol; off[1] *= 3.2 / ol }
   return { v, day, warm, night: 1 - day, off, top: face([0, 0, 1]), south: face([0, -1, 0]), west: face([-1, 0, 0]), sS: face([0, -.6, .8]), sN: face([0, .6, .8]), sW: face([-.6, 0, .8]), sE: face([.6, 0, .8]) };
 }
@@ -407,6 +409,14 @@ function populate() {
 }
 let one = null;
 const VE = [];
+// the body of this town's species, in a few shades, and as the watch and soldiers (who wear their own colours)
+let FV = [], FW = null, FS = null, KF = 1;
+let SPEC = null;
+function bodies(sp) {
+  SPEC = sp; const F = Beings.form(sp, P); KF = clamp(F.scale, .6, 1.8) / F.scale;
+  FV = [.9, 1, 1.12].map(m => Object.assign({}, F, { col: F.col.map(v => clamp(v * m, 0, 255)) }));
+  FW = Object.assign({}, F, { band: [36, 48, 92] }); FS = Object.assign({}, F, { band: [120, 90, 56] });
+}
 
 // where someone wants to be, at this time of day
 function wantOut(A) {
@@ -502,7 +512,7 @@ function oneDoing() {
 }
 
 // ---------- acted out: something the record says the One did, as a scene in the highlights (?act=)
-let fx = [], oneGlow = 1, glitchUntil = 0, dome = null, door = null, motes = 0, fieldGlow = 0;
+let fx = [], oneGlow = 1, glitchUntil = 0, shadowFlip = 0, dome = null, door = null, motes = 0, fieldGlow = 0;
 function near(x, y, n, filter) { return AG.filter(A => !A.one && !A.lock && A.role !== 'watch' && (!filter || filter(A))).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, n) }
 function ring(x, y, col, r, dur) { fx.push({ k: 'ring', x, y, col, r, t: performance.now(), dur: dur || 1800 }) }
 function flash(x, y, col, r) { fx.push({ k: 'flash', x, y, col, r: r || 3, t: performance.now(), dur: 700 }) }
@@ -520,6 +530,13 @@ function setupAct(kind, how) {
     at(2.5, () => { glitchUntil = performance.now() + 350 }); at(4, () => { glitchUntil = performance.now() + 500 });
     at(5, () => { folk.forEach(f => f.frozen = true); ring(sx, sy, [255, 214, 130], 18, 2600) }); at(5.7, () => ring(sx, sy, [255, 230, 170], 26, 2800)); at(6.4, () => ring(sx, sy, [255, 240, 200], 34, 3000));
     at(5, () => { S.glow = [5, 11, 1, 2.6] }); at(11, () => folk.forEach(f => f.frozen = false));
+  } else if (kind === 'glitch' && V2.param('v') === 'shadows') {   // the shadows fall the wrong way, for the space of a breath
+    tod = .42; for (const t of [4, 9, 14]) { at(t, () => { shadowFlip = performance.now() + 1600; glitchUntil = performance.now() + 120 }) }
+  } else if (kind === 'glitch' && V2.param('v') === 'stranger') {   // the same stranger at both ends of the market at once
+    const f = near(sx, sy, 1)[0];
+    if (f) { f.inside = false; f.x = sx + 9; f.y = sy + 2; f.lock = { x: sx + 9, y: sy + 2, speed: 0 };
+      const twin = mkAgent(new C.RNG(5), { role: 'market', home: f.home }); Object.assign(twin, { col: f.col, leg: f.leg, skin: f.skin, inside: false, x: sx - 12, y: sy + 4, lock: { x: sx - 12, y: sy + 4, speed: 0 }, hidden: true });
+      for (const t of [5, 13]) { at(t, () => { twin.hidden = false; twin.possessed = 1; f.possessed = 1; ring(f.x, f.y, [150, 230, 220], 3, 900); ring(twin.x, twin.y, [150, 230, 220], 3, 900) }); at(t + 3.5, () => { twin.hidden = true; twin.possessed = 0; f.possessed = 0 }) } }
   } else if (kind === 'glitch') {
     for (let t = 1.5; t < 22; t += 2.6 + RA.next() * 1.5) at(t, () => {
       const r = RA.next();
@@ -582,8 +599,8 @@ function setupAct(kind, how) {
     at(3, () => ring(home.door[0], home.door[1] + 1, [255, 214, 140], 10, 3000));
   } else if (kind === 'ordinary') {   // their day, as anyone's: no light about them at all
     A.lock = null; oneGlow = .15;
-  } else if (kind === 'loss') {   // mourning: their people gather round them, and stay
-    const folk = near(sx, sy, 6); oneGlow = .45;
+  } else if (kind === 'loss') {   // mourning: their people gather round them, and a light is let go into the dark
+    const folk = near(sx, sy, 6); oneGlow = .45; at(8, () => fx.push({ k: 'lantern', x: sx + .5, y: sy + 1.2, t: performance.now(), dur: 16000 }));
     folk.forEach((f, i) => { const a = .3 + i / folk.length * Math.PI * 1.5; f.inside = false; if (Math.hypot(f.x - sx, f.y - sy) > 20) { f.x = sx + Math.cos(a) * 12; f.y = sy + Math.sin(a) * 9 } f.lock = { x: sx + Math.cos(a) * 3, y: sy + Math.sin(a) * 2.3, speed: .7 } });
     at(9, () => { A.sit = true; folk.forEach(f => f.sit = true) }); at(24, () => folk.forEach(f => { f.lock = null; f.sit = false }));
   } else if (kind === 'power') {   // coming into their power: it goes out from them across the whole town
@@ -611,8 +628,13 @@ function setupAct(kind, how) {
     const folk = near(sx, sy, 4);
     folk.forEach((f, i) => { const a = i / folk.length * TAU + .7; f.inside = false; if (Math.hypot(f.x - sx, f.y - sy) > 20) { f.x = sx + Math.cos(a) * 12; f.y = sy + Math.sin(a) * 9 } f.lock = { x: sx + Math.cos(a) * 2.7, y: sy + Math.sin(a) * 2.1, speed: 1.1 } });
     at(6, () => { A.sit = true; folk.forEach(f => f.sit = true) }); at(13, () => { S.glow = [13, 18, 1, 1.8] }); at(24, () => folk.forEach(f => { f.lock = null; f.sit = false }));
-  } else if (kind === 'witness') {   // watching their people, a little way off
+  } else if (kind === 'rebuild') {   // their people rebuilding after a hard year: homes going up again around them
+    const homes = SC.homes.filter(b => b !== home).sort((a, b) => Math.hypot(a.door[0] - sx, a.door[1] - sy) - Math.hypot(b.door[0] - sx, b.door[1] - sy)).slice(0, 6);
+    homes.forEach((b, i) => { b.site = !b.hut ? 1 : 0; b.grow = .05; const w = near(b.door[0], b.door[1], 2, B => !B.lock)[0]; if (w) { w.inside = false; w.x = b.door[0] + 2; w.y = b.door[1] - 2; w.lock = { x: b.door[0] + 1.5, y: b.door[1] + (b.door[1] === b.y0 ? -1.6 : 1.6), speed: 1 } } });
+    S.grow = { homes, t0: 3, t1: 22 };
+  } else if (kind === 'witness') {   // watching their people, a little way off (sharing what little they have)
     const folk = near(sx + 9, sy + 2, 6), cx = sx + 9, cy = sy + 2.5;
+    for (let t = 9; t < 24; t += 1.1) at(t, () => { const a = folk[Math.floor(RA.next() * folk.length)], b2 = folk[Math.floor(RA.next() * folk.length)]; if (a && b2 && a !== b2) spark([a.x, a.y], [b2.x, b2.y], [255, 200, 120]) });
     folk.forEach((f, i) => { const a = i / folk.length * TAU; f.inside = false; if (Math.hypot(f.x - cx, f.y - cy) > 24) { f.x = cx + Math.cos(a) * 12; f.y = cy + Math.sin(a) * 9 } f.lock = { x: cx + Math.cos(a) * 2.6, y: cy + Math.sin(a) * 2, speed: 1.1 } });
     at(9, () => folk.forEach(f => f.sit = true)); at(26, () => folk.forEach(f => { f.lock = null; f.sit = false }));
   } else if (kind === 'seek') {   // going from door to door, looking for someone
@@ -631,6 +653,7 @@ function stepAct(now) {
   act.ev.sort((a, b) => a.t - b.t);
   if (act.glow) { const [t0, t1, a, b] = act.glow; oneGlow = te < t0 ? a : te < t1 ? lerp(a, b, (te - t0) / (t1 - t0)) : lerp(b, 1.5, clamp((te - t1) / 4, 0, 1)) }
   if (act.mend) fieldGlow = clamp((now - act.mend) / 6000, 0, 1);
+  if (act.grow) { const k = clamp((te - act.grow.t0) / (act.grow.t1 - act.grow.t0), 0, 1); act.grow.homes.forEach((b, i) => { b.grow = clamp(k * 1.25 - i * .05, .05, 1); if (b.grow >= 1) b.site = 0 }) }
 }
 
 // ---------- drawing
@@ -707,7 +730,7 @@ function hullOf(pts) {
 function drawBuilding(b, now) {
   if (b.gone) return;
   if (b.hut) return drawHut(b);
-  const { x0, y0, x1, y1 } = b, h = b.site ? b.h * .55 : b.h;
+  const { x0, y0, x1, y1 } = b, h = b.site ? b.h * (b.grow != null ? Math.max(.08, b.grow) : .55) : b.h;
   if (b.flick && now < b.flick) g.globalAlpha = .25;
   else if (focus && b.d < focus.d && h > 5) { const fx2 = SX(focus.x, 1), fy2 = SY(focus.y, 1); if (SX(b.x0, 0) < fx2 + 24 && SX(b.x1, h) > fx2 - 24 && SY(b.y0, 0) > fy2 - 30 && SY(b.y1, h + (b.rh || 0)) < fy2 + 30) g.globalAlpha = .3 }
   if (b.site) {   // going up: a frame and scaffolding
@@ -722,7 +745,7 @@ function drawBuilding(b, now) {
   if (b.win && !b.site) windows(b, h);
   // a door
   if (b.door && cam.s > 4) { const dw = b.inst ? 2.4 : 1.1, a = P3(b.door[0] - dw / 2, y0, 0), c = P3(b.door[0] + dw / 2, y0, b.inst ? 3.2 : 2.1); if (b.door[1] === y0) { g.fillStyle = lit([60, 46, 36], L.south); g.fillRect(a[0], c[1], c[0] - a[0], a[1] - c[1]) } }
-  if (!b.site) roof(b, h);
+  if (!b.site || b.grow >= 1) roof(b, h);
   if (b.chim) { const c = P3(b.chim[0], b.chim[1], h + (b.rh || 0) * .6), w = .9 * cam.s; g.fillStyle = lit([110, 70, 56], L.south); g.fillRect(c[0] - w / 2, c[1] - 2.2 * cam.s * ZH, w, 2.2 * cam.s * ZH) }
   g.globalAlpha = 1;
 }
@@ -762,7 +785,7 @@ function windows(b, h) {
 }
 // a hut: a low round wall and a pointed roof of thatch or hide (a mound of shell, under the sea)
 function drawHut(b) {
-  const c = P3(b.x, b.y, 0), t = P3(b.x, b.y, b.h), rx = b.r * cam.s, ry = b.r * cam.s * K, top = P3(b.x, b.y, b.h + b.rh);
+  const gk = b.grow != null ? Math.max(.06, b.grow) : 1, c = P3(b.x, b.y, 0), t = P3(b.x, b.y, b.h * gk), rx = b.r * cam.s, ry = b.r * cam.s * K, top = P3(b.x, b.y, (b.h + b.rh) * gk);
   if (sea) {
     const rz = (b.h + b.rh) * cam.s * ZH * .8, gr = g.createLinearGradient(c[0] - rx, 0, c[0] + rx, 0); gr.addColorStop(0, lit(b.roof, L.sW)); gr.addColorStop(1, lit(b.roof, L.sE));
     g.beginPath(); g.ellipse(c[0] + rz * .2, c[1], rx, rz, 0, Math.PI, TAU); g.ellipse(c[0], c[1], rx, ry, 0, 0, Math.PI); g.fillStyle = gr; g.fill();
@@ -814,31 +837,13 @@ function drawLamp(q) { const a = P3(q.x, q.y, 0), b = P3(q.x, q.y, q.h); g.strok
 // a being: legs, body, head; a swimmer under the sea
 function drawBeing(A, now) {
   if (A.inside || A.hidden) return;
-  const k = (A.child ? .66 : 1) * FIG, s = cam.s, z0 = sea ? A.z + Math.sin(now * .002 + A.id) * .25 : 0;
-  let col = A.col; if (A.possessed) col = mixc(col, [150, 170, 176], .7);
-  if (sea) {
-    const c = P3(A.x, A.y, z0), d = A.dir || 1, sh = P3(A.x, A.y, 0);
-    g.fillStyle = `rgba(20,40,60,${.18})`; g.beginPath(); g.ellipse(sh[0], sh[1], .7 * k * s, .3 * k * s, 0, 0, TAU); g.fill();
-    const wag = Math.sin(A.walk * 2) * .3 * k * s;
-    g.fillStyle = lit(col, L.sS); g.beginPath(); g.ellipse(c[0], c[1], .75 * k * s, .32 * k * s, 0, 0, TAU); g.fill();
-    g.beginPath(); g.moveTo(c[0] - d * .65 * k * s, c[1]); g.lineTo(c[0] - d * 1.15 * k * s, c[1] - .3 * k * s + wag); g.lineTo(c[0] - d * 1.15 * k * s, c[1] + .3 * k * s + wag); g.closePath(); g.fill();
-    g.fillStyle = lit(A.skin, L.top); g.beginPath(); g.arc(c[0] + d * .62 * k * s, c[1] - .05 * k * s, .27 * k * s, 0, TAU); g.fill();
-    return;
-  }
-  const f = P3(A.x, A.y, 0), sitting = (A.sit && !A.moving) || (!A.moving && (A.doing === 'gather' || A.doing === 'craft' || A.doing === 'elder') && !A.lock && A.role !== 'watch');
-  if (L.day > .1) { g.fillStyle = `rgba(14,18,34,${.22 * L.day})`; g.beginPath(); g.ellipse(f[0] + L.off[0] * s * .8, f[1] - L.off[1] * s * K * .8, .35 * k * s, .2 * k * s, 0, 0, TAU); g.fill() }
-  const hipZ = sitting ? .45 * k : .8 * k, hip = P3(A.x, A.y, hipZ), sw = A.moving ? Math.sin(A.walk) * .25 * k * s : 0;
-  g.strokeStyle = lit(A.leg, L.south); g.lineWidth = Math.max(1, .15 * k * s); g.lineCap = 'round'; g.beginPath();
-  if (sitting) { g.moveTo(hip[0], hip[1]); g.lineTo(hip[0] + .45 * k * s, f[1]); g.moveTo(hip[0], hip[1]); g.lineTo(hip[0] + .3 * k * s, f[1]) }
-  else { g.moveTo(hip[0], hip[1]); g.lineTo(f[0] + sw, f[1]); g.moveTo(hip[0], hip[1]); g.lineTo(f[0] - sw, f[1]) }
-  g.stroke();
-  const top = P3(A.x, A.y, hipZ + .7 * k), bw = .5 * k * s, bob = A.moving ? Math.abs(Math.sin(A.walk)) * .05 * s : 0;
-  g.fillStyle = lit(col, L.south); g.beginPath(); g.roundRect(top[0] - bw / 2, top[1] - bob, bw, hip[1] - top[1] + .5, bw * .35); g.fill();
-  const hd = P3(A.x, A.y, hipZ + .95 * k);
-  g.fillStyle = lit(A.skin, L.top); g.beginPath(); g.arc(hd[0], hd[1] - bob, .23 * k * s, 0, TAU); g.fill();
-  if (A.role === 'watch' && s > 4) { g.fillStyle = lit([24, 28, 40], L.top); g.fillRect(hd[0] - .25 * k * s, hd[1] - bob - .3 * k * s, .5 * k * s, .14 * k * s) }
-  if (A.doing === 'forage' && !A.moving && s > 5) { g.fillStyle = lit([150, 120, 70], L.south); g.beginPath(); g.arc(hip[0] + .4 * k * s, hip[1] - .1 * s, .22 * k * s, 0, TAU); g.fill() }
-  if (A.possessed && Math.sin(now * .02 + A.id) > .2) { g.strokeStyle = 'rgba(150,240,230,.8)'; g.lineWidth = 1; g.strokeRect(top[0] - bw / 2 - 1, hd[1] - .3 * k * s, bw + 2, f[1] - hd[1] + .3 * k * s) }
+  // their own species, as the record describes it (a band of their people's colour; the watch in theirs)
+  const F = A.role === 'watch' ? FW : A.soldier ? FS : FV[A.id % FV.length], s = cam.s, z0 = sea ? A.z + Math.sin(now * .002 + A.id) * .25 : 0;
+  const f = P3(A.x, A.y, 0);
+  if (L.day > .1 || sea) { g.fillStyle = sea ? 'rgba(20,40,60,.18)' : `rgba(14,18,34,${.22 * L.day})`; g.beginPath(); g.ellipse(f[0] + (sea ? 0 : L.off[0] * s * .8), f[1] - (sea ? 0 : L.off[1] * s * K * .8), .4 * F.scale * FIG * s * (A.child ? .66 : 1), .22 * F.scale * FIG * s * (A.child ? .66 : 1), 0, 0, TAU); g.fill() }
+  const sitting = (A.sit && !A.moving) || (!A.moving && (A.doing === 'gather' || A.doing === 'craft' || A.doing === 'elder') && !A.lock && A.role !== 'watch');
+  Beings.top(g, F, P3, s, (c, face) => lit(c, L[face] || L.south), { x: A.x, y: A.y, z: z0, dir: A.dir || 1, walk: A.walk, moving: A.moving, sitting, child: A.child, k: FIG * KF, possessed: A.possessed, t: now });
+  if (A.role === 'watch' && s > 5) { const c = P3(A.x, A.y, z0 + 1.2 * F.scale * FIG * KF); g.fillStyle = '#e8c870'; g.beginPath(); g.arc(c[0], c[1], Math.max(1, .07 * s), 0, TAU); g.fill() }
 }
 function drawVehicle(V) {
   const hz = Math.abs(V.dx) >= Math.abs(V.dy), l = V.cart ? 2.2 : 4.2, w = V.cart ? 1.3 : 1.8, hx = hz ? l / 2 : w / 2, hy = hz ? w / 2 : l / 2;
@@ -883,6 +888,7 @@ function drawLights(now) {
     if (e.k === 'ring') { const c = P3(e.x, e.y, .1), r = e.r * k * cam.s; g.strokeStyle = rgbs(e.col, .8 * (1 - k)); g.lineWidth = Math.max(1, 3 * (1 - k)); g.beginPath(); g.ellipse(c[0], c[1], r, r * K, 0, 0, TAU); g.stroke() }
     else if (e.k === 'flash') glowAt(e.x, e.y, 1.2, e.r * (1 + k), e.col, .9 * (1 - k));
     else if (e.k === 'spark') glowAt(lerp(e.a[0], e.b[0], k), lerp(e.a[1], e.b[1], k), 1.3 + Math.sin(k * Math.PI) * 1.5, .7, e.col, .9);
+    else if (e.k === 'lantern') { glowAt(e.x, e.y, 1 + k * 14, 1.4, [255, 214, 150], .9 * (1 - k * .6)); glowAt(e.x, e.y, 1 + k * 14, .4, [255, 250, 230], 1 - k * .5) }
     else if (e.k === 'bit') { const t = k * e.dur / 1000; glowAt(e.x + e.vx * t, e.y + e.vy * t, 1 + e.vz * t, .35, e.col, .9 * (1 - k)) }
   }
   fx = fx.filter(e => now - e.t < e.dur);
@@ -995,7 +1001,7 @@ function panes() {
   const lives = (civ.beings || []).filter(b => b.home === town.id).slice(-8).reverse();
   const legends = (p.legends || []).filter(l => l.home === town.id);
   const lines = (civ.chron || []).filter(c => c.t && c.t.includes(town.name)).slice(0, 10);
-  $('pT').innerHTML = `<p>${esc(cap(article(word)))} of the ${esc(P.name)} on ${esc(p.name)}, ${V2.big(town.pop)} ${town.pop === 1 ? 'being' : 'beings'}${P.sea ? ', under the sea' : ''}, founded in ${yr(town.founded)} of its minds. ${town.gone ? `The Source unmade it in ${yr(town.gone)}: it vanished overnight, as if it had never been built.` : `They live in the age of ${esc(MI.ageOf(P))}.`}</p>
+  $('pT').innerHTML = `<p>${esc(cap(article(word)))} of the ${esc(P.name)} on ${esc(p.name)}, ${V2.big(town.pop)} ${town.pop === 1 ? 'being' : 'beings'}${P.sea ? ', under the sea' : ''}, founded in ${yr(town.founded)} of its minds. ${SPEC && SPEC.name ? `They are ${esc(SPEC.name)}: ${esc(FV[0].words)}. ` : ''}${town.gone ? `The Source unmade it in ${yr(town.gone)}: it vanished overnight, as if it had never been built.` : `They live in the age of ${esc(MI.ageOf(P))}.`}</p>
     <dl class="facts"><dt>They know</dt><dd>${esc(kn.join(', '))}</dd>${inst.length ? `<dt>It has</dt><dd>${esc(inst.join(', '))}</dd>` : ''}${town.inst && town.inst.law ? `<dt>Its watch</dt><dd>${esc(cap(MI.INST.law.names[town.inst.law - 1]))}${covers.length ? `; ${covers.length === 1 ? 'one of its officers is a Keeper' : `${covers.length} of its officers are Keepers`}, hidden in the law: ${covers.map(k => `${esc(k.cover.as)} (in truth ${esc(k.name)})`).join('; ')}` : ''}</dd>` : ''}</dl>
     ${legends.length ? `<h3>Its legends</h3><ul class="chron">${legends.map(l => `<li><span class="y">${esc(l.role || '')}</span><span>${esc(l.name)}, who ${esc(l.who || '')}</span></li>`).join('')}</ul>` : ''}
     ${lives.length ? `<h3>Lives from ${esc(town.name)}</h3><ul class="chron">${lives.map(b => `<li><span class="y">${yr(b.born)}</span><span>${esc(b.name)}, ${esc(b.role || 'notable')}${b.died ? '' : ', alive now'}</span></li>`).join('')}</ul>` : ''}
@@ -1044,7 +1050,7 @@ window.__show = startShow;
   G = U.galaxies.find(x => x.id === gid); S = G && G.systems.find(x => x.id === sid); p = S && S.planets.find(x => x.id === pid);
   if (!p) for (const g2 of U.galaxies) for (const s2 of g2.systems) for (const p2 of s2.planets) if (p2.id === pid) { G = g2; S = s2; p = p2 }
   if (!p) { $('st').textContent = 'The Source no longer keeps this world in detail.'; return }
-  try { civ = (await V2.loadWorld(U.id, p.id)).civ } catch (e) { civ = null }
+  let Wr = null; try { Wr = await V2.loadWorld(U.id, p.id); civ = Wr.civ } catch (e) { civ = null }
   const oneTown = civ && civ.towns && O && a && a.p === p.id ? civ.towns.filter(t => t.name === a.town).sort((x, y) => (x.gone ? 1 : 0) - (y.gone ? 1 : 0))[0] : null;
   if (!civ || !civ.towns || !(civ.towns.some(t => !t.gone) || oneTown)) { $('st').textContent = `No one lives in towns on ${p.name}.`; return }
   const live = civ.towns.filter(t => !t.gone);
@@ -1070,6 +1076,7 @@ window.__show = startShow;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, { label: G.name, href: V2.link('galaxy.html', { u: U.id, g: G.id }) }, { label: S.name, href: V2.link('system.html', { u: U.id, g: G.id, s: S.id }) }, { label: p.name, href: V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id, town: town.id }) }, { label: town.name }]);
   $('upb').href = V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id, town: town.id }); $('upb').textContent = `Up to ${p.name}`;
   V2.previewBar(); V2.sidePanel(); V2.tabs({ t: { tab: 'tT', pane: 'pT' }, o: { tab: 'tO', pane: 'pO' } });
+  bodies((Wr.sp || []).find(x => x.id === P.sp) || { hab: P.sea ? 'sea' : 'land', limbs: P.sea ? 't' : 'l2' });
   gen(); textures();
   // a town the Source has unmade: nothing left of it, as if it had never been built; only the One, where it was
   if (unmade) { SC.bld.forEach(b => b.gone = true); SC.fires = []; SC.lamps = []; SC.roads = []; SC.plazas = []; SC.fields = []; SC.props = SC.props.filter(q => q.kind === 'bush') }

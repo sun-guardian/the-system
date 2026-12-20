@@ -10,7 +10,8 @@
 <link rel="icon" href="data:,">
 <style>
 .stage{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;background:var(--bg);transition:opacity 1.6s ease}
-.stage.on{opacity:1}
+.stage.on{opacity:1;z-index:1}
+.stage.was{opacity:1;z-index:0;transition:none}
 #top{position:fixed;left:20px;top:16px;z-index:5;max-width:calc(100vw - 40px)}
 #top h1{margin:0;font-size:20px;font-weight:600;text-shadow:0 0 18px #03100f}
 #by{font-size:12px;color:var(--faint);margin-top:2px;text-shadow:0 0 6px #03100f}
@@ -243,19 +244,19 @@ async function gather() {
 
 // ---------- the player: two frames, one showing and one getting the next scene ready behind it
 const frames = [$('fa'), $('fb')];
-// a scene is ready once its page has drawn (a world, once it has built its close look), or after a while regardless;
-// worlds take longest, so they are started sooner
+// a scene is ready once its page has drawn (a world, once it has built its close look); one that never draws is
+// skipped, never shown blank. Worlds take longest, so they are started sooner
 const leadOf = s => s && s.page === 'planet.html' ? 11000 : 6000;
 function ready(p, now) {
   if (!p.loaded) return false;
   if (!p.drawnAt) { let d = false; try { d = !!p.el.contentWindow.__drawn } catch (e) {} if (d) p.drawnAt = now }
-  return p.drawnAt ? now - p.drawnAt >= 700 : now - p.loaded >= 15000;
+  return p.drawnAt ? now - p.drawnAt >= 700 : false;
 }
 function prepare(i, soon) {
   const s = scenes[i]; if (!s) return;
   if (pending && pending.i === i) { pending.soon = pending.soon || soon; return }
   const el = frames.find(f => !cur || f !== cur.el);
-  pending = { i, el, s, loaded: 0, soon };
+  pending = { i, el, s, loaded: 0, soon, t0: performance.now() };
   el.onload = () => { if (pending && pending.el === el && el.src.endsWith(s.url)) pending.loaded = performance.now() };
   el.src = s.url;
 }
@@ -264,7 +265,7 @@ function swap() {
   const old = cur; cur = { el: p.el, i: p.i, s: p.s }; at = p.i;
   p.el.classList.add('on'); p.el.setAttribute('aria-hidden', 'false');
   try { const w = p.el.contentWindow; if (w.__show) w.__show() } catch (e) {} // an acted-out event starts now, as it comes into view
-  if (old) { old.el.classList.remove('on'); old.el.setAttribute('aria-hidden', 'true'); const e = old.el; setTimeout(() => { if (!cur || cur.el !== e) { if (!pending || pending.el !== e) e.src = 'about:blank' } }, REDUCE ? 50 : 1800) }
+  if (old) { old.el.classList.remove('on'); old.el.classList.add('was'); old.el.setAttribute('aria-hidden', 'true'); const e = old.el; setTimeout(() => { e.classList.remove('was'); if (!cur || cur.el !== e) { if (!pending || pending.el !== e) e.src = 'about:blank' } }, REDUCE ? 50 : 1800) }
   $('wait').hidden = true;
   caption(p.s); shownAt = performance.now(); held = 0;
 }
@@ -284,7 +285,8 @@ function go(d) { if (!scenes.length) return; const from = pending && pending.soo
 function tick() {
   const now = performance.now(), L = Math.max(dur, cur && cur.s.min || 0) * 1000, el = paused ? held : held + (cur ? now - shownAt : 0);
   $('fill').style.width = (cur ? Math.min(1, el / L) * 100 : 0) + '%';
-  if (pending && ready(pending, now) && (pending.soon || !cur || el >= L)) swap();
+  if (pending && !pending.drawnAt && now - pending.t0 > 35000) { const i = pending.i; pending.el.src = 'about:blank'; pending = null; prepare((i + 1) % scenes.length, !cur) }   // (it never drew: skip it)
+  else if (pending && ready(pending, now) && (pending.soon || !cur || el >= L)) swap();
   else if (!paused && cur && !pending && el >= L - leadOf(scenes[nextIndex(1)])) prepare(nextIndex(1), false);
   else if (!cur && !pending && scenes.length) prepare(0, true);
 }

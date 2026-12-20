@@ -105,7 +105,7 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vo;
-uniform sampler2D tex; uniform vec3 L, eye, tint, shallow, deep; uniform float mode, detail, alpha; uniform vec4 rim;
+uniform sampler2D tex; uniform vec3 L, eye, tint, shallow, deep; uniform float mode, detail, alpha, amb; uniform vec4 rim;
 // a square of the surface drawn by a close look instead (centre, two sides, and the tangent of its half-width)
 uniform vec3 clipC, clipE1, clipE2; uniform float clipT;
 // a close look's slope of the ground at every pixel (rgb: the way the ground faces, in the world's frame; a: how
@@ -136,7 +136,8 @@ void main(){
     vec3 sea = mix(shallow, deep, sqrt(clamp((0.5 - t.a) * 2.0, 0.0, 1.0)));
     col = mix(col, sea, w);
   }
-  vec3 lit = col * (0.03 + 0.97 * max(d, 0.0));
+  // (amb: how much of the night side shows, as if by starlight; at least a little)
+  float a0 = max(amb, 0.03); vec3 lit = col * (a0 + (1.0 - a0) * max(d, 0.0));
   if (w > 0.0) { vec3 H = normalize(L + Vd); lit += vec3(1.0, 0.96, 0.88) * pow(max(dot(N, H), 0.0), 70.0) * 0.6 * day * w; }
   if (mode > 0.5 && mode < 1.5) lit += vec3(1.0, 0.4, 0.1) * t.a * (0.7 + 0.3 * noise(vo * 40.0));
   if (useE > 0.5) { vec4 em = texture2D(emap, vuv); lit += em.rgb * ((1.0 - day) + em.a * day * 0.6); }
@@ -232,6 +233,7 @@ function View(canvas, opts) {
     const L = u.L || [1, 0, 0], e = cam.eye(); gl.uniform3f(glb.u.L, L[0], L[1], L[2]); gl.uniform3f(glb.u.eye, e[0], e[1], e[2]);
     const t = u.tint || [1, 1, 1]; gl.uniform3f(glb.u.tint, t[0], t[1], t[2]);
     const r = u.rim || [0, 0, 0, 0]; gl.uniform4f(glb.u.rim, r[0], r[1], r[2], r[3]);
+    if (glb.u.amb) gl.uniform1f(glb.u.amb, u.amb || 0);
     const sh = u.shallow || [.17, .46, .62], dp = u.deep || [.03, .12, .32]; gl.uniform3f(glb.u.shallow, sh[0], sh[1], sh[2]); gl.uniform3f(glb.u.deep, dp[0], dp[1], dp[2]);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, u.nmap || blank); gl.uniform1i(glb.u.nmap, 1); gl.uniform1f(glb.u.useN, u.nmap ? 1 : 0);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, u.emap || blank); gl.uniform1i(glb.u.emap, 2); gl.uniform1f(glb.u.useE, u.emap ? 1 : 0);
