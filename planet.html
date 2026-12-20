@@ -126,7 +126,8 @@ function frame(now) {
   frameMs = frameMs * .9 + Math.min(250, now - lastT) * .1;
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (spin) clock += dt * clamp((view.cam.dist - 1) / 2.9, .03, 1);
   view.cam.tick(now); ctl.tick(now); layoutShift();
-  if (dive && dive.t0) { const k = clamp((now - dive.t0) / dive.dur, 0, 1), e = 1 - Math.pow(1 - k, 3); view.cam.dist = dive.from + (dive.to - dive.from) * e }
+  if (dive && dive.t0) { const k = clamp((now - dive.t0) / dive.dur, 0, 1), e = 1 - Math.pow(1 - k, 3); view.cam.dist = dive.from + (dive.to - dive.from) * e;
+    if (dive.q0) { const w = 1 - Math.pow(1 - k, 2), m = dive.q0.map((v, i) => v + (dive.q1[i] - v) * w), l = Math.hypot(...m) || 1; view.cam.yaw = Math.atan2(m[0] / l, m[2] / l); view.cam.pitch = Math.asin(clamp(m[1] / l, -1, 1)) } }
   const angle = spinAngle(), L = sunDir(), model = GLKit.rotY(angle), rim = rimFor();
   updateLook(angle);
   // ready to be seen (as a scene in the highlights) once any close look has been built
@@ -389,7 +390,7 @@ function townTip(T, x, y) {
   const tp = $('tip'); hoverTown = T;
   if (!T) { tp.hidden = true; return }
   if (T.kind) {
-    tp.innerHTML = T.kind === 'one' ? `<b>${esc(T.name)}</b>A One, ${esc(Hidden.PHASE[T.O.phase] || T.O.phase)}. <a href="${V2.link('one.html', { o: T.O.id })}">Their record</a>` : T.kind === 'source' ? `<b>${esc(T.name)}</b>${esc(cap(hX.src.door.looks || 'an ordinary door'))}, ${esc(Hidden.whereWord(hX.src.door))}. Its place is known since the Keymaker made its key.` : `<b>${esc(T.name)}</b>You saw it being used${T.dr.kind === 'pocket' ? '' : `: it leads ${T.dr.scope === 'planet' ? `to ${esc(T.dr.b.town || 'another place')} on ${esc(T.dr.b.name)}` : `to ${esc(T.dr.b.name)}, ${T.dr.scope === 'galaxy' ? 'around another star' : 'in another galaxy'}`}`}. Made by ${T.dr.by === 'source' ? 'the Source' : T.dr.by === 'keymaker' ? 'the Keymaker' : 'a One'}.`;
+    tp.innerHTML = T.kind === 'one' ? `<b>${esc(T.name)}</b>A One, ${esc(Hidden.PHASE[T.O.phase] || T.O.phase)}. <a href="${V2.link('story.html', { o: T.O.id })}">Watch their life</a> · <a href="${V2.link('one.html', { o: T.O.id })}">Their record</a>` : T.kind === 'source' ? `<b>${esc(T.name)}</b>${esc(cap(hX.src.door.looks || 'an ordinary door'))}, ${esc(Hidden.whereWord(hX.src.door))}. Its place is known since the Keymaker made its key.` : `<b>${esc(T.name)}</b>You saw it being used${T.dr.kind === 'pocket' ? '' : `: it leads ${T.dr.scope === 'planet' ? `to ${esc(T.dr.b.town || 'another place')} on ${esc(T.dr.b.name)}` : `to ${esc(T.dr.b.name)}, ${T.dr.scope === 'galaxy' ? 'around another star' : 'in another galaxy'}`}`}. Made by ${T.dr.by === 'source' ? 'the Source' : T.dr.by === 'keymaker' ? 'the Keymaker' : 'a One'}.`;
     tp.hidden = false; tp.style.left = Math.min(innerWidth - 290, x + 14) + 'px'; tp.style.top = Math.min(innerHeight - 120, y + 14) + 'px'; tp.style.pointerEvents = T.kind === 'one' ? 'auto' : 'none'; return;
   }
   tp.style.pointerEvents = 'auto';
@@ -581,14 +582,23 @@ function climatePane() {
   const townId = +V2.param('town'), lookP = (V2.param('look') || '').split(',').map(Number);
   const oneQ = V2.param('one') && Hidden.control ? (Hidden.control.ones || []).find(o => String(o.id) === V2.param('one') && o.at && o.at.p === p.id) : null;
   const T0 = V2.param('town') === 'biggest' ? townPts.slice().sort((a, b) => b.t.pop - a.t.pop)[0] : townId ? townPts.find(T => T.t.id === townId) : oneQ ? townPts.find(T => T.t.name === oneQ.at.town) : null;
-  if (T0 || lookP.length === 2 && lookP.every(isFinite)) {
-    const d = T0 ? T0.d : dirAt(lookP[0], lookP[1]);
+  // (a One whose town is gone: where it was)
+  const oneD = !T0 && oneQ ? dirAt(oneQ.at.lat, oneQ.at.lon) : null;
+  if (T0 || oneD || lookP.length === 2 && lookP.every(isFinite)) {
+    const d = T0 ? T0.d : oneD || dirAt(lookP[0], lookP[1]);
     spin = false; $('spinb').setAttribute('aria-pressed', false); $('spinb').textContent = 'Still';
     lookAtDir(d, +V2.param('zoom') || (T0 ? clamp(1 + (T0.coreRad || .002) * 18, 1.03, 1.6) : 1.5), V2.param('when'));
   }
   // as a scene in the highlights, a slow fall from high above down to a town (?dive=1): the One's, as a rule
-  if (V2.show && V2.param('dive') && T0) {
-    dive = { from: view.cam.dist, to: clamp(1 + (T0.coreRad || .002) * 4, view.cam.min + .002, 1.2), dur: 21000, t0: null };
+  if (V2.show && V2.param('dive') && (T0 || oneD)) {
+    dive = { from: view.cam.dist, to: clamp(1 + ((T0 && T0.coreRad) || .002) * 4, view.cam.min + .002, 1.2), dur: 21000, t0: null };
+    // where the place is on the night side and its day can't come (a world that keeps one face to its star), start
+    // over the lit side and turn toward the place on the way down
+    const q1 = turn(GLKit.rotY(spinAngle()), T0 ? T0.d : oneD, 1), sd = sunDir();
+    if (V2.param('when') === 'day' && dot3(q1, sd) < .12) {
+      const m = [q1[0] + sd[0] * 1.15, q1[1] + sd[1] * 1.15, q1[2] + sd[2] * 1.15], l = Math.hypot(...m) || 1, q0 = m.map(v => v / l);
+      dive.q0 = q0; dive.q1 = q1; dive.to = Math.max(dive.to, 1.45); view.cam.yaw = Math.atan2(q0[0], q0[2]); view.cam.pitch = Math.asin(clamp(q0[1], -1, 1));
+    }
     window.__show = () => { if (!dive.t0) dive.t0 = performance.now() };
     let framed = false; try { framed = window.parent !== window && !!window.parent.__v2cache } catch (e) {}
     if (!framed) { const t = setInterval(() => { if (window.__drawn) { clearInterval(t); setTimeout(window.__show, 800) } }, 100) }
