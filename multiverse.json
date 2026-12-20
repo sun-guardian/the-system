@@ -11,16 +11,6 @@
  ],
  "chron": [
   {
-   "y": 6959028907,
-   "t": "The One, Pecogu, made peace with the Source. Cycle 2 began, and the Keepers stood down.",
-   "k": "cycle"
-  },
-  {
-   "y": 6959028907,
-   "t": "The One, Pecogu, came out ahead of the Source.",
-   "k": "onewins"
-  },
-  {
    "y": 6959028905,
    "t": "The Keeper Seliaxgev, made against the One, Pecogu, did not come apart when they unmade it: something of the One had gone into it. It broke from its directives, and began copying itself into beings and into other Keepers.",
    "k": "rogue"
@@ -237,20 +227,6 @@
    "k": "rogue",
    "t": "The Keeper Seliaxgev, made against the One, Pecogu, did not come apart when they unmade it: something of the One had gone into it. It broke from its directives, and began copying itself into beings and into other Keepers.",
    "u": "u1"
-  },
-  {
-   "y": 6959028907,
-   "real": 1797803178980,
-   "k": "onewins",
-   "t": "The One, Pecogu, came out ahead of the Source.",
-   "u": "u1"
-  },
-  {
-   "y": 6959028907,
-   "real": 1797803178980,
-   "k": "cycle",
-   "t": "The One, Pecogu, made peace with the Source. Cycle 2 began, and the Keepers stood down.",
-   "u": "u1"
   }
  ],
  "firstLife": {
@@ -304,7 +280,7 @@
    "name": "The Iron Reach",
    "kind": "anchor",
    "born": 0,
-   "cycle": 2,
+   "cycle": 1,
    "parent": null,
    "by": null,
    "copyOf": null,
@@ -333,5 +309,5 @@
   }
  ],
  "record": 155,
- "stateSha": "5d3f9c3b057d3488a355ed31aa692176a6ac3de2"
+ "stateSha": "3debb4d5417fd715fa8065f35f7df164f55d5b4c"
 }
