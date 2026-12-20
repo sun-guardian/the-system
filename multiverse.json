@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959028864.117904,
+ "year": 6959028867.173107,
  "launched": 1797561499014,
- "savedAt": 1797777449166,
+ "savedAt": 1797779282288,
  "universes": [
   "u1"
  ],
@@ -275,7 +275,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.86,
+   "sfr": 4.62,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -287,7 +287,7 @@
    "minds": 1,
    "srcCycle": 1,
    "awake": 0,
-   "keepers": 11,
+   "keepers": 18,
    "one": {
     "id": 1,
     "name": "Pecogu",
@@ -296,6 +296,6 @@
    "refuge": "Drami"
   }
  ],
- "record": 137,
- "stateSha": "9969bfb7d091f02cfead119f96ba84763ec920de"
+ "record": 138,
+ "stateSha": "dbea8e274c3065b645a2c44c3fc454e14089df82"
 }
