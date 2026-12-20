@@ -65,7 +65,11 @@ const reachWord = r => r < 0 ? 'only themselves: they had not woken' : REACH[r];
 const whereWord = a => a ? (a.town ? `${a.town} on ${a.name}` : a.name) : 'somewhere';
 const oneLink = (O, label) => `<a href="${V2.link('one.html', { o: O.id })}">${esc(label || O.name)}</a>`;
 const PHASE = { unknowing: 'not knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free, after the contest', ended: 'gone' };
-const ENDS = { killed: 'killed by Keepers', old: 'died old', defeated: 'defeated at the Source', returned: 'returned to the Source', made: 'consumed making a new universe', ended: 'ended with their universe', beyond: 'went beyond the System', lost: 'lost with the last minds of their universe' };
+// (a One the Source caught and rewrote into an ordinary life doesn't know what they are either, but not for the first time)
+const phaseWord = O => O.asleep ? 'rewritten by the Source into an ordinary life, remembering nothing of what they are' : PHASE[O.phase] || O.phase;
+// how far the Source has gone against a One, as it comes to fear them
+const FEAR = ['watching them', 'warning them, harming no one', 'holding lives still to move them', 'hunting them with Keepers made against them alone, in threes', 'taking those they love', 'sending Harrows against the refuge', 'setting them a choice, to watch what they choose', 'trying to rewrite the One themselves'];
+const ENDS = { became: 'rewrote the Source and took its place', killed: 'killed by Keepers', old: 'died old', defeated: 'defeated at the Source', returned: 'returned to the Source', made: 'consumed making a new universe', ended: 'ended with their universe', beyond: 'went beyond the System', lost: 'lost with the last minds of their universe' };
 // ---- a One's mind, as the record shows it: not a bigger brain, but a capacity for thought beyond any other
 // being's, and what it learned (from its own choices, and from the Ones before it)
 const OSEES = ['hunted', 'alert', 'watch', 'threat', 'shield', 'awake', 'belief', 'key', 'keymaker', 'reach', 'left', 'persecution', 'love', 'loss', 'wonder', 'promise', 'forced', 'rogue', 'lessons'];
@@ -113,19 +117,22 @@ function sourcePane(u, U, t0) {
     ['Its door', s.doorShown ? `${esc(whereWord(s.door))}: ${esc(s.door.looks || 'an ordinary door')}` : 'known only to the Source, until the Keymaker makes its key'],
     ['Doors you have seen', mine.length ? `${mine.length}: ${mine.slice(0, 6).map(d => d.kind === 'pocket' ? `a hidden space in ${esc(whereWord(d.a))}` : `a backdoor from ${esc(whereWord(d.a))}`).join('; ')}${mine.length > 6 ? '…' : ''}` : 'none yet: watch a world, a star or a galaxy, and you may see one being used'],
   ];
+  if (O && O.fear && !s.rewritten) rows.push(['Of the One', `it fears ${esc(O.name)}${O.reach >= 4 ? ', who could rewrite it' : ''}, and has gone as far as ${FEAR[O.fear.step] || FEAR[0]}`]);
+  if (X.siege) rows.push(['Harrows', `${Number(X.siege.n).toLocaleString('en-US')} of them, things shaped like no being, sent in ${lifeYears(X.siege.y, t0)} to break into the refuge ${esc(X.siege.refuge)}, and cutting through its walls`]);
+  if (s.rewritten) rows.push(['Rewritten', s.rewritten.how === 'took' ? `by the One ${esc(s.rewritten.by)}, ${lifeYears(s.rewritten.y, t0)}, who took its place: it is run by what was ${esc(s.rewritten.by)} now` : `by the One ${esc(s.rewritten.by)}, ${lifeYears(s.rewritten.y, t0)}, so that it could understand what it was trying to. It watches life now, and no longer corrects it`]);
   const held = (X.held || []).filter(h => !h.freed);
   if (held.length) rows.push(['It holds still', held.map(h => `${esc(h.tname)} on ${esc(h.wname || '')}, every being in it stopped where they stood, unharmed, since ${lifeYears(h.y, t0)}`).join('; ')]);
-  rows.push(['What it wants', `to understand choice, by watching life. It needs the lives it watches, and does not yet know how to weigh them against a One${s.life != null ? ` (${s.life >= .9 ? 'it has come to weigh them above almost anything' : s.life >= .75 ? 'it is learning to weigh them more' : 'it is still learning how much they weigh'})` : ''}`]);
+  rows.push(['What it wants', s.rewritten ? 'to watch life, and understand it' : `to understand choice, by watching life. It needs the lives it watches, and does not yet know how to weigh them against a One who could rewrite it${s.life != null ? ` (${s.life >= .9 ? 'it has come to weigh them above almost anything' : s.life >= .75 ? 'it is learning to weigh them more' : 'it is still learning how much they weigh'})` : ''}`]);
   if (rules.length) rows.push(['Bound by', rules.join('; ')]);
   if (s.lessons.length) rows.push(['It has learned', s.lessons.map(l => esc(l.t)).join('; ')]);
   const ones = onesOf(u).filter(x => x !== O).reverse();
-  const oneLine = O => `<li>${oneLink(O)}, of the ${esc(O.pname)} on ${esc(O.wname)}: ${O.end ? esc(ENDS[O.end.how] || O.end.how) : esc(PHASE[O.phase] || O.phase)}${O.end ? `, ${lifeYears(O.end.y, t0)}` : ''}</li>`;
+  const oneLine = O => `<li>${oneLink(O)}, of the ${esc(O.pname)} on ${esc(O.wname)}: ${O.end ? esc(ENDS[O.end.how] || O.end.how) : esc(phaseWord(O))}${O.end ? `, ${lifeYears(O.end.y, t0)}` : ''}</li>`;
   const refuge = X.refuge ? `<p>The refuge, <b>${esc(X.refuge.name)}</b>, is ${X.refuge.kind === 'pocket' ? 'a hidden space' : `a hidden place on ${esc(X.refuge.wname)}`}. ${awake.length ? `${Math.round(X.refuge.belief * 100)} in every hundred of the awakened there believe a One will come.` : 'It stands empty for now.'} <i>The awakened don't know it, but the Source has known where it is from the start, and lets it be, because it gathers the restless in one place.</i></p>` : '';
   const fell = (X.fallen || []).length ? `<p class="note">Refuges the Source has destroyed: ${X.fallen.map(f => `${esc(f.name)} (${lifeYears(f.y, t0)})`).join(', ')}.</p>` : '';
   const kl = k => `<li><b>${esc(k.name)}</b>${k.state === 'exile' ? `, an exile since ${lifeYears(k.fled, t0)}${k.wname ? `, hiding on ${esc(k.wname)}` : ''}` : `, of the ${ordinal(k.ver)} version`}${k.deeds.length ? `: ${esc(k.deeds[k.deeds.length - 1].t)}` : ''}</li>`;
   return `<p>${esc(U.name)} is run by its own Source: the intelligence that keeps it going as efficiently as it can, and corrects whatever is anomalous. It runs it to watch life: it is trying to understand choice. It doesn't scheme; it fixes, and it learns.</p>
     <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-    <h3>The One</h3><p>${O ? `${oneLink(O)}, of the ${esc(O.pname)} on ${esc(O.wname)}, is alive: ${esc(PHASE[O.phase] || O.phase)}. While a One lives, time slows to a year every ten real minutes.` : `No One lives in ${esc(U.name)} now. When one will come, no one can say.`}</p>
+    <h3>The One</h3><p>${O ? `${oneLink(O)}, of the ${esc(O.pname)} on ${esc(O.wname)}, is alive: ${esc(phaseWord(O))}. While a One lives, time slows to a year every ten real minutes.` : `No One lives in ${esc(U.name)} now. When one will come, no one can say.`}</p>
     ${ones.length ? `<h4>Ones before</h4><ul class="species">${ones.map(oneLine).join('')}</ul>` : ''}
     ${X.refuge || fell ? `<h3>The refuge</h3>${refuge}${fell}` : ''}
     ${awake.length ? `<h3>The awakened</h3><div class="lives">${awake.slice(0, 30).map(a => lifeItem(a, t0)).join('')}</div>` : ''}
@@ -168,5 +175,5 @@ function awakeLives(u, w, t0) {
   return a.length ? `<h3>The awakened</h3><p class="note">Those who saw the simulation for what it is. They are hunted as anomalies.</p><div class="lives">${a.map(x => lifeItem(x, t0)).join('')}</div>` : '';
 }
 
-window.Hidden = { oneMind, load, watch, seen, markSeen, seenDoors, sourcePane, sourceChronicles, worldPane, awakeLives, current, onesOf, oneLink, lifeYears, valueWords, reachWord, whereWord, PHASE, ENDS, REACH, REACH_AT, VALS, VAL, get control() { return control } };
+window.Hidden = { oneMind, load, watch, seen, markSeen, seenDoors, sourcePane, sourceChronicles, worldPane, awakeLives, current, onesOf, oneLink, lifeYears, valueWords, reachWord, whereWord, PHASE, phaseWord, FEAR, ENDS, REACH, REACH_AT, VALS, VAL, get control() { return control } };
 })();

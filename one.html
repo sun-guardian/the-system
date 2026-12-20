@@ -61,7 +61,7 @@ function list() {
   $('st').textContent = ones.length ? `${ones.length} ${ones.length === 1 ? 'One has' : 'Ones have'} lived so far.` : 'No One has lived yet.';
   $('stage').textContent = 'A record is kept of every One, even after they are gone.';
   $('main').innerHTML = `<p>A One is born among thinking beings, not knowing what they are: in an ordinary body, but with a capacity for thought far beyond anyone around them. Once they wake, their power grows exponentially: the place around them, then their world, their galaxy, their universe, its laws. What they live through shapes what they value, and what they value shapes what they choose. To the Source of their universe they are the greatest anomaly, and the way its cycles turn.</p>
-    ${ones.length ? `<ul class="ones">${ones.map(O => `<li><b>${H.oneLink(O)}</b>, of the ${esc(O.pname)} on ${esc(O.wname)}, in ${esc(O.uname)}. ${O.end ? `${cap(H.ENDS[O.end.how] || O.end.how)}, after ${fmt(O.end.y - O.born)} years.` : `Alive: ${esc(H.PHASE[O.phase] || O.phase)}.`}</li>`).join('')}</ul>` : '<p>When one will come, no one can say: the coming of a One is as unpredictable as anything in the System.</p>'}`;
+    ${ones.length ? `<ul class="ones">${ones.map(O => `<li><b>${H.oneLink(O)}</b>, of the ${esc(O.pname)} on ${esc(O.wname)}, in ${esc(O.uname)}. ${O.end ? `${cap(H.ENDS[O.end.how] || O.end.how)}, after ${fmt(O.end.y - O.born)} years.` : `Alive: ${esc(H.phaseWord(O))}.`}</li>`).join('')}</ul>` : '<p>When one will come, no one can say: the coming of a One is as unpredictable as anything in the System.</p>'}`;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: 'The Ones' }]);
 }
 function powerChart(O, now) {
@@ -78,7 +78,7 @@ function record(O) {
   const now = uYear(O.u), age = Math.max(0, Math.round((O.end ? O.end.y : now) - O.born)), t0 = O.born;
   document.title = `${O.name} · The System`; $('title').textContent = O.name;
   $('st').textContent = `A One of ${O.uname}, born on ${O.wname} among the ${O.pname}${O.sp ? `, a people of the ${O.sp}` : ''}.`;
-  $('stage').textContent = O.end ? `${cap(H.ENDS[O.end.how] || O.end.how)}, at the age of ${fmt(age)}.` : `Alive, aged ${fmt(age)}: ${H.PHASE[O.phase] || O.phase}. While they live, a year passes every ten real minutes.`;
+  $('stage').textContent = O.end ? `${cap(H.ENDS[O.end.how] || O.end.how)}, at the age of ${fmt(age)}.` : `Alive, aged ${fmt(age)}: ${H.phaseWord(O)}. While they live, a year passes every ten real minutes.`;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, univ[O.u] || O.u ? { label: O.uname, href: V2.link('universe.html', { u: O.u }) } : { label: O.uname }, { label: 'The Ones', href: V2.link('one.html') }, { label: O.name }]);
   const counts = {}; for (const c of O.choices) counts[c.c] = (counts[c.c] || 0) + 1;
   const choices = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span>${esc(CHOICE[k] || k)} <b>${n}</b></span>`).join('');

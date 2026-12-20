@@ -391,7 +391,7 @@ function townTip(T, x, y) {
   const tp = $('tip'); hoverTown = T;
   if (!T) { tp.hidden = true; return }
   if (T.kind) {
-    tp.innerHTML = T.kind === 'one' ? `<b>${esc(T.name)}</b>A One, ${esc(Hidden.PHASE[T.O.phase] || T.O.phase)}. <a href="${V2.link('story.html', { o: T.O.id })}">Watch their life</a> · <a href="${V2.link('one.html', { o: T.O.id })}">Their record</a>` : T.kind === 'source' ? `<b>${esc(T.name)}</b>${esc(cap(hX.src.door.looks || 'an ordinary door'))}, ${esc(Hidden.whereWord(hX.src.door))}. Its place is known since the Keymaker made its key.` : `<b>${esc(T.name)}</b>You saw it being used${T.dr.kind === 'pocket' ? '' : `: it leads ${T.dr.scope === 'planet' ? `to ${esc(T.dr.b.town || 'another place')} on ${esc(T.dr.b.name)}` : `to ${esc(T.dr.b.name)}, ${T.dr.scope === 'galaxy' ? 'around another star' : 'in another galaxy'}`}`}. Made by ${T.dr.by === 'source' ? 'the Source' : T.dr.by === 'keymaker' ? 'the Keymaker' : 'a One'}.`;
+    tp.innerHTML = T.kind === 'one' ? `<b>${esc(T.name)}</b>A One, ${esc(Hidden.phaseWord(T.O))}. <a href="${V2.link('story.html', { o: T.O.id })}">Watch their life</a> · <a href="${V2.link('one.html', { o: T.O.id })}">Their record</a>` : T.kind === 'source' ? `<b>${esc(T.name)}</b>${esc(cap(hX.src.door.looks || 'an ordinary door'))}, ${esc(Hidden.whereWord(hX.src.door))}. Its place is known since the Keymaker made its key.` : `<b>${esc(T.name)}</b>You saw it being used${T.dr.kind === 'pocket' ? '' : `: it leads ${T.dr.scope === 'planet' ? `to ${esc(T.dr.b.town || 'another place')} on ${esc(T.dr.b.name)}` : `to ${esc(T.dr.b.name)}, ${T.dr.scope === 'galaxy' ? 'around another star' : 'in another galaxy'}`}`}. Made by ${T.dr.by === 'source' ? 'the Source' : T.dr.by === 'keymaker' ? 'the Keymaker' : 'a One'}.`;
     tp.hidden = false; tp.style.left = Math.min(innerWidth - 290, x + 14) + 'px'; tp.style.top = Math.min(innerHeight - 120, y + 14) + 'px'; tp.style.pointerEvents = T.kind === 'one' ? 'auto' : 'none'; return;
   }
   tp.style.pointerEvents = 'auto';
@@ -462,7 +462,7 @@ function livesPane() {
     <p class="note">Years are counted from when minds arose on ${esc(p.name)}. Click a name to read their life.</p>`;
   if (hX) {
     const ones = Hidden.onesOf(U.id).filter(O => O.w === `${U.id}/${p.id}`);
-    if (ones.length) el.insertAdjacentHTML('afterbegin', `<h3>Ones born here</h3><ul class="species">${ones.map(O => `<li>${Hidden.oneLink(O)}, of the ${esc(O.pname)}: ${O.end ? esc(Hidden.ENDS[O.end.how] || O.end.how) : esc(Hidden.PHASE[O.phase] || O.phase)}</li>`).join('')}</ul>`);
+    if (ones.length) el.insertAdjacentHTML('afterbegin', `<h3>Ones born here</h3><ul class="species">${ones.map(O => `<li>${Hidden.oneLink(O)}, of the ${esc(O.pname)}: ${O.end ? esc(Hidden.ENDS[O.end.how] || O.end.how) : esc(Hidden.phaseWord(O))}</li>`).join('')}</ul>`);
     el.insertAdjacentHTML('beforeend', Hidden.awakeLives(U.id, `${U.id}/${p.id}`, civT0()));
   }
 }

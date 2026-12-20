@@ -93,26 +93,38 @@ const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 
 const ord = n => ORD[n - 1] || `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
 // what each thing a One does looks like, acted out in their town
 const ACT = [
-  [/^was born/, 'born'], [/^woke on their own|^was found and woken/, 'wake'], [/^made the world glitch|every shadow on .* pointed/, 'glitch'], [/^was consumed/, 'power'],
+  [/^was born/, 'born'], [/^woke on their own|^was found and woken|^woke again|remembered what they were, and what the Source had done/, 'wake'], [/^made the world glitch|every shadow on .* pointed/, 'glitch'], [/^was consumed/, 'power'],
+  // what the Source does as it comes to fear them
+  [/^was set on by the whole of/, 'swarm'], [/^felt the Source take |^found that the Source had rewritten .* into a stranger/, 'taken'],
+  [/^went into the Source's hold for|living as a stranger, and gave them back|living their new life, happy in it/, 'found'], [/^was caught by the Source at last/, 'rewritten'],
+  [/^saw the Source stop holding back|three Keepers|unmade three at once|^had to tear the Keeper out of|had not come apart like the others/, 'fight'],
+  [/would not be rewritten|^had their reach back/, 'power'], [/^went through the door meaning|^let the Source take them in/, 'cross'],
   [/^felt the Source begin to unmake|^felt the Source still /, 'hold'], [/^rewrote what the Source had done/, 'free'], [/back to sleep/, 'sleep'], [/had not been destroyed/, 'among'],
   [/decided together that .* should end/, 'unmaking'],
   [/^could now reach|^worked with the Source to will|^reached past the Source|^came out ahead of the Source|^changed how the Source/, 'power'],
-  [/ to what the world is|tried to wake others/, 'teach'], [/^taught a child to read the code|^taught /, 'tutor'],
+  [/ to what the world is|tried to wake others/, 'teach'], [/^taught a child to read the code|^taught |another child the code/, 'tutor'],
   [/unmade|^fought|survived what should|wounded|^was defeated|^went after the Keepers/, 'fight'],
-  [/went into hiding|^hid from|without being seen/, 'hide'], [/stood guard|kept watch over/, 'protect'], [/questioned by|^bargained/, 'questioned'],
+  [/went into hiding|^hid from|without being seen/, 'hide'], [/stood guard|kept watch over|^kept the refuge|^turned the Keepers away|^kept watch at the edge|^kept the Keepers away/, 'protect'], [/questioned by|^bargained/, 'questioned'],
   [/driven out/, 'leave'], [/came to love/, 'love'], [/^crossed to|door of the Source|given the key|^chose to return to the Source/, 'cross'],
-  [/rewrote the harvests|^cooled /, 'mend'], [/^lost /, 'loss'], [/^was taken to the refuge/, 'refuge'],
-  [/a kindness worth protecting|^sat with /, 'friend'], [/learned everything|worked out alone|settled a question the elders/, 'learn'],
-  [/lived for a while as an ordinary/, 'ordinary'], [/rebuild after a hard year/, 'rebuild'], [/^saw strangers|^watched the |^ended a war/, 'witness'],
+  [/rewrote the harvests|^renewed what they had rewritten|^cooled /, 'mend'], [/^lost /, 'loss'], [/^was taken to the refuge/, 'refuge'],
+  [/kindness worth protecting|same kindness again|^sat with /, 'friend'], [/learned everything|worked out alone|settled a question the elders/, 'learn'],
+  [/lived for a while as an ordinary|back to being an ordinary/, 'ordinary'], [/rebuild after a hard year|rebuild once more/, 'rebuild'], [/^saw strangers|share what little they had again|^watched the |^ended a war/, 'witness'],
   [/went looking for|^found the Keymaker|^searched/, 'seek'],
 ];
 const actOf = t => (ACT.find(([re]) => re.test(t)) || [0, 'wonder'])[1];
 // what is shown as a scene of its own (vista.html): the sea, the sky, a shell up close, the town on the horizon
 const VISTA = [
-  [/counted the waves/, 'waves'], [/tide reached the shore .* twice/, 'waves', 'glitch'], [/watched the sea at night/, 'sea'], [/^watched .* rise and felt/, 'rise'],
-  [/flock rise from the water/, 'flock'], [/a shoal turned/, 'shoal'], [/grain of a shell/, 'shell'],
+  // the Source, afraid of them: Harrows sent against the refuge, two doors, the Source rewritten
+  [/had made Harrows/, 'harrows'], [/the Harrows came through its walls, and stopped them/, 'harrows', 'stop'], [/Harrows broke into|another refuge, .* to the Harrows/, 'harrows', 'fall'],
+  [/^was brought before the Source, which spoke/, 'doors'], [/^chose the door to the Source/, 'doors', 'source'], [/^chose the other door/, 'doors', 'back'],
+  [/^rewrote the Source itself|^became the Source/, 'rules', 'rewrite'],
+  // what they wonder at once they know what the world is
+  [/could see the rules that held it burning/, 'rules'], [/listened all night to the Source at work/, 'sea', 'hum'], [/marks left by every One before them/, 'pages', 'marks'],
+  [/a star being born in another galaxy/, 'galaxy'], [/felt for the edges of their universe/, 'cosmos'],
+  [/counted the waves/, 'waves'], [/tide reached the shore .* twice/, 'waves', 'glitch'], [/watched the sea at night|by the sea at night again/, 'sea'], [/^watched .* rise and felt/, 'rise'],
+  [/flock rise from the water|another flock rise/, 'flock'], [/a shoal turned/, 'shoal'], [/grain of a(nother)? shell/, 'shell'],
   [/seasons and the stars keep time/, 'stars'], [/stars over .* stuttered/, 'stars', 'stutter'],
-  [/stopped a storm/, 'storm'], [/rain hung still/, 'storm', 'still'], [/message in the night sky/, 'message'], [/single ray of light/, 'ray'],
+  [/stopped (a|another) storm/, 'storm'], [/rain hung still/, 'storm', 'still'], [/message in the (night )?sky/, 'message'], [/single ray of light/, 'ray'],
   [/counting every living thing/, 'count'], [/oldest songs/, 'songs'], [/came back as an echo/, 'songs', 'echo'],
   [/saw rules in the weather/, 'rules'], [/that the world ran on rules/, 'rules', 'seams'], [/a way of counting/, 'numbers'],
   [/decided together that .* should end/, 'unmaking'],
@@ -122,17 +134,18 @@ const VISTA = [
   [/hidden space shaped like the house|opened onto a room that was gone/, 'house'], [/a cup dropped/, 'cup'], [/two scribes .* wrote/, 'pages'], [/every bell in/, 'bells'],
 ];
 const vistaOf = t => VISTA.find(([re]) => re.test(t));
-const VTITLE = { waves: 'The waves', sea: 'The sea at night', rise: 'Something watching back', flock: 'The flock', shoal: 'The world slips', shell: 'The shell', stars: 'The stars and the seasons', storm: 'The storm', message: 'A message in the sky', ray: 'A ray of light', count: 'Counting', songs: 'The oldest songs', rules: 'Rules', numbers: 'A way of counting', unmaking: 'The unmaking', cosmos: 'Beyond', galaxy: 'The stars within reach', power: 'Power', house: 'A hidden house', cup: 'The world slips', pages: 'The world slips', bells: 'The world slips' };
+// (a variant of a scene is the world slipping, unless it has a title of its own)
+const VTITLE = { 'sea/hum': 'Listening to the Source', 'pages/marks': 'The Ones before', 'harrows/stop': 'Stopping the Harrows', 'harrows/fall': 'The refuge falls', 'doors/source': 'The door to the Source', 'doors/back': 'The other door', 'rules/rewrite': 'Rewriting the Source', harrows: 'The Harrows', doors: 'Two doors', waves: 'The waves', sea: 'The sea at night', rise: 'Something watching back', flock: 'The flock', shoal: 'The world slips', shell: 'The shell', stars: 'The stars and the seasons', storm: 'The storm', message: 'A message in the sky', ray: 'A ray of light', count: 'Counting', songs: 'The oldest songs', rules: 'Rules', numbers: 'A way of counting', unmaking: 'The unmaking', cosmos: 'Beyond', galaxy: 'The stars within reach', power: 'Power', house: 'A hidden house', cup: 'The world slips', pages: 'The world slips', bells: 'The world slips' };
 // a glitch in a town: which kind, so it can be shown as itself
 const glitchV = t => /stranger/.test(t) ? 'stranger' : /shadow/.test(t) ? 'shadows' : /street/.test(t) ? 'street' : '';
-const howOf = t => /unmade|came out ahead/.test(t) ? 'unmade' : /wounded|barely escaped|defeated/.test(t) ? 'wounded' : /survived/.test(t) ? 'survived' : '';
-const TITLE = { hold: 'Held still', free: 'Let go', sleep: 'Put back to sleep', among: 'Among the still', rebuild: 'Rebuilding', born: 'Born', wake: 'Waking', glitch: 'The world slips', unmaking: 'The unmaking', power: 'Power', teach: 'Waking others', tutor: 'Teaching', fight: 'Keepers', hide: 'Hiding', protect: 'Standing guard', questioned: 'Questioned', leave: 'Driven out', love: 'Love', cross: 'A door', mend: 'Mending the world', loss: 'Loss', refuge: 'The refuge', friend: 'A friend', learn: 'Learning', ordinary: 'An ordinary life', witness: 'Watching', seek: 'Searching', wonder: 'Something no one else could see' };
+const howOf = t => /three Keepers|unmade three|stop holding back/.test(t) ? 'three' : /^was set on by the whole of/.test(t) ? (/pulled the Source out/.test(t) ? 'pull' : 'spare') : /^felt the Source take /.test(t) ? 'held' : /into a stranger/.test(t) ? 'forgot' : /happy in it/.test(t) ? 'left' : /Source's hold for/.test(t) ? 'hold' : /unmade|came out ahead/.test(t) ? 'unmade' : /wounded|barely escaped|defeated/.test(t) ? 'wounded' : /survived/.test(t) ? 'survived' : '';
+const TITLE = { swarm: 'Turned on them', taken: 'Taken', found: 'Brought back', rewritten: 'Rewritten', three: 'Keepers made against them', hold: 'Held still', free: 'Let go', sleep: 'Put back to sleep', among: 'Among the still', rebuild: 'Rebuilding', born: 'Born', wake: 'Waking', glitch: 'The world slips', unmaking: 'The unmaking', power: 'Power', teach: 'Waking others', tutor: 'Teaching', fight: 'Keepers', hide: 'Hiding', protect: 'Standing guard', questioned: 'Questioned', leave: 'Driven out', love: 'Love', cross: 'A door', mend: 'Mending the world', loss: 'Loss', refuge: 'The refuge', friend: 'A friend', learn: 'Learning', ordinary: 'An ordinary life', witness: 'Watching', seek: 'Searching', wonder: 'Something no one else could see' };
 const WHEN = { born: 'night', loss: 'dusk', hide: 'night', love: 'dusk', unmaking: 'day', glitch: 'afternoon', wonder: 'dusk', witness: 'afternoon', friend: 'evening', refuge: 'dawn' };
 const DUR = { unmaking: 25, fight: 21, power: 20, witness: 22, loss: 22, born: 18, ordinary: 15, wonder: 16, seek: 21, love: 24 };
 const PARTS = ['', 'Not knowing', 'Awake', 'Power', 'The Source'];
-const REPEAT = new Set(['fight', 'wonder', 'mend', 'protect', 'teach', 'hide', 'witness', 'ordinary']);
+const REPEAT = new Set(['fight', 'wonder', 'mend', 'protect', 'teach', 'hide', 'witness', 'ordinary', 'swarm']);
 const PART_N = ['', 'Part one', 'Part two', 'Part three', 'Part four'];
-const partOf = (k, t, was) => Math.max(was, /^felt the Source|door of the Source|^found the Keymaker|given the key|^bargained|^fought the exile|^found the rogue|^unmade the rogue|^came out ahead|^was defeated by the defences|^chose to return|^worked with the Source|^reached past the Source|decided together/.test(t) ? 4 : /^could now reach/.test(t) ? 3 : k === 'wake' ? 2 : 1);
+const partOf = (k, t, was) => Math.max(was, /^felt the Source|door of the Source|^saw the Source stop holding back|^was brought before the Source|^was caught by the Source|^rewrote the Source itself|Harrows|^found the Keymaker|given the key|^bargained|^fought the exile|^found the rogue|^unmade the rogue|^came out ahead|^was defeated by the defences|^chose to return|^worked with the Source|^reached past the Source|decided together/.test(t) ? 4 : /^could now reach/.test(t) ? 3 : k === 'wake' ? 2 : 1);
 const real = ms => ms < 90000 ? 'just now' : `${V2.real(ms)} ago`;
 
 let meta, O = null, list = [], idx = -1, mode = 'film', cur = null, pending = null, paused = false, held = 0, front = 0, endShown = false;
@@ -154,15 +167,15 @@ function build(O) {
     const vs = vistaOf(d.t);
     if (vs) { const vq = { one: O.id, scene: vs[1], ey: Math.round(d.y), show: 1 }; if (vs[2]) vq.v = vs[2]; q.url = V2.link('vista.html', vq) }
     else if (k === 'glitch') q.v = glitchV(d.t);
-    else if (k === 'hold' || k === 'free') { const tn = (d.t.match(/still (.+?): every being|done to (.+?), and let/) || []).slice(1).find(Boolean); if (tn) q.tname = tn }
-    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : /a warning that harmed no one/.test(d.t) ? 'A warning' : vs ? (vs[2] && vs[1] !== 'rules' ? 'The world slips' : VTITLE[vs[1]] || TITLE[k]) : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: q.url || V2.link('town.html', q), dur: vs ? 20 : DUR[k] || 19, vista: !!vs };
+    else if (k === 'hold' || k === 'free' || k === 'swarm' || k === 'rewritten') { const tn = (d.t.match(/still (.+?): every being|done to (.+?), and let|whole of (.+?) at once|an ordinary life, an? .+? in (.+?), remembering/) || []).slice(1).find(Boolean); if (tn) q.tname = tn }
+    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : /a warning that harmed no one/.test(d.t) ? 'A warning' : vs ? (VTITLE[`${vs[1]}/${vs[2]}`] || (vs[2] && vs[1] !== 'rules' ? 'The world slips' : VTITLE[vs[1]] || TITLE[k])) : k === 'fight' && how === 'three' ? TITLE.three : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: q.url || V2.link('town.html', q), dur: vs ? 20 : DUR[k] || 19, vista: !!vs };
     if (p2 > part) { part = p2; c.part = part; c.card = { k: PART_N[part], t: PARTS[part], s: '' } }
     out.push(c); n++;
   }
   if (O.end) {
     const k = actOf(O.end.t) === 'wonder' ? 'loss' : actOf(O.end.t), age = Math.max(0, Math.floor(O.end.y - O.born));
     const vs = vistaOf(O.end.t);
-    out.push({ k, key: 'end', y: O.end.y, age, title: 'The end', text: `In their ${ord(age + 1)} year, ${O.name} ${O.end.t}.`, url: vs ? V2.link('vista.html', { one: O.id, scene: vs[1], ey: Math.round(O.end.y), show: 1 }) : V2.link('town.html', { one: O.id, act: k, when: 'dusk', ey: Math.round(O.end.y), show: 1, cine: 1 }), dur: 22, end: 1 });
+    out.push({ k, key: 'end', y: O.end.y, age, title: 'The end', text: `In their ${ord(age + 1)} year, ${O.name} ${O.end.t}.`, url: vs ? V2.link('vista.html', Object.assign({ one: O.id, scene: vs[1], ey: Math.round(O.end.y), show: 1 }, vs[2] ? { v: vs[2] } : {})) : V2.link('town.html', { one: O.id, act: k, when: 'dusk', ey: Math.round(O.end.y), show: 1, cine: 1 }), dur: 22, end: 1 });
   }
   return out;
 }

@@ -83,6 +83,25 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   ok(E.M.marks.some(m => m.k === 'one') && E.M.marks.some(m => m.k === 'oneend'), 'their birth and the end of their life are marked on the multiverse');
   check(E, 'after their life');
 }
+// a One whose power has grown far: the Source fears them, and stops holding back
+{
+  const c = ctlOf(E);
+  while (c.ctl.ones.some(o => !o.end)) E.advanceYears(1);
+  if (E.M.stage === 3) E.advanceYears(1);
+  const n0 = c.ctl.ones.length; c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);
+  const O = c.ctl.ones[n0];
+  // (awake for years already, their reach their galaxy, with hundreds of Keepers unmade behind them)
+  O.tau = 8; O.woke = Math.round(E.M.year - 15 * O.tau); O.born = O.woke - 30; O.deeds[0].y = O.born;
+  Object.assign(O, { phase: 'awake', lp: 15, reach: 2, reachMax: 2, unmade: 300, hunted: O.woke, span: 400, next: Math.round(E.M.year + 1) });
+  let years = 0; const steps = new Set();
+  while (!O.end && years < 160) { E.advanceYears(1); years++; if (O.fear) steps.add(O.fear.step); if (O.asleep) steps.add('asleep') }
+  const top = Math.max(...[...steps].filter(s => typeof s === 'number')), said = re => O.deeds.some(d => re.test(d.t));
+  const seen = ['against them alone', 'whole of .* at once', 'Harrows', 'two doors', 'rewrote them into an ordinary life', 'rewrote the Source itself'].filter(w => said(new RegExp(w)));
+  ok(top >= 3 && said(/against them alone/), `the Source feared ${O.name} (a threat of ${O.threat}) and stopped holding back, as far as step ${top}: ${seen.join('; ')}${O.end ? `; their life ended: ${O.end.t}` : ''}`);
+  const firsts = {}; for (const o of c.ctl.ones) for (const d of o.deeds) if (/for the first time/.test(d.t)) firsts[o.id + d.t] = (firsts[o.id + d.t] || 0) + (d.n || 1);
+  ok(Object.values(firsts).every(n => n === 1), `no One's record tells the same first time twice (${Object.keys(firsts).length} first times told)`);
+  check(E, 'after a One the Source feared');
+}
 // the record: read back unchanged, and two reloads carry on exactly the same way
 {
   const rec = JSON.stringify(E.pack()), A = C.create(), B = C.create(); A.unpack(JSON.parse(rec)); B.unpack(JSON.parse(rec));

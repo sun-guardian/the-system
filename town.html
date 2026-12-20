@@ -502,12 +502,18 @@ function oneDoing() {
   if (stillNow) return `${O.name} walks among the people of ${town.name}, every one of them stopped where they stood. The Source is holding the town still, unharmed, to make them come.`;
   if (unmade) return `${O.name} stands where ${town.name} was. The Source unmade it, as if it had never been built, to force them to come.`;
   if (O.phase === 'unknowing') {
-    const night = tod > .86 || tod < .2;
+    const night = tod > .86 || tod < .2, sl = O.asleep;
+    if (sl) return `${O.name} lives as an ordinary ${O.trade}, remembering nothing of what they were: the Source caught them, rewrote them into this life, and keeps them close, to watch what they choose.${O.loved || O.friend ? ` ${O.loved || O.friend} lives nearby, a stranger to them now.` : ''}`;
     if (night) return `${O.name} is awake late, as they often are, looking at the sky. They do not yet know what they are.`;
     const w = { fisher: SC.water ? 'fishing at the water' : 'mending nets', weaver: 'weaving outside their home', builder: 'helping to build a house', healer: 'tending the sick', scribe: P.know.includes('writing') ? 'writing for those who cannot' : 'telling the old stories', boatwright: SC.water ? 'working on a boat by the water' : 'shaping wood for a boat', singer: 'singing for anyone who will listen', farmer: age === 0 ? 'gathering food at the edge of the camp' : 'working in the fields', trader: 'trading at the market' }[O.trade] || 'going about their day';
     return `${O.name} is ${w}, an ordinary ${O.trade} as far as anyone can tell. They do not yet know what they are.`;
   }
   if (hiding()) return `${O.name} is in hiding from the Keepers, and goes about unseen.`;
+  // what the Source is doing to them now, as it comes to fear them
+  const X = H && H.control && H.control.u[O.u], L = O.lovedHeld && !O.lovedHeld.freed ? O.lovedHeld : null;
+  if (X && X.siege) return `${O.name} is awake, and knows what they are. The Source has sent ${Number(X.siege.n).toLocaleString('en-US')} Harrows to break into the refuge, ${X.siege.refuge}, and they are cutting through its walls.`;
+  if (L) return `${O.name} is awake, and knows what they are. The Source has taken ${L.name}${L.how === 'forgot' ? ', and rewritten them into a stranger' : ', and holds them where no one can reach'}, to see what ${O.name} will give for one life.`;
+  if (X && X.against && X.against.one === O.id) return `${O.name} is awake, and knows what they are. The Source has made Keepers against them alone; they come in threes.`;
   const c = lastChoice();
   return `${O.name} is awake, and knows what they are. ${{ protect: 'They keep watch over their people.', teach: 'They wake those who are ready.', fight: 'They are hunted, and fight back.', seek: 'They are searching for the Keymaker.', source: 'They are making for the Source.', mend: 'They are quietly mending the world.' }[c] || ''}`.trim();
 }
@@ -571,19 +577,21 @@ function setupAct(kind, how) {
     at(15, () => folk.forEach(f => { f.aw = true; flash(f.x, f.y, [150, 240, 220], 2.5) }));
     at(19, () => folk.forEach(f => { f.lock = null }));
   } else if (kind === 'fight') {
-    const covert = AG.filter(B => B.keeper), foes = covert.length ? covert.slice(0, 2) : near(sx, sy, 3);
+    // (Keepers made against them alone come in threes, all alike, and take longer to unmake)
+    const three = how === 'three', covert = AG.filter(B => B.keeper), foes = three ? near(sx, sy, 3) : covert.length ? covert.slice(0, 2) : near(sx, sy, 3);
+    if (three) foes.forEach(f => { f.fv = foes[0].id });
     foes.forEach((f, i) => { f.inside = false; const a = i / foes.length * TAU + 1; f.x = sx + Math.cos(a) * 16; f.y = sy + Math.sin(a) * 11; f.lock = { x: f.x, y: f.y, speed: 0 } });
     at(1, () => foes.forEach(f => { f.possessed = 1; ring(f.x, f.y, [150, 200, 210], 3, 900) }));
-    for (let t = 3.2, i = 0; t < 12; t += 1.4, i++) {
+    for (let t = 3.2, i = 0; t < (three ? 15.5 : 12); t += three ? 1.05 : 1.4, i++) {
       const f = () => foes[i % foes.length];
       at(t, () => { const e = f(); e.lock = { x: sx + (e.x > sx ? 1.1 : -1.1), y: sy + (e.y > sy ? .5 : -.5), speed: 9 } });
       at(t + .55, () => { const e = f(); flash((e.x + sx) / 2, (e.y + sy) / 2, [255, 244, 220], 3.5); ring(sx, sy, [255, 226, 160], 7, 900); const a = Math.atan2(e.y - sy, e.x - sx); e.lock = { x: sx + Math.cos(a) * 9, y: sy + Math.sin(a) * 7, speed: 12 } });
     }
-    if (/unmade/.test(how || '')) at(13, () => foes.forEach(e => { burst(e.x, e.y, [170, 230, 225]); e.possessed = 0; e.lock = { x: e.x, y: e.y, speed: 0 }; e.frozen = true }));
+    if (/unmade|three/.test(how || '')) at(three ? 16.5 : 13, () => foes.forEach(e => { burst(e.x, e.y, [170, 230, 225]); e.possessed = 0; e.lock = { x: e.x, y: e.y, speed: 0 }; e.frozen = true }));
     else if (/wounded|escape/.test(how || '')) at(12.5, () => { const n = SC.nodes[nearest(sx + 60, sy + 20, SC.street)]; hold(n.x, n.y, 6.5); foes.forEach(e => { e.lock = { x: n.x, y: n.y, speed: 3.5 } }) });
     else at(13, () => foes.forEach(e => { e.lock = { x: e.x + (e.x - sx) * 3, y: e.y + (e.y - sy) * 3, speed: 4 } }));
-    at(13, () => { S.glow = [3, 13, 1, 2.2] });
-    at(18, () => foes.forEach(e => { e.possessed = 0; e.frozen = false; e.lock = null }));
+    at(three ? 16.5 : 13, () => { S.glow = three ? [16.5, 18, .6, 2.2] : [3, 13, 1, 2.2] });
+    at(three ? 21 : 18, () => foes.forEach(e => { e.possessed = 0; e.frozen = false; e.lock = null }));
   } else if (kind === 'hide') {
     oneGlow = .25;
     const far = SC.homes.slice().sort((a, b) => Math.hypot(b.door[0] - sx, b.door[1] - sy) - Math.hypot(a.door[0] - sx, a.door[1] - sy))[Math.floor(SC.homes.length * .6)] || home;
@@ -662,6 +670,56 @@ function setupAct(kind, how) {
     doors.forEach((b, i) => at(1 + i * 7, () => hold(b.door[0] + 1, b.door[1] + (b.door[1] >= (b.y1 || b.y) - .01 && !b.hut ? 1.4 : -1.4), 1.6)));
   } else if (kind === 'among') {   // walking among their people, as they are now
     A.lock = null;
+  } else if (kind === 'swarm') {   // the whole town turned on them at once: every being in its streets taken over in the same instant
+    const folk = AG.filter(B => !B.one && B.role !== 'watch' && !B.hidden).sort((a, b) => Math.hypot(a.x - sx, a.y - sy) - Math.hypot(b.x - sx, b.y - sy)).slice(0, 56);
+    folk.forEach(f => { f.inside = false; if (Math.hypot(f.x - sx, f.y - sy) > 34) { const a = RA.next() * TAU; f.x = sx + Math.cos(a) * RA.range(12, 32); f.y = sy + Math.sin(a) * RA.range(9, 24) } f.lock = { x: f.x, y: f.y, speed: 0 } });
+    at(2, () => { glitchUntil = performance.now() + 300; folk.forEach(f => { f.possessed = 1; ring(f.x, f.y, [150, 230, 220], 2.5, 900) }) });
+    at(3, () => folk.forEach((f, i) => { const a = Math.atan2(f.y - sy, f.x - sx); f.lock = { x: sx + Math.cos(a) * (2.2 + (i % 4) * .9), y: sy + Math.sin(a) * (1.8 + (i % 4) * .7), speed: 3.5 + RA.next() * 1.5 } }));
+    if (how === 'pull') {   // they pull the Source out of every one of them at once
+      at(10, () => { ring(sx, sy, [255, 226, 160], 60, 2600); S.glow = [10, 12, 1, 2.6]; folk.forEach(f => { f.possessed = 0; f.frozen = true; flash(f.x, f.y, [255, 230, 180], 1.6) }) });
+      at(13.5, () => folk.forEach(f => { f.frozen = false; f.lock = null }));
+    } else {   // they will not hurt them: they slip away through the crowd, until the Source lets the people go
+      const n = SC.nodes[nearest(sx + 50, sy - 30, SC.street)];
+      at(8, () => { hold(n.x, n.y, 4.5); oneGlow = .6 }); at(15, () => folk.forEach(f => { f.possessed = 0; f.lock = null }));
+    }
+  } else if (kind === 'taken') {   // the one they love taken by the Source: held still where no one can reach them, or rewritten into a stranger
+    const mate = near(sx, sy, 1)[0], ks = near(sx + 24, sy, 2, B => B !== mate);
+    if (mate) {
+      mate.inside = false; mate.x = sx + 1.4; mate.y = sy + .2; mate.lock = { x: mate.x, y: mate.y, speed: 0 }; S.mate = mate;
+      ks.forEach((k, i) => { k.inside = false; k.x = sx + 26; k.y = sy - 8 + i * 12; k.lock = { x: k.x, y: k.y, speed: 0 }; at(1.5, () => { k.possessed = 1 }); at(3, () => { k.lock = { x: mate.x + 2 + i, y: mate.y + (i ? 1.4 : -1.4), speed: 2.4 } }) });
+      at(9, () => { ring(mate.x, mate.y, [150, 220, 230], 6, 2200); glitchUntil = performance.now() + 200; oneGlow = .5 });
+      if (how === 'forgot') {   // they walk away past the One, a stranger who does not know them
+        at(10, () => { ks.forEach(k => { k.possessed = 0; k.lock = null }); mate.lock = { x: mate.x + 40, y: mate.y + 14, speed: .9 } });
+        at(12, () => hold(sx + 6, sy + 2, .8)); at(16, () => hold(A.x, A.y, 0));
+      } else {   // held still, then gone where no one can reach them
+        at(10, () => { mate.frozen = true }); for (const t of [10.5, 12.5, 14.5, 16.5, 18.5]) at(t, () => ring(mate.x, mate.y, [150, 220, 230], 3, 1600));
+        at(13, () => ks.forEach(k => { k.lock = { x: k.x + 30, y: k.y - 10, speed: 1.2 } })); at(19, () => { flash(mate.x, mate.y, [150, 220, 230], 3); mate.hidden = true });
+        at(20, () => ks.forEach(k => { k.possessed = 0; k.lock = null }));
+      }
+    }
+  } else if (kind === 'found') {   // going for the one the Source took, and bringing them back (or, finding them happy, leaving them be)
+    const mate = near(sx + 16, sy + 4, 1)[0];
+    if (mate) {
+      mate.inside = false; mate.x = sx + 16; mate.y = sy + 4; mate.lock = { x: mate.x, y: mate.y, speed: 0 }; S.mate = mate;
+      if (how === 'left') { at(1, () => hold(sx + 7, sy + 2, .9)); at(7, () => { mate.lock = { x: mate.x + 30, y: mate.y + 12, speed: .8 }; oneGlow = .7 }) }
+      else {
+        if (how === 'hold') { mate.frozen = true; for (const t of [1, 3, 5, 7]) at(t, () => ring(mate.x, mate.y, [150, 220, 230], 3, 1600)) }
+        at(1, () => hold(mate.x - 1.4, mate.y, 1.3));
+        for (let t = 8; t < 13; t += .5) at(t, () => spark([A.x, A.y], [mate.x, mate.y], [255, 226, 160]));
+        at(13, () => { mate.frozen = false; flash(mate.x, mate.y, [255, 230, 180], 3); ring(mate.x, mate.y, [255, 220, 160], 8, 1800); S.glow = [13, 15, 1, 2.2] });
+        const ns = SC.pois.filter(q => q.kind === 'gather' || q.kind === 'water' || q.kind === 'play'), q = ns.length ? ns[0] : { x: sx - 20, y: sy };
+        at(16, () => { hold(q.x, q.y, .9); mate.lock = { x: q.x + 1.1, y: q.y, speed: .9 } });
+      }
+    }
+  } else if (kind === 'rewritten') {   // caught at last, and not killed: the Source rewrites them into an ordinary life, and their light goes out
+    const ks = near(sx, sy, 3);
+    ks.forEach((k, i) => { const a = i / 3 * TAU + .5; k.inside = false; k.fv = ks[0].id; k.x = sx + Math.cos(a) * 18; k.y = sy + Math.sin(a) * 13; k.lock = { x: k.x, y: k.y, speed: 0 } });
+    at(1, () => ks.forEach(k => { k.possessed = 1 }));
+    at(2.5, () => ks.forEach((k, i) => { const a = i / 3 * TAU + .5; k.lock = { x: sx + Math.cos(a) * 2.4, y: sy + Math.sin(a) * 1.9, speed: 3 } }));
+    for (const t of [6, 7.5, 9, 10.5]) at(t, () => { ring(sx, sy, [150, 220, 230], 10, 1500); glitchUntil = performance.now() + 140 });
+    S.fade = [6, 12];
+    at(14, () => ks.forEach(k => { k.possessed = 0; k.lock = { x: k.x + (k.x - sx) * 8, y: k.y + (k.y - sy) * 8, speed: 1.2 } }));
+    at(16, () => { A.lock = null });   // and they go on with an ordinary day, as if nothing had happened
   } else {   // a wonder: something no one else could have seen or done
     motes = 1;
   }
@@ -674,6 +732,7 @@ function stepAct(now) {
   while (act.ev.length && act.ev[0].t <= te) act.ev.shift().f();
   act.ev.sort((a, b) => a.t - b.t);
   if (act.glow) { const [t0, t1, a, b] = act.glow; oneGlow = te < t0 ? a : te < t1 ? lerp(a, b, (te - t0) / (t1 - t0)) : lerp(b, 1.5, clamp((te - t1) / 4, 0, 1)) }
+  if (act.fade && te >= act.fade[0]) oneGlow = lerp(1, .12, clamp((te - act.fade[0]) / (act.fade[1] - act.fade[0]), 0, 1));
   if (act.mend) fieldGlow = clamp((now - act.mend) / 6000, 0, 1);
   if (act.grow) { const k = clamp((te - act.grow.t0) / (act.grow.t1 - act.grow.t0), 0, 1); act.grow.homes.forEach((b, i) => { b.grow = clamp(k * 1.25 - i * .05, .05, 1); if (b.grow >= 1) b.site = 0 }) }
 }
@@ -860,7 +919,7 @@ function drawLamp(q) { const a = P3(q.x, q.y, 0), b = P3(q.x, q.y, q.h); g.strok
 function drawBeing(A, now) {
   if (A.inside || A.hidden) return;
   // their own species, as the record describes it (a band of their people's colour; the watch in theirs)
-  const F = A.role === 'watch' ? FW : A.soldier ? FS : FV[A.id % FV.length], s = cam.s, z0 = sea ? A.z + (A.frozen ? 0 : Math.sin(now * .002 + A.id) * .25) : 0;
+  const F = A.role === 'watch' ? FW : A.soldier ? FS : FV[(A.fv != null ? A.fv : A.id) % FV.length], s = cam.s, z0 = sea ? A.z + (A.frozen ? 0 : Math.sin(now * .002 + A.id) * .25) : 0;
   const f = P3(A.x, A.y, 0);
   if (L.day > .1 || sea) { g.fillStyle = sea ? 'rgba(20,40,60,.18)' : `rgba(14,18,34,${.22 * L.day})`; g.beginPath(); g.ellipse(f[0] + (sea ? 0 : L.off[0] * s * .8), f[1] - (sea ? 0 : L.off[1] * s * K * .8), .4 * F.scale * FIG * s * (A.child ? .66 : 1), .22 * F.scale * FIG * s * (A.child ? .66 : 1), 0, 0, TAU); g.fill() }
   const sitting = (A.sit && !A.moving) || (!A.moving && (A.doing === 'gather' || A.doing === 'craft' || A.doing === 'elder') && !A.lock && A.role !== 'watch');
@@ -1000,7 +1059,7 @@ function tip(x, y) {
   let html = '', link = false;
   if (best) {
     const A = best, doing = (DOING[A.doing] || DOING.gather)[A.moving ? 1 : 0];
-    if (A.one) { html = `<b>${esc(O.name)}, the One</b>${esc(H.PHASE[O.phase] || O.phase)}. ${esc(oneDoing())} <a href="${V2.link('one.html', { o: O.id })}">Their record</a>`; link = true }
+    if (A.one) { html = `<b>${esc(O.name)}, the One</b>${esc(H.phaseWord(O))}. ${esc(oneDoing())} <a href="${V2.link('one.html', { o: O.id })}">Their record</a>`; link = true }
     else if (A.keeper) html = `<b>${esc(A.name)}</b>Of ${esc(A.keeper.cover.force)}, ${doing}. In truth the Keeper ${esc(A.keeper.name)}, hidden in the law${A.keeper.cover.known ? ', and found out' : ''}.`;
     else if (A.role === 'watch') html = `<b>A watch officer</b>${esc(cap(A.note || ''))}, ${doing}.`;
     else if (A.name) html = `<b>${esc(A.name)}</b>${esc(cap(A.note || `of the ${P.name}`))}; ${doing}.`;
@@ -1033,7 +1092,7 @@ function panes() {
   if (oneHere) {
     $('tO').hidden = false;
     const ago = y => V2.real(Date.now() - V2.realAt(meta, y)) + ' ago', yrs = Math.floor(now - O.born);
-    $('pO').innerHTML = `<p><b>${esc(O.name)}</b>, the One, ${esc(H.PHASE[O.phase] || O.phase)}; born in ${esc(O.town)} ${esc(ago(O.born))}, ${yrs === 1 ? 'a year' : `${fmt(yrs)} years`} ago in their own time. While a One lives, the clock slows to a year every ten minutes.</p><p>${esc(oneDoing())}</p><p><a href="${V2.link('one.html', { o: O.id })}">Their whole record</a></p>
+    $('pO').innerHTML = `<p><b>${esc(O.name)}</b>, the One, ${esc(H.phaseWord(O))}; born in ${esc(O.town)} ${esc(ago(O.born))}, ${yrs === 1 ? 'a year' : `${fmt(yrs)} years`} ago in their own time. While a One lives, the clock slows to a year every ten minutes.</p><p>${esc(oneDoing())}</p><p><a href="${V2.link('one.html', { o: O.id })}">Their whole record</a></p>
       <h3>Their life so far</h3><ul class="chron">${O.deeds.slice(-12).reverse().map(d => `<li><span class="y">Year ${fmt(Math.max(0, Math.floor(d.y - O.born)))} of their life</span><span>${esc(d.t)}</span></li>`).join('')}</ul>`;
   }
 }

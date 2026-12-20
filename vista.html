@@ -308,12 +308,76 @@ SC.songs = { when: 'night', draw(t) {
 SC.rules = { when: 'day', draw(t) {
   sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
   const a = ease((t - 2) / 4);
+  if (v === 'rewrite') { rewriting(t); return }
   g.strokeStyle = `rgba(255,214,140,${.18 * a})`; g.lineWidth = 1; for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Y0()); g.stroke() } for (let y = 0; y < Y0(); y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke() }
   g.strokeStyle = `rgba(255,236,200,${.6 * a})`; g.lineWidth = 1.5; for (let i = 0; i < 8; i++) { const y0 = H * (.08 + i * .05), off = (t * 40 + i * 70) % (W + 200) - 100; g.beginPath(); for (let x = off - 120; x < off; x += 6) { const y = y0 + Math.sin(x * .01 + i) * 10; if (x === off - 120) g.moveTo(x, y); else g.lineTo(x, y) } g.stroke(); g.beginPath(); g.moveTo(off, y0 + Math.sin(off * .01 + i) * 10); g.lineTo(off - 8, y0 - 5 + Math.sin(off * .01 + i) * 10); g.stroke() }
   g.font = '12px system-ui, sans-serif'; g.fillStyle = `rgba(255,214,140,${.7 * a})`; for (let i = 0; i < 6; i++) { const y = lerp(Y0(), YS(), (i + .5) / 6), x = W * .2 + i * W * .12; g.fillText(((Math.sin(i * 1.7) * .5 + .5) * 9.9).toFixed(1), x, y); g.fillRect(x - 20, y + 4, 40, 1) }
   for (let i = 0; i < 12; i++) { const x = (i * 97 % 13) / 13 * W, y = (i * 53 % 7) / 7 * Y0(); if (Math.sin(t * 2 + i) > .7) { g.fillStyle = `rgba(255,236,200,${a})`; g.beginPath(); g.arc(Math.round(x / 40) * 40, Math.round(y / 40) * 40, 3, 0, TAU); g.fill() } }
   if (v === 'seams' && t > 12 && Math.floor(t * 5) % 5 === 0) { const y = H * (.2 + (t % 1) * .5); g.drawImage(cv, 0, y * dpr, cv.width, 30 * dpr, 14 * dpr / dpr, y, W, 30) }
   placeOne(t, { pose: 'look up' });
+} };
+// the Source rewritten: every rule its universe runs by, drawn across the whole sky in its own cold colour, turning
+// to the One's gold from where they stand, outward, until there is none of the old left
+function rewriting(t) {
+  const ox = oneX(), oy = YG() - oneH() * .6, R = ease((t - 3) / 11) * Math.hypot(W, H) * 1.1, a = ease((t - 1) / 2);
+  const grid = (col, alpha) => { g.strokeStyle = `rgba(${col},${alpha})`; g.lineWidth = 1.2; g.beginPath(); for (let x = 0; x < W; x += 34) { g.moveTo(x, 0); g.lineTo(x, H) } for (let y = 0; y < H; y += 34) { g.moveTo(0, y); g.lineTo(W, y) } g.stroke();
+    for (let i = 0; i < 9; i++) { const y0 = H * (.06 + i * .085); g.beginPath(); for (let x = 0; x <= W; x += 8) { const y = y0 + Math.sin(x * .012 + i * 1.7 + t * .6) * 12; if (x) g.lineTo(x, y); else g.moveTo(x, y) } g.stroke() } };
+  g.fillStyle = `rgba(20,40,48,${.25 * a})`; g.fillRect(0, 0, W, H);
+  grid('150,230,220', .32 * a);
+  g.save(); g.beginPath(); g.arc(ox, oy, Math.max(1, R), 0, TAU); g.clip(); g.fillStyle = `rgba(255,220,150,${.08 * a})`; g.fillRect(0, 0, W, H); grid('255,220,150', .55 * a); g.restore();
+  if (R > 1) { g.strokeStyle = 'rgba(255,240,200,.85)'; g.lineWidth = 3; g.shadowColor = 'rgba(255,214,140,.9)'; g.shadowBlur = 14; g.beginPath(); g.arc(ox, oy, R, 0, TAU); g.stroke(); g.shadowBlur = 0 }
+  placeOne(t, { pose: 'reach', glow: 1.5 + ease((t - 3) / 6) * 1.5 });
+}
+// Harrows: things shaped like no being, made to cut through the walls of hidden places, coming by the thousand for the
+// refuge (a dome of light on the far shore). v=stop: the One stops them, and they fall where they are; v=fall: they
+// break in, and its light goes out
+SC.harrows = { when: 'night', init() { this.h = []; for (let i = 0; i < 300; i++) this.h.push({ p: rnd(), lane: rnd(), s: .6 + rnd() * .8, a: rnd() * TAU, d: rnd() }) }, draw(t) {
+  L.top = mix(L.top, [24, 22, 34], .5); L.hor = mix(L.hor, [40, 36, 52], .4); sky(t); landOrSea(t);
+  const rx = W * .8, ry = lerp(Y0(), YS(), .3), rr = Math.min(W, H) * .16, fall = v === 'fall' ? ease((t - 11) / 4) : 0;
+  const gl = g.createRadialGradient(rx, ry, 0, rx, ry, rr * 1.5); gl.addColorStop(0, `rgba(255,226,170,${.3 * (1 - fall)})`); gl.addColorStop(1, 'rgba(255,226,170,0)'); g.fillStyle = gl; g.fillRect(rx - rr * 1.6, ry - rr * 1.6, rr * 3.2, rr * 1.7);
+  g.strokeStyle = `rgba(255,230,180,${.8 * (1 - fall)})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(rx, ry, rr, rr * .75, 0, Math.PI, TAU); g.stroke();
+  if (v === 'fall' && t > 7) { g.strokeStyle = `rgba(255,240,210,${.7 * (1 - fall)})`; g.lineWidth = 1.5; const R0 = new C.RNG(seed + 3), n = Math.min(9, Math.floor((t - 7) * 2)); for (let i = 0; i < n; i++) { const an = Math.PI + R0.next() * Math.PI; let x = rx + Math.cos(an) * rr, y = ry + Math.sin(an) * rr * .75; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (rx - x) * .25 + (R0.next() - .5) * 18; y += (ry - y) * .25 + (R0.next() - .5) * 12; g.lineTo(x, y) } g.stroke() } }
+  const stop = v === 'stop' ? 9 : Infinity, tt = Math.min(t, stop), down = v === 'stop' ? ease((t - 9.3) / 2.2) : 0, ground = YG() - 6;
+  for (const h of this.h) {
+    const u = (h.p + tt * .035 * h.s) % 1, wall = rx - rr * (.95 + h.d * .3);
+    let x = lerp(-W * .08, wall, u), y = lerp(H * (.06 + h.lane * .34), ry - rr * (.15 + h.lane * .45), Math.pow(u, .8)) + Math.sin(tt * 2.2 + h.a) * 5;
+    if (fall) { x = lerp(x, rx + (h.d - .5) * rr, fall * u); y = lerp(y, ry - rr * .2 * h.lane, fall * u) }
+    if (down) { y = lerp(y, ground + h.lane * 10, down); x += h.d * 6 * down }
+    const ang = down ? .9 : Math.atan2(ry - y, rx - x), sz = (5 + h.s * 5) * Math.min(W, H) / 800, beat = Math.sin(t * 9 + h.a * 3) * .25;
+    // a sliver with barbs trailing, shaped like no being, edged in the Source's cold light, with one pale point
+    g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = css(mix([22, 20, 30], [8, 8, 12], down), .96); g.strokeStyle = `rgba(150,230,220,${.4 * (1 - down)})`; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(sz * 1.8, 0); g.lineTo(-sz * .2, sz * .5); g.lineTo(-sz * 1.3, sz * (.9 + beat)); g.lineTo(-sz * .6, sz * .15); g.lineTo(-sz * 1.5, 0); g.lineTo(-sz * .6, -sz * .15); g.lineTo(-sz * 1.3, -sz * (.9 + beat)); g.lineTo(-sz * .2, -sz * .5); g.closePath(); g.fill(); g.stroke(); g.restore();
+    if (!down) { const e = .6 + .4 * Math.sin(t * 3 + h.a); g.fillStyle = `rgba(160,240,230,${.25 * e})`; g.beginPath(); g.arc(x, y, sz * .9, 0, TAU); g.fill(); g.fillStyle = `rgba(200,255,245,${e})`; g.beginPath(); g.arc(x + Math.cos(ang) * sz * .7, y + Math.sin(ang) * sz * .7, Math.max(1.2, sz * .22), 0, TAU); g.fill() }
+    if (!down && !fall && u > .93) { g.fillStyle = `rgba(255,240,210,${Math.random() * .8})`; g.fillRect(x + 4, y - 1, 2, 2) }   // cutting at the wall
+  }
+  if (v === 'stop') {   // the One, between the Harrows and the refuge: a wave of gold, and they fall where they are
+    const ox = rx - rr * 1.6, k = ease((t - 8.6) / 2.4);
+    if (t > 8.6) { g.strokeStyle = `rgba(255,226,160,${.8 * (1 - k)})`; g.lineWidth = 4; g.beginPath(); g.ellipse(ox, YG() - oneH() * .5, k * W * 1.2, k * H * .7, 0, 0, TAU); g.stroke() }
+    placeOne(t, { x: ox, pose: t > 7 ? 'reach' : 'stand', glow: 1 + ease((t - 7) / 2) * 1.5, dir: -1 });
+  } else placeOne(t, { pose: 'look up', glow: v === 'fall' ? 1 - fall * .6 : 1 });
+} };
+// before the Source: a pale space with no floor and no walls, where it speaks to them for the first time. Windows onto
+// the world it watches drift past, and the Source is all around, in rings that turn. Two doors: one leaks the Source's
+// cold light, and leads to it; the other leaks warm light, and leads back. v=source / v=back: the door they choose
+SC.doors = { close: true, draw(t) {
+  const gr = g.createRadialGradient(W * .5, H * .45, 0, W * .5, H * .45, Math.max(W, H) * .75); gr.addColorStop(0, css([238, 240, 242])); gr.addColorStop(1, css([168, 176, 184])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.lineWidth = 1; for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(80,120,130,${.06 + .05 * Math.sin(t * .7 + i)})`; g.beginPath(); g.ellipse(W * .5, H * .42, W * (.18 + i * .055), H * (.09 + i * .03), (i % 2 ? 1 : -1) * t * .015, 0, TAU); g.stroke() }
+  for (let i = 0; i < 11; i++) {   // windows onto the world: a sky, a horizon, a few lights
+    const fw = Math.min(W, H) * .1, fh = fw * .62, x = ((i * 197 + t * (10 + i % 3 * 4)) % (W + fw * 3)) - fw * 1.5, y = H * (.08 + ((i * .37) % 1) * .46), dk = i % 3 === 0;
+    const sg = g.createLinearGradient(0, y, 0, y + fh); sg.addColorStop(0, css(dk ? [30, 40, 70] : [120, 170, 210], .55)); sg.addColorStop(1, css(dk ? [70, 60, 80] : [220, 210, 180], .55)); g.fillStyle = sg; g.fillRect(x, y, fw, fh);
+    g.fillStyle = css([40, 50, 50], .45); g.fillRect(x, y + fh * .66, fw, fh * .34); if (dk) { g.fillStyle = 'rgba(255,210,140,.8)'; for (let j = 0; j < 5; j++) g.fillRect(x + fw * (.15 + j * .16), y + fh * .6, 2, 2) }
+    g.strokeStyle = 'rgba(60,70,76,.35)'; g.strokeRect(x, y, fw, fh);
+  }
+  const yd = H * .8, dw = H * .13, dh = H * .34, doorsAt = [[W * .3, [150, 230, 220], 'source'], [W * .7, [255, 220, 150], 'back']];
+  for (const [x, col, k] of doorsAt) {
+    const open = v === k ? ease((t - 11) / 3) : 0, gl = g.createRadialGradient(x, yd - dh * .5, 0, x, yd - dh * .5, dh * (1 + open * 2));
+    gl.addColorStop(0, css(col, .55 + open * .4)); gl.addColorStop(1, css(col, 0)); g.fillStyle = gl; g.fillRect(x - dh * 3, yd - dh * 3, dh * 6, dh * 4);
+    g.fillStyle = css(col, .9); g.fillRect(x - dw / 2 - 3, yd - dh - 3, dw + 6, dh + 3);
+    g.fillStyle = css(mix([70, 64, 58], col, .15)); g.fillRect(x - dw / 2, yd - dh, dw * (1 - open * .85), dh);
+    g.fillStyle = css(mix(col, [255, 255, 255], .4)); g.beginPath(); g.arc(x + dw * .3 * (1 - open * .85), yd - dh * .45, 3, 0, TAU); g.fill();
+  }
+  const to = v === 'source' ? doorsAt[0][0] : v === 'back' ? doorsAt[1][0] : W * .5, k = v ? ease((t - 6) / 5) : 0, x = lerp(W * .5, to, k), gone = v ? ease((t - 13) / 2.5) : 0;
+  g.globalAlpha = 1 - gone; theOne(x, yd, oneH() * .78, { t, pose: 'stand', dir: to < W * .5 ? -1 : 1, glow: 1 + gone }); g.globalAlpha = 1;
 } };
 // a way of counting, invented for fun: marks in the sand, grouped and grouped again
 SC.numbers = { close: true, draw(t) {
