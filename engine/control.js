@@ -484,6 +484,7 @@ function make(api) {
     universes: { t: 'theirs was not the only universe', think: ['laws', 'before'], rate: .03, so: () => api.M.universes.length > 1 },
     making: { t: 'a universe could be made, by a One working with its Source', think: ['written', 'laws'], rate: .04 },
     beyond: { t: 'something stood above every universe and every Source: the System' },
+    balance: { t: 'every Keeper they unmade came back stronger: the Source was balancing an equation' },
   };
   // they come to understand something; how: 'saw' (lived through it), 'told', 'read' (the Ones before), 'thought'
   function realize(O, k, y, how, say) {
@@ -568,6 +569,9 @@ function make(api) {
     if (I.universes && others && X.src.lost > 0) opts.push({ k: 'end', im: { all: -1, world: -1, kind: -1, people: -1, awake: -1, loved: -1, self: -1, peace: .8 } });
     return opts;
   }
+  // their chances of breaking through the seal the Source sets on its door when it is at war with them: their power,
+  // and whether they have worked out that what the Source writes can be rewritten
+  const sealOdds = O => clamp(1 / (1 + Math.exp(-((O.lp || 0) - 25) / 2.5)) + (mindOf(O).ideas.rewritable ? .15 : 0), .03, .9);
   // what they believe their chances at the Source are: their own power, against what they know of it
   function believedWin(X, O) {
     const I = mindOf(O).ideas, lost = ctl.ones.filter(o => o.u === O.u && o.end && o.end.how === 'defeated').length;
@@ -618,6 +622,8 @@ function make(api) {
       const care = cares(U, X, O, y), p = believedWin(X, O), best = afterWin(U, X, O, y).map(o => ({ o, v: worthOf(o.im, care) })).sort((a, b) => b.v - a.v)[0];
       const im = {}; for (const k in best.o.im) im[k] = p * best.o.im[k]; const L = losing(O); for (const k in L) im[k] = (im[k] || 0) + (1 - p) * L[k];
       if (war) for (const k in WAR) im[k] = (im[k] || 0) - p * WAR[k] * .6;   // (winning would end the war)
+      // (at war its door is sealed against them: first they would have to break through)
+      if (war && X.war.sealed) { const q = sealOdds(O); for (const k in im) im[k] *= q; im.self = (im.self || 0) - .1 }
       add('source', im, { plan: best.o });
     }
     if (O.phase === 'awake' && I.door && I.keymaker && !O.key && !O.noKM && R < 3 && I.source && !X.src.rewritten) {
@@ -679,6 +685,7 @@ function make(api) {
         let n = 0; for (const t of back) { delete t.taken; n += t.pop }
         W.frac = r4(Math.max(.002, W.frac * rng.range(.45, .7)));
         odeed(O, y, back.length ? `went among the taken of ${back.map(t => t.name).join(' and ')}, and pulled the Source out of ${n.toLocaleString('en-US')} beings at once` : `stood between the Keepers and the ${O.pname}, and pushed them back`);
+        upgrade(U, X, O, y, back.length ? 'pulled it out of whole towns at once' : 'pushed its Keepers back');
         if (back.length && m) Mi.tell(m.civ, y, `Everyone in ${back[0].name} woke at once, as if from a long sleep, and found the time gone.`, back[0].people);
         return;
       }
@@ -718,7 +725,16 @@ function make(api) {
       odeed(O, y, `found the Keymaker, ${K.name}, and asked for the key to the door of the Source`); adeed(K, y, `was asked by the One, ${O.name}, for the key to the door of the Source`); O.noKM = 1;
       return;
     }
-    if (c === 'source') { contest(U, X, O, list, rng, y, course && course.plan); return }
+    if (c === 'source') {
+      // at war: its door is sealed against them, and they must break through first
+      if (X.war && X.war.one === O.id && X.war.sealed) {
+        if (!rng.chance(sealOdds(O))) { O.spent = Math.round(y + 1); odeed(O, y, nth(O, 'seal', [() => "threw everything they had against the seal on the Source's door, and it held", () => 'tried the sealed door of the Source again, and again it held', () => "struck at the Source's seal until they could do no more, and it held"])()); return }
+        X.war.sealed = 0;
+        odeed(O, y, "broke through the seal the Source had set on its door");
+        say(X, U, `The One, ${O.name}, broke through the seal on the door of the Source.`, true);
+      }
+      contest(U, X, O, list, rng, y, course && course.plan); return
+    }
     // the town the Source holds still on their world: they undo it
     if (c === 'free') { const hd = (X.held || []).find(h => !h.freed && h.w === O.at.w); if (hd) release(U, X, list, hd, y, 'one', O); else odeed(O, y, nth(O, 'watch', WATCH)(O.pname)); return }
     // the one they love, taken by the Source: they go after them
@@ -748,22 +764,43 @@ function make(api) {
     if (o.it.pocket && m) makePocket(X, U, placeOfTown(U, m, pickTown(m.civ, rng)), 'one', y, `made by the One, ${O.name}`);
   }
   // Keepers and the One: the Keepers lose more as its power grows, and a Keeper that fights it may break
+  // ---- the Keepers against a One: an equation trying to balance itself. Every time the One defeats them, the Source
+  // studies how, and answers with a new version made to close most of the gap between its Keepers and the One (kp,
+  // in the same measure as the One's power). The One keeps growing between fights; the Keepers keep catching up. A
+  // fight goes by the difference: the One mostly wins while it stays ahead, loses more often as they close in, and
+  // can be killed by Keepers that have overtaken it
+  const kpOf = O => O.kp != null ? O.kp : (O.kp = O.lp != null && O.lp > 3 ? r2(O.lp - 3) : -1);
+  function upgrade(U, X, O, y, how) {
+    const s = X.src, was = kpOf(O), gap = (O.lp || 0) - was;
+    O.kp = r2(was + (gap > 0 ? Math.max(.3, gap * .45) : .1)); s.ver++; s.nextVer = Math.max(s.nextVer, Math.round(y + 400)); O.ups = (O.ups || 0) + 1;
+    if (X.against && X.against.one === O.id) X.against.ver = s.ver;
+    say(X, U, `The Source studied how the One, ${O.name}, had ${how}, and answered with a new version of its Keepers, the ${ordinal(s.ver)}, ${gap > 3 ? 'far stronger than the last' : gap > 1 ? 'stronger than the last' : 'nearly a match for them'}.`);
+    if (O.ups === 3) { realize(O, 'balance', y, 'saw'); odeed(O, y, 'came to see that every time they unmade the Keepers, the Source answered with a version made to match them: an equation trying to balance itself') }
+  }
+  // how a fight with Keepers is likely to go: the One's power against theirs (three made against the One are harder)
+  const fightWin = (O, three) => { const d = (O.lp || 0) - kpOf(O) - (three ? 1 : 0); return { d, p: 1 / (1 + Math.exp(-(d / 1.2 + .8))) } };
+  // the One loses a fight: beaten and away, or, against Keepers that have overtaken them, killed
+  function beaten(U, X, O, rng, y, who, d) {
+    if (d < -1 && rng.chance(.25 / (1 + Math.exp(d + 2)))) return oneEnds(U, X, O, list0(U), rng, y, 'killed', `was killed by ${who}, made to match them`, `The One, ${O.name}, was killed by ${who}, made to match them.`);
+    O.spent = Math.round(y + rng.int(1, 3)); O.hide = Math.round(y + 3);
+    odeed(O, y, `was beaten by ${who}, and barely got away`);
+    X.src.alert = r3(Math.min(1, X.src.alert + .05));
+    return false;
+  }
   function fight(U, X, O, m, rng, y, chose) {
     O.fights++; if (!chose) O.hit = Math.round(y); realize(O, 'keepers', y, 'saw');
     if (X.against && X.against.one === O.id) return fightThree(U, X, O, m, rng, y, chose);
     const ks = active(X); let k = hunter(X, U, m, rng);
     const host = possess(U, X, k, m, O.people, rng, y, .6), served = k.cover ? Math.round(y - k.cover.since) : 0;
-    const lp = O.lp == null ? -2 : O.lp;
-    if (lp < 2 && rng.chance(.3 * Math.exp(-Math.max(0, lp)))) {
-      if (lp < 0 && rng.chance(.5)) return oneEnds(U, X, O, list0(U), rng, y, 'killed', `was killed by the Keeper ${k.name}, ${taken(host)}`, `The One ${O.name} was killed by a Keeper before they knew what they were.`);
-      odeed(O, y, `was wounded in a fight with the Keeper ${k.name}, ${face(host)}, and barely escaped`); return;
-    }
+    const lp = O.lp == null ? -2 : O.lp, F = fightWin(O, false);
+    if (!rng.chance(F.p)) return beaten(U, X, O, rng, y, `the Keeper ${k.name} of the ${ordinal(X.src.ver)} version, ${face(host)}`, F.d);
     const n = Math.max(1, Math.min(ks.length || 1, Math.round(1 + Math.max(0, lp) / 3 + rng.next() * 2)));
     let unmade = 0; for (const x of [k].concat(ks.filter(q => q !== k)).slice(0, n)) { if (x.state !== 'active') continue; x.state = 'gone'; x.gone = Math.round(y); kdeed(x, y, `was unmade by the One, ${O.name}`); unmade++ }
     if (!ks.length) { k.state = 'gone'; k.gone = Math.round(y); unmade = 1 }
     O.unmade += unmade; X.stats.keepersUnmade += unmade; X.src.alert = r3(Math.min(1, X.src.alert + .05 * unmade));
     const post = k.cover && covertHunt ? `, who had served ${served >= 2 ? `${num(served)} years` : 'a while'} as ${host}` : '';
     odeed(O, y, chose ? `went after the Keepers, and unmade ${num(unmade)} of them${post ? `, among them ${k.name}${post}` : ''}` : `was found by the Keeper ${k.name}, ${face(host)}, and unmade ${unmade === 1 ? 'it' : `it and ${num(unmade - 1)} more`}`);
+    upgrade(U, X, O, y, `unmade its Keepers`);
     // a Keeper that fights a One can break from its directives
     if (!X.rogue && rng.chance(.05)) {
       const ro = ks.find(x => x.state === 'active') || keeper(X, U, rng);
@@ -780,6 +817,8 @@ function make(api) {
     const dear = O.loved && !(O.lovedHeld && !O.lovedHeld.freed) && !X.src.rules.includes('no-taking') && rng.chance(.15);
     const host = dear ? null : possess(U, X, three[0], m, O.people, rng, y, .9);
     const look = dear ? `wearing the face of ${O.loved}, whom they loved` : host === 'its own form' ? 'in its own form' : covertHunt ? `posing as ${host}` : `wearing the face of ${host}`;
+    const F = fightWin(O, true);
+    if (!rng.chance(F.p)) return beaten(U, X, O, rng, y, `three Keepers of the ${ordinal(X.src.ver)} version, the first ${look}`, F.d);
     for (const k of three) { k.state = 'gone'; k.gone = Math.round(y); kdeed(k, y, `was unmade by the One, ${O.name}`) }
     O.unmade += 3; X.stats.keepersUnmade += 3; X.src.alert = r3(Math.min(1, X.src.alert + .1));
     let tail = '';
@@ -799,7 +838,8 @@ function make(api) {
       say(X, U, `The Keeper ${ro.name}, made against the One, ${O.name}, did not come apart when they unmade it: something of the One had gone into it. It broke from its directives, and began copying itself into beings and into other Keepers.`, true, 'rogue');
     }
     const first = toldOf(O).three ? ',' : ', made against them alone,'; toldOf(O).three = 1;
-    odeed(O, y, chose ? `went after the Keepers made against them, and unmade three at once${tail}` : `was found by three Keepers of the new version at once${first} the first ${look}, and unmade all three${tail}`);
+    odeed(O, y, chose ? `went after the Keepers made against them, and unmade three at once${tail}` : `was found by three Keepers of the ${ordinal(X.src.ver)} version at once${first} the first ${look}, and unmade all three${tail}`);
+    upgrade(U, X, O, y, 'unmade three of its Keepers at once');
     if (dear) odeed(O, y, `had to tear the Keeper out of ${O.loved} without hurting them, and did`);
     if (ro) odeed(O, y, `saw that one of them, ${ro.name}, had not come apart like the others: something of them had gone into it, and it went rogue`);
   }
@@ -813,6 +853,7 @@ function make(api) {
     odeed(O, y, `was set on by the whole of ${t.name} at once: every being in its streets taken over by the Source in the same instant, and coming for them${pull ? '. They pulled the Source out of every one of them with a single thought, and the people stood blinking in the street, remembering nothing' : '. They would not hurt a single one of them, and slipped away through the crowd until the Source let the people go'}`);
     Mi.tell(m.civ, y, `For a moment every being in ${t.name} turned the same way at once, and then went on with their day, remembering nothing.`, t.people);
     if (pull && t.taken) { delete t.taken; if (X.war) X.war.frac = r4(Math.max(.002, X.war.frac * .85)) }   // (pulled out of them, the Source lets that town go)
+    if (pull) upgrade(U, X, O, y, `pulled it out of the whole of ${t.name} at once`);
     grieve(O, 'people', .1);
   }
   const list0 = U => minded(U);
@@ -1109,8 +1150,9 @@ function make(api) {
     if (O.power.length > 600) O.power = O.power.filter((_, i) => i % 2 === 0);
     // their life: what they go through shapes their values
     lifeEvents(U, X, O, m, rng, y, h);
-    // the span of a life: a One's power lets it survive what should kill it, and live long
-    const span = O.span * (O.lp != null ? 1 + Math.min(12, Math.max(0, O.lp)) / 12 : 1);   // at most twice as long
+    // the span of a life: a One's power lets it survive what should kill it, and keeps its body from ageing the way
+    // others' do, more the further it reaches; but never forever (at most six times a life of its kind)
+    const span = O.span * (O.lp != null ? 1 + Math.min(25, Math.max(0, O.lp)) / 5 : 1);
     if (age >= span) return oneEnds(U, X, O, list, rng, y, 'old', O.woke != null ? 'died old, their power spent at last' : 'died old, never knowing what they had been');
     if (O.phase === 'unknowing') {
       // they glitch: things bend around them
@@ -1358,7 +1400,8 @@ function make(api) {
     const s = X.src, held = s.rules.includes('no-taking');
     X.war = { one: O.id, y: Math.round(y), w: O.at.w, dear: dear.k, frac: .03, far: 0, hosts: 0, told: [], mode: held ? 'held' : 'taken' };
     s.life = .3; s.alert = 1; X.truce = 0; X.shield = 0; X.threat = 1; fearOf(O).war = Math.round(y);
-    odeed(O, y, 'saw the Source turn everything it had against all that they loved and wanted to protect. It would not stop');
+    X.war.sealed = 1;
+    odeed(O, y, 'saw the Source turn everything it had against all that they loved and wanted to protect, and seal its door against them. It would not stop');
     say(X, U, `The One, ${O.name}, refused to give themselves up, and became the greatest threat the Source had ever faced. It turned everything it had against all that they loved, and would not stop.`, true);
     learnt(X, y, 'that such a One is the greatest danger it has ever faced, greater than anything it has watched', -.5);
     grieve(O, 'free', .3);
