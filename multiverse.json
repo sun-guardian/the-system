@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959028805.932163,
+ "year": 6959028808.983898,
  "launched": 1797561499014,
- "savedAt": 1797742537722,
+ "savedAt": 1797744368763,
  "universes": [
   "u1"
  ],
@@ -274,7 +274,7 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 1,
-   "awake": 9,
+   "awake": 6,
    "keepers": 16,
    "one": {
     "id": 1,
@@ -284,6 +284,6 @@
    "refuge": "Drami"
   }
  ],
- "record": 118,
- "stateSha": "cd6afcd9cde08838364cee95b1d2c328f53b2062"
+ "record": 119,
+ "stateSha": "5d68d2a437aa432121eed6eec2d8ace98f60d948"
 }
