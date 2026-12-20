@@ -3,13 +3,23 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959028906.896582,
+ "year": 6959028909.962274,
  "launched": 1797561499014,
- "savedAt": 1797803116373,
+ "savedAt": 1797804955788,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959028907,
+   "t": "The One, Pecogu, made peace with the Source. Cycle 2 began, and the Keepers stood down.",
+   "k": "cycle"
+  },
+  {
+   "y": 6959028907,
+   "t": "The One, Pecogu, came out ahead of the Source.",
+   "k": "onewins"
+  },
   {
    "y": 6959028905,
    "t": "The Keeper Seliaxgev, made against the One, Pecogu, did not come apart when they unmade it: something of the One had gone into it. It broke from its directives, and began copying itself into beings and into other Keepers.",
@@ -227,6 +237,20 @@
    "k": "rogue",
    "t": "The Keeper Seliaxgev, made against the One, Pecogu, did not come apart when they unmade it: something of the One had gone into it. It broke from its directives, and began copying itself into beings and into other Keepers.",
    "u": "u1"
+  },
+  {
+   "y": 6959028907,
+   "real": 1797803178980,
+   "k": "onewins",
+   "t": "The One, Pecogu, came out ahead of the Source.",
+   "u": "u1"
+  },
+  {
+   "y": 6959028907,
+   "real": 1797803178980,
+   "k": "cycle",
+   "t": "The One, Pecogu, made peace with the Source. Cycle 2 began, and the Keepers stood down.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -280,14 +304,14 @@
    "name": "The Iron Reach",
    "kind": "anchor",
    "born": 0,
-   "cycle": 1,
+   "cycle": 2,
    "parent": null,
    "by": null,
    "copyOf": null,
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.27,
+   "sfr": 5.49,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -297,9 +321,9 @@
    "many": 102,
    "land": 80,
    "minds": 1,
-   "srcCycle": 1,
+   "srcCycle": 2,
    "awake": 0,
-   "keepers": 19,
+   "keepers": 18,
    "one": {
     "id": 1,
     "name": "Pecogu",
@@ -308,6 +332,6 @@
    "refuge": "Drami"
   }
  ],
- "record": 151,
- "stateSha": "fdb92015ed97f15ad50a58417d9ad2addbd87530"
+ "record": 152,
+ "stateSha": "6b9553fb231dcb9caafa48045469e000d7b6ef3b"
 }
