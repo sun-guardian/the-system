@@ -113,6 +113,9 @@ function sourcePane(u, U, t0) {
     ['Its door', s.doorShown ? `${esc(whereWord(s.door))}: ${esc(s.door.looks || 'an ordinary door')}` : 'known only to the Source, until the Keymaker makes its key'],
     ['Doors you have seen', mine.length ? `${mine.length}: ${mine.slice(0, 6).map(d => d.kind === 'pocket' ? `a hidden space in ${esc(whereWord(d.a))}` : `a backdoor from ${esc(whereWord(d.a))}`).join('; ')}${mine.length > 6 ? '…' : ''}` : 'none yet: watch a world, a star or a galaxy, and you may see one being used'],
   ];
+  const held = (X.held || []).filter(h => !h.freed);
+  if (held.length) rows.push(['It holds still', held.map(h => `${esc(h.tname)} on ${esc(h.wname || '')}, every being in it stopped where they stood, unharmed, since ${lifeYears(h.y, t0)}`).join('; ')]);
+  rows.push(['What it wants', `to understand choice, by watching life. It needs the lives it watches, and does not yet know how to weigh them against a One${s.life != null ? ` (${s.life >= .9 ? 'it has come to weigh them above almost anything' : s.life >= .75 ? 'it is learning to weigh them more' : 'it is still learning how much they weigh'})` : ''}`]);
   if (rules.length) rows.push(['Bound by', rules.join('; ')]);
   if (s.lessons.length) rows.push(['It has learned', s.lessons.map(l => esc(l.t)).join('; ')]);
   const ones = onesOf(u).filter(x => x !== O).reverse();
@@ -120,7 +123,7 @@ function sourcePane(u, U, t0) {
   const refuge = X.refuge ? `<p>The refuge, <b>${esc(X.refuge.name)}</b>, is ${X.refuge.kind === 'pocket' ? 'a hidden space' : `a hidden place on ${esc(X.refuge.wname)}`}. ${awake.length ? `${Math.round(X.refuge.belief * 100)} in every hundred of the awakened there believe a One will come.` : 'It stands empty for now.'} <i>The awakened don't know it, but the Source has known where it is from the start, and lets it be, because it gathers the restless in one place.</i></p>` : '';
   const fell = (X.fallen || []).length ? `<p class="note">Refuges the Source has destroyed: ${X.fallen.map(f => `${esc(f.name)} (${lifeYears(f.y, t0)})`).join(', ')}.</p>` : '';
   const kl = k => `<li><b>${esc(k.name)}</b>${k.state === 'exile' ? `, an exile since ${lifeYears(k.fled, t0)}${k.wname ? `, hiding on ${esc(k.wname)}` : ''}` : `, of the ${ordinal(k.ver)} version`}${k.deeds.length ? `: ${esc(k.deeds[k.deeds.length - 1].t)}` : ''}</li>`;
-  return `<p>${esc(U.name)} is run by its own Source: the intelligence that keeps it going as efficiently as it can, and corrects whatever is anomalous. It doesn't scheme; it fixes.</p>
+  return `<p>${esc(U.name)} is run by its own Source: the intelligence that keeps it going as efficiently as it can, and corrects whatever is anomalous. It runs it to watch life: it is trying to understand choice. It doesn't scheme; it fixes, and it learns.</p>
     <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <h3>The One</h3><p>${O ? `${oneLink(O)}, of the ${esc(O.pname)} on ${esc(O.wname)}, is alive: ${esc(PHASE[O.phase] || O.phase)}. While a One lives, time slows to a year every ten real minutes.` : `No One lives in ${esc(U.name)} now. When one will come, no one can say.`}</p>
     ${ones.length ? `<h4>Ones before</h4><ul class="species">${ones.map(oneLine).join('')}</ul>` : ''}

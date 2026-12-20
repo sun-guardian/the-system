@@ -166,11 +166,14 @@ const SC = {};
 // counting the waves for a whole night: each wave breaks, a mark is made in the sand, and the rhythm shows
 SC.waves = { when: 'night', draw(t) {
   sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
-  const period = 2.6, ys = YS(), n = Math.floor(t / period), glitch = v === 'glitch' && t > 9 && t < 13;
-  for (let i = 0; i < 6; i++) { const ph = ((t / period) + i / 6) % 1, ff = glitch ? (ph * 2) % 1 : ph, y = lerp(Y0() + 6, ys, ff ** 1.7), a = .15 + ff * .55; g.strokeStyle = `rgba(235,245,255,${a})`; g.lineWidth = 1 + ff * 2.5; g.beginPath(); for (let x = 0; x <= W; x += 10) { const yy = y + Math.sin(x * .015 + i * 2) * (2 + ff * 6); if (x) g.lineTo(x, yy); else g.moveTo(x, yy) } g.stroke() }
-  const fo = (t % period) / period; g.fillStyle = `rgba(240,248,255,${.35 * (1 - fo)})`; g.beginPath(); for (let x = 0; x <= W; x += 12) g.lineTo(x, ys + 2 + fo * 26 + Math.sin(x * .03) * 4); g.lineTo(W, ys); g.lineTo(0, ys); g.fill();
+  const still = v === 'still' || v === 'silent', tw = still ? Math.min(t, 3.5) : t, period = 2.6, ys = YS(), n = still ? 0 : Math.floor(t / period), glitch = v === 'glitch' && t > 9 && t < 13;
+  for (let i = 0; i < 6; i++) { const ph = ((tw / period) + i / 6) % 1, ff = glitch ? (ph * 2) % 1 : ph, y = lerp(Y0() + 6, ys, ff ** 1.7), a = .15 + ff * .55; g.strokeStyle = `rgba(235,245,255,${a})`; g.lineWidth = 1 + ff * 2.5; g.beginPath(); for (let x = 0; x <= W; x += 10) { const yy = y + Math.sin(x * .015 + i * 2) * (2 + ff * 6); if (x) g.lineTo(x, yy); else g.moveTo(x, yy) } g.stroke() }
+  const fo = (tw % period) / period; g.fillStyle = `rgba(240,248,255,${.35 * (1 - fo)})`; g.beginPath(); for (let x = 0; x <= W; x += 12) g.lineTo(x, ys + 2 + fo * 26 + Math.sin(x * .03) * 4); g.lineTo(W, ys); g.lineTo(0, ys); g.fill();
   if (glitch && Math.floor(t * 8) % 3 === 0) { g.fillStyle = 'rgba(150,240,230,.08)'; g.fillRect(0, 0, W, H) }
-  placeOne(t, { pose: 'sit' });
+  if (still && t > 3.5) { const k = ease((t - 3.5) / 2); g.fillStyle = `rgba(150,195,205,${.12 * k})`; g.fillRect(0, 0, W, H); g.strokeStyle = `rgba(160,220,230,${.5 * (1 - ((t - 3.5) % 4) / 4) * k})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(W * .55, YS() - 10, ((t - 3.5) % 4) * W * .2, ((t - 3.5) % 4) * H * .05, 0, 0, TAU); g.stroke() }
+  if (v === 'silent') others(5, W * .5, W * .92, YG() - 4, oneH() * .55, { t: Math.min(t, 3.5), pose: 'stand' });
+  placeOne(t, { pose: still ? 'look up' : 'sit' });
+  if (still) return;
   // the marks: one for each wave
   const mx = oneX() + H * .2, my = YS() + H * .1; g.strokeStyle = 'rgba(255,214,140,.95)'; g.lineWidth = 3; g.lineCap = 'round'; g.shadowColor = 'rgba(255,214,140,.8)'; g.shadowBlur = 8;
   for (let i = 0; i < Math.min(n, 40); i++) { const grp = Math.floor(i / 5), j = i % 5, x = mx + (grp % 4) * 66 + j * 11, y = my + Math.floor(grp / 4) * 38; g.beginPath(); if (j === 4) { g.moveTo(x - 50, y + 4); g.lineTo(x + 4, y - 24) } else { g.moveTo(x, y); g.lineTo(x, y - 24) } g.stroke() }
@@ -240,8 +243,8 @@ function limbIn(t) {
 SC.stars = { when: 'night', draw(t) {
   sky(t, { noStars: true });
   const px = W * .3, py = H * .1, rot = t * .02, glitch = v === 'stutter' && (Math.floor(t * 3) === 21 || Math.floor(t * 3) === 30);
-  for (const s of stars) { const dx = s.x * W - px, dy = s.y * H - py, r = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx), a = a0 + rot + (glitch ? .03 : 0); if (py + Math.sin(a) * r > Y0()) continue; g.strokeStyle = `rgba(255,250,240,${.15 + .5 * s.m})`; g.lineWidth = 1 + s.m; g.beginPath(); g.arc(px, py, r, a - Math.min(.25, t * .01), a); g.stroke() }
-  if (v !== 'stutter') {
+  for (const [i, s] of stars.entries()) { if (v === 'out' && t > 3 + (i / stars.length) * 6 && t < 17 + (i / stars.length) * 3) continue; const dx = s.x * W - px, dy = s.y * H - py, r = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx), a = a0 + rot + (glitch ? .03 : 0); if (py + Math.sin(a) * r > Y0()) continue; g.strokeStyle = `rgba(255,250,240,${.15 + .5 * s.m})`; g.lineWidth = 1 + s.m; g.beginPath(); g.arc(px, py, r, a - Math.min(.25, t * .01), a); g.stroke() }
+  if (v !== 'stutter' && v !== 'out') {
     const a = ease((t - 4) / 4); g.strokeStyle = `rgba(255,214,140,${.75 * a})`; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.ellipse(W * .55, Y0() - H * .08, W * .36, H * .3, -.08, Math.PI * 1.04, Math.PI * (1.04 + .92 * a)); g.stroke(); g.setLineDash([]);
     for (let i = 0; i < 4; i++) { const k = ease((t - 8 - i * 1.4) / 1.2); if (k <= 0) continue; const an = Math.PI * (1.15 + i * .22), x = W * .55 + Math.cos(an) * W * .36, y = Y0() - H * .08 + Math.sin(an) * H * .3; g.fillStyle = `rgba(255,214,140,${k})`; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); const s = stars[(i * 37) % stars.length]; g.strokeStyle = `rgba(255,214,140,${.5 * k})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(s.x * W, s.y * H * .8); g.stroke() }
   }
@@ -258,7 +261,7 @@ SC.storm = { when: 'day', init() { for (let i = 0; i < 520; i++) rain.push({ x: 
   const bolt = Math.floor(tt / 2.3) % 2 === 0 && (tt % 2.3) < .18 || (still && v !== 'still');
   if (bolt) { const R = new C.RNG(Math.floor(tt / 2.3) + 5); let x = W * (.5 + R.next() * .3), y = H * .15; g.strokeStyle = still ? 'rgba(255,240,200,.95)' : 'rgba(240,245,255,.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); while (y < Y0()) { x += (R.next() - .5) * 40; y += 20 + R.next() * 20; g.lineTo(x, y) } g.stroke(); if (!still) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, W, H) } }
   g.strokeStyle = 'rgba(200,215,230,.5)'; g.fillStyle = 'rgba(220,230,240,.85)'; g.lineWidth = 1;
-  for (const r of rain) { const y = ((r.y + tt * .9 * r.s) % 1) * H, x = r.x * W - y * .15; if (still) { g.fillRect(x, y, 2, 2) } else { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 16 * r.s); g.stroke() } }
+  for (const r of rain) { const up = v === 'up' && t > 4 ? -1 : 1, y = ((((r.y + up * tt * .9 * r.s) % 1) + 1) % 1) * H, x = r.x * W - y * .15; if (still) { g.fillRect(x, y, 2, 2) } else { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 16 * r.s); g.stroke() } }
   if (still && v !== 'still') { const k = (t - 7) / 7; g.strokeStyle = `rgba(255,214,140,${.6 * (1 - k)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(oneX(), YG() - oneH() * .5, 40 + k * W * .6, 20 + k * H * .3, 0, 0, TAU); g.stroke() }
   placeOne(t, { pose: still ? 'reach' : 'look up' });
 } };

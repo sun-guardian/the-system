@@ -70,7 +70,7 @@ let VW = innerWidth, VH = innerHeight, dpr = 1;
 function resize() { dpr = Math.min(phone ? 1.5 : 2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = Math.round(VW * dpr); cv.height = Math.round(VH * dpr) }
 resize(); addEventListener('resize', resize);
 
-let meta, U, G, S, p, civ, town, P, X = null, O = null, oneHere = false, unmade = false, age = 0, sea = false, clim = 'mild', SC = null;
+let meta, U, G, S, p, civ, town, P, X = null, O = null, oneHere = false, unmade = false, stillNow = false, stillAt = 0, age = 0, sea = false, clim = 'mild', SC = null;
 let tod = .4, timeOn = !REDUCE, follow = false, actT0 = null, act = null, last = performance.now(), frames = 0, framed = false, lastDraw = 0;
 const DAY_S = 480;   // a day passes in eight minutes here
 const hash = (...a) => { let h = 2166136261; for (const v of a) { const s = String(v); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } h ^= 124; h = Math.imul(h, 16777619) } return h >>> 0 };
@@ -499,6 +499,7 @@ function oneRole() {
 function oneDoing() {
   if (!O) return '';
   if (O.end) return `${O.name} is gone.`;
+  if (stillNow) return `${O.name} walks among the people of ${town.name}, every one of them stopped where they stood. The Source is holding the town still, unharmed, to make them come.`;
   if (unmade) return `${O.name} stands where ${town.name} was. The Source unmade it, as if it had never been built, to force them to come.`;
   if (O.phase === 'unknowing') {
     const night = tod > .86 || tod < .2;
@@ -519,6 +520,25 @@ function flash(x, y, col, r) { fx.push({ k: 'flash', x, y, col, r: r || 3, t: pe
 function spark(a, b, col) { fx.push({ k: 'spark', a, b, col, t: performance.now(), dur: 900 }) }
 function burst(x, y, col) { for (let i = 0; i < 26; i++) fx.push({ k: 'bit', x, y, vx: RA.range(-3, 3), vy: RA.range(-3, 3), vz: RA.range(1, 4), col, t: performance.now(), dur: 1600 }) }
 function setupAct(kind, how) {
+  if (kind === 'hold' || kind === 'free') {   // the Source holds the town still, from one point outward; or it is let go
+    const S = { kind, ev: [] }, c = one ? [one.x, one.y] : [cam.x, cam.y], folk = AG.filter(A => !A.one).sort((a, b) => Math.hypot(a.x - c[0], a.y - c[1]) - Math.hypot(b.x - c[0], b.y - c[1]));
+    if (kind === 'free') { folk.forEach(A => { A.frozen = true; A.inside = false }); stillAt = 1 }
+    folk.forEach((A, i) => S.ev.push({ t: 3 + i / folk.length * 9, f: () => { A.frozen = kind === 'hold'; if (!A.inside && !A.hidden) ring(A.x, A.y, kind === 'hold' ? [150, 220, 230] : [255, 214, 140], 2, 700) } }));
+    S.ev.push({ t: 2.5, f: () => ring(c[0], c[1], kind === 'hold' ? [150, 220, 230] : [255, 214, 140], 90, 9000) });
+    S.ev.push({ t: kind === 'hold' ? 12 : 3, f: () => { stillAt = kind === 'hold' ? performance.now() : 0; if (kind === 'free') timeOn = !REDUCE } });
+    if (one) { one.lock = { x: one.home.door[0] + 2, y: one.home.door[1] - 4, speed: 6 }; one.x = one.lock.x; one.y = one.lock.y; one.inside = false; if (kind === 'free') S.glow = [2, 10, 1, 2.6] }
+    S.ev.sort((a, b) => a.t - b.t); return S;
+  }
+  if (kind === 'sleep') {   // the Keepers put some of the awakened back to sleep: the light goes out of them, and they wander off
+    const S = { kind, ev: [] }, c = one ? [one.home.door[0] + 2, one.home.door[1] - 4] : [cam.x, cam.y];
+    const aw = near(c[0], c[1], 3), ks = near(c[0] + 20, c[1], 2, B => !aw.includes(B));
+    aw.forEach((a, i) => { a.inside = false; a.aw = true; a.x = c[0] - 4 + i * 4; a.y = c[1] + 3; a.lock = { x: a.x, y: a.y, speed: 0 } });
+    ks.forEach((k, i) => { k.inside = false; k.x = c[0] + 22; k.y = c[1] - 6 + i * 8; k.lock = { x: k.x, y: k.y, speed: 0 }; S.ev.push({ t: 1, f: () => { k.possessed = 1 } }); S.ev.push({ t: 3, f: () => { k.lock = { x: aw[i % aw.length].x + 1.5, y: aw[i % aw.length].y, speed: 2.2 } } }) });
+    aw.forEach((a, i) => { S.ev.push({ t: 8 + i * 2, f: () => { a.aw = false; ring(a.x, a.y, [150, 220, 230], 3, 1200) } }); S.ev.push({ t: 16 + i, f: () => { a.lock = { x: a.x - 30, y: a.y + 10, speed: .7 } } }) });
+    S.ev.push({ t: 20, f: () => ks.forEach(k => { k.possessed = 0; k.lock = null }) });
+    if (one) { one.lock = { x: c[0], y: c[1] - 3, speed: 6 }; one.x = c[0]; one.y = c[1] - 3 }
+    S.ev.sort((a, b) => a.t - b.t); return S;
+  }
   if (!one) return null;
   const A = one, home = A.home, sx = home.door[0] + 2, sy = home.door[1] - 4;
   const hold = (x, y, sp) => { A.lock = { x, y, speed: sp } };
@@ -640,6 +660,8 @@ function setupAct(kind, how) {
   } else if (kind === 'seek') {   // going from door to door, looking for someone
     const doors = SC.homes.filter(b => b !== home).sort(() => RA.next() - .5).slice(0, 3);
     doors.forEach((b, i) => at(1 + i * 7, () => hold(b.door[0] + 1, b.door[1] + (b.door[1] >= (b.y1 || b.y) - .01 && !b.hut ? 1.4 : -1.4), 1.6)));
+  } else if (kind === 'among') {   // walking among their people, as they are now
+    A.lock = null;
   } else {   // a wonder: something no one else could have seen or done
     motes = 1;
   }
@@ -838,7 +860,7 @@ function drawLamp(q) { const a = P3(q.x, q.y, 0), b = P3(q.x, q.y, q.h); g.strok
 function drawBeing(A, now) {
   if (A.inside || A.hidden) return;
   // their own species, as the record describes it (a band of their people's colour; the watch in theirs)
-  const F = A.role === 'watch' ? FW : A.soldier ? FS : FV[A.id % FV.length], s = cam.s, z0 = sea ? A.z + Math.sin(now * .002 + A.id) * .25 : 0;
+  const F = A.role === 'watch' ? FW : A.soldier ? FS : FV[A.id % FV.length], s = cam.s, z0 = sea ? A.z + (A.frozen ? 0 : Math.sin(now * .002 + A.id) * .25) : 0;
   const f = P3(A.x, A.y, 0);
   if (L.day > .1 || sea) { g.fillStyle = sea ? 'rgba(20,40,60,.18)' : `rgba(14,18,34,${.22 * L.day})`; g.beginPath(); g.ellipse(f[0] + (sea ? 0 : L.off[0] * s * .8), f[1] - (sea ? 0 : L.off[1] * s * K * .8), .4 * F.scale * FIG * s * (A.child ? .66 : 1), .22 * F.scale * FIG * s * (A.child ? .66 : 1), 0, 0, TAU); g.fill() }
   const sitting = (A.sit && !A.moving) || (!A.moving && (A.doing === 'gather' || A.doing === 'craft' || A.doing === 'elder') && !A.lock && A.role !== 'watch');
@@ -935,6 +957,7 @@ function draw(now, dt) {
   if (sea) drawSea(now);
   drawLights(now);
   if (act && act.void) { const k = clamp((now - act.void) / 16000, 0, 1), r = Math.hypot(VW, VH) / 2, gr = g.createRadialGradient(vcx, vcy, r * (1 - k * .85), vcx, vcy, r * (1.25 - k * .5)); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${.9 * k})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH) }
+  if (stillAt) { const k = stillAt === 1 ? 1 : clamp((now - stillAt) / 2500, 0, 1); g.fillStyle = `rgba(150,195,205,${.16 * k})`; g.fillRect(0, 0, VW, VH); g.strokeStyle = `rgba(190,235,240,${.05 * k})`; g.lineWidth = 1; g.beginPath(); for (let y = 0; y < VH; y += 4) { g.moveTo(0, y + .5); g.lineTo(VW, y + .5) } g.stroke() }
   if (now < glitchUntil) glitch();
   labels(now);
 }
@@ -1001,7 +1024,7 @@ function panes() {
   const lives = (civ.beings || []).filter(b => b.home === town.id).slice(-8).reverse();
   const legends = (p.legends || []).filter(l => l.home === town.id);
   const lines = (civ.chron || []).filter(c => c.t && c.t.includes(town.name)).slice(0, 10);
-  $('pT').innerHTML = `<p>${esc(cap(article(word)))} of the ${esc(P.name)} on ${esc(p.name)}, ${V2.big(town.pop)} ${town.pop === 1 ? 'being' : 'beings'}${P.sea ? ', under the sea' : ''}, founded in ${yr(town.founded)} of its minds. ${SPEC && SPEC.name ? `They are ${esc(SPEC.name)}: ${esc(FV[0].words)}. ` : ''}${town.gone ? `The Source unmade it in ${yr(town.gone)}: it vanished overnight, as if it had never been built.` : `They live in the age of ${esc(MI.ageOf(P))}.`}</p>
+  $('pT').innerHTML = `<p>${esc(cap(article(word)))} of the ${esc(P.name)} on ${esc(p.name)}, ${V2.big(town.pop)} ${town.pop === 1 ? 'being' : 'beings'}${P.sea ? ', under the sea' : ''}, founded in ${yr(town.founded)} of its minds. ${SPEC && SPEC.name ? `They are ${esc(SPEC.name)}: ${esc(FV[0].words)}. ` : ''}${town.gone ? `It is gone since ${yr(town.gone)}.` : town.held ? `Since ${yr(town.held)} the Source has held it still: every being in it stopped where they stood, unharmed, until the One comes or the Source lets it go.` : `They live in the age of ${esc(MI.ageOf(P))}.`}</p>
     <dl class="facts"><dt>They know</dt><dd>${esc(kn.join(', '))}</dd>${inst.length ? `<dt>It has</dt><dd>${esc(inst.join(', '))}</dd>` : ''}${town.inst && town.inst.law ? `<dt>Its watch</dt><dd>${esc(cap(MI.INST.law.names[town.inst.law - 1]))}${covers.length ? `; ${covers.length === 1 ? 'one of its officers is a Keeper' : `${covers.length} of its officers are Keepers`}, hidden in the law: ${covers.map(k => `${esc(k.cover.as)} (in truth ${esc(k.name)})`).join('; ')}` : ''}</dd>` : ''}</dl>
     ${legends.length ? `<h3>Its legends</h3><ul class="chron">${legends.map(l => `<li><span class="y">${esc(l.role || '')}</span><span>${esc(l.name)}, who ${esc(l.who || '')}</span></li>`).join('')}</ul>` : ''}
     ${lives.length ? `<h3>Lives from ${esc(town.name)}</h3><ul class="chron">${lives.map(b => `<li><span class="y">${yr(b.born)}</span><span>${esc(b.name)}, ${esc(b.role || 'notable')}${b.died ? '' : ', alive now'}</span></li>`).join('')}</ul>` : ''}
@@ -1028,7 +1051,7 @@ function frame(now) {
   if (timeOn) tod = (tod + dt / DAY_S) % 1;
   L = lighting(tod);
   for (const A of AG) stepAgent(A, dt);
-  for (const V of VE) stepVehicle(V, dt);
+  if (!stillAt) for (const V of VE) stepVehicle(V, dt);
   stepAct(now); stepCam(now, dt);
   focus = one && !one.inside && !one.hidden ? { x: one.x, y: one.y, d: depth(one.x, one.y, 0) } : { x: cam.x, y: cam.y, d: depth(cam.x, cam.y, 0) };
   draw(now, dt);
@@ -1054,7 +1077,7 @@ window.__show = startShow;
   const oneTown = civ && civ.towns && O && a && a.p === p.id ? civ.towns.filter(t => t.name === a.town).sort((x, y) => (x.gone ? 1 : 0) - (y.gone ? 1 : 0))[0] : null;
   if (!civ || !civ.towns || !(civ.towns.some(t => !t.gone) || oneTown)) { $('st').textContent = `No one lives in towns on ${p.name}.`; return }
   const live = civ.towns.filter(t => !t.gone);
-  town = q('town') ? civ.towns.find(t => String(t.id) === q('town')) : null;
+  town = q('town') ? civ.towns.find(t => String(t.id) === q('town')) : q('tname') ? civ.towns.filter(t => t.name === q('tname')).sort((x, y) => (x.gone ? 1 : 0) - (y.gone ? 1 : 0))[0] || null : null;
   // the One's own town, even one the Source has unmade (it is shown as it was, at a time before that)
   if (!town && oneTown) town = oneTown;
   if (!town && O && a && a.p === p.id) town = live.filter(t => t.people === O.people).sort((x, y) => y.pop - x.pop)[0];
@@ -1066,12 +1089,14 @@ window.__show = startShow;
   age = AGE_OF(P); sea = !!P.sea;
   const then = q('ey') != null && isFinite(+q('ey')) ? +q('ey') : null;
   unmade = !!town.gone && !(then != null && then < town.gone) && q('act') !== 'unmaking';
+  // held still by the Source (as it is now, or at the time asked for): every being stopped where they stood
+  stillNow = !!town.held && !(then != null && then < town.held) && q('act') !== 'hold' && q('act') !== 'free';
   clim = p.climate === 'desert' ? 'dry' : p.climate === 'hot' ? 'hot' : p.climate === 'ice' || p.T < 262 || (Math.abs(town.lat) > 62 && p.T < 292) ? 'cold' : 'mild';
   // the time of day: as asked (?tod=0..1, or ?when=), or where the sun is over the town on the real clock
   const when = { dawn: .26, day: .4, morning: .36, noon: .5, afternoon: .62, dusk: .745, evening: .8, night: .93 }[q('when')];
   tod = q('tod') != null && isFinite(+q('tod')) ? (+q('tod') % 1 + 1) % 1 : when != null ? when : ((Date.now() / 1000 / DAY_S) + (town.lon || 0) / 360 + 5) % 1;
   document.title = `${town.name} · The System`; $('title').textContent = town.name;
-  $('st').textContent = unmade ? `Where ${town.name} stood: a ${MI.townWord(town.pop)} of the ${P.name} on ${p.name}, until the Source unmade it${oneHere ? `. The One, ${O.name}, is here` : ''}` : `${cap(article(MI.townWord(town.pop)))} of the ${P.name} on ${p.name} · ${V2.big(town.pop)} beings · the age of ${MI.ageOf(P)}${oneHere ? ` · the One, ${O.name}, lives here` : ''}`;
+  $('st').textContent = stillNow ? `${town.name}, held still by the Source: every being in it stopped where they stood, unharmed${oneHere ? `. The One, ${O.name}, is here` : ''}` : unmade ? `Where ${town.name} stood: a ${MI.townWord(town.pop)} of the ${P.name} on ${p.name}, until the Source unmade it${oneHere ? `. The One, ${O.name}, is here` : ''}` : `${cap(article(MI.townWord(town.pop)))} of the ${P.name} on ${p.name} · ${V2.big(town.pop)} beings · the age of ${MI.ageOf(P)}${oneHere ? ` · the One, ${O.name}, lives here` : ''}`;
   $('stage').textContent = `Around ${S.name}, in ${G.name}, ${V2.years(yearNowF())} after the big bang.`;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, { label: G.name, href: V2.link('galaxy.html', { u: U.id, g: G.id }) }, { label: S.name, href: V2.link('system.html', { u: U.id, g: G.id, s: S.id }) }, { label: p.name, href: V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id, town: town.id }) }, { label: town.name }]);
   $('upb').href = V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id, town: town.id }); $('upb').textContent = `Up to ${p.name}`;
@@ -1081,6 +1106,7 @@ window.__show = startShow;
   // a town the Source has unmade: nothing left of it, as if it had never been built; only the One, where it was
   if (unmade) { SC.bld.forEach(b => b.gone = true); SC.fires = []; SC.lamps = []; SC.roads = []; SC.plazas = []; SC.fields = []; SC.props = SC.props.filter(q => q.kind === 'bush') }
   populate(); panes();
+  if (stillNow) { stillAt = 1; timeOn = false }
   if (O) { $('storyb').hidden = false; $('storyb').href = V2.link('story.html', { o: O.id }) }
   if (oneHere) { $('followb').hidden = false; setFollow(true); $('followb').onclick = () => setFollow(!follow); if (one) { cam.x = cam.tx = one.x; cam.y = cam.ty = one.y } }
   $('timeb').onclick = () => { timeOn = !timeOn; $('timeb').setAttribute('aria-pressed', timeOn); $('timeb').textContent = timeOn ? 'Time passing' : 'Time stopped' };
@@ -1090,7 +1116,8 @@ window.__show = startShow;
   L = lighting(tod);
   for (const A of AG) if (wantOut(A) && (RA.chance(.85) || A.one)) { A.inside = false; plan(A, RA); if (A.goal) { A.x = A.goal.x; A.y = A.goal.y; A.node = A.path.length ? A.path[A.path.length - 1] : A.node; A.path = []; A.goal = null; A.wait = RA.range(2, 30) } }
   for (const V of VE) stepVehicle(V, 0);
-  if (q('act') && oneHere) act = setupAct(q('act'), q('how'));
+  if (stillNow) AG.forEach(A => { if (!A.one) A.frozen = true });
+  if (q('act') && (oneHere || q('act') === 'hold' || q('act') === 'free')) act = setupAct(q('act'), q('how'));
   controls();
   if (!V2.show) nowBox();
   // outside the highlights, an acted-out scene starts on its own once the page is drawn

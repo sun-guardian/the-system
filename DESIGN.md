@@ -43,6 +43,7 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 - **Each universe has its own Source:** the intelligence that runs that universe as a simulation, like a computer running a program.
 - It keeps the physics running, manages subroutines, deals with anomalies, commands that universe's Keepers and starts that universe's cycles.
 - It doesn't scheme like a villain. When it acts, it's to fix something inefficient or anomalous.
+- **Why it runs its universe: to watch life.** It is trying to understand choice, and doesn't know how to balance that equation; by observing life it tries to. So it needs life, and it does not yet know how to weigh the lives it watches against a One who could end it. It learns: each time pressure on a One fails, it weighs the lives more.
 - **The door to the Source** is a fixed, physical place in the universe, chosen by the Source. It looks like an ordinary door. Only the Source knows what it is, and the Keymaker too if the Keymaker ever makes its key. Behind it is a dimension outside the universe that exists only while it is being accessed: the heart and mind of the Source, the most heavily guarded place there is.
 
 ---
@@ -136,7 +137,7 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 
 ### The path to the Source
 
-A One is born without knowing what it is. It glitches; the awakened find it and wake it. It learns and grows while Keepers hunt it. It has to find the Keymaker (perhaps held by exiles) and get the key; the key leads to the door, the door to the Source's defences. If there is no Keymaker in its time, its growing power may eventually let it find its own way. The Source can try to force its hand, for example by threatening the refuge or every being in the universe.
+A One is born without knowing what it is. It glitches; the awakened find it and wake it. It learns and grows while Keepers hunt it. It has to find the Keymaker (perhaps held by exiles) and get the key; the key leads to the door, the door to the Source's defences. If there is no Keymaker in its time, its growing power may eventually let it find its own way. The Source can try to force its hand, but it needs the lives it watches, so it does the least harm that might work: first a warning that harms no one (the tides of the One's world stand still for a day, every star over it goes out for a night); then it holds a town still, every being in it stopped where they stand, unharmed, or its Keepers put a few of the awakened back into the world asleep. It lets what it holds go when the One frees it, comes to it, or ends, or once it sees that holding them has not moved the One, and it learns from that.
 
 ### How a cycle ends
 

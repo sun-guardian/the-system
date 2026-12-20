@@ -165,7 +165,7 @@ function make(api) {
   const findWorld = (U, w) => { for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) if (U.id + '/' + p.id === w) return { G, S, p, W: life().worlds[w] }; return null };
   // a town, by its people's numbers
   function pickTown(civ, rng, people) {
-    const ts = civ.towns.filter(t => !t.gone && (people == null || t.people === people)); if (!ts.length) return null;
+    const ts = civ.towns.filter(t => !t.gone && !t.held && (people == null || t.people === people)); if (!ts.length) return null;
     let tot = 0; for (const t of ts) tot += Math.sqrt(t.pop + 1);
     let r = rng.next() * tot; for (const t of ts) { r -= Math.sqrt(t.pop + 1); if (r <= 0) return t }
     return ts[ts.length - 1];
@@ -543,7 +543,7 @@ function make(api) {
     const door = X.src.door, how = O.key ? 'with the key the Keymaker made' : 'having found the door by their own power';
     odeed(O, y, `went to the door of the Source, ${door ? `in ${where(door)}` : 'wherever it was'}, ${how}`);
     say(X, U, `The One, ${O.name}, came through the door of the Source.`, true);
-    O.phase = 'contest';
+    O.phase = 'contest'; releaseAll(U, X, list, y, 'came');
     const allies = X.awake.filter(a => !a.died).length;
     const one = O.lp + .6 * Math.log(1 + allies) + O.v[VI('ca')] * .5 + rng.gauss() * 2.5;
     const src = 13 + 2.5 * Math.log(X.src.cycle) + 2 * Math.log(X.src.wary) + X.src.lost * 1.5 + rng.gauss() * 2.5;
@@ -566,6 +566,7 @@ function make(api) {
     return true;
   }
   function endCycle(U, X, list, rng, y, O, spare) {
+    releaseAll(U, X, list, y, 'ended');
     const s0 = X.src, words = { life: 'lived until the Source ended the cycle', people: 'were unmade when the Source ended the cycle', world: 'The Source ended the cycle. Life was brought back, but only from the lineages it judged least likely to bring another One.' };
     // a One may have taken from the Source the right to wipe out life
     if (!s0.rules.includes('mercy')) for (const m of list) {
@@ -708,7 +709,7 @@ function make(api) {
   }
   function oneEnds(U, X, O, list, rng, y, how, t, line) {
     if (O.end) return true;
-    O.end = { y: Math.round(y), how, t }; O.phase = 'ended';
+    O.end = { y: Math.round(y), how, t }; O.phase = 'ended'; releaseAll(U, X, list, y, 'ended');
     if (O.mi && O.mi.last) oneLearn(O, null, 0, END_WORTH[how] != null ? END_WORTH[how] : 0);
     if (t) odeed(O, y, t);
     if (line !== null) say(X, U, line || `The One, ${O.name}, ${t}.`, true);
@@ -769,21 +770,87 @@ function make(api) {
     // Keepers come for them (not once the One has won, or while the Source keeps a truce)
     if (O.phase === 'awake' && !(X.truce > y) && rng.chance(1 - Math.exp(-h * .09 * (.3 + X.src.alert) * (O.hide > y ? .25 : 1)))) fight(U, X, O, m, rng, y, false);
     if (O.end) return;
-    // the Source can force their hand: threaten the refuge, or every being in the universe
-    if (O.phase === 'awake' && !O.forced && O.reach >= 2 && rng.chance(1 - Math.exp(-h * .04))) {
-      O.forced = Math.round(y); X.threat = 1;
-      const all = !X.refuge || rng.chance(.4);
-      if (!all) { const ka = X.awake.filter(a => !a.died && a.where === 'refuge'); const lost = ka.slice(0, Math.min(ka.length, rng.int(1, 4))); for (const a of lost) dies(X, a, y, 'was killed when the Keepers reached the refuge') }
-      odeed(O, y, all ? `felt the Source begin to unmake ${O.wname}, town by town, to force them to come` : `learned that the Keepers had reached the edge of the refuge, ${X.refuge.name}: the Source was forcing their hand`);
-      say(X, U, all ? `The Source began to unmake the towns of ${O.wname} one by one, to force the One to come to it.` : `The Keepers reached the edge of the refuge, ${X.refuge.name}. The Source was forcing the One's hand.`, true);
-      if (all && m) { const t = pickTown(m.civ, rng); if (t) { t.gone = Math.round(y); t.was = 'unmade by the Source'; Mi.tell(m.civ, y, `${t.name} vanished overnight, as if it had never been built.`, t.people) } }
-    }
+    // the Source can try to force their hand, but it needs life (see press)
+    if (O.phase === 'awake' && O.reach >= 2) press(U, X, O, m, list, rng, y, h);
     // a key that was asked for
     if (O.waitKey && y >= O.waitKey && !O.key) { O.waitKey = 0; if (!X.keymaker || X.keymaker.died) odeed(O, y, 'never received the key: the Keymaker was gone') }
     if (y >= O.next) {
       const c = O.phase === 'free' ? rng.pick(['teach', 'mend', 'odd', 'protect']) : choose(U, X, O, rng, y);
       O.next = Math.round(y + 1 + rng.next() * 4);
       act(U, X, O, c, list, rng, y);
+    }
+  }
+  // The Source runs its universe to watch life: it is trying to understand choice, and does not yet know how to
+  // weigh the lives it watches against an anomaly that could end it (s.life: how much it weighs them; it learns).
+  // So it does the least harm that might move a One: first a warning that harms no one; then it holds a town still
+  // (every being in it stopped where they stand, unharmed) or has its Keepers put a few of the awakened back to sleep.
+  // It lets what it holds go when the One frees it, comes to it, or ends, or once it has seen that holding them did
+  // not move the One; and each time, it learns.
+  const SIGNS = [
+    w => `for a day the tides of ${w} stood still`, w => `for a night every star over ${w} went out`, w => `for a breath every voice on ${w} fell silent at once`,
+    w => `for an hour the rain on ${w} fell upward`, w => `for a day every shadow on ${w} pointed the same way`,
+  ];
+  function lifeWeight(X) { const s = X.src; if (s.life == null) s.life = .7; return s.life }
+  function learnt(X, y, t, dl) { const s = X.src; s.life = r2(clamp(lifeWeight(X) + dl, .3, 1)); if (!s.lessons.some(l => l.t === t)) s.lessons.push({ y: Math.round(y), t }) }
+  function press(U, X, O, m, list, rng, y, h) {
+    const life = lifeWeight(X), st = O.press || (O.press = { stage: 0, at: 0 });
+    // what it holds, it lets go once it has seen that holding them did not move the One
+    for (const hd of (X.held || [])) if (!hd.freed && y - hd.y > 10 + 20 * life) release(U, X, list, hd, y, 'source');
+    // the One can undo it, once their reach covers the world it was done on
+    const mine = (X.held || []).filter(hd => !hd.freed && hd.w === O.at.w);
+    if (mine.length && rng.chance(1 - Math.exp(-h * .3))) { release(U, X, list, mine[0], y, 'one', O); return }
+    if (st.stage === 0 && rng.chance(1 - Math.exp(-h * .04))) {
+      st.stage = 1; st.at = Math.round(y); O.forced = O.forced || Math.round(y); X.threat = 1;
+      const sign = rng.pick(SIGNS)(O.wname);
+      odeed(O, y, `felt the Source turn its whole attention on ${O.wname}: ${sign}, a warning that harmed no one`);
+      say(X, U, `The Source warned the One, ${O.name}: ${sign}. No one was harmed.`, true);
+      if (m) Mi.tell(m.civ, y, `${cap(sign)}. No one could say why.`);
+      return;
+    }
+    if (st.stage === 1 && y - st.at > 3 && rng.chance(1 - Math.exp(-h * .05 * (1.3 - life)))) {
+      st.stage = 2; st.at = Math.round(y);
+      const ka = X.refuge ? X.awake.filter(a => !a.died && a.where === 'refuge') : [];
+      if (ka.length && rng.chance(.4)) {
+        const taken = ka.slice(0, Math.min(ka.length, rng.int(1, 3)));
+        for (const a of taken) dies(X, a, y, 'was taken by the Keepers when they reached the refuge, and put back into the world asleep, remembering nothing');
+        odeed(O, y, `learned that the Keepers had reached the edge of the refuge, ${X.refuge.name}, and put ${num(taken.length)} of the awakened back to sleep: the Source was forcing their hand`);
+        say(X, U, `The Keepers reached the edge of the refuge, ${X.refuge.name}, and put ${num(taken.length)} of the awakened back into the world, asleep. The Source was forcing the One's hand, without taking a life.`, true);
+        return;
+      }
+      const held = new Set((X.held || []).filter(hd => !hd.freed).map(hd => hd.w + ':' + hd.town));
+      const t = m && m.civ.towns.filter(t => !t.gone && !t.held && !held.has(m.k + ':' + t.id)).sort((a, b) => (b.people === O.people) - (a.people === O.people) || b.pop - a.pop)[rng.int(0, 2)];
+      if (!t) return;
+      t.held = Math.round(y);
+      X.held = (X.held || []).concat([{ w: m.k, wname: m.p.name, town: t.id, tname: t.name, people: t.people, y: Math.round(y), pop: t.pop }]);
+      odeed(O, y, `felt the Source still ${t.name}: every being in it stopped where they stood, unharmed, held until the One should come`);
+      say(X, U, `The Source held ${t.name}, on ${O.wname}, still: every being in it stopped where they stood. It did not harm them; it needs the lives it watches. It was waiting for the One, ${O.name}.`, true);
+      Mi.tell(m.civ, y, `Every being in ${t.name} stopped where they stood, and the town fell silent. They were not harmed: something was holding them.`, t.people);
+    }
+  }
+  function release(U, X, list, hd, y, by, O) {
+    hd.freed = Math.round(y); hd.by = by;
+    const m = list.find(x => x.k === hd.w), t = m && m.civ.towns.find(x => x.id === hd.town);
+    if (t) delete t.held;
+    if (by === 'one') {
+      odeed(O, y, `rewrote what the Source had done to ${hd.tname}, and let its people go on as if no time had passed`);
+      say(X, U, `The One, ${O.name}, freed ${hd.tname} from the Source's hold. Its people went on where they had stopped.`, true);
+      learnt(X, y, 'that holding lives does not move a One who can free them', .1);
+    } else if (by === 'source') {
+      say(X, U, `The Source let ${hd.tname} go. Its people woke where they stood, and never knew how long they had been held.`, true);
+      learnt(X, y, 'that a One will not be forced, and that holding lives costs it what it watches them for', .15);
+    } else say(X, U, `The Source let ${hd.tname} go: ${by === 'came' ? 'the One had come' : 'it no longer needed to hold it'}.`, true);
+    if (t && m) Mi.tell(m.civ, y, `${hd.tname} woke. Its people went on where they had stopped, and never knew how long they had been still.`, t.people);
+  }
+  function releaseAll(U, X, list, y, by) { for (const hd of (X.held || [])) if (!hd.freed) release(U, X, list, hd, y, by) }
+  // (once) towns erased under the Source's old way of forcing a One's hand: it had only held them
+  function heal(U, X, list, y) {
+    for (const m of list) for (const t of m.civ.towns) if (t.gone && t.was === 'unmade by the Source') {
+      t.held = t.gone; delete t.gone; t.was = null;
+      X.held = (X.held || []).concat([{ w: m.k, wname: m.p.name, town: t.id, tname: t.name, people: t.people, y: t.held, pop: t.pop }]);
+      Mi.tell(m.civ, y, `${t.name} had not been destroyed. The Source had only stilled it: every being in it held where they stood, unharmed. It needs the lives it watches.`, t.people);
+      say(X, U, `${t.name}, on ${m.p.name}, had not been destroyed: the Source had only held it still. It needs the lives it watches.`, true);
+      const O = ctl.ones.find(o => !o.end && o.u === U.id);
+      if (O) { odeed(O, y, `found that ${t.name} had not been destroyed: the Source had only held it still, every being stopped where they stood`); O.press = { stage: 2, at: t.held } }
     }
   }
   function wake(U, X, O, rng, y, by) {
@@ -891,7 +958,7 @@ function make(api) {
     return h * Math.pow(10, c.base) * Math.exp(4 * (c.x - .5)) * (1 + .4 * Math.sqrt(awake)) * (1 + X.glitches / 4) * (minds / 7) / X.src.wary;
   }
   function tick(U, X, list, rng, y, h) {
-    const s = X.src;
+    const s = X.src; heal(U, X, list, y);
     s.alert = r3(s.alert + (.05 - s.alert) * (1 - Math.exp(-h / 150)));
     X.glitches = r3(X.glitches * Math.exp(-h / 40)); X.fix = r3(X.fix * Math.exp(-h / 30));
     // glitches: the Source patches something, and a world stutters; a rare few notice

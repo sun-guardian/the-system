@@ -93,8 +93,9 @@ const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 
 const ord = n => ORD[n - 1] || `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
 // what each thing a One does looks like, acted out in their town
 const ACT = [
-  [/^was born/, 'born'], [/^woke on their own|^was found and woken/, 'wake'], [/^made the world glitch/, 'glitch'], [/^was consumed/, 'power'],
-  [/^felt the Source begin to unmake|decided together that .* should end/, 'unmaking'],
+  [/^was born/, 'born'], [/^woke on their own|^was found and woken/, 'wake'], [/^made the world glitch|every shadow on .* pointed/, 'glitch'], [/^was consumed/, 'power'],
+  [/^felt the Source begin to unmake|^felt the Source still /, 'hold'], [/^rewrote what the Source had done/, 'free'], [/back to sleep/, 'sleep'], [/had not been destroyed/, 'among'],
+  [/decided together that .* should end/, 'unmaking'],
   [/^could now reach|^worked with the Source to will|^reached past the Source|^came out ahead of the Source|^changed how the Source/, 'power'],
   [/ to what the world is|tried to wake others/, 'teach'], [/^taught a child to read the code|^taught /, 'tutor'],
   [/unmade|^fought|survived what should|wounded|^was defeated|^went after the Keepers/, 'fight'],
@@ -114,7 +115,8 @@ const VISTA = [
   [/stopped a storm/, 'storm'], [/rain hung still/, 'storm', 'still'], [/message in the night sky/, 'message'], [/single ray of light/, 'ray'],
   [/counting every living thing/, 'count'], [/oldest songs/, 'songs'], [/came back as an echo/, 'songs', 'echo'],
   [/saw rules in the weather/, 'rules'], [/that the world ran on rules/, 'rules', 'seams'], [/a way of counting/, 'numbers'],
-  [/^felt the Source begin to unmake|decided together that .* should end/, 'unmaking'],
+  [/decided together that .* should end/, 'unmaking'],
+  [/tides of .* stood still/, 'waves', 'still'], [/every star over .* went out/, 'stars', 'out'], [/every voice on .* fell silent/, 'waves', 'silent'], [/rain on .* fell upward/, 'storm', 'up'],
   [/^could now reach (the System|other universes)|perceived that there was only one universe|^reached past the Source|^worked with the Source to will|^was consumed/, 'cosmos'],
   [/^could now reach their galaxy|between its stars/, 'galaxy'], [/^could now reach/, 'power'],
   [/hidden space shaped like the house|opened onto a room that was gone/, 'house'], [/a cup dropped/, 'cup'], [/two scribes .* wrote/, 'pages'], [/every bell in/, 'bells'],
@@ -122,9 +124,9 @@ const VISTA = [
 const vistaOf = t => VISTA.find(([re]) => re.test(t));
 const VTITLE = { waves: 'The waves', sea: 'The sea at night', rise: 'Something watching back', flock: 'The flock', shoal: 'The world slips', shell: 'The shell', stars: 'The stars and the seasons', storm: 'The storm', message: 'A message in the sky', ray: 'A ray of light', count: 'Counting', songs: 'The oldest songs', rules: 'Rules', numbers: 'A way of counting', unmaking: 'The unmaking', cosmos: 'Beyond', galaxy: 'The stars within reach', power: 'Power', house: 'A hidden house', cup: 'The world slips', pages: 'The world slips', bells: 'The world slips' };
 // a glitch in a town: which kind, so it can be shown as itself
-const glitchV = t => /stranger/.test(t) ? 'stranger' : /shadows/.test(t) ? 'shadows' : /street/.test(t) ? 'street' : '';
+const glitchV = t => /stranger/.test(t) ? 'stranger' : /shadow/.test(t) ? 'shadows' : /street/.test(t) ? 'street' : '';
 const howOf = t => /unmade|came out ahead/.test(t) ? 'unmade' : /wounded|barely escaped|defeated/.test(t) ? 'wounded' : /survived/.test(t) ? 'survived' : '';
-const TITLE = { rebuild: 'Rebuilding', born: 'Born', wake: 'Waking', glitch: 'The world slips', unmaking: 'The unmaking', power: 'Power', teach: 'Waking others', tutor: 'Teaching', fight: 'Keepers', hide: 'Hiding', protect: 'Standing guard', questioned: 'Questioned', leave: 'Driven out', love: 'Love', cross: 'A door', mend: 'Mending the world', loss: 'Loss', refuge: 'The refuge', friend: 'A friend', learn: 'Learning', ordinary: 'An ordinary life', witness: 'Watching', seek: 'Searching', wonder: 'Something no one else could see' };
+const TITLE = { hold: 'Held still', free: 'Let go', sleep: 'Put back to sleep', among: 'Among the still', rebuild: 'Rebuilding', born: 'Born', wake: 'Waking', glitch: 'The world slips', unmaking: 'The unmaking', power: 'Power', teach: 'Waking others', tutor: 'Teaching', fight: 'Keepers', hide: 'Hiding', protect: 'Standing guard', questioned: 'Questioned', leave: 'Driven out', love: 'Love', cross: 'A door', mend: 'Mending the world', loss: 'Loss', refuge: 'The refuge', friend: 'A friend', learn: 'Learning', ordinary: 'An ordinary life', witness: 'Watching', seek: 'Searching', wonder: 'Something no one else could see' };
 const WHEN = { born: 'night', loss: 'dusk', hide: 'night', love: 'dusk', unmaking: 'day', glitch: 'afternoon', wonder: 'dusk', witness: 'afternoon', friend: 'evening', refuge: 'dawn' };
 const DUR = { unmaking: 25, fight: 21, power: 20, witness: 22, loss: 22, born: 18, ordinary: 15, wonder: 16, seek: 21, love: 24 };
 const PARTS = ['', 'Not knowing', 'Awake', 'Power', 'The Source'];
@@ -152,7 +154,8 @@ function build(O) {
     const vs = vistaOf(d.t);
     if (vs) { const vq = { one: O.id, scene: vs[1], ey: Math.round(d.y), show: 1 }; if (vs[2]) vq.v = vs[2]; q.url = V2.link('vista.html', vq) }
     else if (k === 'glitch') q.v = glitchV(d.t);
-    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : vs ? (vs[2] && vs[1] !== 'rules' ? 'The world slips' : VTITLE[vs[1]] || TITLE[k]) : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: q.url || V2.link('town.html', q), dur: vs ? 20 : DUR[k] || 19, vista: !!vs };
+    else if (k === 'hold' || k === 'free') { const tn = (d.t.match(/still (.+?): every being|done to (.+?), and let/) || []).slice(1).find(Boolean); if (tn) q.tname = tn }
+    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : /a warning that harmed no one/.test(d.t) ? 'A warning' : vs ? (vs[2] && vs[1] !== 'rules' ? 'The world slips' : VTITLE[vs[1]] || TITLE[k]) : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: q.url || V2.link('town.html', q), dur: vs ? 20 : DUR[k] || 19, vista: !!vs };
     if (p2 > part) { part = p2; c.part = part; c.card = { k: PART_N[part], t: PARTS[part], s: '' } }
     out.push(c); n++;
   }
