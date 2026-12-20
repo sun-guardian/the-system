@@ -88,6 +88,8 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   const c = ctlOf(E);
   while (c.ctl.ones.some(o => !o.end)) E.advanceYears(1);
   if (E.M.stage === 3) E.advanceYears(1);
+  // (if a One before has rewritten the Source, it fears no one: for this, it is as it was)
+  const X0 = c.ctl.u.u1; if (X0.src.rewritten) { ok(true, `the Source had been rewritten by ${X0.src.rewritten.by}; for this test it is as it was before`); delete X0.src.rewritten; X0.truce = 0; X0.src.life = .7 }
   const n0 = c.ctl.ones.length; c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);
   const O = c.ctl.ones[n0];
   // (awake for years already, their reach their galaxy, with hundreds of Keepers unmade behind them)
@@ -96,7 +98,7 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   let years = 0; const steps = new Set();
   while (!O.end && years < 160) { E.advanceYears(1); years++; if (O.fear) steps.add(O.fear.step); if (O.asleep) steps.add('asleep') }
   const top = Math.max(...[...steps].filter(s => typeof s === 'number')), said = re => O.deeds.some(d => re.test(d.t));
-  const seen = ['against them alone', 'whole of .* at once', 'Harrows', 'two doors', 'rewrote them into an ordinary life', 'rewrote the Source itself'].filter(w => said(new RegExp(w)));
+  const seen = ['against them alone', 'whole of .* at once', 'Harrows', 'two doors', 'gave themselves up', 'refused, and chose', 'turn everything it had against', 'taken in a single night', 'rewrote them into an ordinary life', 'rewrote the Source itself'].filter(w => said(new RegExp(w)));
   ok(top >= 3 && said(/against them alone/), `the Source feared ${O.name} (a threat of ${O.threat}) and stopped holding back, as far as step ${top}: ${seen.join('; ')}${O.end ? `; their life ended: ${O.end.t}` : ''}`);
   const firsts = {}; for (const o of c.ctl.ones) for (const d of o.deeds) if (/for the first time/.test(d.t)) firsts[o.id + d.t] = (firsts[o.id + d.t] || 0) + (d.n || 1);
   ok(Object.values(firsts).every(n => n === 1), `no One's record tells the same first time twice (${Object.keys(firsts).length} first times told)`);
@@ -115,6 +117,25 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   }
   ok(!wrong.length, `no One did what it had not come to understand it could, or believed what was not true${wrong.length ? ': ' + wrong.join('; ') : ''}`);
   check(E, 'after a One the Source feared');
+}
+// a One that could rewrite the Source is set two doors: give themselves up, or refuse, and the Source goes to war on
+// everything they love, and does not stop until the One is gone or has come to it
+{
+  const c = ctlOf(E), X = c.ctl.u.u1;
+  while (c.ctl.ones.some(o => !o.end)) E.advanceYears(1);
+  if (E.M.stage === 3) E.advanceYears(1);
+  if (X.src.rewritten) { delete X.src.rewritten; X.truce = 0; X.src.life = .7 }
+  const n0 = c.ctl.ones.length; c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);
+  const O = c.ctl.ones[n0];
+  O.tau = 8; O.woke = Math.round(E.M.year - 21 * O.tau); O.born = O.woke - 30; O.deeds[0].y = O.born;
+  Object.assign(O, { phase: 'awake', lp: 21, reach: 4, reachMax: 4, unmade: 200, hunted: O.woke, span: 400, next: Math.round(E.M.year + 3), fear: { step: 5, at: Math.round(E.M.year - 5), loved: 1, sieged: 1 } });
+  let years = 0, war = null;
+  while (!O.end && years < 60) { E.advanceYears(1); years++; if (X.war) { war = war || { frac: 0 }; war.frac = Math.max(war.frac, X.war.frac) } }
+  const said = re => O.deeds.some(d => re.test(d.t)), gave = said(/^chose the door to the Source, and gave themselves up/), refused = said(/^refused, and chose/);
+  ok(said(/^was brought before the Source/), `${O.name}, able to rewrite the Source, was set the two doors`);
+  ok(gave || (refused && war && said(/taken in a single night|^saw the first towns/)), gave ? `${O.name} gave themselves up: ${O.end && O.end.t}` : `${O.name} refused, and the Source went to war on everything they loved: it took ${Math.round(((war || {}).frac || 0) * 100)}% of their world${O.end ? `; their life ended: ${O.end.t}` : ''}`);
+  ok(!(O.end && X.war), 'once the One is gone, the war is over, and the Source lets go of what it took');
+  check(E, 'after the doors');
 }
 // the record: read back unchanged, and two reloads carry on exactly the same way
 {

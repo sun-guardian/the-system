@@ -70,7 +70,7 @@ let VW = innerWidth, VH = innerHeight, dpr = 1;
 function resize() { dpr = Math.min(phone ? 1.5 : 2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = Math.round(VW * dpr); cv.height = Math.round(VH * dpr) }
 resize(); addEventListener('resize', resize);
 
-let meta, U, G, S, p, civ, town, P, X = null, O = null, oneHere = false, unmade = false, stillNow = false, stillAt = 0, age = 0, sea = false, clim = 'mild', SC = null;
+let meta, U, G, S, p, civ, town, P, X = null, O = null, oneHere = false, unmade = false, stillNow = false, takenNow = false, stillAt = 0, age = 0, sea = false, clim = 'mild', SC = null;
 let tod = .4, timeOn = !REDUCE, follow = false, actT0 = null, act = null, last = performance.now(), frames = 0, framed = false, lastDraw = 0;
 const DAY_S = 480;   // a day passes in eight minutes here
 const hash = (...a) => { let h = 2166136261; for (const v of a) { const s = String(v); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } h ^= 124; h = Math.imul(h, 16777619) } return h >>> 0 };
@@ -500,6 +500,7 @@ function oneDoing() {
   if (!O) return '';
   if (O.end) return `${O.name} is gone.`;
   if (stillNow) return `${O.name} walks among the people of ${town.name}, every one of them stopped where they stood. The Source is holding the town still, unharmed, to make them come.`;
+  if (takenNow) return `${O.name} walks among the people of ${town.name}, and every face that turns toward them is the Source's: it has taken the whole town, as it is taking everything they love.`;
   if (unmade) return `${O.name} stands where ${town.name} was. The Source unmade it, as if it had never been built, to force them to come.`;
   if (O.phase === 'unknowing') {
     const night = tod > .86 || tod < .2, sl = O.asleep;
@@ -688,7 +689,10 @@ function setupAct(kind, how) {
       mate.inside = false; mate.x = sx + 1.4; mate.y = sy + .2; mate.lock = { x: mate.x, y: mate.y, speed: 0 }; S.mate = mate;
       ks.forEach((k, i) => { k.inside = false; k.x = sx + 26; k.y = sy - 8 + i * 12; k.lock = { x: k.x, y: k.y, speed: 0 }; at(1.5, () => { k.possessed = 1 }); at(3, () => { k.lock = { x: mate.x + 2 + i, y: mate.y + (i ? 1.4 : -1.4), speed: 2.4 } }) });
       at(9, () => { ring(mate.x, mate.y, [150, 220, 230], 6, 2200); glitchUntil = performance.now() + 200; oneGlow = .5 });
-      if (how === 'forgot') {   // they walk away past the One, a stranger who does not know them
+      if (how === 'possessed') {   // a Keeper goes into them, and they turn on the One
+        at(10, () => { mate.possessed = 1; ks.forEach(k => { k.possessed = 0; k.lock = null }); glitchUntil = performance.now() + 250 });
+        at(11, () => { mate.lock = { x: A.x, y: A.y, speed: 2.6 } }); at(12, () => hold(sx - 9, sy + 3, 2.2)); at(15, () => { mate.lock = { x: A.x + 1.5, y: A.y, speed: 2.6 } });
+      } else if (how === 'forgot') {   // they walk away past the One, a stranger who does not know them
         at(10, () => { ks.forEach(k => { k.possessed = 0; k.lock = null }); mate.lock = { x: mate.x + 40, y: mate.y + 14, speed: .9 } });
         at(12, () => hold(sx + 6, sy + 2, .8)); at(16, () => hold(A.x, A.y, 0));
       } else {   // held still, then gone where no one can reach them
@@ -704,9 +708,10 @@ function setupAct(kind, how) {
       if (how === 'left') { at(1, () => hold(sx + 7, sy + 2, .9)); at(7, () => { mate.lock = { x: mate.x + 30, y: mate.y + 12, speed: .8 }; oneGlow = .7 }) }
       else {
         if (how === 'hold') { mate.frozen = true; for (const t of [1, 3, 5, 7]) at(t, () => ring(mate.x, mate.y, [150, 220, 230], 3, 1600)) }
+        if (how === 'unpossess') mate.possessed = 1;
         at(1, () => hold(mate.x - 1.4, mate.y, 1.3));
         for (let t = 8; t < 13; t += .5) at(t, () => spark([A.x, A.y], [mate.x, mate.y], [255, 226, 160]));
-        at(13, () => { mate.frozen = false; flash(mate.x, mate.y, [255, 230, 180], 3); ring(mate.x, mate.y, [255, 220, 160], 8, 1800); S.glow = [13, 15, 1, 2.2] });
+        at(13, () => { mate.frozen = false; mate.possessed = 0; flash(mate.x, mate.y, [255, 230, 180], 3); ring(mate.x, mate.y, [255, 220, 160], 8, 1800); S.glow = [13, 15, 1, 2.2] });
         const ns = SC.pois.filter(q => q.kind === 'gather' || q.kind === 'water' || q.kind === 'play'), q = ns.length ? ns[0] : { x: sx - 20, y: sy };
         at(16, () => { hold(q.x, q.y, .9); mate.lock = { x: q.x + 1.1, y: q.y, speed: .9 } });
       }
@@ -1016,6 +1021,8 @@ function draw(now, dt) {
   if (sea) drawSea(now);
   drawLights(now);
   if (act && act.void) { const k = clamp((now - act.void) / 16000, 0, 1), r = Math.hypot(VW, VH) / 2, gr = g.createRadialGradient(vcx, vcy, r * (1 - k * .85), vcx, vcy, r * (1.25 - k * .5)); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${.9 * k})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH) }
+  // taken by the Source: a cold wash over everything, beating slowly
+  if (takenNow) { g.fillStyle = `rgba(110,200,200,${.1 + .04 * Math.sin(now / 900)})`; g.fillRect(0, 0, VW, VH) }
   if (stillAt) { const k = stillAt === 1 ? 1 : clamp((now - stillAt) / 2500, 0, 1); g.fillStyle = `rgba(150,195,205,${.16 * k})`; g.fillRect(0, 0, VW, VH); g.strokeStyle = `rgba(190,235,240,${.05 * k})`; g.lineWidth = 1; g.beginPath(); for (let y = 0; y < VH; y += 4) { g.moveTo(0, y + .5); g.lineTo(VW, y + .5) } g.stroke() }
   if (now < glitchUntil) glitch();
   labels(now);
@@ -1150,12 +1157,14 @@ window.__show = startShow;
   unmade = !!town.gone && !(then != null && then < town.gone) && q('act') !== 'unmaking';
   // held still by the Source (as it is now, or at the time asked for): every being stopped where they stood
   stillNow = !!town.held && !(then != null && then < town.held) && q('act') !== 'hold' && q('act') !== 'free';
+  // taken over by the Source, at war with the One: every being in it a Keeper's, going through their days
+  takenNow = !!town.taken && !(then != null && then < town.taken) && !stillNow;
   clim = p.climate === 'desert' ? 'dry' : p.climate === 'hot' ? 'hot' : p.climate === 'ice' || p.T < 262 || (Math.abs(town.lat) > 62 && p.T < 292) ? 'cold' : 'mild';
   // the time of day: as asked (?tod=0..1, or ?when=), or where the sun is over the town on the real clock
   const when = { dawn: .26, day: .4, morning: .36, noon: .5, afternoon: .62, dusk: .745, evening: .8, night: .93 }[q('when')];
   tod = q('tod') != null && isFinite(+q('tod')) ? (+q('tod') % 1 + 1) % 1 : when != null ? when : ((Date.now() / 1000 / DAY_S) + (town.lon || 0) / 360 + 5) % 1;
   document.title = `${town.name} · The System`; $('title').textContent = town.name;
-  $('st').textContent = stillNow ? `${town.name}, held still by the Source: every being in it stopped where they stood, unharmed${oneHere ? `. The One, ${O.name}, is here` : ''}` : unmade ? `Where ${town.name} stood: a ${MI.townWord(town.pop)} of the ${P.name} on ${p.name}, until the Source unmade it${oneHere ? `. The One, ${O.name}, is here` : ''}` : `${cap(article(MI.townWord(town.pop)))} of the ${P.name} on ${p.name} · ${V2.big(town.pop)} beings · the age of ${MI.ageOf(P)}${oneHere ? ` · the One, ${O.name}, lives here` : ''}`;
+  $('st').textContent = stillNow ? `${town.name}, held still by the Source: every being in it stopped where they stood, unharmed${oneHere ? `. The One, ${O.name}, is here` : ''}` : takenNow ? `${town.name}, taken by the Source: every being in it a Keeper's, wearing their own faces, nothing they do their own${oneHere ? `. The One, ${O.name}, is here` : ''}` : unmade ? `Where ${town.name} stood: a ${MI.townWord(town.pop)} of the ${P.name} on ${p.name}, until the Source unmade it${oneHere ? `. The One, ${O.name}, is here` : ''}` : `${cap(article(MI.townWord(town.pop)))} of the ${P.name} on ${p.name} · ${V2.big(town.pop)} beings · the age of ${MI.ageOf(P)}${oneHere ? ` · the One, ${O.name}, lives here` : ''}`;
   $('stage').textContent = `Around ${S.name}, in ${G.name}, ${V2.years(yearNowF())} after the big bang.`;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, { label: G.name, href: V2.link('galaxy.html', { u: U.id, g: G.id }) }, { label: S.name, href: V2.link('system.html', { u: U.id, g: G.id, s: S.id }) }, { label: p.name, href: V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id, town: town.id }) }, { label: town.name }]);
   $('upb').href = V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: p.id, town: town.id }); $('upb').textContent = `Up to ${p.name}`;
@@ -1176,6 +1185,7 @@ window.__show = startShow;
   for (const A of AG) if (wantOut(A) && (RA.chance(.85) || A.one)) { A.inside = false; plan(A, RA); if (A.goal) { A.x = A.goal.x; A.y = A.goal.y; A.node = A.path.length ? A.path[A.path.length - 1] : A.node; A.path = []; A.goal = null; A.wait = RA.range(2, 30) } }
   for (const V of VE) stepVehicle(V, 0);
   if (stillNow) AG.forEach(A => { if (!A.one) A.frozen = true });
+  if (takenNow) AG.forEach(A => { if (!A.one) A.possessed = 1 });
   if (q('act') && (oneHere || q('act') === 'hold' || q('act') === 'free')) act = setupAct(q('act'), q('how'));
   controls();
   if (!V2.show) nowBox();

@@ -396,7 +396,7 @@ function townTip(T, x, y) {
   }
   tp.style.pointerEvents = 'auto';
   const t = T.t, P = T.P, inst = Object.entries(t.inst || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => MI.INST[k] ? MI.INST[k].names[n - 1] : '').filter(Boolean);
-  tp.innerHTML = `<b>${esc(t.name)}</b>${cap(article(MI.townWord(t.pop)))} of the ${esc(P ? P.name : 'unknown')}, ${V2.big(t.pop)} ${t.pop === 1 ? 'being' : 'beings'}. Founded in ${yearOf(t.founded)}.${inst.length ? ` It has ${inst.join(', ')}.` : ''}${t.held ? ` The Source holds it still: every being in it stopped where they stood, unharmed.` : ''} <a href="${townLink(T)}">Walk its streets</a>`;
+  tp.innerHTML = `<b>${esc(t.name)}</b>${cap(article(MI.townWord(t.pop)))} of the ${esc(P ? P.name : 'unknown')}, ${V2.big(t.pop)} ${t.pop === 1 ? 'being' : 'beings'}. Founded in ${yearOf(t.founded)}.${inst.length ? ` It has ${inst.join(', ')}.` : ''}${t.held ? ` The Source holds it still: every being in it stopped where they stood, unharmed.` : ''}${t.taken && !t.held ? ' The Source has taken it: every being in it a Keeper\'s, wearing their own faces.' : ''} <a href="${townLink(T)}">Walk its streets</a>`;
   tp.hidden = false; tp.style.left = Math.min(innerWidth - 290, x + 14) + 'px'; tp.style.top = Math.min(innerHeight - 120, y + 14) + 'px';
 }
 const ROLE = { leader: 'leader', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', founder: 'founder', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage' };

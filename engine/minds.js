@@ -414,7 +414,7 @@ function town_step(ctx, P0, towns) {
   // the people lives in its towns, the biggest holding most
   const w = towns.map((t, i) => 1 / (1 + i * .8)), sum = w.reduce((a, b) => a + b, 0) || 1;
   towns.forEach((t, i) => {
-    if (t.held) return;   // a town the Source holds still: no one in it is born, dies, builds or leaves until it lets go
+    if (t.held || t.taken) return;   // a town the Source holds still, or has taken over: no one in it lives their own life until it lets go
     const before = townWord(t.pop); t.pop = Math.round(P0.pop * w[i] / sum * (P0.know.includes('farming') ? .7 : 1));
     if (townWord(t.pop) === 'great city' && before !== 'great city' && !t.great) t.great = 1, say(ctx, `${t.name} of the ${P0.name} grew into a great city.`, P0, false);
     // institutions: a town builds what its people values, once it knows how
@@ -551,7 +551,7 @@ function relations(ctx) {
       w.to = Math.round(ctx.now()); w.how = crush ? 'conquest' : 'victory'; w.win = win.id; warLesson(ctx, w, win.id);
       setRel(civ, A.id, B.id, -.3);
       // the winner takes towns; a crushed people is taken in whole, or (rarely, if it is another kind) wiped out
-      const theirs = civ.towns.filter(t => t.people === lost.id && !t.gone && !t.held);
+      const theirs = civ.towns.filter(t => t.people === lost.id && !t.gone && !t.held && !t.taken);
       // the defenders' heroes: one who held a town, if the attacked side won; one who made a last stand, if it fell
       const held = theirs.slice().sort((a, b) => b.pop - a.pop)[0];
       if (win.id === w.b && rng.chance(.6)) { const T = civ.towns.filter(t => t.people === win.id && !t.gone).sort((a, b) => b.pop - a.pop)[0]; if (T) notable(ctx, win, 'warrior', `held ${T.name} against the ${lost.name} when all seemed lost`, true) }
