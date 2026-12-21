@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959041075.242727,
+ "year": 6959042172.7225275,
  "launched": 1797561499014,
- "savedAt": 1797849025928,
+ "savedAt": 1797850855061,
  "universes": [
   "u1"
  ],
@@ -338,12 +338,12 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 2,
-   "awake": 1,
+   "awake": 0,
    "keepers": 5,
    "one": null,
    "refuge": "Foele"
   }
  ],
- "record": 176,
- "stateSha": "a88228561beccf8882177e98bb169f5ccc60d76d"
+ "record": 177,
+ "stateSha": "6a3afdc038a21ae8639e792a9601b42f75d6855a"
 }
