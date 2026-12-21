@@ -21,6 +21,7 @@
 <div id="cap" hidden></div>
 <div id="tools"><a class="btn" id="backb">Their life</a><button class="btn" id="againb">Again</button></div>
 <div id="credit">Created by Ryan Yorke</div>
+<script src="assets/still.js"></script>
 <script src="engine/cosmos.js"></script>
 <script src="engine/planet.js"></script>
 <script src="engine/minds.js"></script>
@@ -132,7 +133,7 @@ function drawSkyline(list, yb, t, o) {
 }
 // the One, as their species, lit by the scene and edged with gold; in the water up to their middle if they live in the sea
 function theOne(x, y, h, o) {
-  o = o || {};
+  o = o || {}; onePos = [x, y, h, Beings.headY(F, h, o)];
   const glow = o.glow == null ? 1 : o.glow;
   if (glow > 0) { const gl = g.createRadialGradient(x, y - h * .5, 0, x, y - h * .5, h * 1.1); gl.addColorStop(0, `rgba(255,214,140,${.22 * glow})`); gl.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gl; g.fillRect(x - h * 1.2, y - h * 1.6, h * 2.4, h * 2.2) }
   Beings.side(g, F, x, y, h, { dir: o.dir || 1, t: o.t || 0, light: L.fig, rim: glow > .05 ? [255, 214, 140] : null, pose: o.pose || 'stand', child: o.child });
@@ -530,6 +531,48 @@ SC.bells = { when: 'day', draw(t) {
   placeOne(t, { pose: 'look up' });
 } };
 // their star (or a moon) rising, and the feeling that something is watching back
+// the Source, where it is (for the book): a pale, endless place; rings that turn; windows onto the worlds it tends,
+// theirs among them; and, as it watches (?v=watch), the rings drawing in to a single cold point
+SC.source = { when: 'day', draw(t) {
+  const gr = g.createRadialGradient(W * .5, H * .45, 0, W * .5, H * .45, Math.max(W, H) * .8); gr.addColorStop(0, css([236, 242, 244])); gr.addColorStop(1, css([150, 166, 176])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const k = v === 'watch' ? ease(t / 8) : .6;
+  for (let i = 0; i < 18; i++) { g.strokeStyle = `rgba(60,130,140,${.05 + .06 * Math.sin(t * .6 + i)})`; g.lineWidth = 1 + (i % 3); g.beginPath(); g.ellipse(W * .5, H * .46, W * (.04 + i * .05) * (1.4 - k * .5), H * (.02 + i * .03) * (1.4 - k * .5), Math.sin(t * .05 + i) * .2, 0, TAU); g.stroke() }
+  for (let i = 0; i < 14; i++) {   // windows onto the worlds
+    const fw = Math.min(W, H) * (.08 + (i % 3) * .02), fh = fw * .62, x = ((i * 211 + t * (6 + i % 4 * 3)) % (W + fw * 3)) - fw * 1.5, y = H * (.06 + ((i * .41) % 1) * .8), dk = i % 3 === 0, own = i === 5;
+    const sg = g.createLinearGradient(0, y, 0, y + fh); sg.addColorStop(0, css(sea && own ? [30, 90, 120] : dk ? [30, 40, 70] : [120, 170, 210], .6)); sg.addColorStop(1, css(own ? [20, 50, 70] : dk ? [70, 60, 80] : [220, 210, 180], .6)); g.fillStyle = sg; g.fillRect(x, y, fw, fh);
+    g.fillStyle = css([40, 50, 50], .45); g.fillRect(x, y + fh * .7, fw, fh * .3); g.strokeStyle = own ? 'rgba(80,200,200,.8)' : 'rgba(60,70,76,.35)'; g.lineWidth = own ? 2 : 1; g.strokeRect(x, y, fw, fh);
+  }
+  const r = Math.min(W, H) * (.05 + .05 * (1 - k)), cx = W * .5, cy = H * .46, gl = g.createRadialGradient(cx, cy, 0, cx, cy, r * 5); gl.addColorStop(0, 'rgba(120,250,240,.95)'); gl.addColorStop(.25, 'rgba(120,250,240,.35)'); gl.addColorStop(1, 'rgba(120,250,240,0)');
+  g.fillStyle = gl; g.fillRect(cx - r * 5, cy - r * 5, r * 10, r * 10);
+  g.strokeStyle = 'rgba(40,140,150,.85)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(cx, cy, r * 2.2, r * 1.1, 0, 0, TAU); g.stroke();
+  g.fillStyle = 'rgba(16,60,70,.9)'; g.beginPath(); g.arc(cx, cy, r * .55, 0, TAU); g.fill();
+} };
+// beneath the sea, where a people of the sea live: light from above, their domes in the distance, drifting motes
+function underwater(t) {
+  const d = L.day, top = mix([8, 22, 40], [70, 150, 175], d), bot = mix([2, 6, 14], [12, 52, 78], d);
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css(top)); gr.addColorStop(1, css(bot)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 7; i++) { const x = W * ((i * .23 + .1) % 1) + Math.sin(t * .2 + i) * W * .02, wd = W * (.04 + (i % 3) * .02), a = (.05 + .05 * Math.sin(t * .5 + i * 2)) * (.3 + d);
+    const rg = g.createLinearGradient(0, 0, 0, H * .9); rg.addColorStop(0, `rgba(210,250,255,${a})`); rg.addColorStop(1, 'rgba(210,250,255,0)'); g.fillStyle = rg; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + wd, 0); g.lineTo(x + wd * 3 + W * .1, H * .9); g.lineTo(x + W * .1, H * .9); g.fill() }
+  const yb = H * .78; for (const b of sky0) { g.fillStyle = css(mix(bot, top, .45), .9); g.beginPath(); g.ellipse(b.x * 1.6 - W * .5, yb, b.w * 1.4, b.h * 1.6, 0, Math.PI, TAU); g.fill(); if (d < .5) { g.fillStyle = `rgba(150,240,230,${.5 * (1 - d)})`; g.fillRect(b.x * 1.6 - W * .5 - 2, yb - b.h * .8, 4, 4) } }
+  g.fillStyle = css(mix([10, 24, 30], [60, 90, 90], d)); g.fillRect(0, yb, W, H - yb);
+  const R = new C.RNG(seed + 5); for (let i = 0; i < 90; i++) { const x = R.next() * W, y = (R.next() * H - t * 6 * (.5 + R.next())) % H; g.fillStyle = `rgba(220,255,250,${.15 + .25 * R.next()})`; g.fillRect(x, (y + H) % H, 2, 2) }
+}
+// a portrait, for the book: the One up close, and whoever is with them (?v=): someone of their kind, a friend, a
+// Keeper wearing someone's face, three Keepers all alike, a crowd turned on them, someone held still or taken over
+SC.portrait = { when: 'day', draw(t) {
+  if (sea) underwater(t); else { sky(t); landOrSea(t); drawSkyline(sky0, Y0(), t) }
+  // (?far=1: further back, the One among their people, whoever is with them at the same distance)
+  const who = v || '', two = who && who !== 'crowd', pose = V2.param('pose') || 'stand', y0 = ey != null ? ey : V2.yearNow(meta), far = V2.param('far') ? .46 : 1;
+  const h = H * .92 / F.scale * far, y = far < 1 ? H * .93 : H * 1.04, awake = O.woke != null && y0 >= O.woke, R = new C.RNG(seed + 77);
+  const kin = k => Object.assign({}, F, { col: F.col.map(c => clamp(c * (k + R.next() * .3), 0, 255)) });
+  const cold = [120, 240, 230], lt = L.fig;
+  if (far < 1 && who !== 'crowd') for (let i = 0; i < 7; i++) { const d = R.next(); Beings.side(g, kin(.7), W * (.05 + R.next() * .9), H * (.8 + d * .06), h * (.45 + d * .25), { dir: R.next() < .5 ? 1 : -1, t: t + i, light: lt.map(x => x * .7), alpha: .8 }) }
+  if (who === 'parents') { Beings.side(g, kin(.85), W * .2, y + H * .02, h * .95, { dir: 1, t, light: lt }); Beings.side(g, kin(.85), W * .8, y + H * .02, h * .95, { dir: -1, t: t + 1, light: lt }); theOne(W * .5, y - H * .06 * far, h * .9, { t, glow: .25, dir: 1, child: true }); return }
+  if (who === 'crowd') for (let i = 0; i < (far < 1 ? 14 : 9); i++) { const d = i / 8, side = far < 1 && i % 2 ? -1 : 1, hh = h * (far < 1 ? .9 - (i % 5) * .08 : .5 - d * .22); Beings.side(g, kin(.6), far < 1 ? W * (.38 + side * (.14 + (i >> 1) * .06)) : W * (.5 + d * .5) + (R.next() - .5) * W * .05, far < 1 ? y - (i % 3) * H * .03 : H * (1.0 - d * .2), hh, { dir: side < 0 ? 1 : -1, t: t + i, light: lt.map(x => x * .8), rim: cold }) }
+  if (who === 'three') { const Fk = kin(.75); for (let i = 2; i >= 0; i--) Beings.side(g, Fk, W * (.6 + i * .14), y - i * H * .1 * far, h * (.88 - i * .16), { dir: -1, t, light: lt.map(x => x * .85), rim: cold }) }
+  if (two && who !== 'three') Beings.side(g, kin(who === 'friend' ? .9 : .7), W * .74, y, h * .94, { dir: -1, t: t + 2, light: who === 'held' ? lt.map(x => x * .75) : lt, rim: who === 'keeper' || who === 'possessed' ? cold : who === 'held' ? [150, 210, 230] : null, alpha: who === 'held' ? .8 : 1 });
+  theOne(two ? W * .3 : W * .42, y, h, { t, pose, glow: awake ? .7 : .12, dir: 1, child: child() });
+} };
 SC.rise = { when: 'dawn', draw(t) {
   tod = .23 + t * .004; L = light(tod); sky(t); seaBand(t); drawSkyline(sky0, Y0(), t); shore(t);
   if (L.sunAt && t > 8) { const [x, y, r] = L.sunAt, a = ease((t - 8) / 4) * (.6 + .4 * Math.sin(t * 2)); g.strokeStyle = `rgba(160,240,230,${.45 * a})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, r * 2.2, r * 1.1, 0, 0, TAU); g.stroke(); g.beginPath(); g.arc(x, y, r * .5, 0, TAU); g.stroke() }
@@ -537,13 +580,22 @@ SC.rise = { when: 'dawn', draw(t) {
 } };
 
 // ---------- running a scene
-let sky0 = [];
+let sky0 = [], onePos = null, view = { z: 1, x: 0, y: 0 };
+const STILL = !!(window.__still && window.__still.on);
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   const t = t0 == null ? 0 : Math.max(0, (now - t0) / 1000);
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); view = { z: 1, x: 0, y: 0 };
+  // a still for the book, closer in: on the One (where they were last drawn), kept inside the scene
+  const c = STILL && window.__cam;
+  if (c && c.zoom > 1 && onePos) {
+    const z = c.zoom, [x, y, h, hd] = onePos, fx = x + (c.dx || 0) * W, fy = y + hd * (c.fy != null ? c.fy : .8);
+    const ox = clamp(W * .5 - fx * z, W - W * z, 0), oy = clamp(H * .46 - fy * z, H - H * z, 0);
+    view = { z, x: ox, y: oy }; g.setTransform(dpr * z, 0, 0, dpr * z, dpr * ox, dpr * oy);
+  }
   if (scene !== 'rise') L = light(tod);
-  SC[scene].draw(t);
+  onePos = null;
+  if (!window.__skipDraw) SC[scene].draw(t);
   frames++; if (!window.__drawn && frames > 2) window.__drawn = performance.now();
   requestAnimationFrame(frame);
 }
@@ -574,6 +626,9 @@ window.__show = () => { if (t0 == null) t0 = performance.now() };
   if (q('text')) { $('cap').hidden = false; $('cap').innerHTML = `<span class="w">${esc(q('title') || '')}</span>${esc(q('text'))}` }
   let framed = false; try { framed = window.parent !== window && !!window.parent.__v2cache } catch (e) {}
   if (!framed) { const tm = setInterval(() => { if (window.__drawn) { clearInterval(tm); setTimeout(window.__show, 600) } }, 100) }
+  window.__onePx = () => onePos ? [onePos[0] * view.z + view.x, (onePos[1] + onePos[3] * 1.1) * view.z + view.y] : null;
+  window.__resize = () => { resize(); sky0 = skyline(W * .35, W * .95, 0); if (SC[scene].init) SC[scene].init() };
+  window.__ready = true;
   requestAnimationFrame(frame);
 })();
 }

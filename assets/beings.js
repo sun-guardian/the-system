@@ -213,5 +213,11 @@
     }
     g.restore();
   }
-  root.Beings = { form, top, side, css, hash };
+  // where a being drawn by side() has its head: how far above its feet (negative), by its body plan
+  function headY(F, h, o) {
+    o = o || {}; const k = h * F.scale * (o.child ? .65 : 1) / 1.7;
+    const u = F.limbs === 't' ? (F.swim ? .64 : .69) : F.limbs === 'f' ? .55 : F.limbs === '0' ? .97 : F.limbs === 'l4' ? 1.05 : F.limbs === 'l6' ? .65 : F.limbs === 'l8' ? .5 : o.pose === 'sit' ? 1.3 : 1.7;
+    return -u * k;
+  }
+  root.Beings = { form, top, side, css, hash, headY };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -41,6 +41,7 @@
 <div id="tip" hidden></div>
 <div id="credit">Created by Ryan Yorke</div>
 <div id="preview" hidden></div>
+<script src="assets/still.js"></script>
 <script src="engine/cosmos.js"></script>
 <script src="engine/planet.js"></script>
 <script src="engine/minds.js"></script>
@@ -549,7 +550,7 @@ function setupAct(kind, how) {
   if (!one) return null;
   const A = one, home = A.home, sx = home.door[0] + 2, sy = home.door[1] - 4;
   const hold = (x, y, sp) => { A.lock = { x, y, speed: sp } };
-  const S = { kind, ev: [], done: false };
+  const S = { kind, ev: [], done: false, c: [sx, sy] };
   const at = (t, f) => S.ev.push({ t, f });
   hold(sx, sy, 6); A.x = sx; A.y = sy; A.inside = false;
   if (kind === 'wake') {
@@ -1025,12 +1026,12 @@ function draw(now, dt) {
   if (takenNow) { g.fillStyle = `rgba(110,200,200,${.1 + .04 * Math.sin(now / 900)})`; g.fillRect(0, 0, VW, VH) }
   if (stillAt) { const k = stillAt === 1 ? 1 : clamp((now - stillAt) / 2500, 0, 1); g.fillStyle = `rgba(150,195,205,${.16 * k})`; g.fillRect(0, 0, VW, VH); g.strokeStyle = `rgba(190,235,240,${.05 * k})`; g.lineWidth = 1; g.beginPath(); for (let y = 0; y < VH; y += 4) { g.moveTo(0, y + .5); g.lineTo(VW, y + .5) } g.stroke() }
   if (now < glitchUntil) glitch();
-  labels(now);
+  if (!STILL) labels(now);
 }
 
 // ---------- the camera: following the One (or drifting, as a scene in the highlights); drag and zoom
 let showT0 = null, baseS = 6;
-const CINE = !!V2.param('cine');
+const CINE = !!V2.param('cine'), STILL = !!V2.param('still');
 function stepCam(now, dt) {
   const show = V2.show, t = showT0 == null ? 0 : Math.max(0, (now - showT0) / 1000);
   if (show && CINE) {   // as a film: a change of shot every so often, close, then wider, then close again
@@ -1041,6 +1042,11 @@ function stepCam(now, dt) {
   else if (show && !one) { cam.tx = Math.sin(t * .02) * SC.w * .15; cam.ty = Math.cos(t * .017) * SC.h * .1 }
   const k = Math.min(1, dt * (show ? (CINE ? .6 : 1.2) : 2.2));
   cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.s += (cam.ts - cam.s) * Math.min(1, dt * 3);
+  // a still for the book: framed exactly as asked, on the One (or wherever the camera was), with no easing
+  if (STILL && window.__cam) {
+    const c = window.__cam, on = one && !one.inside && !one.hidden, at = on ? [one.x, one.y + 2] : act && act.c ? [act.c[0], act.c[1] + 2] : null;
+    cam.s = cam.ts = baseS * (c.zoom || 1); if (at) { cam.x = cam.tx = at[0] + (c.dx || 0) * VW / cam.s; cam.y = cam.ty = at[1] + (c.dy || 0) * VH / cam.s / K }
+  }
   const hx = SC.w / 2 - 12, hy = SC.h / 2 - 10;
   cam.x = clamp(cam.x, -hx, hx); cam.y = clamp(cam.y, -hy, hy);
 }
@@ -1120,7 +1126,7 @@ function frame(now) {
   if (!stillAt) for (const V of VE) stepVehicle(V, dt);
   stepAct(now); stepCam(now, dt);
   focus = one && !one.inside && !one.hidden ? { x: one.x, y: one.y, d: depth(one.x, one.y, 0) } : { x: cam.x, y: cam.y, d: depth(cam.x, cam.y, 0) };
-  draw(now, dt);
+  if (!window.__skipDraw) draw(now, dt);
   frames++; if (!window.__drawn && frames > 2) window.__drawn = performance.now();
   if (frames % 90 === 0 && !V2.show) nowBox();
   requestAnimationFrame(frame);
@@ -1192,6 +1198,11 @@ window.__show = startShow;
   // outside the highlights, an acted-out scene starts on its own once the page is drawn
   try { framed = window.parent !== window && !!window.parent.__v2cache } catch (e) {}
   if (!framed) { const t = setInterval(() => { if (window.__drawn) { clearInterval(t); setTimeout(startShow, 800) } }, 100) }
+  // (for the book: where the One's head is on the screen, and how many are about)
+  window.__onePx = () => one && !one.inside && !one.hidden ? P3(one.x, one.y, (sea ? one.z : 0) + (one.child ? 1.6 : 2.4) * FIG * .8) : null;
+  // (and for a panel of another shape: the same amount of the world for the same area of picture)
+  window.__resize = () => { resize(); baseS = Math.sqrt(VW * VH) / 45 };
+  window.__ready = true;
   requestAnimationFrame(frame);
   setInterval(() => { if (!V2.show) panes() }, 60000);
 })();
