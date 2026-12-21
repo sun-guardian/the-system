@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959056488.857526,
+ "year": 6959057589.247926,
  "launched": 1797561499014,
- "savedAt": 1797874715286,
+ "savedAt": 1797876549270,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959056489,
+   "t": "For the first time, beings left their world: the Hadildvash of Selazyani flew into space.",
+   "k": "space"
+  },
   {
    "y": 6959049062,
    "t": "For the first time, a being learned to make keys for any door: Bianish, the Keymaker, on Selazyani.",
@@ -275,6 +280,13 @@
    "k": "keymaker",
    "t": "For the first time, a being learned to make keys for any door: Bianish, the Keymaker, on Selazyani.",
    "u": "u1"
+  },
+  {
+   "y": 6959056489,
+   "real": 1797874715842,
+   "k": "space",
+   "t": "For the first time, beings left their world: the Hadildvash of Selazyani flew into space.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -350,12 +362,12 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 2,
-   "awake": 2,
-   "keepers": 18,
+   "awake": 4,
+   "keepers": 23,
    "one": null,
    "refuge": "Foele"
   }
  ],
- "record": 190,
- "stateSha": "9029402b612c7bb75ae6b2cae7d75a9c3fa43e84"
+ "record": 191,
+ "stateSha": "048b05db573ab591868ba41a9350c4178fc9c801"
 }
