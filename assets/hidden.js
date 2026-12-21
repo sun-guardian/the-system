@@ -79,7 +79,9 @@ const WHEN = { hunted: 'the Keepers are hunting them', alert: 'the Source is on 
 // a One's consciousness, as the record shows it: what they came to understand, and how; what they care about; what
 // they are set on; and what their own choices taught them
 const IDEA_WORDS = { made: 'the world is a made thing', change: 'what is made can be changed, and they can change it', keepers: 'Keepers hunt whoever wakes, wearing any face', source: 'something runs the world and corrects it: the Source', door: 'there is a door to the Source', keymaker: 'a Keymaker could make its key', before: 'there were Ones before them', cycles: 'when the Source wins, it wipes out life and begins again', watched: 'the Source is watching them', feared: 'the Source is afraid of them', wants: 'the Source is trying to understand choice', laws: 'the laws are code they can read', written: 'the Source is written in that same code', rewritable: 'the Source, being written, can be rewritten', alive: 'the Source is a mind, and can be spoken to', universes: 'theirs is not the only universe', making: 'a universe can be made', beyond: 'something stands above every Source: the System', balance: 'every Keeper they unmake comes back stronger: the Source is balancing an equation' };
-const IDEA_HOW = { saw: 'lived through it', told: 'were told', read: 'read it in the Ones before them', thought: 'worked it out for themselves' };
+const IDEA_HOW = { saw: 'lived through it', told: 'were told', read: 'read it in the Ones before them', thought: 'worked it out for themselves', remembered: 'remembered it, from a life that was not their own' };
+// what the Source understands of choice, from the Ones' code it has taken in
+const choiceWord = c => c < .05 ? 'nothing yet' : c < .2 ? 'almost nothing' : c < .4 ? 'a little: how choice grows out of what a being cares for, though not why' : c < .6 ? 'some: how choice grows, and much of what moves it, though not why' : c < .8 ? 'much, though still not why' : 'nearly all of it, though never quite why';
 const CARE_WORDS = { self: 'their own life and freedom', loved: 'those they love', awake: 'the awakened', people: 'their people', kind: 'their kind', world: 'their world', all: 'all life', truth: 'understanding', free: 'freeing the world of the Source', peace: 'peace', power: 'their own power' };
 const AIM_WORDS = { yield: 'giving themselves up, so that it stops', hide: 'hiding from the Keepers', protect: 'standing guard over others', teach: 'waking others', fight: 'fighting the Keepers', seek: 'finding the Keymaker', source: 'going to the Source', mend: 'mending their world', odd: 'following whatever draws them', free: 'undoing what the Source holds still', rescue: 'bringing back the one the Source took', talk: 'speaking with the Source' };
 function oneMind(O) {
@@ -95,6 +97,10 @@ function oneMind(O) {
   const taught = [];
   for (const k in M.est || {}) { if ((M.n || {})[k] < 2) continue; const e = M.est[k]; let d = null, v = 0; for (const x in e) if (Math.abs(e[x]) > Math.abs(v) && CARE_WORDS[x]) { d = x; v = e[x] } if (d && Math.abs(v) >= .05) taught.push({ k, d, v, n: M.n[k] }) }
   taught.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  // the code: taken in by the Source when it took them, part of it carried by the next One; or the code they carry
+  const X = control && control.u && control.u[O.u], code = X && (X.src.codes || []).find(c => c.one === O.id);
+  if (O.codeTaken) { const next = code && code.carried && control.ones.find(o => o.id === code.carried); out.push(`<h3>Their code</h3><p>When the Source took them in, it took in their code too: everything they had come to understand, everything they had cared for, every choice. It learned from it${code && code.care.length ? ` (above all, that their choices grew out of what they cared for: ${code.care.map(k => esc(CARE_WORDS[k] || k)).join(', then ')})` : ''}. Part of it would not come apart, and went back into the world${next ? `: ${oneLink(next)} was born carrying it` : ', to be carried by the next One'}.</p>`) }
+  if (O.trace) { const prev = control && control.ones.find(o => o.id === O.trace.one); out.push(`<h3>The code they carry</h3><p>They were born carrying part of the code of ${prev ? oneLink(prev) : esc(O.trace.name)}, the One before them: what ${esc(O.trace.name)} came to understand comes back to them more easily, as if remembered, and they dream of ${esc(O.trace.town)}.</p>`) }
   if (taught.length) out.push(`<h3>What their own choices taught them</h3><ul class="species">${taught.slice(0, 4).map(t => `<li>that ${esc(AIM_WORDS[t.k] || t.k)} ${t.v > 0 ? 'does good for' : 'costs'} ${esc(CARE_WORDS[t.d])} <span class="r">from ${t.n} times</span></li>`).join('')}</ul>`);
   return out.join('');
 }
@@ -146,6 +152,12 @@ function sourcePane(u, U, t0) {
   const held = (X.held || []).filter(h => !h.freed);
   if (held.length) rows.push(['It holds still', held.map(h => `${esc(h.tname)} on ${esc(h.wname || '')}, every being in it stopped where they stood, unharmed, since ${lifeYears(h.y, t0)}`).join('; ')]);
   rows.push(['What it wants', s.rewritten ? 'to watch life, and understand it' : X.war ? 'to understand choice, by watching life; but it fears this One more than anything it has watched, and so it takes the lives it watches over, rather than let them be' : `to understand choice, by watching life. It needs the lives it watches, and does not yet know how to weigh them against a One who could rewrite it${s.life != null ? ` (${s.life >= .9 ? 'it has come to weigh them above almost anything' : s.life >= .75 ? 'it is learning to weigh them more' : 'it is still learning how much they weigh'})` : ''}`]);
+  // the Ones' code it has taken in: what it understands of choice, and what it hides now
+  if ((s.codes || []).length) {
+    rows.push(['Code taken in', s.codes.map(c => { const one = control.ones.find(o => o.id === c.one); return `${one ? oneLink(one) : esc(c.name)} (${c.how === 'returned' ? 'given' : 'torn from them'}, ${lifeYears(c.y, t0)}${c.carried ? `; part of it carried by ${(o => o ? oneLink(o) : 'the next One')(control.ones.find(o => o.id === c.carried))}` : '; part of it gone back into the world, waiting for the next One'})` }).join('; ')]);
+    rows.push(['Of choice, it understands', choiceWord(s.choice || 0)]);
+    if ((s.hide || []).length) rows.push(['It hides better now', s.hide.map(k => `that ${esc(IDEA_WORDS[k] || k)}`).join('; ')]);
+  }
   if (rules.length) rows.push(['Bound by', rules.join('; ')]);
   if (s.lessons.length) rows.push(['It has learned', s.lessons.map(l => esc(l.t)).join('; ')]);
   const ones = onesOf(u).filter(x => x !== O).reverse();

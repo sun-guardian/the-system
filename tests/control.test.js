@@ -137,6 +137,18 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   ok(!(O.end && X.war), 'once the One is gone, the war is over, and the Source lets go of what it took');
   check(E, 'after the doors');
 }
+// a One the Source takes in leaves it their code: it learns from it, and the next One is born carrying part of it
+{
+  const c = ctlOf(E), X = c.ctl.u.u1, taken = c.ctl.ones.filter(o => o.end && ['returned', 'defeated'].includes(o.end.how) && o.mind);
+  const codes = X.src.codes || [], missing = taken.filter(o => !o.codeTaken);
+  ok(taken.length && !missing.length && codes.length, `the Source took in the code of every One it took in (${taken.map(o => o.name).join(', ')}), and understands choice ${Math.round((X.src.choice || 0) * 100)}%: ${codes.length ? X.src.lessons.filter(l => /^what a One gives itself for|^how close a One can come|^that choice grows/.test(l.t)).map(l => l.t).slice(-2).join('; ') : ''}`);
+  while (c.ctl.ones.some(o => !o.end)) E.advanceYears(1);
+  if (E.M.stage === 3) E.advanceYears(1);
+  const n0 = c.ctl.ones.length, waiting = codes.find(k => !k.carried); c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);
+  const N = c.ctl.ones[n0];
+  ok(!waiting || (N && N.trace && N.trace.one === waiting.one), N && N.trace ? `${N.name} was born carrying part of the code of ${N.trace.name}` : 'no code was waiting for the next One');
+  check(E, 'after the code');
+}
 // the record: read back unchanged, and two reloads carry on exactly the same way
 {
   const rec = JSON.stringify(E.pack()), A = C.create(), B = C.create(); A.unpack(JSON.parse(rec)); B.unpack(JSON.parse(rec));

@@ -390,22 +390,26 @@ SC.doors = { close: true, draw(t) {
 const DEPS = { source: ['made', 'keepers'], door: ['source'], before: ['source'], cycles: ['before', 'source'], wants: ['watched', 'feared'], written: ['laws', 'source'], rewritable: ['written', 'change'], alive: ['wants'], universes: ['laws', 'before'], making: ['written', 'laws'] };
 SC.insight = { when: 'night', draw(t) {
   L.top = mix(L.top, [10, 12, 26], .4); sky(t); landOrSea(t);
-  const M = O && O.mind, at = ey != null ? ey + .5 : Infinity, ideas = M ? Object.entries(M.ideas || {}).filter(([, i]) => i.y <= at).sort((a, b) => a[1].y - b[1].y) : [];
-  const nw = v ? null : ideas.length ? ideas[ideas.length - 1][0] : null, pos = {}, n = Math.max(1, ideas.length);
-  ideas.forEach(([k], i) => { const R = new C.RNG(C.hashStr('idea|' + k)), a = Math.PI * (.1 + .8 * (i + .5) / n); pos[k] = [W * .5 - Math.cos(a) * W * .4 + (R.next() - .5) * W * .05, H * .52 - Math.sin(a) * H * .4 + (R.next() - .5) * H * .06] });
-  const dim = v ? .45 : 1, lit = nw ? ease((t - 3) / 3) : 1;
+  // (v=dream: not their own lights, but the faint ones of the One before, whose code they carry; v=remember: the
+  // newest comes back silver, remembered; v=code: every light drawn up out of them into the Source)
+  const M = O && O.mind, at = ey != null ? ey + .5 : Infinity;
+  const ideas = v === 'dream' ? (O && O.trace ? O.trace.ideas.map(k => [k, { y: 0 }]) : []) : M ? Object.entries(M.ideas || {}).filter(([, i]) => i.y <= at).sort((a, b) => a[1].y - b[1].y) : [];
+  const nw = v && v !== 'remember' ? null : ideas.length ? ideas[ideas.length - 1][0] : null, pos = {}, n = Math.max(1, ideas.length);
+  const LC = v === 'remember' || v === 'dream' ? '210,225,245' : '255,226,170', up = v === 'code' ? ease((t - 3) / 7) : 0;
+  ideas.forEach(([k], i) => { const R = new C.RNG(C.hashStr('idea|' + k)), a = Math.PI * (.1 + .8 * (i + .5) / n), d = up * Math.min(1, up * 1.4 + i / n * .4); pos[k] = [lerp(W * .5 - Math.cos(a) * W * .4 + (R.next() - .5) * W * .05, W * .5, d), lerp(H * .52 - Math.sin(a) * H * .4 + (R.next() - .5) * H * .06, H * .2, d)] });
+  const dim = v === 'dream' ? .3 + .25 * Math.sin(t * 2.2) : v && v !== 'remember' ? (v === 'code' ? 1 - up * .6 : .45) : 1, lit = nw ? ease((t - 3) / 3) : 1;
   for (const [k] of ideas) for (const d of DEPS[k] || []) if (pos[d]) {   // threads: what each grew from
     const [x0, y0] = pos[d], [x1, y1] = pos[k], f = k === nw ? lit : 1; if (f <= 0) continue;
-    g.strokeStyle = `rgba(255,220,160,${(k === nw ? .7 : .22) * dim})`; g.lineWidth = k === nw ? 2 : 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(lerp(x0, x1, f), lerp(y0, y1, f)); g.stroke();
+    g.strokeStyle = `rgba(${LC},${(k === nw ? .7 : .22) * dim})`; g.lineWidth = k === nw ? 2 : 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(lerp(x0, x1, f), lerp(y0, y1, f)); g.stroke();
   }
   for (const [k] of ideas) {   // the lights
     const [x, y] = pos[k], isNew = k === nw, a = isNew ? ease((t - 5.5) / 1.5) : 1; if (a <= 0) continue;
-    const r = (isNew ? 7 : 3.5) * Math.min(W, H) / 700, gl = g.createRadialGradient(x, y, 0, x, y, r * 6); gl.addColorStop(0, `rgba(255,226,170,${.5 * a * dim})`); gl.addColorStop(1, 'rgba(255,226,170,0)'); g.fillStyle = gl; g.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+    const r = (isNew ? 7 : 3.5) * Math.min(W, H) / 700, gl = g.createRadialGradient(x, y, 0, x, y, r * 6); gl.addColorStop(0, `rgba(${LC},${.5 * a * dim})`); gl.addColorStop(1, `rgba(${LC},0)`); g.fillStyle = gl; g.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
     g.fillStyle = `rgba(255,244,220,${a * dim})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     if (isNew && t > 5.5) { const k2 = ease((t - 5.5) / 2.5); g.strokeStyle = `rgba(255,236,190,${.8 * (1 - k2)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + k2 * 60, 0, TAU); g.stroke() }
   }
   const cx = W * .5, cy = H * .26;
-  if (v === 'speak' || v === 'peace') {   // the Source, all around: rings that turn, cold, or warm once there is peace
+  if (v === 'speak' || v === 'peace' || v === 'code') {   // the Source, all around: rings that turn, cold, or warm once there is peace
     const warm = v === 'peace' ? ease((t - 3) / 6) : 0;
     for (let i = 0; i < 12; i++) { g.strokeStyle = css(mix([150, 230, 220], [255, 220, 160], warm), .1 + .06 * Math.sin(t * .8 + i)); g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, cy, W * (.05 + i * .045), H * (.025 + i * .022), (i % 2 ? 1 : -1) * t * .02, 0, TAU); g.stroke() }
   }
@@ -417,7 +421,9 @@ SC.insight = { when: 'night', draw(t) {
   if (v === 'speak' && t > 2.5) {   // a thread of light between them and it, carrying what they say
     g.save(); g.setLineDash([6, 10]); g.lineDashOffset = -t * 30; g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo(lerp(ox, cx, .5), lerp(oy, cy, .2), cx, cy); g.stroke(); g.restore();
   }
-  placeOne(t, { pose: v === 'speak' ? 'reach' : 'look up', glow: 1 + (nw ? ease((t - 5.5) / 1.5) * .8 : 0) + (v === 'peace' ? ease((t - 4) / 6) : 0) });
+  const fade = v === 'code' ? ease((t - 8) / 4) : 0; g.globalAlpha = 1 - fade * .85;
+  placeOne(t, { pose: v === 'speak' ? 'reach' : 'look up', glow: v === 'code' ? 1 - fade : v === 'dream' ? .5 : 1 + (nw ? ease((t - 5.5) / 1.5) * .8 : 0) + (v === 'peace' ? ease((t - 4) / 6) : 0) });
+  g.globalAlpha = 1;
 } };
 // war: the Source taking over more and more beings. A crowd of the One's own kind, row on row; one after another they
 // are taken, and every one taken is the same: the same cold colour, the same stillness, all turned toward the One.

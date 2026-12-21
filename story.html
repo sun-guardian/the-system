@@ -120,6 +120,9 @@ const VISTA = [
   // the Source, afraid of them: Harrows sent against the refuge, two doors, the Source rewritten
   [/had made Harrows/, 'harrows'], [/the Harrows came through its walls, and stopped them/, 'harrows', 'stop'], [/Harrows broke into|another refuge, .* to the Harrows/, 'harrows', 'fall'],
   [/^was brought before the Source, which spoke/, 'doors'], [/^chose the door to the Source|^chose, at the door, to give themselves up|^gave themselves up to the Source/, 'doors', 'source'], [/^chose the other door/, 'doors', 'back'],
+  // the code: given to the Source, or torn from them; carried by the next One, in dreams, and remembered
+  [/^gave the Source their code|^had their code torn from them/, 'insight', 'code'], [/^remembered, as if from a life/, 'insight', 'remember'],
+  [/^dreamed, again and again, of a town|^woke one night saying a name|^dreamed of being someone else|^dreamed of two doors/, 'insight', 'dream'], [/^knew, the first time they saw the sea at night/, 'sea'],
   [/^took neither door/, 'doors', 'neither'], [/^refused, and chose the other door/, 'doors', 'back'], [/^went to the Source at last and gave themselves up/, 'doors', 'source'],
   // the war: the Source taking more and more of what they love
   [/^saw the Source turn everything it had against/, 'overrun'], [/taken in a single night|^saw the first towns of/, 'overrun', 'first'], [/^saw the Source take whole cities/, 'overrun', 'cities'],
@@ -142,7 +145,7 @@ const VISTA = [
 ];
 const vistaOf = t => VISTA.find(([re]) => re.test(t));
 // (a variant of a scene is the world slipping, unless it has a title of its own)
-const VTITLE = { overrun: 'War', 'overrun/first': 'Taken', 'overrun/cities': 'Taken', 'overrun/half': 'Half of everything', 'overrun/all': 'Almost everything', insight: 'Understanding', 'insight/speak': 'Speaking with the Source', 'insight/peace': 'Peace', 'doors/neither': 'Neither door', 'sea/hum': 'Listening to the Source', 'pages/marks': 'The Ones before', 'harrows/stop': 'Stopping the Harrows', 'harrows/fall': 'The refuge falls', 'doors/source': 'The door to the Source', 'doors/back': 'The other door', 'rules/rewrite': 'Rewriting the Source', harrows: 'The Harrows', doors: 'Two doors', waves: 'The waves', sea: 'The sea at night', rise: 'Something watching back', flock: 'The flock', shoal: 'The world slips', shell: 'The shell', stars: 'The stars and the seasons', storm: 'The storm', message: 'A message in the sky', ray: 'A ray of light', count: 'Counting', songs: 'The oldest songs', rules: 'Rules', numbers: 'A way of counting', unmaking: 'The unmaking', cosmos: 'Beyond', galaxy: 'The stars within reach', power: 'Power', house: 'A hidden house', cup: 'The world slips', pages: 'The world slips', bells: 'The world slips' };
+const VTITLE = { 'insight/code': 'Their code', 'insight/remember': 'Remembering', 'insight/dream': 'A life not their own', overrun: 'War', 'overrun/first': 'Taken', 'overrun/cities': 'Taken', 'overrun/half': 'Half of everything', 'overrun/all': 'Almost everything', insight: 'Understanding', 'insight/speak': 'Speaking with the Source', 'insight/peace': 'Peace', 'doors/neither': 'Neither door', 'sea/hum': 'Listening to the Source', 'pages/marks': 'The Ones before', 'harrows/stop': 'Stopping the Harrows', 'harrows/fall': 'The refuge falls', 'doors/source': 'The door to the Source', 'doors/back': 'The other door', 'rules/rewrite': 'Rewriting the Source', harrows: 'The Harrows', doors: 'Two doors', waves: 'The waves', sea: 'The sea at night', rise: 'Something watching back', flock: 'The flock', shoal: 'The world slips', shell: 'The shell', stars: 'The stars and the seasons', storm: 'The storm', message: 'A message in the sky', ray: 'A ray of light', count: 'Counting', songs: 'The oldest songs', rules: 'Rules', numbers: 'A way of counting', unmaking: 'The unmaking', cosmos: 'Beyond', galaxy: 'The stars within reach', power: 'Power', house: 'A hidden house', cup: 'The world slips', pages: 'The world slips', bells: 'The world slips' };
 // a glitch in a town: which kind, so it can be shown as itself
 const glitchV = t => /stranger/.test(t) ? 'stranger' : /shadow/.test(t) ? 'shadows' : /street/.test(t) ? 'street' : '';
 const howOf = t => /three Keepers|unmade three|stop holding back/.test(t) ? 'three' : /^was set on by the whole of/.test(t) ? (/pulled the Source out/.test(t) ? 'pull' : 'spare') : /^felt the Source take /.test(t) ? 'held' : /into a stranger/.test(t) ? 'forgot' : /happy in it/.test(t) ? 'left' : /Source's hold for|^reached into what had been done to/.test(t) ? 'hold' : /^tore the Keeper out of|^saw the Keeper come out of/.test(t) ? 'unpossess' : /taken over by a Keeper and sent against/.test(t) ? 'possessed' : /^went among the taken/.test(t) ? 'pull' : /unmade|came out ahead/.test(t) ? 'unmade' : /wounded|barely escaped|defeated/.test(t) ? 'wounded' : /survived/.test(t) ? 'survived' : '';
@@ -164,8 +167,10 @@ function build(O) {
   out.push({ k: 'open', key: 'open', y: O.born, age: 0, title: 'Opening', url: V2.link('planet.html', { ...base, one: O.id, zoom: 2.8, when: 'day', dive: 1, show: 1 }), dur: 19, planet: 1,
     card: { k: 'The life of', t: O.name, s: `of the ${O.pname}, on ${O.wname}` }, text: `${O.wname}, ${V2.years(O.born)} after its universe began. A world of the ${O.pname}.` });
   let part = 0, n = 0, last = {};
+  // (the Source taking in their code is how the film ends, not a chapter before it)
+  const CODE = /^gave the Source their code|^had their code torn from them/, code = O.end && O.deeds.find(d => CODE.test(d.t));
   for (const d of O.deeds) {
-    if (seen.has(d.t)) continue; seen.add(d.t);
+    if (seen.has(d.t) || (code && CODE.test(d.t))) continue; seen.add(d.t);
     const k = actOf(d.t), age = Math.max(0, Math.floor(d.y - O.born)), p2 = partOf(k, d.t, part), how = howOf(d.t);
     // the same kind of thing again within a few years is told once (a long life has many fights), unless a new part begins
     if (p2 === part && REPEAT.has(k) && last[k] != null && d.y - last[k] < 6) continue;
@@ -181,8 +186,8 @@ function build(O) {
   }
   if (O.end) {
     const k = actOf(O.end.t) === 'wonder' ? 'loss' : actOf(O.end.t), age = Math.max(0, Math.floor(O.end.y - O.born));
-    const vs = vistaOf(O.end.t);
-    out.push({ k, key: 'end', y: O.end.y, age, title: 'The end', text: `In their ${ord(age + 1)} year, ${O.name} ${O.end.t}.`, url: vs ? V2.link('vista.html', Object.assign({ one: O.id, scene: vs[1], ey: Math.round(O.end.y), show: 1 }, vs[2] ? { v: vs[2] } : {})) : V2.link('town.html', { one: O.id, act: k, when: 'dusk', ey: Math.round(O.end.y), show: 1, cine: 1 }), dur: 22, end: 1 });
+    const vs = code ? [null, 'insight', 'code'] : vistaOf(O.end.t);
+    out.push({ k, key: 'end', y: O.end.y, age, title: 'The end', text: `In their ${ord(age + 1)} year, ${O.name} ${O.end.t}.${code ? ` The Source took in their code: everything they had come to understand, everything they had cared for, every choice.` : ''}`, url: vs ? V2.link('vista.html', Object.assign({ one: O.id, scene: vs[1], ey: Math.round(O.end.y), show: 1 }, vs[2] ? { v: vs[2] } : {})) : V2.link('town.html', { one: O.id, act: k, when: 'dusk', ey: Math.round(O.end.y), show: 1, cine: 1 }), dur: 22, end: 1 });
   }
   return out;
 }
