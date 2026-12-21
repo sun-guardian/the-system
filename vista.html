@@ -150,6 +150,7 @@ const child = () => { const y = ey != null ? ey : V2.yearNow(meta); return y - O
 let ey = null;
 // the One's place in the scene: standing or sitting on the shore, or in the shallows if they live in the sea
 function placeOne(t, o) {
+  if (V2.param('alone')) return;   // (the scene without them: after they are gone)
   o = o || {}; const x = o.x != null ? o.x : oneX(), h = oneH() * (o.scale || 1);
   if (F.swim && o.water !== false) { const wl = YS() + H * .02, k = h * F.scale / 1.7; theOne(x, wl + k * .55, h, Object.assign({ t, water: wl }, o)) }
   else theOne(x, o.y != null ? o.y : YG(), h, Object.assign({ t, child: child() }, o));
