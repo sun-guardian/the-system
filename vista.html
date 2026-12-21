@@ -507,8 +507,20 @@ SC.cup = { close: true, draw(t) {
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css([60, 50, 44])); gr.addColorStop(1, css([28, 24, 20])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.fillStyle = css([110, 84, 60]); g.fillRect(0, H * .78, W, H * .22);
   const cx = W * .55, fall = t < 3 ? 0 : t < 13 ? (t - 3) / 10 * .45 : 1, y = lerp(H * .18, H * .7, fall), broken = t >= 13;
-  if (!broken) { g.save(); g.translate(cx, y); g.rotate(fall * 2.2); g.fillStyle = css([200, 180, 150]); g.beginPath(); g.moveTo(-40, -40); g.lineTo(40, -40); g.lineTo(30, 40); g.lineTo(-30, 40); g.closePath(); g.fill(); g.restore(); if (t > 3) for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(160,200,230,.8)'; g.beginPath(); g.arc(cx + Math.sin(i * 2) * 50 * fall, y - 50 - i * 9, 4, 0, TAU); g.fill() } }
-  else { for (let i = 0; i < 9; i++) { const k = Math.min(1, (t - 13) * 3), a = i / 9 * Math.PI + Math.PI; g.fillStyle = css([200, 180, 150]); g.save(); g.translate(cx + Math.cos(a) * 80 * k, H * .78 - 8 + Math.sin(a) * 20 * k); g.rotate(i); g.fillRect(-10, -6, 20, 12); g.restore() } }
+  const cs = Math.min(W, H) * .09;   // (the cup, sized to the picture)
+  if (!broken) { g.save(); g.translate(cx, y); g.rotate(fall * 2.2); g.fillStyle = css([200, 180, 150]); g.beginPath(); g.moveTo(-cs, -cs); g.lineTo(cs, -cs); g.lineTo(cs * .75, cs); g.lineTo(-cs * .75, cs); g.closePath(); g.fill(); g.strokeStyle = css([120, 96, 72]); g.lineWidth = Math.max(1, cs * .05); g.stroke(); g.restore(); if (t > 3) for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(160,200,230,.8)'; g.beginPath(); g.arc(cx + Math.sin(i * 2) * cs * 1.2 * fall, y - cs * 1.25 - i * cs * .22, cs * .1, 0, TAU); g.fill() } }
+  else {   // all at once: it hits the floor and shatters, shards flying and skittering, what was in it splashing out
+    const u = t - 13, fy = H * .78, R = new C.RNG(seed + 31);
+    if (u < .5) { const fl = g.createRadialGradient(cx, fy, 0, cx, fy, cs * 4); fl.addColorStop(0, `rgba(255,250,235,${.9 * (1 - u * 2)})`); fl.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = fl; g.fillRect(cx - cs * 4, fy - cs * 4, cs * 8, cs * 8) }
+    g.strokeStyle = 'rgba(40,30,24,.6)'; g.lineWidth = Math.max(1, cs * .03); for (let i = 0; i < 6; i++) { const a = R.next() * Math.PI - Math.PI, l = cs * (1 + R.next() * 1.5) * Math.min(1, u * 6); g.beginPath(); g.moveTo(cx, fy); g.lineTo(cx + Math.cos(a) * l, fy + Math.abs(Math.sin(a)) * l * .25); g.stroke() }
+    for (let i = 0; i < 26; i++) {   // the shards: thrown up and out, falling back, sliding to a stop
+      const a = -Math.PI * (.08 + .84 * R.next()), sp = cs * (2.5 + R.next() * 6), tt = Math.min(u, 1.4), vx = Math.cos(a) * sp, vy = Math.sin(a) * sp, sz = cs * (.12 + R.next() * .3);
+      let x = cx + vx * tt * (1 - tt * .25), yy = fy - 4 + vy * tt + cs * 9 * tt * tt; if (yy > fy + R.next() * cs * .3) yy = fy + R.next() * cs * .3;
+      g.save(); g.translate(x, yy); g.rotate(i + u * (4 + i % 5) * (yy < fy ? 1 : 0)); g.fillStyle = css(i % 4 ? [210, 190, 160] : [235, 225, 205]); g.beginPath(); g.moveTo(-sz, -sz * .4); g.lineTo(sz * .8, -sz * .7); g.lineTo(sz * .2, sz * .8); g.closePath(); g.fill(); g.strokeStyle = css([110, 86, 62]); g.lineWidth = 1; g.stroke(); g.restore();
+    }
+    for (let i = 0; i < 14; i++) { const a = -Math.PI * (.1 + .8 * R.next()), sp = cs * (2 + R.next() * 4), tt = Math.min(u, .9), x = cx + Math.cos(a) * sp * tt, yy = Math.min(fy, fy + Math.sin(a) * sp * tt + cs * 10 * tt * tt); g.fillStyle = `rgba(160,200,230,${.85 * (1 - u / 3)})`; g.beginPath(); g.arc(x, yy, cs * (.06 + R.next() * .08), 0, TAU); g.fill() }
+    if (u > .4) { g.fillStyle = `rgba(120,160,190,${Math.min(.5, (u - .4) * .6)})`; g.beginPath(); g.ellipse(cx, fy + cs * .15, cs * 1.6 * Math.min(1, u), cs * .22 * Math.min(1, u), 0, 0, TAU); g.fill() }
+  }
   if (t > 3 && t < 13 && Math.floor(t * 4) % 9 === 0) { g.fillStyle = 'rgba(160,240,230,.06)'; g.fillRect(0, 0, W, H) }
   limbIn(t);
 } };
