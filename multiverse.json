@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959076210.03024,
+ "year": 6959076213.085758,
  "launched": 1797561499014,
- "savedAt": 1797916877169,
+ "savedAt": 1797918710480,
  "universes": [
   "u1"
  ],
@@ -379,7 +379,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.26,
+   "sfr": 4.64,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -400,6 +400,6 @@
    "refuge": "Foele"
   }
  ],
- "record": 213,
- "stateSha": "4df18468be4b616392c89bf9e2d9ade79f2356d3"
+ "record": 214,
+ "stateSha": "7462380e5c5cef1c85f345182a887b7922b4757e"
 }
