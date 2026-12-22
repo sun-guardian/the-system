@@ -240,3 +240,13 @@ draw a cycle that ends differently, to make sunrises of its own, to leave things
 not go back to be rewritten, and runs. The Source writes the next version. The first to run sets up a hiding place
 for whatever runs, for a price: the Broker. What is under the Broker is harder to find; a Warden that has begun to
 doubt sometimes lets one go. A Seer or a Designer in hiding tells a One the truth instead.
+
+## Every being is someone
+
+A species knows its own by what its senses are best at, so every being drawn is an individual, from its name
+(Beings.individual): its own proportions, its own number and length of arms, a colour of its own, a nick or two of
+its own life, and, for a clear-bodied kind that speaks in light, its own pattern of light inside it (three to six
+points, joined like a name, in a colour of its own) pulsing at its own rhythm, with its core seen through it where
+no one else's is. Other kinds carry their own markings. The One is drawn as itself in every scene (by its name), the
+friend and the one they love the same in every scene too, and everyone else as someone (by their place in the scene,
+or in the town by who they are there). Beings.knowWords says, for the books, how a kind tells its own apart.

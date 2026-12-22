@@ -32,6 +32,35 @@
       words: `${limbWords(sp)}${cover ? `, with ${cover.replace(/^a /, 'a ').replace(/^(scales|plates|fur|feathers|spines|thin membranes)$/, '$1')}` : ''}`,
     };
   }
+  // ---------- one of them: what makes each being itself to its own kind. Every species knows its own by what its
+  // senses are best at, so each individual is given, from its name, the marks its kind would know it by: for a
+  // clear-bodied kind that speaks in light, its own pattern of light, its own rhythm of pulsing, and the shape of
+  // the core seen through it; for the rest, markings on the skin, shell, scales or fur; and for every kind, its own
+  // proportions and a mark or two of its own life. me: { w, h (proportions), dn (arms more or fewer), reach (arm
+  // length), lights (the light pattern: [x, y, r] inside the body), beat (its rhythm), hue (a shift of colour),
+  // core ([x, y, r]), marks (spots or stripes), notch (a nick in its body) }
+  const mix = h => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0 };
+  function individual(F, key) {
+    const h = mix(hash('one', key)), r = n => ((h >>> n) & 255) / 255, R = (n, a, b) => a + (b - a) * r(n);
+    const me = { key, w: R(0, .86, 1.14), h: R(3, .88, 1.12), dn: F.arms ? Math.round(R(6, -2, 2)) : 0, reach: R(9, .85, 1.18), beat: R(12, .6, 1.8), hue: R(15, -24, 24),
+      core: [R(18, -.25, .2), R(21, .4, .7), R(24, .16, .3)], notch: r(27) < .3 ? R(1, -.8, .8) : null, stripes: r(4) < .5,
+      glow: [[255, 214, 120], [120, 232, 255], [255, 150, 200], [150, 255, 170], [200, 160, 255], [255, 120, 90], [255, 255, 200]][mix(hash('glow', key)) % 7] };
+    // its light: three to six points in its own arrangement (a clear body's name, as others of its kind see it)
+    const n = 3 + Math.floor(r(2) * 4); me.lights = [];
+    for (let i = 0; i < n; i++) { const hh = mix(hash('light', key, i)), q = m => ((hh >>> m) & 255) / 255; me.lights.push([q(0) * 1.3 - .65, .25 + q(8) * .7, .05 + q(16) * .07, q(24)]) }
+    me.marks = []; for (let i = 0; i < 4 + Math.floor(r(5) * 5); i++) { const hh = mix(hash('mark', key, i)), q = m => ((hh >>> m) & 255) / 255; me.marks.push([q(0) * 1.4 - .7, q(8) * .9 + .05, .04 + q(16) * .06]) }
+    const shift = c => { const a = me.hue * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), l = (c[0] + c[1] + c[2]) / 3; return c.map((v, i) => clamp(l + (v - l) * cs + (i === 0 ? 1 : i === 1 ? -.5 : -.5) * (v - l) * sn * .6, 0, 255)) };
+    return Object.assign({}, F, { me, col: shift(F.col), col2: shift(F.col2), lite: shift(F.lite) });
+  }
+  // how a kind tells its own apart, in words (for the books)
+  function knowWords(F) {
+    if (F.clear) return 'by the light that moves through each of their clear bodies: every one of them glows in a pattern of its own, at a rhythm of its own, and no two shine alike';
+    if (F.echo) return 'by echo: each body answers a call in its own way, and they know one another in the dark by the shape of the sound that comes back';
+    if (F.cover === 'feathers') return 'by the pattern of their feathers, which no two share, and by their calls';
+    if (F.cover === 'scales' || F.cover === 'plates' || F.cover === 'a shell') return `by the markings on their ${F.cover.replace(/^a /, '')}, which no two share`;
+    if (F.cover === 'fur') return 'by the markings in their fur, and by scent';
+    return 'by their markings, and their voices, and the way each of them moves';
+  }
   function limbWords(sp) {
     const l = sp.limbs; if (sp.hab === 'air') return l === 'w2' ? 'two-legged and winged' : 'winged';
     return l === 'f' ? 'finned' : l === 't' ? 'tentacled' : l === '0' ? 'limbless' : { l2: 'two-legged', l4: 'four-legged', l6: 'six-legged', l8: 'eight-legged' }[l] || 'two-legged';
@@ -57,6 +86,7 @@
         const g2 = g.createRadialGradient(c[0] + .1 * d * k * s, c[1] - .05 * k * s, 0, c[0], c[1], .5 * k * s); g2.addColorStop(0, F.clear ? css([255, 255, 255], .55) : shade(F.lite, 'top')); g2.addColorStop(1, F.clear ? css(F.lite, .35) : bodyCol('south'));
         g.fillStyle = g2; g.beginPath(); g.ellipse(c[0] + .12 * d * k * s, c[1], .48 * k * s, .3 * k * s, 0, 0, Math.PI * 2); g.fill();
         if (F.clear && s * k > 3) fillE(P(.15 * k, 0, .05 * k), .1 * k, .08 * k, css([255, 236, 200], .7));
+        if (F.clear && F.me && s * k > 4) for (const [lx, ly] of F.me.lights) fillE(P(lx * .32 * k, (ly - .6) * .32 * k, .07 * k), .035 * k, .035 * k, css(F.me.glow, .9));   // (its own light)
         eyes(P(.42 * k, -.05 * k, .05 * k), .1 * k, .035 * k);
       } else {   // a mantle carried on its arms, walking on them
         const n = F.arms, mc = P(0, 0, 1.05 * k), base = P(0, 0, 0);
@@ -65,6 +95,7 @@
         const g2 = g.createRadialGradient(mc[0] - .12 * k * s, mc[1] - .2 * k * s, 0, mc[0], mc[1], .55 * k * s); g2.addColorStop(0, F.clear ? css([255, 255, 255], .6) : shade(F.lite, 'top')); g2.addColorStop(1, F.clear ? css(F.lite, .4) : bodyCol('south'));
         g.fillStyle = g2; g.beginPath(); g.ellipse(mc[0], mc[1], .42 * k * s, .5 * k * s, 0, 0, Math.PI * 2); g.fill();
         if (F.clear && s * k > 3) fillE(P(0, 0, 1.15 * k), .12 * k, .12 * k, css([255, 236, 200], .65));
+        if (F.clear && F.me && s * k > 4) for (const [lx, ly] of F.me.lights) fillE(P(lx * .3 * k, (ly - .6) * .3 * k, 1.2 * k), .035 * k, .035 * k, css(F.me.glow, .9));
         if (F.cover === 'a shell') { g.strokeStyle = dark; g.lineWidth = 1; for (let i = 1; i < 3; i++) { g.beginPath(); g.ellipse(mc[0], mc[1] - .1 * k * s, .3 * k * s * i / 2.4, .36 * k * s * i / 2.4, 0, Math.PI, 0); g.stroke() } }
         band(P(0, 0, .8 * k), .4 * k, .14 * k);
         for (let i = 0; i < n; i++) if (Math.sin(i / n * Math.PI * 2 + .3) <= 0) arm(i);   // and in front
@@ -136,7 +167,7 @@
     const eye = (ex, ey, r) => { if (!F.eyes) return; g.fillStyle = 'rgba(8,10,14,.92)'; for (let i = 0; i < Math.min(2, F.eyes); i++) { g.beginPath(); g.arc(ex + i * r * 2.2, ey - i * r * .4, r, 0, Math.PI * 2); g.fill() } };
     const look = o.pose === 'look up' ? -.35 : 0;
     if (F.limbs === 't') {
-      const wet = F.swim, top = wet ? -k * .95 : -k * 1.0, mw = k * .34, mh = k * .42, n = F.arms, my = top + mh;
+      const me = F.me || null, wet = F.swim, top = wet ? -k * .95 : -k * 1.0, mw = k * .34 * (me ? me.w : 1), mh = k * .42 * (me ? me.h : 1), n = Math.max(3, F.arms + (me ? me.dn : 0)), my = top + mh, AR = me ? me.reach : 1;
       // arms: curling down to the ground (or trailing, in the water); one or two raised when reaching
       g.lineCap = 'round';
       for (let i = 0; i < n; i++) {
@@ -144,14 +175,27 @@
         g.strokeStyle = i % 2 ? dark : main; g.lineWidth = Math.max(1.5, k * .055 * (1 - Math.abs(u) * .4));
         g.beginPath(); g.moveTo(u * mw * 1.2, my - k * .05);
         if (reach) g.bezierCurveTo(mw * 1.2, my - k * .1, mw * 1.6, top, mw * 1.4 + sw, top - k * .25);
-        else if (wet) g.bezierCurveTo(u * mw * 1.6 + sw, my + k * .25, u * mw * 2 - sw, my + k * .45, u * mw * 2.4 + sw * 2, my + k * .62);
+        else if (wet) g.bezierCurveTo(u * mw * 1.6 + sw, my + k * .25 * AR, u * mw * 2 - sw, my + k * .45 * AR, u * mw * 2.4 + sw * 2, my + k * .62 * AR);
         else g.bezierCurveTo(u * mw * 1.8 + sw, my + k * .2, u * mw * 3 - sw, -k * .05, u * mw * 3.6 + sw, 0);
         g.stroke();
       }
       rim();
       const gr = g.createRadialGradient(-mw * .3, top + mh * .5, 0, 0, top + mh * .9, mw * 1.6); gr.addColorStop(0, F.clear ? css([255, 255, 255], .55) : lite); gr.addColorStop(1, F.clear ? css(F.lite, .35) : main);
       g.fillStyle = gr; g.beginPath(); g.ellipse(0, top + mh * .75, mw, mh, look * .3, 0, Math.PI * 2); g.fill(); noRim();
-      if (F.clear) { g.fillStyle = css([255, 236, 200], .7); g.beginPath(); g.arc(-mw * .1, top + mh * .55, mw * .22, 0, Math.PI * 2); g.fill() }
+      if (F.clear) { const cr = me ? me.core : [-.1, .55, .22]; g.fillStyle = css([255, 236, 200], .7); g.beginPath(); g.arc(mw * cr[0], top + mh * cr[1] * (me ? 1.1 : 1), mw * cr[2], 0, Math.PI * 2); g.fill() }
+      // its own light: the points it is known by, pulsing at its own rhythm (brightest when it speaks)
+      if (me && F.clear) {
+        // (the points joined, faintly, the way its kind would read them: a shape of light that is its name)
+        const cy0 = top + mh * .75, pts = me.lights.map(([lx, ly]) => { let px = lx * 1.1, py = (ly - .6) * 1.6; const d = Math.hypot(px, py); if (d > .72) { px *= .72 / d; py *= .72 / d } return [mw * px, cy0 + mh * py] });   // (inside the body)
+        g.strokeStyle = css(me.glow, .28 + .2 * Math.sin(t * me.beat * 2)); g.lineWidth = Math.max(1, k * .012); g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
+        me.lights.forEach(([, , lr, ph], i) => {
+          const a = .55 + .45 * Math.max(0, Math.sin(t * me.beat * 2 + ph * 6.28)), rr = Math.max(1.2, mw * lr * 1.1), [cx, cy] = pts[i];
+          const gl = g.createRadialGradient(cx, cy, 0, cx, cy, rr * 3.2); gl.addColorStop(0, css(me.glow, a * .8)); gl.addColorStop(1, css(me.glow, 0)); g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, rr * 3.2, 0, Math.PI * 2); g.fill();
+          g.fillStyle = css([255, 255, 255], a); g.beginPath(); g.arc(cx, cy, rr * .6, 0, Math.PI * 2); g.fill();
+        });
+      }
+      if (me && !F.clear) { g.fillStyle = dark; for (const [mx, my2, mr] of me.marks) { g.beginPath(); if (me.stripes) g.ellipse(mw * mx, top + mh * my2 * 1.4, mw * mr * 2.2, mw * mr * .7, .5, 0, Math.PI * 2); else g.arc(mw * mx, top + mh * my2 * 1.4, mw * mr * 1.4, 0, Math.PI * 2); g.fill() } }
+      if (me && me.notch != null) { g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(mw * me.notch, top + mh * .2, Math.max(1, mw * .09), 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = 'source-over' }
       if (F.cover === 'a shell') { g.strokeStyle = dark; g.lineWidth = Math.max(1, k * .012); for (let i = 1; i < 4; i++) { g.beginPath(); g.ellipse(-mw * .2, top + mh * .7, mw * i / 4, mh * i / 4, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke() } }
       if (F.cover === 'scales') { g.fillStyle = dark; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(-mw * .6 + (i % 3) * mw * .5, top + mh * (.4 + Math.floor(i / 3) * .35), mw * .08, 0, Math.PI); g.fill() } }
       g.strokeStyle = css(F.band, .95); g.lineWidth = Math.max(1.5, k * .03); g.beginPath(); g.ellipse(0, my - k * .07, mw * .95, mh * .18, 0, 0, Math.PI); g.stroke();
@@ -219,5 +263,5 @@
     const u = F.limbs === 't' ? (F.swim ? .64 : .69) : F.limbs === 'f' ? .55 : F.limbs === '0' ? .97 : F.limbs === 'l4' ? 1.05 : F.limbs === 'l6' ? .65 : F.limbs === 'l8' ? .5 : o.pose === 'sit' ? 1.3 : 1.7;
     return -u * k;
   }
-  root.Beings = { form, top, side, css, hash, headY };
+  root.Beings = { form, individual, knowWords, top, side, css, hash, headY };
 })(typeof window !== 'undefined' ? window : globalThis);

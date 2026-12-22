@@ -925,7 +925,10 @@ function drawLamp(q) { const a = P3(q.x, q.y, 0), b = P3(q.x, q.y, q.h); g.strok
 function drawBeing(A, now) {
   if (A.inside || A.hidden) return;
   // their own species, as the record describes it (a band of their people's colour; the watch in theirs)
-  const F = A.role === 'watch' ? FW : A.soldier ? FS : FV[(A.fv != null ? A.fv : A.id) % FV.length], s = cam.s, z0 = sea ? A.z + (A.frozen ? 0 : Math.sin(now * .002 + A.id) * .25) : 0;
+  // (and each of them someone: the One by its name, everyone else by who they are in this town)
+  const F0 = A.role === 'watch' ? FW : A.soldier ? FS : FV[(A.fv != null ? A.fv : A.id) % FV.length], mk = (A === one && O ? 'one:' + O.name : 'town:' + town.id + ':' + A.id) + (F0 === FV[0] || F0 === FV[1] || F0 === FV[2] ? '' : F0 === FW ? ':w' : ':s');
+  if (!A.me || A.me.k !== mk) A.me = { k: mk, F: Beings.individual(F0, mk.replace(/^one:/, '')) };
+  const F = A.me.F, s = cam.s, z0 = sea ? A.z + (A.frozen ? 0 : Math.sin(now * .002 + A.id) * .25) : 0;
   const f = P3(A.x, A.y, 0);
   if (L.day > .1 || sea) { g.fillStyle = sea ? 'rgba(20,40,60,.18)' : `rgba(14,18,34,${.22 * L.day})`; g.beginPath(); g.ellipse(f[0] + (sea ? 0 : L.off[0] * s * .8), f[1] - (sea ? 0 : L.off[1] * s * K * .8), .4 * F.scale * FIG * s * (A.child ? .66 : 1), .22 * F.scale * FIG * s * (A.child ? .66 : 1), 0, 0, TAU); g.fill() }
   const sitting = (A.sit && !A.moving) || (!A.moving && (A.doing === 'gather' || A.doing === 'craft' || A.doing === 'elder') && !A.lock && A.role !== 'watch');
