@@ -1948,7 +1948,7 @@ function make(api) {
       const K = X.keymaker;
       if (K && !K.died && !K.held && rng.chance(1 - Math.exp(-h * .004))) { K.held = k.id; kdeed(k, y, `took the Keymaker, ${K.name}, and hid them, to trade later`); adeed(K, y, `was taken by the exile ${k.name}, and held in hiding`); say(X, U, `An exile, ${k.name}, took ${K.made ? 'the Keymaker' : K.name} into hiding.`) }
     }
-    if (X.keepers.length > 120) { const live = X.keepers.filter(k => k.state === 'active' || k.state === 'exile' || k.state === 'rogue'); X.keepers = X.keepers.filter(k => !live.includes(k)).slice(-30).concat(live).sort((a, b) => a.id - b.id) }
+    if (X.keepers.length > 120) { const live = X.keepers.filter(k => k.state === 'active' || k.state === 'exile' || k.state === 'rogue'); const dead = X.keepers.filter(k => !live.includes(k)); X.keepers = dead.filter(k => !k.fled).slice(-30).concat(dead.filter(k => k.fled).slice(-40), live).sort((a, b) => a.id - b.id) }   // (the ones that ran are remembered longer)
     // the rogue: it copies itself into beings and Keepers, until the Source purges it or a deal is made
     if (X.rogue) {
       const R = X.rogue;

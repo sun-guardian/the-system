@@ -133,6 +133,7 @@ function drawSkyline(list, yb, t, o) {
 }
 // the One, as their species, lit by the scene and edged with gold; in the water up to their middle if they live in the sea
 function theOne(x, y, h, o) {
+  if (V2.param('alone')) { onePos = null; return }   // (the scene without them: after they are gone)
   o = o || {}; onePos = [x, y, h, Beings.headY(F, h, o)];
   const glow = o.glow == null ? 1 : o.glow;
   if (glow > 0) { const gl = g.createRadialGradient(x, y - h * .5, 0, x, y - h * .5, h * 1.1); gl.addColorStop(0, `rgba(255,214,140,${.22 * glow})`); gl.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gl; g.fillRect(x - h * 1.2, y - h * 1.6, h * 2.4, h * 2.2) }
@@ -677,14 +678,14 @@ window.__show = () => { if (t0 == null) t0 = performance.now() };
   let ctl = null; try { ctl = await V2.loadControl() } catch (e) {}
   O = ctl && (ctl.ones || []).find(o => String(o.id) === q('one')) || ctl && (ctl.ones || []).find(o => !o.end) || null;
   // (or someone else at the heart of the scene: a notable of a world, ?life=<id>&w=<universe/planet>, or a Keeper,
-  // ?keeper=<id>&u=<universe>, in the body its cover gave it)
+  // ?keeper=<id>&u=<universe>, in the body its cover gave it, or the body of a people it hid among, ?as=<people>&in=<town>)
   if (q('life') || q('keeper')) {
     const [u0, p0] = (q('w') || '').split('/'), KX = q('keeper') && ctl ? (ctl.u[q('u') || u0 || 'u1'] || {}).keepers || [] : [], K = KX.find(k => String(k.id) === q('keeper'));
     const wid = K ? (K.w || '').split('/') : [u0, p0];
     try {
       const W2 = await V2.loadWorld(wid[0], wid[1]), cv = W2.civ, b = q('life') ? cv.lives.find(x => String(x.id) === q('life')) : null;
       const cover = K && [...K.deeds].reverse().map(d => /^joined the (\S+) police as .+?, in a body made to look like any of the (\S+)/.exec(d.t)).find(Boolean);
-      const peo = b ? cv.peoples.find(x => x.id === b.people) : cover ? cv.peoples.find(x => x.name === cover[2]) : null, home = b && cv.towns.find(t => t.id === b.home);
+      const peo = b ? cv.peoples.find(x => x.id === b.people) : cover ? cv.peoples.find(x => x.name === cover[2]) : q('as') ? cv.peoples.find(x => x.name === q('as')) : null, home = b ? cv.towns.find(t => t.id === b.home) : q('in') ? cv.towns.find(t => t.name === q('in')) : null;
       if (b || K) O = { id: 'x' + (b ? b.id : K.id), name: b ? b.name : K.name, u: wid[0], at: { p: wid[1], town: home ? home.name : cover ? cover[1] : null }, people: peo ? peo.id : null, pname: peo ? peo.name : '', wname: W2.name || '', born: b ? b.born : K.made, woke: null, deeds: (b || K).deeds, keeper: !!K, end: null };
     } catch (e) {}
   }
