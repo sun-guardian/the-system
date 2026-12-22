@@ -136,7 +136,7 @@ function theOne(x, y, h, o) {
   o = o || {}; onePos = [x, y, h, Beings.headY(F, h, o)];
   const glow = o.glow == null ? 1 : o.glow;
   if (glow > 0) { const gl = g.createRadialGradient(x, y - h * .5, 0, x, y - h * .5, h * 1.1); gl.addColorStop(0, `rgba(255,214,140,${.22 * glow})`); gl.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gl; g.fillRect(x - h * 1.2, y - h * 1.6, h * 2.4, h * 2.2) }
-  Beings.side(g, F, x, y, h, { dir: o.dir || 1, t: o.t || 0, light: L.fig, rim: glow > .05 ? [255, 214, 140] : null, pose: o.pose || 'stand', child: o.child });
+  Beings.side(g, F, x, y, h, { dir: o.dir || 1, t: o.t || 0, light: L.fig, rim: O.keeper ? [120, 240, 230] : glow > .05 ? [255, 214, 140] : null, pose: o.pose || 'stand', child: o.child });
   if (o.water != null) { const gr = g.createLinearGradient(0, o.water, 0, H); gr.addColorStop(0, css(mix([20, 60, 90], [60, 125, 150], L.day), .42)); gr.addColorStop(1, css(mix([6, 20, 36], [24, 70, 96], L.day), .8)); g.fillStyle = gr; g.fillRect(0, o.water, W, H - o.water);
     g.strokeStyle = `rgba(230,245,255,${.25 + .25 * L.day})`; g.lineWidth = 1.5; g.beginPath(); for (let xx = 0; xx <= W; xx += 8) { const yy = o.water + Math.sin(xx * .05 + (o.t || 0) * 2.4) * 2.5; if (xx) g.lineTo(xx, yy); else g.moveTo(xx, yy) } g.stroke();
     const rg = g.createRadialGradient(x, o.water, 0, x, o.water, h * .9); rg.addColorStop(0, 'rgba(255,240,210,.18)'); rg.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = rg; g.fillRect(x - h, o.water - 4, h * 2, 12) }
@@ -544,6 +544,64 @@ SC.bells = { when: 'day', draw(t) {
   placeOne(t, { pose: 'look up' });
 } };
 // their star (or a moon) rising, and the feeling that something is watching back
+// the foe: another people of the world (?foe=<name>), in their own bodies
+function foeForm() { const pf = civ && civ.peoples.find(x => x.name === V2.param('foe')); return pf ? Beings.form((window.__W2sp || []).find(x => x.id === pf.sp) || null, pf) : Object.assign({}, F, { col: F.col.map(c => c * .6) }) }
+function host(Fh, n, x0, x1, y0, y1, h0, dir, t, o) {   // a crowd of the same kind, rank behind rank
+  o = o || {}; const R = new C.RNG(seed + (o.k || 3));
+  for (let i = 0; i < n; i++) { const d = R.next(), x = lerp(x0, x1, R.next()) + Math.sin(t * (o.run || 0) + i) * W * .01 * (o.run ? 1 : 0), y = lerp(y0, y1, d), hh = h0 * (.55 + d * .45);
+    Beings.side(g, Object.assign({}, Fh, { col: Fh.col.map(c => clamp(c * (.8 + R.next() * .35), 0, 255)) }), x, y, hh, { dir, t: t * (o.run ? 3 : 1) + i, light: L.fig.map(c => c * (.6 + d * .4)), rim: o.rim || null, pose: o.pose }) }
+}
+// a battle (for the book): two hosts across a field, the hero before their own; ?v=clash (the lines meet), after (the
+// field when it is over: smoke, the fallen lying still, the hero standing)
+SC.battle = { when: 'afternoon', draw(t) {
+  sky(t); landOrSea(t);
+  const Ff = foeForm(), yb = H * .78, after = v === 'after', meet = v === 'clash' ? .5 + .5 * ease(t / 6) : .15;
+  g.fillStyle = after ? 'rgba(90,80,70,.35)' : 'rgba(150,120,80,.18)'; g.fillRect(0, H * .62, W, H * .38);   // dust
+  if (after) { for (let i = 0; i < 14; i++) { const R = new C.RNG(seed + i), x = W * R.next(), y = H * (.72 + R.next() * .2); g.fillStyle = 'rgba(40,36,32,.55)'; g.beginPath(); g.ellipse(x, y, W * .025, H * .008, 0, 0, TAU); g.fill() }
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) { const x = W * (.12 + i * .19) + Math.sin(t * .3 + i + k) * W * .03 + k * W * .015, y = H * (.62 - k * .12 - ((t * .01 + i * .07) % .05)), r = H * (.06 + k * .035), sm = g.createRadialGradient(x, y, 0, x, y, r); sm.addColorStop(0, `rgba(80,74,68,${.28 - k * .05})`); sm.addColorStop(1, 'rgba(80,74,68,0)'); g.fillStyle = sm; g.fillRect(x - r, y - r, r * 2, r * 2) } }
+  else {
+    host(Ff, 26, W * (.98 - meet * .32), W * 1.05, H * .66, yb, H * .2, -1, t, { k: 5, run: v === 'clash' ? 2 : 0 });
+    host(F, 22, W * -.05, W * (.05 + meet * .3), H * .66, yb, H * .2, 1, t, { k: 9, run: v === 'clash' ? 2 : 0 });
+    for (let i = 0; i < 3; i++) { const x = W * (i < 2 ? .08 + i * .1 : .9), c = i < 2 ? (P && P.hue != null ? `hsl(${P.hue},55%,45%)` : '#a33') : '#345'; g.strokeStyle = '#2a2520'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, H * .78); g.lineTo(x, H * .5); g.stroke(); g.fillStyle = c; g.beginPath(); g.moveTo(x, H * .5); g.lineTo(x + W * .05 * (i < 2 ? 1 : -1) * (1 + .1 * Math.sin(t * 3 + i)), H * .53); g.lineTo(x, H * .56); g.fill() }
+    if (v === 'clash') { const cx = W * .55, cy = H * .7, k2 = ease((t - 5) / 2); if (k2 > 0) for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, r = H * .05 * k2; g.strokeStyle = `rgba(255,230,180,${.6 * (1 - k2 * .5)})`; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .5); g.lineTo(cx + Math.cos(a) * r * 2, cy + Math.sin(a) * r); g.stroke() } }
+  }
+  theOne(after ? W * .5 : W * .24, H * .96, oneH() * 1.15, { t, pose: after ? 'stand' : 'reach', glow: .2, dir: 1 });
+} };
+// a council (for the book): the hero before their people, by firelight; ?v=vote (hands raised), oath
+SC.council = { when: 'evening', draw(t) {
+  sky(t); landOrSea(t); drawSkyline(sky0, Y0(), t);
+  const fx = W * .5, fy = H * .8, fl = g.createRadialGradient(fx, fy, 0, fx, fy, H * .5); fl.addColorStop(0, `rgba(255,170,80,${.35 + .05 * Math.sin(t * 7)})`); fl.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = fl; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9; i++) { const a = Math.PI * (1.05 + i * .1), x = fx + Math.cos(a) * W * .38, y = fy + Math.sin(a) * H * .12 + H * .12; Beings.side(g, Object.assign({}, F, { col: F.col.map(c => c * (.75 + (i % 3) * .12)) }), x, y, H * .26, { dir: x < fx ? 1 : -1, t: t + i, light: [255, 190, 130], pose: v === 'vote' && i % 2 ? 'reach' : 'stand' }) }
+  g.fillStyle = `rgba(255,${190 + 30 * Math.sin(t * 9)},90,.95)`; g.beginPath(); g.moveTo(fx - W * .02, fy); g.quadraticCurveTo(fx, fy - H * (.09 + .02 * Math.sin(t * 8)), fx + W * .02, fy); g.fill();
+  theOne(W * .27, H * .99, oneH() * 1.15, { t, pose: v === 'oath' ? 'look up' : 'reach', glow: .25 });
+} };
+// a march (for the book): a long column across the land, the hero at its head; ?v=home (coming back)
+SC.march = { when: 'morning', draw(t) {
+  sky(t); landOrSea(t);
+  for (let i = 0; i < 30; i++) { const d = i / 30, x = W * (.95 - d * .8) - ((t * W * .01) % (W * .03)), y = H * (.62 + d * .3), hh = H * (.06 + d * .22); Beings.side(g, Object.assign({}, F, { col: F.col.map(c => c * (.7 + (i % 4) * .08)) }), x, y, hh, { dir: v === 'home' ? 1 : -1, t: t * 3 + i, light: L.fig.map(c => c * (.6 + d * .4)) }) }
+  theOne(W * .16, H * .98, oneH() * 1.2, { t, dir: v === 'home' ? 1 : -1, glow: .15 });
+} };
+// a fire at night (for the book): their people around it, telling a story, or mourning; ?v=pyre
+SC.fire = { when: 'night', draw(t) {
+  sky(t); landOrSea(t); drawSkyline(sky0, Y0(), t);
+  const fx = W * .5, fy = H * .82, big = v === 'pyre' ? 1.8 : 1, fl = g.createRadialGradient(fx, fy, 0, fx, fy, H * .6 * big); fl.addColorStop(0, `rgba(255,150,60,${.5 + .08 * Math.sin(t * 6)})`); fl.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = fl; g.fillRect(0, 0, W, H);
+  for (let k = 0; k < 7; k++) { g.fillStyle = `rgba(255,${120 + k * 18},${40 + k * 10},${.75 - k * .08})`; g.beginPath(); const hh = H * (.12 + .04 * Math.sin(t * 7 + k)) * big; g.moveTo(fx - W * .03 * big + k * 3, fy); g.quadraticCurveTo(fx + Math.sin(t * 5 + k) * W * .015, fy - hh, fx + W * .03 * big - k * 3, fy); g.fill() }
+  for (let i = 0; i < 10; i++) { const a = Math.PI * (i / 9), x = fx + Math.cos(a) * W * .36, y = fy + H * .1 - Math.sin(a) * H * .06; Beings.side(g, Object.assign({}, F, { col: F.col.map(c => c * (.7 + (i % 3) * .1)) }), x, y + H * .08, H * .24, { dir: x < fx ? 1 : -1, t: t + i, light: [255, 160, 90], pose: 'sit' }) }
+  if (v !== 'pyre') theOne(W * .24, H * .99, oneH() * 1.1, { t, glow: .2, pose: 'reach' });
+} };
+// the city at night, in the rain (for the book): lit windows, wet streets, the hero under a lamp
+SC.city = { when: 'night', draw(t) {
+  sky(t); const gr = g.createLinearGradient(0, H * .3, 0, H); gr.addColorStop(0, 'rgba(10,14,24,.6)'); gr.addColorStop(1, 'rgba(6,8,14,.95)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const R = new C.RNG(seed + 21);
+  for (let i = 0; i < 14; i++) { const x = W * (i / 14) - W * .02, w2 = W * (.06 + R.next() * .04), h2 = H * (.3 + R.next() * .45); g.fillStyle = css([18 + i % 3 * 4, 22, 34]); g.fillRect(x, H * .85 - h2, w2, h2);
+    for (let j = 0; j < 30; j++) if (R.next() < .35) { g.fillStyle = `rgba(255,${200 + R.next() * 40},120,${.5 + .4 * R.next()})`; g.fillRect(x + w2 * (.1 + (j % 4) * .22), H * .85 - h2 + h2 * (.05 + Math.floor(j / 4) * .12), w2 * .12, h2 * .05) } }
+  g.fillStyle = '#0b0f17'; g.fillRect(0, H * .85, W, H * .15);
+  const lx = W * .62, lg = g.createRadialGradient(lx, H * .5, 0, lx, H * .6, H * .5); lg.addColorStop(0, 'rgba(255,220,150,.45)'); lg.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#222'; g.lineWidth = 4; g.beginPath(); g.moveTo(lx, H * .9); g.lineTo(lx, H * .42); g.stroke(); g.fillStyle = 'rgba(255,230,170,.95)'; g.fillRect(lx - 8, H * .42, 16, 10);
+  for (let i = 0; i < 160; i++) { const x = (R.next() * W + t * 40) % W, y = (R.next() * H + t * 600 * (.6 + R.next() * .4)) % H; g.strokeStyle = 'rgba(180,200,230,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + 14); g.stroke() }
+  for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(255,220,150,.12)'; g.fillRect(lx - W * .04 + i * 3, H * .9 + i * 6, W * .08, 2) }   // reflections
+  theOne(W * .55, H * .97, oneH() * 1.25, { t, glow: 0 });
+} };
 // the Source, where it is (for the book): a pale, endless place; rings that turn; windows onto the worlds it tends,
 // theirs among them; and, as it watches (?v=watch), the rings drawing in to a single cold point
 SC.source = { when: 'day', draw(t) {
@@ -618,10 +676,22 @@ window.__show = () => { if (t0 == null) t0 = performance.now() };
   const q = V2.param;
   let ctl = null; try { ctl = await V2.loadControl() } catch (e) {}
   O = ctl && (ctl.ones || []).find(o => String(o.id) === q('one')) || ctl && (ctl.ones || []).find(o => !o.end) || null;
+  // (or someone else at the heart of the scene: a notable of a world, ?life=<id>&w=<universe/planet>, or a Keeper,
+  // ?keeper=<id>&u=<universe>, in the body its cover gave it)
+  if (q('life') || q('keeper')) {
+    const [u0, p0] = (q('w') || '').split('/'), KX = q('keeper') && ctl ? (ctl.u[q('u') || u0 || 'u1'] || {}).keepers || [] : [], K = KX.find(k => String(k.id) === q('keeper'));
+    const wid = K ? (K.w || '').split('/') : [u0, p0];
+    try {
+      const W2 = await V2.loadWorld(wid[0], wid[1]), cv = W2.civ, b = q('life') ? cv.lives.find(x => String(x.id) === q('life')) : null;
+      const cover = K && [...K.deeds].reverse().map(d => /^joined the (\S+) police as .+?, in a body made to look like any of the (\S+)/.exec(d.t)).find(Boolean);
+      const peo = b ? cv.peoples.find(x => x.id === b.people) : cover ? cv.peoples.find(x => x.name === cover[2]) : null, home = b && cv.towns.find(t => t.id === b.home);
+      if (b || K) O = { id: 'x' + (b ? b.id : K.id), name: b ? b.name : K.name, u: wid[0], at: { p: wid[1], town: home ? home.name : cover ? cover[1] : null }, people: peo ? peo.id : null, pname: peo ? peo.name : '', wname: W2.name || '', born: b ? b.born : K.made, woke: null, deeds: (b || K).deeds, keeper: !!K, end: null };
+    } catch (e) {}
+  }
   if (!O || !O.at) { $('st').textContent = 'There is no such One in the record.'; return }
   U = await V2.loadUniverse(O.u);
   for (const g2 of U.galaxies) for (const s2 of g2.systems) for (const p2 of s2.planets) if (p2.id === O.at.p) { G = g2; S = s2; p = p2 }
-  let Wr = null; try { Wr = await V2.loadWorld(U.id, O.at.p); civ = Wr.civ } catch (e) {}
+  let Wr = null; try { Wr = await V2.loadWorld(U.id, O.at.p); civ = Wr.civ; window.__W2sp = Wr.sp } catch (e) {}
   town = civ ? civ.towns.filter(t => t.name === O.at.town).sort((a, b) => (a.gone ? 1 : 0) - (b.gone ? 1 : 0))[0] : null;
   P = civ ? civ.peoples.find(x => x.id === (town ? town.people : O.people)) || civ.peoples.find(x => x.id === O.people) : null;
   F = Beings.form(Wr && P ? (Wr.sp || []).find(x => x.id === P.sp) : null, P);
@@ -630,10 +700,10 @@ window.__show = () => { if (t0 == null) t0 = performance.now() };
   scene = SC[q('scene')] ? q('scene') : 'sea'; v = q('v') || ''; ey = q('ey') != null && isFinite(+q('ey')) ? +q('ey') : null;
   const when = { dawn: .25, morning: .33, day: .42, noon: .5, afternoon: .6, dusk: .74, evening: .8, night: .93 };
   tod = when[q('when')] != null ? when[q('when')] : when[SC[scene].when] != null ? when[SC[scene].when] : .42;
-  seed = (O.id * 7919 + (town ? town.id : 1)) % 1000 + 1; Rn = new C.RNG(seed); makeStars();
+  seed = ((typeof O.id === 'number' ? O.id : C.hashStr(String(O.id))) * 7919 + (town ? town.id : 1)) % 1000 + 1; Rn = new C.RNG(seed); makeStars();
   sky0 = skyline(W * .35, W * .95, 0); if (SC[scene].init) SC[scene].init();
   document.title = `${O.name} · The System`; $('title').textContent = O.name;
-  $('st').textContent = `${O.name}, the One, of the ${O.pname} on ${O.wname}: ${F.words}`;
+  $('st').textContent = `${O.name}, ${O.keeper ? 'a Keeper' : String(O.id)[0] === 'x' ? 'of the ' + O.pname : 'the One, of the ' + O.pname} on ${O.wname}: ${F.words}`;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: O.name, href: V2.link('one.html', { o: O.id }) }, { label: 'A moment' }]);
   $('backb').href = V2.link('story.html', { o: O.id }); $('againb').onclick = () => { t0 = performance.now() };
   if (q('text')) { $('cap').hidden = false; $('cap').innerHTML = `<span class="w">${esc(q('title') || '')}</span>${esc(q('text'))}` }

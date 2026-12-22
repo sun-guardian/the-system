@@ -211,3 +211,17 @@ Each stage ends with a private preview to watch and steer before anything goes l
 - **A One's power:** nothing until they wake, then growing exponentially, multiplying by e every 1.5 to 8 years (different for each One). What it reaches: the place around them at once; their world at a hundredfold; their galaxy at a hundred thousandfold; their universe (and the door of the Source without a key) at a hundred millionfold; their universe's laws at a billionfold; the System at a trillionfold. Their power keeps their body from ageing the way others' do, more the further it reaches: a One can live up to six times as long as one of its kind otherwise would (hundreds of years), but never forever.
 - **Glitches and waking:** a world with minds glitches about once every 70 years, more often just after the Source corrects something. Each glitch is noticed by a few beings at most; about one in five of those wakes on their own (fewer as the Source learns), and the rest can be found and woken by the awakened within about forty years.
 - **Whom Keepers take over:** someone near the one they hunt, who hasn't woken. Most often a stranger in the street; more and more often, as the hunt closes in, someone the hunted knows and trusts. Where the Source has Keepers in the law, they mostly take no one over: they come as officers.
+
+## The Source's trials: it is trying to understand choice
+
+The Source does not only press a One with its ladder (warn, hold, Keepers, the one they love, the siege). It also
+puts choices to them, to watch what they choose: a stranger to save at the cost of being seen (save); the one they
+love or a whole town of strangers (scales); the life they would have had if they had never woken (mirror); a Keeper
+that hunted them, at their mercy (mercy); telling their people what the world is (truth); a friend for everyone it
+holds (friend); a piece of its own power (power). It keeps every answer (src.trials) and asks each new One what it
+has seen answered least, three trials a life as their power allows. The last choice changes too (src.finals): the
+two doors (give themselves up, or refuse) or to forget (be rewritten into an ordinary life, nothing else touched,
+or refuse). What follows from each answer is real: a town held, the one they love taken, everyone held let go, a
+year lost in the dream, power taken on a leash. The code the Source takes in records what each One was asked.
+Legends and Keepers can be the subject of a vista too (?life=<id>&w=<u>/<p>, ?keeper=<id>&u=<u>), with scenes for
+a battle, a council, a march, a fire and a city in the rain.

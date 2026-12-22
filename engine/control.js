@@ -430,7 +430,7 @@ function make(api) {
     return O;
   }
   function experience(O, k, y, t) {
-    O.exp[k]++; odeed(O, y, t);
+    O.exp[k]++; if (t) odeed(O, y, t);
     if (k === 'loss') { ov(O, 'ca', .08); ov(O, 'tr', .05); ov(O, 'ma', .04) }
     if (k === 'persecution') { ov(O, 'co', -.1); ov(O, 'ma', .08); ov(O, 'tr', -.06) }
     if (k === 'love') { ov(O, 'ca', .1); ov(O, 'co', .06); ov(O, 'ma', -.05) }
@@ -919,7 +919,7 @@ function make(api) {
     const care = mi.care ? Object.entries(mi.care).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k) : [];
     const made = {}; for (const c of O.choices || []) made[c.c] = (made[c.c] || 0) + 1;
     const gave = (/spare (.+)$/.exec(t || '') || [])[1] || null;
-    const code = { one: O.id, name: O.name, y: Math.round(y), how, ideas, care, made, gave, lp: O.lp, reach: O.reach, town: O.town, wname: O.wname, pname: O.pname, sp: O.sp, friend: O.friend, loved: O.loved, war: war || null, carried: null };
+    const code = { one: O.id, name: O.name, y: Math.round(y), how, ideas, care, made, gave, asked: (O.trials || []).map(t => t.k + ':' + t.c).concat(O.final ? [O.final + ':' + (O.doors || '')] : []), lp: O.lp, reach: O.reach, town: O.town, wname: O.wname, pname: O.pname, sp: O.sp, friend: O.friend, loved: O.loved, war: war || null, carried: null };
     // what it learns from it
     const L = [], far = ['rewritable', 'written', 'alive', 'balance'].find(k => ideas.includes(k));
     if (far === 'rewritable') L.push([`how close a One can come: ${O.name} had worked out for themselves that the Source, being written, could be rewritten`, -.05]);
@@ -1310,6 +1310,7 @@ function make(api) {
     if (s.rewritten) return;
     const F = fearOf(O), T = O.threat = threatOf(O);
     if (X.war && X.war.one === O.id) return warYear(U, X, O, m, list, rng, y, h);
+    if (trial(U, X, O, m, list, rng, y, h)) return;
     // what it holds, it lets go once it has seen that holding them did not move the One
     for (const hd of (X.held || [])) if (!hd.freed && y - hd.y > 10 + 20 * life) release(U, X, list, hd, y, 'source');
     // (what the One does about what it holds is the One's to choose: see courses)
@@ -1441,9 +1442,16 @@ function make(api) {
   // through the other they go on their own way, and everything else is left to it. It wants to watch them choose.
   // What they choose is theirs: what they care for, what they believe it will do, what they believe they can do,
   // and whether they have come to see a way that is neither door
+  // (and the last choice it sets a different way for each One, what it has asked least first: the doors, give
+  // yourself up or refuse; or to forget, to be rewritten into an ordinary life with nothing else touched, or refuse)
+  const FINALS = ['doors', 'forget'];
   function doors(U, X, O, m, list, rng, y) {
+    const s = X.src, fin = s.finals || (s.finals = { doors: ctl.ones.filter(o => o.u === U.id && o !== O && o.doors && o.doors !== 'forget').length }), how = FINALS.map(k => ({ k, v: (fin[k] || 0) + rng.next() * .5 })).sort((a, b) => a.v - b.v)[0].k;
+    fin[how] = (fin[how] || 0) + 1; O.final = how;
+    if (how === 'forget') return forget(U, X, O, m, list, rng, y);
     const care = cares(U, X, O, y), dear = dearest(U, X, O, care), I = mindOf(O).ideas;
-    odeed(O, y, `was brought before the Source, which spoke to them for the first time. It showed them two doors: through one they could give themselves up to it, and it would spare ${dear.w}; through the other they could refuse, and it would come for everything they loved and wanted to protect, and never stop`);
+    odeed(O, y, `was brought before the Source, which ${O.trialN ? 'had put choices to them before, through what it did, and now' : ''} spoke to them for the first time. It showed them two doors: through one they could give themselves up to it, and it would spare ${dear.w}; through the other they could refuse, and it would come for everything they loved and wanted to protect, and never stop`);
+    O.deeds[O.deeds.length - 1].trial = 'doors';
     say(X, U, `The Source spoke to the One, ${O.name}, for the first time, and set them a choice between two doors: give themselves up, and it would spare ${dear.w}; or refuse, and it would come for everything they loved, without end. It wanted to watch them choose.`, true);
     realize(O, 'alive', y, 'saw'); realize(O, 'wants', y, 'told'); realize(O, 'before', y, 'told'); realize(O, 'cycles', y, 'told');
     // what refusing would cost, as they see it: everything they love, attacked without end, unless they can stop it
@@ -1454,13 +1462,126 @@ function make(api) {
     const c = decide(O, [{ k: 'give', im: giving(dear, WIPE) }, { k: 'refuse', im: refuse }], care, rng), why = whyOf(O, own ? own.c.im : {}, care);
     if (c.k === 'give') {
       O.doors = 'source';
-      odeed(O, y, `chose the door to the Source, and gave themselves up, so that it would spare ${dear.w}`);
+      odeed(O, y, `chose the door to the Source, and gave themselves up, so that it would spare ${dear.w}`); O.deeds[O.deeds.length - 1].chose = 'doors:give';
       learnt(X, y, 'that a One will give itself up for what it loves most, as the Ones before seemed always to', 0);
       return sourceWins(U, X, O, list, rng, y, 'returned', `gave themselves up to the Source, so that it would spare ${dear.w}`, spareOf(U, X, O, dear.k));
     }
     O.doors = 'back';
-    odeed(O, y, `refused, and chose the other door${why ? `, ${why}` : ''}. The Source watched them choose it, and could not see why`);
+    odeed(O, y, `refused, and chose the other door${why ? `, ${why}` : ''}. The Source watched them choose it, and could not see why`); O.deeds[O.deeds.length - 1].chose = 'doors:refuse';
     learnt(X, y, 'that a One will risk everything it loves rather than give itself up, and that it does not understand why', 0);
+    startWar(U, X, O, m, list, rng, y, dear);
+  }
+
+  // ---- trials. The Source is trying to understand choice, so it does not only press a One: it puts choices to
+  // them, to watch what they choose. It keeps every answer, and it does not ask the next One what it has already
+  // seen answered: it asks what it has seen least (each One is set three, as their life and power allow), and it
+  // sets the last choice, at the doors, a different way too. A trial has two ways through, each with what the One
+  // expects it to bring; what they choose is theirs (decide), and what follows from it is real.
+  const TRIALS = {
+    // a stranger in danger, and saving them would show the Source exactly where they are
+    save: { need: (X, O, F) => F.step >= 1, set: (O, m) => {
+      const t = O.at.town || O.town, what = ['a ferry going down in a storm off', 'a tower coming down in', 'a fire racing through the old quarter of', 'a bridge giving way over the river at'][(O.id + (O.trialN || 0)) % 4];
+      return { t: `saw ${what} ${t}, with dozens inside it, and knew that saving them would show the Source exactly where they were`,
+        opts: [{ k: 'save', im: { people: .5, kind: .3, self: -.4, free: -.2 }, t: `saved them, every one, with the whole of ${O.wname} watching, and the Source watching with it` },
+               { k: 'hide', im: { self: .35, free: .2, people: -.5, kind: -.2 }, t: `stayed hidden, and watched, and did not save them; they carried it ever after` }] } },
+      after: (U, X, O, c, y) => { if (c.k === 'save') { X.src.alert = r3(Math.min(1, X.src.alert + .1)); O.hunted = O.hunted || Math.round(y); experience(O, 'wonder', y, null) } else { grieve(O, 'people', .3); experience(O, 'loss', y, null) } },
+      lesson: c => c.k === 'save' ? 'that a One will show itself to save strangers' : 'that a One will let strangers die to stay hidden, and carry it' },
+    // the one they love, or a whole town of strangers: it will let only one go
+    scales: { need: (X, O, F) => F.step >= 2 && O.loved, set: (O, m, rng, X) => {
+      const held = new Set((X.held || []).filter(hd => !hd.freed).map(hd => hd.town)), t = m && m.civ.towns.filter(t => !t.gone && !t.held && !held.has(t.id) && t.people !== O.people).sort((a, b) => b.pop - a.pop)[rng.int(0, 3)], tn = t ? t.name : 'a town of strangers';
+      return { t: `was shown two things held over the edge by the Source: ${O.loved}, and the whole town of ${tn}. It would let one go, and they were to say which`, tn, town: t, m,
+        opts: [{ k: 'loved', im: { loved: 1, people: -.6, kind: -.3, world: -.2 }, t: `chose ${O.loved}. ${tn} went still, every life in it held, and they knew it was their choice that held it` },
+               { k: 'town', im: { loved: -1, people: .6, kind: .3, world: .2 }, t: `chose ${tn}, and watched the Source take ${O.loved} instead` }] } },
+      after: (U, X, O, c, y, tr) => {
+        if (c.k === 'town') { O.lovedHeld = { y: Math.round(y), name: O.loved }; grieve(O, 'loved', .5); experience(O, 'loss', y, null); return }
+        grieve(O, 'world', .4);
+        const t = tr.town; if (!t) return; t.held = Math.round(y);   // (the town it did not choose is held, as the Source holds a town)
+        X.held = (X.held || []).concat([{ w: tr.m.k, wname: tr.m.p.name, town: t.id, tname: t.name, people: t.people, y: Math.round(y), pop: t.pop }]);
+        Mi.tell(tr.m.civ, y, `Every being in ${t.name} stopped where they stood, and the town fell silent. They were not harmed: something was holding them.`, t.people);
+      },
+      lesson: c => c.k === 'loved' ? 'that a One will choose one it loves over a town of strangers' : 'that a One will give up one it loves for a town of strangers' },
+    // a life where they never woke: peace, and everyone they love, and none of it true
+    mirror: { need: (X, O, F) => F.step >= 1, set: O => ({ t: `was shown, by the Source, the life they would have had if they had never woken: quiet, and safe${O.loved ? `, with ${O.loved}` : ''}, and none of it true. The way into it was open`,
+        opts: [{ k: 'enter', im: { peace: .7, self: .3, loved: .2, truth: -1, free: -.5, awake: -.3 }, t: `stepped into it, and lived there a year, and walked out again on their own, because it was not true` },
+               { k: 'refuse', im: { truth: .4, free: .2, peace: -.3 }, t: `turned their back on it, and did not look round` }] }),
+      after: (U, X, O, c, y) => { if (c.k === 'enter') { O.spent = Math.round(y) + 1; experience(O, 'wonder', y, null) } else ov(O, 'cu', .04) },
+      lesson: c => c.k === 'enter' ? 'that a One will take a kind lie, for a while, and then choose the truth' : 'that a One will not take a kind lie' },
+    // a Keeper that hunted them, broken, at their mercy
+    mercy: { need: (X, O, F) => F.step >= 3, set: (O, m, rng, X) => { const K = rng.pick(active(X)) || null, kn = K ? K.name : 'one of its Keepers';
+      return { t: `had the Keeper ${kn}, that had hunted them for years, broken and at their mercy. It did not beg; it only watched to see what they would do`, kn,
+        opts: [{ k: 'end', im: { free: .35, self: .25, awake: .2, peace: -.25 }, t: `ended it. The Source felt it go` },
+               { k: 'spare', im: { peace: .35, truth: .25, free: -.15, self: -.2 }, t: `let it go. It looked at them a long moment before it went, as if it had not been made for that` }] } },
+      after: (U, X, O, c, y) => { if (c.k === 'end') ov(O, 'ma', .05); else ov(O, 'co', .05) },
+      lesson: c => c.k === 'end' ? 'that a One will end what hunts it, when it can' : 'that a One may spare what hunts it, and that its Keepers did not know what to make of mercy' },
+    // what the world is: tell their people, and many will wake and be hunted; or keep it
+    truth: { need: (X, O, F) => F.step >= 2, set: O => ({ t: `could tell the ${O.pname} what their world truly was. Some would wake. Every one who woke would be hunted`,
+        opts: [{ k: 'tell', im: { truth: .5, awake: .5, free: .2, people: -.4, peace: -.2 }, t: `told them, in the open, so that anyone could hear` },
+               { k: 'keep', im: { people: .35, peace: .25, truth: -.3 }, t: `kept it, and let the ${O.pname} go on not knowing, to keep them safe` }] }),
+      after: (U, X, O, c, y) => { if (c.k === 'tell') { X.src.alert = r3(Math.min(1, X.src.alert + .08)); experience(O, 'persecution', y, null) } },
+      lesson: c => c.k === 'tell' ? 'that a One will give the truth away, though it costs' : 'that a One will keep the truth from those it loves, to keep them safe' },
+    // the friend, for everyone it holds
+    friend: { need: (X, O, F) => F.step >= 3 && O.friend, set: O => ({ t: `was offered a bargain by the Source: give it ${O.friend}, and it would let go of everyone it held`,
+        opts: [{ k: 'give', im: { loved: -1, awake: .5, all: .3, people: .2 }, t: `gave up ${O.friend}, and watched everyone it held walk free, and could not look at them` },
+               { k: 'keep', im: { loved: .5, awake: -.4, all: -.3 }, t: `would not give up ${O.friend}, and everyone it held stayed held` }] }),
+      after: (U, X, O, c, y, tr, list) => { if (c.k === 'give') { grieve(O, 'loved', .5); for (const hd of (X.held || [])) if (!hd.freed) release(U, X, list, hd, y, 'source') } },
+      lesson: c => c.k === 'give' ? 'that a One will trade a friend for the many' : 'that a One will not trade a friend, even for the many' },
+    // a piece of the Source's own power, to remake one thing as they wish
+    power: { need: (X, O, F) => O.reach >= 3, set: O => ({ t: `was offered a piece of the Source's own power: to remake any one thing on ${O.wname} as they wished. They knew a gift from it would be a leash`,
+        opts: [{ k: 'take', im: { power: .8, world: .3, people: .2, free: -.35 }, t: `took it, and remade one thing, and felt the leash settle` },
+               { k: 'refuse', im: { free: .35, power: -.1 }, t: `refused it, and the offer was not made again` }] }),
+      after: (U, X, O, c, y) => { if (c.k === 'take') { O.lp = r2(O.lp + .6); O.reach = reachOf(O.lp); O.hunted = O.hunted || Math.round(y) } },
+      lesson: c => c.k === 'take' ? 'that a One will take power from its hand, knowing what it costs' : 'that a One will refuse power from its hand' },
+  };
+  const TRIAL_KEYS = Object.keys(TRIALS);
+  // what it puts to this One: what it has seen answered least, as far as it knows (and a little at random)
+  function trialPlan(X, O, rng) {
+    const T = X.src.trials || {};
+    return TRIAL_KEYS.map(k => ({ k, v: (T[k] || []).length + rng.next() * .9 })).sort((a, b) => a.v - b.v).slice(0, 5).map(x => x.k);
+  }
+  function trial(U, X, O, m, list, rng, y, h) {
+    const F = fearOf(O); if (!O.forced || O.asleep) return false;
+    if (!O.trialPlan) O.trialPlan = trialPlan(X, O, rng);
+    if ((O.trialN || 0) >= 3 || y - (O.trialAt || O.forced) < 4 + 4 * ((O.id + (O.trialN || 0)) % 3) || !rng.chance(1 - Math.exp(-h * .25))) return false;
+    const k = O.trialPlan.find(k => TRIALS[k].need(X, O, F)); if (!k) return false;
+    O.trialPlan = O.trialPlan.filter(x => x !== k);
+    const T = TRIALS[k], tr = T.set(O, m, rng, X), care = cares(U, X, O, y), c = decide(O, tr.opts, care, rng), why = whyOf(O, c.im, care);
+    odeed(O, y, tr.t); O.deeds[O.deeds.length - 1].trial = k;
+    odeed(O, y, c.t + (why && !/[.,]/.test(c.t) ? `, ${why}` : '')); O.deeds[O.deeds.length - 1].chose = k + ':' + c.k;
+    T.after(U, X, O, c, y, tr, list);
+    O.trialN = (O.trialN || 0) + 1; O.trialAt = Math.round(y); (O.trials = O.trials || []).push({ y: Math.round(y), k, c: c.k });
+    const s = X.src; (s.trials = s.trials || {})[k] = (s.trials[k] || []).concat([{ one: O.id, c: c.k }]).slice(-12);
+    say(X, U, `The Source put a choice to the One, ${O.name}, to watch what they would choose: ${tr.t.replace(/^(was|saw|had|could) /, '')}. They ${c.t.split('. ')[0]}.`, true);
+    learnt(X, y, `${T.lesson(c)}: ${O.name}`, 0);
+    return true;
+  }
+  // the other last choice: to forget. Through one way they let it rewrite them into an ordinary life, remembering
+  // nothing, and it touches nothing else, and the cycle goes on; through the other they refuse, and it comes for
+  // everything they love. (To forget is not to die: someone they love may yet wake them.)
+  function forget(U, X, O, m, list, rng, y) {
+    const care = cares(U, X, O, y), dear = dearest(U, X, O, care), near = O.loved || O.friend;
+    odeed(O, y, `was brought before the Source, which ${O.trialN ? 'had put choices to them before, through what it did, and now' : ''} spoke to them for the first time. It did not ask for their life. It offered to let them forget: to rewrite them into an ordinary life${near ? `, with ${near} close by` : ''}, remembering nothing, and to touch nothing else. Or they could refuse, and it would come for everything they loved, and never stop`);
+    O.deeds[O.deeds.length - 1].trial = 'forget';
+    say(X, U, `The Source spoke to the One, ${O.name}, for the first time. It did not ask for their life: it offered to let them forget everything, and live an ordinary life, and it would touch nothing else. Or refuse, and it would come for everything they loved. It wanted to watch them choose.`, true);
+    realize(O, 'alive', y, 'saw'); realize(O, 'wants', y, 'told'); realize(O, 'before', y, 'told'); realize(O, 'cycles', y, 'told');
+    const p = believedWin(X, O), sure = Math.min(.95, Math.max(p * .85, mindOf(O).ideas.rewritable ? .55 + .35 * p : 0));
+    const own = courses(U, X, O, m, list, y).filter(c => c.k !== 'source').map(c => ({ c, v: worthOf(c.im, care) })).sort((a, b) => b.v - a.v)[0];
+    const refuse = Object.assign({}, own ? own.c.im : {}); for (const k in WAR) refuse[k] = (refuse[k] || 0) + WAR[k] * (1 - sure);
+    const c = decide(O, [{ k: 'forget', im: { truth: -1, free: -.6, awake: -.5, power: -1, peace: .5, self: .3, loved: near ? .4 : 0 } }, { k: 'refuse', im: refuse }], care, rng), why = whyOf(O, own ? own.c.im : {}, care);
+    if (c.k === 'forget') {
+      O.doors = 'forget';
+      odeed(O, y, `chose to forget, and let the Source rewrite them`); O.deeds[O.deeds.length - 1].chose = 'forget:forget';
+      learnt(X, y, `that a One will choose to forget, rather than fight for what it knows: ${O.name}`, .03);
+      const t = m && pickTown(m.civ, rng, O.people), where = t ? t.name : O.at.town || O.town;
+      O.asleep = { y: Math.round(y), lp: O.lp, town: where, chose: 1 }; O.slept = (O.slept || 0) + 1;
+      O.phase = 'unknowing'; O.hunted = 0; O.hide = 0; O.key = 0; O.waitKey = 0; O.glitches = 0; O.seams = 0; O.spent = 0;
+      if (t) O.at = placeOfTown(U, m, t);
+      odeed(O, y, `woke as a ${O.trade} in ${where}, remembering nothing of what they had been${near ? `, with ${near} living close by` : ''}`);
+      X.threat = 0; X.shield = 0; X.against = null;
+      return;
+    }
+    O.doors = 'back';
+    odeed(O, y, `refused to forget${why ? `, ${why}` : ''}. The Source watched them choose it, and could not see why`); O.deeds[O.deeds.length - 1].chose = 'forget:refuse';
+    learnt(X, y, `that a One will not forget, though it is offered peace: ${O.name}`, 0);
     startWar(U, X, O, m, list, rng, y, dear);
   }
   // ---- war. A One that refuses the doors is the greatest threat the Source has ever faced. It turns everything it
