@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959096871.352553,
+ "year": 6959097970.639553,
  "launched": 1797561499014,
- "savedAt": 1797981214962,
+ "savedAt": 1797983047107,
  "universes": [
   "u1"
  ],
@@ -430,12 +430,12 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 3,
-   "awake": 0,
+   "awake": 6,
    "keepers": 23,
    "one": null,
    "refuge": "Mibraebras"
   }
  ],
- "record": 248,
- "stateSha": "994c9670f91a3efceb7e417d5ebb8fd3a0e2bad5"
+ "record": 249,
+ "stateSha": "4b9a603064b3c20023095aa80630c987647cd225"
 }
