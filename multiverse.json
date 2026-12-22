@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959090260.177553,
+ "year": 6959091359.801153,
  "launched": 1797561499014,
- "savedAt": 1797970196337,
+ "savedAt": 1797972029043,
  "universes": [
   "u1"
  ],
@@ -431,11 +431,11 @@
    "minds": 1,
    "srcCycle": 3,
    "awake": 0,
-   "keepers": 5,
+   "keepers": 14,
    "one": null,
    "refuge": null
   }
  ],
- "record": 242,
- "stateSha": "baee5beeb6ef92a2f962c1a73478d6dd34361e72"
+ "record": 243,
+ "stateSha": "b7f486272d32c635ad67c2fa4de99dbc1eb48981"
 }
