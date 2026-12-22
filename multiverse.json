@@ -2,14 +2,19 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 2,
- "year": 6959075194.498325,
+ "stage": 3,
+ "year": 6959076194.766538,
  "launched": 1797561499014,
- "savedAt": 1797905891354,
+ "savedAt": 1797907718948,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959076194,
+   "t": "A One was born: Shomyld, of the Khovaipol, on Selazyani. No one knew it, least of all Shomyld.",
+   "k": "one"
+  },
   {
    "y": 6959058589,
    "t": "For the first time, a ship crossed between the stars: the Shaesheir of Selazyani reached Thartheth.",
@@ -299,6 +304,13 @@
    "k": "starship",
    "t": "For the first time, a ship crossed between the stars: the Shaesheir of Selazyani reached Thartheth.",
    "u": "u1"
+  },
+  {
+   "y": 6959076194,
+   "real": 1797907557746,
+   "k": "one",
+   "t": "A One was born: Shomyld, of the Khovaipol, on Selazyani. No one knew it, least of all Shomyld.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -326,6 +338,10 @@
   [
    6959028949.730528,
    2
+  ],
+  [
+   6959076194.498325,
+   3
   ]
  ],
  "stages": [
@@ -363,7 +379,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 83.6,
+   "sfr": 22.4,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -374,12 +390,16 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 2,
-   "awake": 1,
+   "awake": 11,
    "keepers": 23,
-   "one": null,
+   "one": {
+    "id": 2,
+    "name": "Shomyld",
+    "woke": false
+   },
    "refuge": "Foele"
   }
  ],
- "record": 207,
- "stateSha": "88f9caab910e1bd4740a02ac18f5704aa6e4d808"
+ "record": 208,
+ "stateSha": "acd0439d9352cd3fb0a8768de4ed22d1eb7a8094"
 }
