@@ -501,7 +501,7 @@ SC.house = { when: 'dusk', draw(t) {
   if (age === 0 || sea) { g.ellipse(cx, cy, s, s * .25, 0, 0, TAU * k); g.moveTo(cx - s, cy); g.lineTo(cx, cy - s * 1.3 * k); g.lineTo(cx + s, cy) }
   else { g.rect(cx - s, cy - s * k, s * 2, s * k); g.moveTo(cx - s * 1.1, cy - s); g.lineTo(cx, cy - s - s * .7 * k); g.lineTo(cx + s * 1.1, cy - s) }
   g.stroke(); g.shadowBlur = 0;
-  if (k > .9) { g.fillStyle = `rgba(255,226,170,${.08 + .04 * Math.sin(t * 3)})`; g.fillRect(cx - s, cy - s, s * 2, s) }
+  if (k > .9) { g.fillStyle = `rgba(255,226,170,${.08 + .04 * Math.sin(t * 3)})`; if (age === 0 || sea) { g.beginPath(); g.moveTo(cx - s, cy); g.lineTo(cx, cy - s * 1.3); g.lineTo(cx + s, cy); g.ellipse(cx, cy, s, s * .25, 0, 0, Math.PI); g.fill() } else g.fillRect(cx - s, cy - s, s * 2, s) }   // (lit within its own walls, whatever its shape)
   placeOne(t, { x: lerp(W * .22, cx - s * .3, ease((t - 9) / 6)), y: cy + 8, glow: 1 });
 } };
 // a cup dropped, falling slowly, and then all at once
