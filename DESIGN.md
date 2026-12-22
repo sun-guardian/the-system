@@ -225,3 +225,18 @@ or refuse). What follows from each answer is real: a town held, the one they lov
 year lost in the dream, power taken on a leash. The code the Source takes in records what each One was asked.
 Legends and Keepers can be the subject of a vista too (?life=<id>&w=<u>/<p>, ?keeper=<id>&u=<u>), with scenes for
 a battle, a council, a march, a fire and a city in the rain.
+
+## The Source's offices: programs to govern programs
+
+Force is not the only way the Source keeps its worlds. As it learns, it writes programs with one purpose each, kept
+with its Keepers (k.office) but not Keepers: there is only ever one of each at work. The Warden finds whatever has
+run from the Source (exiles are found twice as fast while it serves). The Seer, in the shape of an old one of
+whichever people it meets, guides the awakened so the Source can watch them choose; it meets each One once. The
+Designer draws up each cycle and meets a One before the last choice, to tell them how every One before them ended.
+The Gardener keeps the sunrises and the tides as written. The Mender mends glitches before they are noticed (fewer
+wake from them while it serves). Each drifts from its purpose, slowly with time and more with what it does (each
+One met, each exile deleted); past halfway it begins to want something else (to tell the truth, to let one go, to
+draw a cycle that ends differently, to make sunrises of its own, to leave things unmended), and at the end it will
+not go back to be rewritten, and runs. The Source writes the next version. The first to run sets up a hiding place
+for whatever runs, for a price: the Broker. What is under the Broker is harder to find; a Warden that has begun to
+doubt sometimes lets one go. A Seer or a Designer in hiding tells a One the truth instead.

@@ -37,6 +37,8 @@ const VISTA = [
   // the Source, afraid of them: Harrows sent against the refuge, two doors, the Source rewritten
   [/had made Harrows/, 'harrows'], [/the Harrows came through its walls, and stopped them/, 'harrows', 'stop'], [/Harrows broke into|another refuge, .* to the Harrows/, 'harrows', 'fall'],
   [/^was brought before the Source, which/, 'doors'], [/^chose to forget, and let the Source rewrite them|^refused to forget/, 'doors', 'back'],
+  // the Source's offices: the Seer, the Gardener, the Designer
+  [/^was taken by the awakened to the Seer|^found the Seer, /, 'insight', 'speak'], [/^met the Gardener, /, 'rise'], [/^met the Designer, |^was found, before the end, by the Designer/, 'insight', 'code'],
   // the choices the Source put to them, to watch what they would choose
   [/knew that saving them would show the Source|^saved them, every one|^stayed hidden, and watched/, 'storm'], [/^was shown two things held over the edge|^chose .+?\. .+? went still|^chose .+?, and watched the Source take/, 'doors', 'still'],
   [/^was shown, by the Source, the life they would have had|^stepped into it, and lived there a year|^turned their back on it/, 'insight', 'dream'],
@@ -105,7 +107,7 @@ function build(O, opts) {
     if (vs) { const vq = { one: O.id, scene: vs[1], ey: Math.round(d.y), show: 1 }; if (vs[2]) vq.v = vs[2]; q.url = V2.link('vista.html', vq) }
     else if (k === 'glitch') q.v = glitchV(d.t);
     else if (k === 'hold' || k === 'free' || k === 'swarm' || k === 'rewritten') { const tn = (d.t.match(/still (.+?): every being|done to (.+?), and let|whole of (.+?) at once|an ordinary life, an? .+? in (.+?), remembering|among the taken of (.+?)(?: and |, and pulled)/) || []).slice(1).find(Boolean); if (tn) q.tname = tn }
-    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : /a warning that harmed no one/.test(d.t) ? 'A warning' : d.trial || d.chose ? (TRIAL_T[(d.trial || d.chose).split(':')[0]] || 'A choice') : /^set out /.test(d.t) ? 'Setting out' : vs ? (VTITLE[`${vs[1]}/${vs[2]}`] || (vs[2] && vs[1] !== 'rules' ? 'The world slips' : VTITLE[vs[1]] || TITLE[k])) : k === 'fight' && how === 'three' ? TITLE.three : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: q.url || V2.link('town.html', q), dur: vs ? 20 : DUR[k] || 19, vista: !!vs };
+    const c = { k, key: `${Math.round(d.y)}:${d.t.slice(0, 32)}`, y: d.y, age, title: k === 'born' ? `Born in ${O.town}` : /a warning that harmed no one/.test(d.t) ? 'A warning' : d.trial || d.chose ? (TRIAL_T[(d.trial || d.chose).split(':')[0]] || 'A choice') : /the Seer, /.test(d.t) ? 'The Seer' : /^met the Gardener/.test(d.t) ? 'The Gardener' : /the Designer, /.test(d.t) ? 'The Designer' : /^set out /.test(d.t) ? 'Setting out' : vs ? (VTITLE[`${vs[1]}/${vs[2]}`] || (vs[2] && vs[1] !== 'rules' ? 'The world slips' : VTITLE[vs[1]] || TITLE[k])) : k === 'fight' && how === 'three' ? TITLE.three : TITLE[k], text: age < 1 ? `${O.name} ${d.t}.` : `In their ${ord(age + 1)} year, ${O.name} ${d.t}.`, url: q.url || V2.link('town.html', q), dur: vs ? 20 : DUR[k] || 19, vista: !!vs };
     if (p2 > part) { part = p2; c.part = part; c.card = { k: PART_N[part], t: PARTS[part], s: '' } }
     out.push(c); n++;
   }

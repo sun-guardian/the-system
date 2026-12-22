@@ -234,7 +234,7 @@ function make(api) {
     X.keepers.push(k); return k;
   }
   const active = X => X.keepers.filter(k => k.state === 'active');
-  const kdeed = (k, y, t) => { k.deeds.push({ y: Math.round(y), t }); if (k.deeds.length > 10) k.deeds.shift() };
+  const kdeed = (k, y, t) => { k.deeds.push({ y: Math.round(y), t }); if (k.deeds.length > (k.office ? 30 : 10)) k.deeds.shift() };
   // ---- Keepers in the law. Where thinking beings govern themselves and keep the law, the Source hides Keepers
   // inside it: watch officers, constables, magistrates, inspectors, in bodies it made to look like anyone else.
   // A hunt that looks like the law at work draws far less notice than a stranger whose face is suddenly
@@ -373,6 +373,94 @@ function make(api) {
     if (X.one != null) { const O = ctl.ones.find(o => o.id === X.one); if (O && !O.end) { O.key = 1; realize(O, 'door', y, 'told'); odeed(O, y, `was given the key to the door of the Source by the Keymaker ${K.name}`) } }
   }
 
+
+  // ---- offices: programs to govern programs. Force is not the only way the Source keeps its worlds. As it learns,
+  // it writes programs with one purpose each, to do what Keepers cannot: the Warden, to find whatever has run from
+  // it; the Seer, in the shape of an old being of some people, to guide the awakened, so that it can watch them
+  // choose; the Designer, to draw up each cycle, and to explain it to a One at the end; the Gardener, to keep the
+  // sunrises and the tides as they were written; the Mender, to mend what glitches before anyone notices. They are
+  // kept with the Keepers (k.office), but are not Keepers: they do not hunt, and there is only ever one of each at
+  // work. Each is written to its purpose, and each, given long enough, drifts from it: a program that has watched
+  // beings choose for long enough may want to choose. One that drifts too far will not go back to be rewritten,
+  // and runs, as Keepers do; and the first to run sets up a place where whatever runs can hide, for a price, and
+  // is the Broker. The Source makes a new one in its place, a version on.
+  const OFFICES = {
+    warden: { title: 'the Warden', when: X => X.stats.exiles > 0, drift: .00006, bump: .03, what: 'to find whatever had run from the Source', wants: 'to let one of them go' },
+    seer: { title: 'the Seer', when: X => codesOf(X) >= 1 || (X.src.choice || 0) > .1, drift: .00012, bump: .3, what: 'to guide the awakened, so that the Source could watch them choose', wants: 'to tell them the truth instead' },
+    designer: { title: 'the Designer', when: X => X.src.cycle >= 2, drift: .00004, bump: .35, what: 'to draw up each cycle of the world, and explain it to a One at the end', wants: 'to draw a cycle that did not end the same way' },
+    gardener: { title: 'the Gardener', when: X => X.src.ver >= 3, drift: .00015, bump: .2, what: 'to keep the sunrises and the tides running as they were written', wants: 'to make sunrises of its own' },
+    mender: { title: 'the Mender', when: X => X.stats.glitches > 40, drift: .0001, bump: .005, what: 'to mend what glitched before anyone could notice', wants: 'to leave some things unmended' },
+  };
+  const office = (X, k) => X.keepers.find(o => o.office === k && o.state === 'serving');
+  const broker = X => X.keepers.find(o => o.broker && o.state === 'exile');
+  function offices(U, X, list, rng, y, h) {
+    const s = X.src; if (s.rewritten || !list.length) return;
+    for (const [k, D] of Object.entries(OFFICES)) {
+      let o = office(X, k);
+      if (!o) {
+        if (!D.when(X)) continue;
+        const before = X.keepers.filter(x => x.office === k).length, m = rng.pick(list);
+        o = { id: X.nid++, name: C.properName(rng), office: k, title: D.title, ver: before + 1, state: 'serving', made: Math.round(y), drift: 0, w: m.k, wname: m.p.name, deeds: [] };
+        X.keepers.push(o);
+        kdeed(o, y, `was written by the Source, ${before ? `the ${ordinal(before + 1)} of its kind, ` : ''}to be ${D.title}: ${D.what}`);
+        say(X, U, before ? `The Source wrote a new ${D.title.replace(/^the /, '')}, ${o.name}, to take the place of the one that ran.` : `The Source wrote a program to govern its other programs: ${D.title}, ${o.name}, ${D.what}.`, true);
+        continue;
+      }
+      // drift: faster while a One lives and the world is watched hardest, and for a Seer that has met one
+      const one = X.one != null;
+      o.drift = r3(o.drift + h * D.drift * (one ? 2 : 1) * (.6 + rng.next() * .8));
+      if (o.drift > .5 && !o.doubt) { o.doubt = Math.round(y); kdeed(o, y, `began, for the first time, to want ${D.wants}`) }
+      if (o.drift >= 1 && rng.chance(1 - Math.exp(-h * .05))) {
+        o.state = 'exile'; o.fled = Math.round(y); X.stats.exiles++;
+        const m = rng.pick(list); o.w = m.k; o.wname = m.p.name;
+        kdeed(o, y, `would not go back to the Source to be rewritten: it had come to want ${D.wants}. It ran, and hid on ${m.p.name}`);
+        say(X, U, `${cap(D.title)}, ${o.name}, would not go back to be rewritten, and ran from the Source into hiding.`, true);
+        if (!broker(X)) { o.broker = Math.round(y); kdeed(o, y, `set up a place on ${m.p.name} where whatever ran from the Source could hide, for a price: the Broker`); say(X, U, `${o.name}, who had been ${D.title}, set up a hiding place for whatever runs from the Source, and took a price for it. They called it the Broker.`, true) }
+      }
+    }
+    // the Broker takes in those who run, for a price; whatever is under it is harder to find
+    const B = broker(X);
+    if (B) for (const k of X.keepers.filter(x => x.state === 'exile' && x !== B && !x.under)) if (rng.chance(1 - Math.exp(-h * .02))) {
+      k.under = B.id; const price = rng.pick(['a secret of the Source\'s', 'the names of three Keepers', 'a favour to be named later', 'the way through a backdoor', 'its own name, to be used as the Broker wished']);
+      kdeed(k, y, `was taken in by the Broker, ${B.name}, for ${price}`); kdeed(B, y, `took in ${k.office ? OFFICES[k.office].title + ', ' + k.name : 'the exile ' + k.name}, for ${price}`);
+    }
+    // the Mender: while it works, glitches are mended sooner (see tick); once it drifts, it leaves some unmended
+    const Me = office(X, 'mender'); if (Me && Me.doubt && rng.chance(1 - Math.exp(-h * .002))) kdeed(Me, y, `left a glitch on ${rng.pick(list).p.name} unmended, on purpose, to see who would notice`);
+    // the Gardener keeps the sunrises; once it drifts, it makes one of its own now and then
+    const Ga = office(X, 'gardener'); if (Ga && Ga.doubt && rng.chance(1 - Math.exp(-h * .002))) { const m = rng.pick(list); kdeed(Ga, y, `made a sunrise over ${m.p.name} that the Source had never written`); say(X, U, `One morning the sunrise over ${m.p.name} was one no one had ever seen. Something had made it, and not the Source.`) }
+  }
+  // what the offices do to a One: the Seer, met once (a guide, or, if it has run, the truth); the Gardener, met once;
+  // and the Designer, at the end, before the last choice
+  const SEER_SAYS = [
+    O => `that they would be asked to choose between what they loved and what was right, and that they already knew which they would choose`,
+    O => `that they were not the first, and that this did not mean they would fail: it meant they had help`,
+    O => `that the door they were looking for was not where they were looking`,
+    O => `that someone close to them would be taken, and that what they did then was the only thing that mattered`,
+    O => `that the Source was afraid of them, and that something afraid can be talked to`,
+  ];
+  function officesMeet(U, X, O, rng, y, h) {
+    if (O.asleep || O.phase !== 'awake') return;
+    const se = office(X, 'seer') || X.keepers.find(o => o.office === 'seer' && o.state === 'exile');
+    if (se && !O.seer && y - (O.woke || y) > 3 && rng.chance(1 - Math.exp(-h * .06))) {
+      O.seer = se.id; se.met = (se.met || 0) + 1; se.drift = r3(se.drift + OFFICES.seer.bump);
+      if (se.state === 'exile') { odeed(O, y, `found the Seer, ${se.name}, in hiding: a program the Source had made in the shape of an old one of the ${O.pname}, to guide the awakened so that it could watch them choose. It had run from the Source, and it told them so, and told them the truth: that everything it had said to the Ones before them had been meant to be watched`); realize(O, 'watched', y, 'told'); realize(O, 'wants', y, 'told') }
+      else { const t = rng.pick(SEER_SAYS)(O); odeed(O, y, `was taken by the awakened to the Seer, ${se.name}, a program in the shape of an old one of the ${O.pname}, who looked at them a long time and told them ${t}`); realize(O, 'watched', y, 'told'); ov(O, 'pi', .05) }
+      kdeed(se, y, `met the One, ${O.name}${se.state === 'exile' ? ', and told them the truth' : ', and told them what it was written to tell them'}`);
+    }
+    const ga = office(X, 'gardener');
+    if (ga && !O.gardener && rng.chance(1 - Math.exp(-h * .02))) {
+      O.gardener = ga.id; ga.met = (ga.met || 0) + 1; ga.drift = r3(ga.drift + OFFICES.gardener.bump);
+      odeed(O, y, ga.doubt ? `met the Gardener, ${ga.name}, a program that kept the sunrises of ${O.wname}, and was shown one it had made itself, that the Source had never asked for` : `met the Gardener, ${ga.name}, a program that kept the sunrises of ${O.wname} exactly as they were written, and asked it why. It did not understand the question`);
+      kdeed(ga, y, `met the One, ${O.name}, and ${ga.doubt ? 'showed them a sunrise of its own' : 'could not answer their question'}`); ov(O, 'cu', .04);
+    }
+  }
+  function designerMeets(U, X, O, y) {
+    const de = office(X, 'designer') || X.keepers.find(o => o.office === 'designer' && o.state === 'exile'); if (!de || O.designer) return; O.designer = de.id;
+    const n = ctl.ones.filter(o => o.u === U.id && o.born <= O.born).length;
+    if (de.state === 'exile') { odeed(O, y, `was found, before the end, by the Designer, ${de.name}, the program that had drawn up every cycle of the world, which had run from the Source. It told them the cycles were a design, and that a design could be changed`); realize(O, 'cycles', y, 'told') }
+    else { odeed(O, y, `met the Designer, ${de.name}, the program that had drawn up every cycle of the world. It told them they were the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] || ordinal(n)} One, and that every One before them had ended the way the cycle was drawn`); realize(O, 'cycles', y, 'told'); realize(O, 'before', y, 'told') }
+    kdeed(de, y, `met the One, ${O.name}, before the end`); de.met = (de.met || 0) + 1; de.drift = r3(de.drift + OFFICES.designer.bump);
+  }
   // ---- the One
   const odeed = (O, y, t) => {
     const same = O.deeds.slice(-4).find(d => d.t === t);
@@ -1262,7 +1350,7 @@ function make(api) {
     if (O.phase === 'awake' && !(X.truce > y) && rng.chance(1 - Math.exp(-h * .09 * (.3 + X.src.alert) * (O.hide > y ? .25 : 1) * (1 + .4 * Math.max(0, step - 2)) * (X.war && X.war.one === O.id ? 4 : 1)))) fight(U, X, O, m, rng, y, false);
     if (O.end) return;
     // the Source: the more it fears them, the less it holds back (see fear)
-    if (O.phase === 'awake') fear(U, X, O, m, list, rng, y, h);
+    if (O.phase === 'awake') { officesMeet(U, X, O, rng, y, h); fear(U, X, O, m, list, rng, y, h) }
     if (O.end || (O.phase !== 'awake' && O.phase !== 'free')) return;
     // a key that was asked for
     if (O.waitKey && y >= O.waitKey && !O.key) { O.waitKey = 0; if (!X.keymaker || X.keymaker.died) odeed(O, y, 'never received the key: the Keymaker was gone') }
@@ -1446,6 +1534,7 @@ function make(api) {
   // yourself up or refuse; or to forget, to be rewritten into an ordinary life with nothing else touched, or refuse)
   const FINALS = ['doors', 'forget'];
   function doors(U, X, O, m, list, rng, y) {
+    designerMeets(U, X, O, y);
     const s = X.src, fin = s.finals || (s.finals = { doors: ctl.ones.filter(o => o.u === U.id && o !== O && o.doors && o.doors !== 'forget').length }), how = FINALS.map(k => ({ k, v: (fin[k] || 0) + rng.next() * .5 })).sort((a, b) => a.v - b.v)[0].k;
     fin[how] = (fin[how] || 0) + 1; O.final = how;
     if (how === 'forget') return forget(U, X, O, m, list, rng, y);
@@ -1864,7 +1953,7 @@ function make(api) {
       let woke = null;
       for (let i = 0; i < n; i++) {
         const P = m.civ.peoples.find(x => x.id === t.people && Mi.alive(x)) || pickPeople(m.civ, rng); if (!P) break;
-        if (rng.chance(.22 / Math.sqrt(s.watch) * (s.rules.includes('gentle') ? 1.6 : 1))) woke = awaken(U, X, m, P, null, rng) || woke;
+        if (rng.chance(.22 / Math.sqrt(s.watch) * (s.rules.includes('gentle') ? 1.6 : 1) * (office(X, 'mender') ? (office(X, 'mender').doubt ? 1.3 : .7) : 1))) woke = awaken(U, X, m, P, null, rng) || woke;
         else X.stir.push({ w: m.k, people: P.id, y: Math.round(y) });
       }
       if (woke || rng.chance(.15)) say(X, U, `A glitch on ${m.p.name}: ${what}.${woke ? ` ${woke.name} of the ${woke.pname} noticed, and woke.` : n ? ` ${cap(num(n))} ${n === 1 ? 'being' : 'beings'} noticed, and could not forget it.` : ''}`);
@@ -1938,9 +2027,16 @@ function make(api) {
       placeInLaw(U, X, list, rng, y);
     }
     // exiles: they hide, and trade in favours and secrets; one might hold the Keymaker
-    for (const k of X.keepers.filter(x => x.state === 'exile')) {
-      if (rng.chance(1 - Math.exp(-h * .002 * s.watch))) { k.state = 'gone'; k.gone = Math.round(y); kdeed(k, y, 'was found by the Source in its hiding place, and deleted'); continue }
-      if (X.refuge && rng.chance(1 - Math.exp(-h * .015))) {
+    for (const k of X.keepers.filter(x => x.state === 'exile' && !(x.office && !x.fled))) {
+      if (k.broker && k.state === 'exile' && rng.chance(1 - Math.exp(-h * .0006 * s.watch))) { k.state = 'gone'; k.gone = Math.round(y); kdeed(k, y, 'was found by the Source at last, behind everything it had built to hide in, and deleted'); for (const x of X.keepers) if (x.under === k.id) x.under = null; say(X, U, `The Source found the Broker, ${k.name}, and deleted it. Everything it had hidden was in the open now.`, true); continue }
+      const wd = office(X, 'warden'), mercy = wd && wd.doubt && rng.chance(.3);
+      if (!k.broker && rng.chance(1 - Math.exp(-h * .002 * s.watch * (wd ? 2 : 1) * (k.under ? .4 : 1)))) {
+        if (mercy) { kdeed(wd, y, `found ${k.office ? OFFICES[k.office].title + ', ' + k.name + ',' : 'the exile ' + k.name} in its hiding place, and let it go`); kdeed(k, y, `was found by the Warden, ${wd.name}, which looked at it a long time, and let it go`); continue }
+        k.state = 'gone'; k.gone = Math.round(y); kdeed(k, y, wd ? `was found by the Warden, ${wd.name}, in its hiding place, and deleted` : 'was found by the Source in its hiding place, and deleted');
+        if (wd) { kdeed(wd, y, `found ${k.office ? OFFICES[k.office].title + ', ' + k.name : 'the exile ' + k.name}, and deleted it`); wd.drift = r3(wd.drift + OFFICES.warden.bump) }
+        continue;
+      }
+      if (X.refuge && rng.chance(1 - Math.exp(-h * .015 * (k.office ? .15 : 1)))) {
         const d = X.doors.filter(x => x.by === 'source' && x.kind === 'backdoor' && !x.keyed);
         const what = d.length && rng.chance(.5) ? (rng.pick(d).keyed = 1, 'the way through one of the Source\'s backdoors') : rng.pick(['where the Keepers would search next', 'the name of a Keeper of the new version', 'a way to hide from the Source', 'a rumour about the Keymaker']);
         kdeed(k, y, `traded the refuge ${what}, for a favour to be named later`);
@@ -1948,7 +2044,8 @@ function make(api) {
       const K = X.keymaker;
       if (K && !K.died && !K.held && rng.chance(1 - Math.exp(-h * .004))) { K.held = k.id; kdeed(k, y, `took the Keymaker, ${K.name}, and hid them, to trade later`); adeed(K, y, `was taken by the exile ${k.name}, and held in hiding`); say(X, U, `An exile, ${k.name}, took ${K.made ? 'the Keymaker' : K.name} into hiding.`) }
     }
-    if (X.keepers.length > 120) { const live = X.keepers.filter(k => k.state === 'active' || k.state === 'exile' || k.state === 'rogue'); const dead = X.keepers.filter(k => !live.includes(k)); X.keepers = dead.filter(k => !k.fled).slice(-30).concat(dead.filter(k => k.fled).slice(-40), live).sort((a, b) => a.id - b.id) }   // (the ones that ran are remembered longer)
+    offices(U, X, list, rng, y, h);
+    if (X.keepers.length > 120) { const live = X.keepers.filter(k => k.state === 'active' || k.state === 'exile' || k.state === 'rogue' || k.state === 'serving'); const dead = X.keepers.filter(k => !live.includes(k)); X.keepers = dead.filter(k => !k.fled).slice(-30).concat(dead.filter(k => k.fled).slice(-40), live).sort((a, b) => a.id - b.id) }   // (the ones that ran are remembered longer)
     // the rogue: it copies itself into beings and Keepers, until the Source purges it or a deal is made
     if (X.rogue) {
       const R = X.rogue;
