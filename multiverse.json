@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959076219.233008,
+ "year": 6959076222.283785,
  "launched": 1797561499014,
- "savedAt": 1797922398830,
+ "savedAt": 1797924229296,
  "universes": [
   "u1"
  ],
@@ -379,7 +379,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 7.9,
+   "sfr": 4.25,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -390,7 +390,7 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 2,
-   "awake": 11,
+   "awake": 10,
    "keepers": 23,
    "one": {
     "id": 2,
@@ -400,6 +400,6 @@
    "refuge": "Foele"
   }
  ],
- "record": 216,
- "stateSha": "f1d8a0a7bd05b6b1b0dcfd345164c2b6ce013c3e"
+ "record": 217,
+ "stateSha": "96d0ae392108ef342e0eddd4f2724013e2f29008"
 }
