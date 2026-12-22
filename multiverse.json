@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959088051.259553,
+ "year": 6959089161.663953,
  "launched": 1797561499014,
- "savedAt": 1797966514807,
+ "savedAt": 1797968365481,
  "universes": [
   "u1"
  ],
@@ -436,6 +436,6 @@
    "refuge": null
   }
  ],
- "record": 240,
- "stateSha": "0f402fcff79c4c0e4aae9267b240c474ec5a59b3"
+ "record": 241,
+ "stateSha": "ed478aeff346d18c6764cd43d11410a0004701fa"
 }
