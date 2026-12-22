@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959076222.283785,
+ "year": 6959076225.334619,
  "launched": 1797561499014,
- "savedAt": 1797924229296,
+ "savedAt": 1797926059796,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959076223,
+   "t": "The One, Shomyld, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959076194,
    "t": "A One was born: Shomyld, of the Khovaipol, on Selazyani. No one knew it, least of all Shomyld.",
@@ -311,6 +316,13 @@
    "k": "one",
    "t": "A One was born: Shomyld, of the Khovaipol, on Selazyani. No one knew it, least of all Shomyld.",
    "u": "u1"
+  },
+  {
+   "y": 6959076223,
+   "real": 1797924659581,
+   "k": "onewoke",
+   "t": "The One, Shomyld, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -395,11 +407,11 @@
    "one": {
     "id": 2,
     "name": "Shomyld",
-    "woke": false
+    "woke": true
    },
    "refuge": "Foele"
   }
  ],
- "record": 217,
- "stateSha": "96d0ae392108ef342e0eddd4f2724013e2f29008"
+ "record": 218,
+ "stateSha": "6d5ab2d12479889d9da4a5cd37608572c431365c"
 }
