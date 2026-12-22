@@ -1450,7 +1450,7 @@ function make(api) {
     fin[how] = (fin[how] || 0) + 1; O.final = how;
     if (how === 'forget') return forget(U, X, O, m, list, rng, y);
     const care = cares(U, X, O, y), dear = dearest(U, X, O, care), I = mindOf(O).ideas;
-    odeed(O, y, `was brought before the Source, which ${O.trialN ? 'had put choices to them before, through what it did, and now' : ''} spoke to them for the first time. It showed them two doors: through one they could give themselves up to it, and it would spare ${dear.w}; through the other they could refuse, and it would come for everything they loved and wanted to protect, and never stop`);
+    odeed(O, y, `was brought before the Source, which ${O.trialN ? 'had put choices to them before, through what it did, and now ' : ''}spoke to them for the first time. It showed them two doors: through one they could give themselves up to it, and it would spare ${dear.w}; through the other they could refuse, and it would come for everything they loved and wanted to protect, and never stop`);
     O.deeds[O.deeds.length - 1].trial = 'doors';
     say(X, U, `The Source spoke to the One, ${O.name}, for the first time, and set them a choice between two doors: give themselves up, and it would spare ${dear.w}; or refuse, and it would come for everything they loved, without end. It wanted to watch them choose.`, true);
     realize(O, 'alive', y, 'saw'); realize(O, 'wants', y, 'told'); realize(O, 'before', y, 'told'); realize(O, 'cycles', y, 'told');
@@ -1559,7 +1559,7 @@ function make(api) {
   // everything they love. (To forget is not to die: someone they love may yet wake them.)
   function forget(U, X, O, m, list, rng, y) {
     const care = cares(U, X, O, y), dear = dearest(U, X, O, care), near = O.loved || O.friend;
-    odeed(O, y, `was brought before the Source, which ${O.trialN ? 'had put choices to them before, through what it did, and now' : ''} spoke to them for the first time. It did not ask for their life. It offered to let them forget: to rewrite them into an ordinary life${near ? `, with ${near} close by` : ''}, remembering nothing, and to touch nothing else. Or they could refuse, and it would come for everything they loved, and never stop`);
+    odeed(O, y, `was brought before the Source, which ${O.trialN ? 'had put choices to them before, through what it did, and now ' : ''}spoke to them for the first time. It did not ask for their life. It offered to let them forget: to rewrite them into an ordinary life${near ? `, with ${near} close by` : ''}, remembering nothing, and to touch nothing else. Or they could refuse, and it would come for everything they loved, and never stop`);
     O.deeds[O.deeds.length - 1].trial = 'forget';
     say(X, U, `The Source spoke to the One, ${O.name}, for the first time. It did not ask for their life: it offered to let them forget everything, and live an ordinary life, and it would touch nothing else. Or refuse, and it would come for everything they loved. It wanted to watch them choose.`, true);
     realize(O, 'alive', y, 'saw'); realize(O, 'wants', y, 'told'); realize(O, 'before', y, 'told'); realize(O, 'cycles', y, 'told');
