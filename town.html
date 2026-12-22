@@ -1153,6 +1153,9 @@ window.__show = startShow;
   // the One's own town, even one the Source has unmade (it is shown as it was, at a time before that)
   if (!town && oneTown) town = oneTown;
   if (!town && O && a && a.p === p.id) town = live.filter(t => t.people === O.people).sort((x, y) => y.pop - x.pop)[0];
+  // (a One whose people are gone from the record: a town of their own kind, so they are drawn among their own kind)
+  const oSp = O && Wr && (Wr.sp || []).find(x => x.name === O.sp);
+  if (!town && O && a && a.p === p.id && oSp) town = live.filter(t => { const tp = civ.peoples.find(x => x.id === t.people); return tp && tp.sp === oSp.id }).sort((x, y) => y.pop - x.pop)[0];
   if (!town) town = live.slice().sort((x, y) => y.pop - x.pop)[0];
   P = civ.peoples.find(x => x.id === town.people) || civ.peoples[0];
   X = ctlRec && ctlRec.u ? ctlRec.u[U.id] || null : null;

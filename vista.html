@@ -686,7 +686,9 @@ window.__show = () => { if (t0 == null) t0 = performance.now() };
       const W2 = await V2.loadWorld(wid[0], wid[1]), cv = W2.civ, b = q('life') ? cv.lives.find(x => String(x.id) === q('life')) : null;
       const cover = K && [...K.deeds].reverse().map(d => /^joined the (\S+) police as .+?, in a body made to look like any of the (\S+)/.exec(d.t)).find(Boolean);
       const peo = b ? cv.peoples.find(x => x.id === b.people) : cover ? cv.peoples.find(x => x.name === cover[2]) : q('as') ? cv.peoples.find(x => x.name === q('as')) : null, home = b ? cv.towns.find(t => t.id === b.home) : q('in') ? cv.towns.find(t => t.name === q('in')) : null;
-      if (b || K) O = { id: 'x' + (b ? b.id : K.id), name: b ? b.name : K.name, u: wid[0], at: { p: wid[1], town: home ? home.name : cover ? cover[1] : null }, people: peo ? peo.id : null, pname: peo ? peo.name : '', wname: W2.name || '', born: b ? b.born : K.made, woke: null, deeds: (b || K).deeds, keeper: !!K, end: null };
+      // (a people long gone from the record: the world's own thinking kind, so they are never drawn as some other body)
+      const peo2 = peo || cv.peoples.slice().sort((a, b) => (b.pop || 0) - (a.pop || 0))[0];
+      if (b || K) O = { id: 'x' + (b ? b.id : K.id), name: b ? b.name : K.name, u: wid[0], at: { p: wid[1], town: home ? home.name : cover ? cover[1] : null }, people: peo2 ? peo2.id : null, pname: peo ? peo.name : b ? b.pname : '', wname: W2.name || '', born: b ? b.born : K.made, woke: null, deeds: (b || K).deeds, keeper: !!K, end: null };
     } catch (e) {}
   }
   if (!O || !O.at) { $('st').textContent = 'There is no such One in the record.'; return }
@@ -694,10 +696,13 @@ window.__show = () => { if (t0 == null) t0 = performance.now() };
   for (const g2 of U.galaxies) for (const s2 of g2.systems) for (const p2 of s2.planets) if (p2.id === O.at.p) { G = g2; S = s2; p = p2 }
   let Wr = null; try { Wr = await V2.loadWorld(U.id, O.at.p); civ = Wr.civ; window.__W2sp = Wr.sp } catch (e) {}
   town = civ ? civ.towns.filter(t => t.name === O.at.town).sort((a, b) => (a.gone ? 1 : 0) - (b.gone ? 1 : 0))[0] : null;
-  P = civ ? civ.peoples.find(x => x.id === (town ? town.people : O.people)) || civ.peoples.find(x => x.id === O.people) : null;
-  F = Beings.form(Wr && P ? (Wr.sp || []).find(x => x.id === P.sp) : null, P);
+  // (the One's own body is always their own species', even when their people are long gone from the record, as
+  // after a cycle ends: then their kind is found by its name, and the scene is set among a people of that kind)
+  const Pown = civ && civ.peoples.find(x => x.id === O.people), SPS = (Wr && Wr.sp) || [], oSp = (Pown && SPS.find(x => x.id === Pown.sp)) || SPS.find(x => x.name === O.sp) || null;
+  P = civ ? civ.peoples.find(x => x.id === (town ? town.people : O.people)) || Pown || (oSp ? civ.peoples.filter(x => x.sp === oSp.id).sort((a, b) => (b.pop || 0) - (a.pop || 0))[0] : null) || null : null;
+  F = Beings.form(oSp || (P ? SPS.find(x => x.id === P.sp) : null), P);
   const k = P ? P.know : []; age = k.includes('power') ? 4 : k.includes('engines') ? 3 : k.includes('building') || k.includes('metal') ? 2 : k.includes('farming') ? 1 : 0;
-  sea = !!(P && P.sea); clim = p && (p.climate === 'desert' ? 'dry' : p.climate === 'hot' ? 'hot' : p.climate === 'ice' || p.T < 262 ? 'cold' : 'mild') || 'mild';
+  sea = P ? !!P.sea : !!(oSp && oSp.hab === 'sea'); clim = p && (p.climate === 'desert' ? 'dry' : p.climate === 'hot' ? 'hot' : p.climate === 'ice' || p.T < 262 ? 'cold' : 'mild') || 'mild';
   scene = SC[q('scene')] ? q('scene') : 'sea'; v = q('v') || ''; ey = q('ey') != null && isFinite(+q('ey')) ? +q('ey') : null;
   const when = { dawn: .25, morning: .33, day: .42, noon: .5, afternoon: .6, dusk: .74, evening: .8, night: .93 };
   tod = when[q('when')] != null ? when[q('when')] : when[SC[scene].when] != null ? when[SC[scene].when] : .42;
