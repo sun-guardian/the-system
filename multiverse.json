@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959076240.648787,
+ "year": 6959076243.72217,
  "launched": 1797561499014,
- "savedAt": 1797935248297,
+ "savedAt": 1797937092327,
  "universes": [
   "u1"
  ],
@@ -391,7 +391,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.4,
+   "sfr": 6.14,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -402,8 +402,8 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 2,
-   "awake": 5,
-   "keepers": 24,
+   "awake": 4,
+   "keepers": 27,
    "one": {
     "id": 2,
     "name": "Shomyld",
@@ -412,6 +412,6 @@
    "refuge": "Foele"
   }
  ],
- "record": 223,
- "stateSha": "073fa8edc403d1b91ae651180c3ee66a3d9bd779"
+ "record": 224,
+ "stateSha": "399f1160ced821451ed201d1d2713cfd345787fd"
 }
