@@ -2,14 +2,24 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 3,
- "year": 6959076259.006154,
+ "stage": 2,
+ "year": 6959076998.671554,
  "launched": 1797561499014,
- "savedAt": 1797946262718,
+ "savedAt": 1797948093827,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959076260,
+   "t": "A cycle ended in The Iron Reach: the Source won. Cycle 3 began.",
+   "k": "cycle"
+  },
+  {
+   "y": 6959076260,
+   "t": "The life of the One, Shomyld, ended: gave themselves up to the Source, so that it would stop, and spare the Khovaipol.",
+   "k": "oneend"
+  },
   {
    "y": 6959076223,
    "t": "The One, Shomyld, woke.",
@@ -323,6 +333,20 @@
    "k": "onewoke",
    "t": "The One, Shomyld, woke.",
    "u": "u1"
+  },
+  {
+   "y": 6959076260,
+   "real": 1797946859581,
+   "k": "oneend",
+   "t": "The life of the One, Shomyld, ended: gave themselves up to the Source, so that it would stop, and spare the Khovaipol.",
+   "u": "u1"
+  },
+  {
+   "y": 6959076260,
+   "real": 1797946859581,
+   "k": "cycle",
+   "t": "A cycle ended in The Iron Reach: the Source won. Cycle 3 began.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -354,6 +378,10 @@
   [
    6959076194.498325,
    3
+  ],
+  [
+   6959076260.006154,
+   2
   ]
  ],
  "stages": [
@@ -384,14 +412,14 @@
    "name": "The Iron Reach",
    "kind": "anchor",
    "born": 0,
-   "cycle": 2,
+   "cycle": 3,
    "parent": null,
    "by": null,
    "copyOf": null,
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.9,
+   "sfr": 83.6,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -401,17 +429,13 @@
    "many": 102,
    "land": 80,
    "minds": 1,
-   "srcCycle": 2,
+   "srcCycle": 3,
    "awake": 0,
-   "keepers": 86,
-   "one": {
-    "id": 2,
-    "name": "Shomyld",
-    "woke": true
-   },
-   "refuge": "Foele"
+   "keepers": 5,
+   "one": null,
+   "refuge": null
   }
  ],
- "record": 229,
- "stateSha": "5b9a36590a638bf90e16d28c3217c23a81aa813d"
+ "record": 230,
+ "stateSha": "469d9f4a5e098d54703665ff4236164b1c028fad"
 }
