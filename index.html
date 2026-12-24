@@ -39,9 +39,11 @@ const { $, esc, big, years, real } = V2;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = $('cv'), ctx = cv.getContext('2d');
 let meta, W = 0, H = 0, dpr = 1, t0 = performance.now(), view = null, hover = null, drag = null, lastDom = 0, threads = [];
-const NAMES = { bang: 'The big bang', stars: 'First stars', sn: 'First stars die', bh: 'First black hole', galaxy: 'First galaxy', quasar: 'First quasar', merger: 'First collision', bhmerge: 'Black holes merge', rocky: 'First rocky world', hab: 'First world fit for life', galaxies: 'All galaxies formed', ocean: 'First ocean world', life: 'First life', minds: 'First minds', space: 'First into space', starship: 'First ship to the stars', met: 'Minds of two worlds meet', awake: 'The first awakened', keymaker: 'A Keymaker', srckey: 'The key to the Source', one: 'A One is born', onewoke: 'A One wakes', onewins: 'A One wins', oneend: "A One's end", rogue: 'A rogue Keeper', deal: 'A deal', cycle: 'A cycle ends', made: 'A universe is made', ended: 'A universe ends', system: 'The System is changed' };
-const COLORS = { bang: '#fffaf0', stars: '#ffd27a', sn: '#ff9a6b', bh: '#c9a0ff', galaxy: '#7fe0d0', quasar: '#ffe8a0', merger: '#9fd0ff', bhmerge: '#c9a0ff', rocky: '#d9a878', hab: '#7dffb0', galaxies: '#7fe0d0', ocean: '#6fb0ff', life: '#7dffb0', minds: '#ffc46e', space: '#ffffff', starship: '#ffe8a0', met: '#ff8a6b', awake: '#9fd0ff', keymaker: '#ffd27a', srckey: '#ffd27a', one: '#fff6dc', onewoke: '#fff6dc', onewins: '#fff6dc', oneend: '#cdbf9e', rogue: '#ff6b6b', deal: '#ff9a6b', cycle: '#c9a0ff', made: '#7fe0d0', ended: '#8a8a8a', system: '#ffffff' };
+const NAMES = { bang: 'The big bang', stars: 'First stars', sn: 'First stars die', bh: 'First black hole', galaxy: 'First galaxy', quasar: 'First quasar', merger: 'First collision', bhmerge: 'Black holes merge', rocky: 'First rocky world', hab: 'First world fit for life', galaxies: 'All galaxies formed', ocean: 'First ocean world', life: 'First life', minds: 'First minds', space: 'First into space', starship: 'First ship to the stars', met: 'Minds of two worlds meet', awake: 'The first awakened', keymaker: 'A Keymaker', srckey: 'The key to the Source', one: 'A One is born', onewoke: 'A One wakes', onewins: 'A One wins', oneend: "A One's end", rogue: 'A rogue Keeper', deal: 'A deal', cycle: 'A cycle ends', conquest: 'A conquest', wiped: 'A people wiped out', made: 'A universe is made', ended: 'A universe ends', system: 'The System is changed' };
+const COLORS = { bang: '#fffaf0', stars: '#ffd27a', sn: '#ff9a6b', bh: '#c9a0ff', galaxy: '#7fe0d0', quasar: '#ffe8a0', merger: '#9fd0ff', bhmerge: '#c9a0ff', rocky: '#d9a878', hab: '#7dffb0', galaxies: '#7fe0d0', ocean: '#6fb0ff', life: '#7dffb0', minds: '#ffc46e', space: '#ffffff', starship: '#ffe8a0', met: '#ff8a6b', awake: '#9fd0ff', keymaker: '#ffd27a', srckey: '#ffd27a', one: '#fff6dc', onewoke: '#fff6dc', onewins: '#fff6dc', oneend: '#cdbf9e', rogue: '#ff6b6b', deal: '#ff9a6b', cycle: '#c9a0ff', conquest: '#e08a5f', wiped: '#ff6b6b', made: '#7fe0d0', ended: '#8a8a8a', system: '#ffffff' };
 
+// a small mark names who did what to whom
+const small = m => { const q = m.s && /the (\S+) (conquered|wiped out) the ([^\s.]+)/i.exec(m.t); return q && `${q[1]} ${q[2] === 'conquered' ? 'conquer' : 'wipe out'} the ${q[3]}` };
 // in-world year at a real moment, through the clock's stages
 function yearAt(ms) { return V2.yearAt(meta, ms) }
 // the view: which stretch of real time is on screen
@@ -119,13 +121,19 @@ function draw(nowP) {
   // milestones along the thread, labelled where there's room
   const marks = (meta.marks || []).filter(m => m.real <= now);
   ctx.font = '12.5px Figtree,system-ui,sans-serif';
-  marks.forEach((m, i) => {
+  // (the turning points of a world are smaller, drawn under the great ones, and named only up close)
+  const near = view.b - view.a < 2.5 * 864e5; for (const m of meta.marks || []) m._y = null;
+  marks.filter(m => m.s).forEach(m => {
+    const x = X(m.real), th = threads.find(q => q.id === (m.u || meta.universes[0])) || threads[0]; if (!th || x < -10 || x > right + 10) return;
+    m._y = th.y; ctx.fillStyle = COLORS[m.k] || '#e9f2ee'; ctx.beginPath(); ctx.arc(x, th.y, m === hover ? 5 : 2.6, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#03100f'; ctx.lineWidth = 1.2; ctx.stroke();
+  });
+  marks.filter(m => !m.s).concat(near ? marks.filter(m => m.s).reverse() : marks.filter(m => m.s && m === hover)).forEach(m => {
     const x = X(m.real), th = threads.find(q => q.id === (m.u || meta.universes[0])) || threads[0]; if (!th || x < -10 || x > right + 10) return;
     m._y = th.y;
     const col = COLORS[m.k] || '#e9f2ee', r = m === hover ? 6 : m.k === 'bang' ? 6 : 4;
-    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, th.y, r, 0, 6.283); ctx.fill();
-    ctx.strokeStyle = '#03100f'; ctx.lineWidth = 2; ctx.stroke();
-    const label = NAMES[m.k] || m.k, w = ctx.measureText(label).width + 8;
+    if (!m.s) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, th.y, r, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#03100f'; ctx.lineWidth = 2; ctx.stroke() }
+    const label = small(m) || NAMES[m.k] || m.k, w = ctx.measureText(label).width + 8;
     for (const dy of [-46, 36, -62, 52, -78, 68]) {
       const box = [x - w / 2, th.y + dy - 12, x + w / 2, th.y + dy + 4];
       if (box[0] < 0 || box[2] > right || boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
@@ -144,7 +152,7 @@ function status() {
   $('stage').textContent = `${st.label}: ${V2.paceWords(st)}.`;
 }
 // pointing and dragging
-function markAt(x, y) { let best = null, bd = 14; for (const m of meta.marks || []) { if (m._y == null) continue; const d = Math.hypot(X(m.real) - x, m._y - y); if (d < bd) { bd = d; best = m } } return best }
+function markAt(x, y) { let best = null, bd = 14; for (const m of meta.marks || []) { if (m._y == null) continue; const d = Math.hypot(X(m.real) - x, m._y - y) + (m.s ? 4 : 0); if (d < bd) { bd = d; best = m } } return best }
 function threadAt(x, y) { return threads.find(th => x >= th.a - 10 && x <= th.b + 30 && Math.abs(y - th.y) < 24) }
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, a: view.a, b: view.b, moved: 0 } });
 cv.addEventListener('pointermove', e => {

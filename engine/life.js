@@ -347,6 +347,7 @@ function make(api) {
       now: () => ctx.sub != null ? ctx.sub : yr(),
       say: (t, big) => { W.chron.unshift({ y: Math.round(ctx.now()), t }); if (W.chron.length > 80) W.chron.pop(); if (big) api.plog(p, t) },
       slog: t => api.slog(U, S, t),
+      mark: (t, kind, y) => api.mark(`On ${p.name}, ${t[0].toLowerCase() + t.slice(1)}`, kind, U, y == null ? ctx.now() : y),
       first: (key, t, kind, toM) => api.first(U, key, t, kind, toM),
       species: id => W.sp.find(s => s.id === id),
       temps: r => tempsOf(W, p, r),
@@ -467,6 +468,11 @@ function make(api) {
     // and no animal stays where nothing makes food
     const fed = new Set(); for (const s of W.sp) if (isProducer(s)) for (const id of s.regs) fed.add(id);
     for (const s of W.sp.slice()) { if (isProducer(s)) continue; s.regs = s.regs.filter(id => fed.has(id)); if (!s.regs.length) die(W, s, 'nowhere left to live') }
+    // (once) conquests of this cycle still remembered from before the timeline kept them take their places on it
+    if (W.civ && !W.civ.marked) {
+      const c = W.civ, from = ((c.cycles || []).slice(-1)[0] || { to: -1 }).to, ctx = ctxOf(U, G, S, p, W, rng); c.marked = 1;
+      for (const P of c.peoples) { const m = P.gone > from && /^were (conquered|wiped out) by the (.+)$/.exec(P.how || ''); if (m) ctx.mark(m[1] === 'conquered' ? `The ${m[2]} conquered the ${P.name} and took their lands.` : `The ${m[2]} wiped out the ${P.name}.`, m[1] === 'conquered' ? 'conquest' : 'wiped', P.gone) }
+    }
     if (W.civ) { Mi.step(ctxOf(U, G, S, p, W, rng), now); p.civG = W.civ.warmed ? r2(W.civ.warmed) : 0 }
     if (Math.floor(now / (50 * MYR)) !== Math.floor((now - dt) / (50 * MYR))) prune(W);
     W.rs = rng.s;

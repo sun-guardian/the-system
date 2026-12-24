@@ -574,11 +574,11 @@ function relations(ctx) {
       if (crush && lost.sp !== win.sp && win.cult[vi('ca')] < -.3 && rng.chance(.35)) {
         lost.pop = 0; for (const t of theirs) { t.gone = Math.round(ctx.now()); t.was = 'destroyed' }
         end(ctx, lost, `were wiped out by the ${win.name}`);
-        say(ctx, `The ${win.name} wiped out the ${lost.name}.`, win, true);
+        say(ctx, `The ${win.name} wiped out the ${lost.name}.`, win, true); ctx.mark(`The ${win.name} wiped out the ${lost.name}.`, 'wiped');
       } else if (crush) {
         win.pop += Math.round(lost.pop * .8); for (const t of theirs) t.people = win.id; win.regs = [...new Set(win.regs.concat(lost.regs))];
         end(ctx, lost, `were conquered by the ${win.name}`);
-        say(ctx, `The ${win.name} conquered the ${lost.name} and took their lands.`, win, bigOne);
+        say(ctx, `The ${win.name} conquered the ${lost.name} and took their lands.`, win, bigOne); ctx.mark(`The ${win.name} conquered the ${lost.name} and took their lands.`, 'conquest');
       } else {
         const t = theirs.sort((a, b) => b.pop - a.pop)[0]; if (t && theirs.length > 1) { t.people = win.id; if (!win.regs.includes(t.reg)) win.regs.push(t.reg) }
         say(ctx, `The ${win.name} defeated the ${lost.name}${t && theirs.length > 1 ? ` and took ${t.name}` : ''}.`, win, false);

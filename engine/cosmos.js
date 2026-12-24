@@ -253,6 +253,15 @@ function create() {
   // real milliseconds from the launch to a year, through the stages so far
   const realSince = years => realSeconds(M, years) * 1000;
   function mlog(t, kind, U) { M.chron.unshift({ y: Math.round(M.year), t, k: kind || '' }); if (M.chron.length > 200) M.chron.pop(); if (kind) M.marks.push({ y: Math.round(M.year), real: Math.round(realAt(M.year)), k: kind, t, u: U ? U.id : '' }) }
+  // a smaller mark on the timeline, for the turning points of a world: placed at its own moment (which can be partway
+  // through a step), kept out of the great chronicle, and only so many remembered
+  const SMALL = 400;
+  function mark(t, kind, U, y) {
+    y += curY - curT; const m = { y: Math.round(y), real: Math.round(realAt(y)), k: kind, t, u: U.id, s: 1 };
+    let i = M.marks.length; while (i > 0 && M.marks[i - 1].real > m.real) i--;
+    M.marks.splice(i, 0, m);
+    if (M.marks.filter(x => x.s).length > SMALL) M.marks.splice(M.marks.findIndex(x => x.s), 1);
+  }
   function ulog(U, t, kind) { U.chron.unshift({ y: Math.round(U.t), t, k: kind || '' }); if (U.chron.length > 300) U.chron.pop() }
   function glog(U, G, t) { G.chron.unshift({ y: Math.round(U.t), t }); if (G.chron.length > 30) G.chron.pop() }
   function slog(U, S, t) { S.chron.unshift({ y: Math.round(U.t), t }); if (S.chron.length > 20) S.chron.pop() }
@@ -869,7 +878,7 @@ function create() {
     delete univ[id]; delete fields[id];
     return true;
   }
-  const api = { M, univ, plog, slog, glog, ulog, mlog, first, classify, slowClock, setPace, realAt, wet, makeUniverse, endUniverse, now: () => curY, time: () => curT, peer: name => plugins.find(pl => pl.name === name) };
+  const api = { M, univ, plog, slog, glog, ulog, mlog, mark, first, classify, slowClock, setPace, realAt, wet, makeUniverse, endUniverse, now: () => curY, time: () => curT, peer: name => plugins.find(pl => pl.name === name) };
   const plugins = PLUGINS.map(pl => pl.make(api));
   return {
     M, univ, bigBang, advance, advanceYears, pack, unpack, summary, totals, census, living, field: F, mlog, ulog, plugins,

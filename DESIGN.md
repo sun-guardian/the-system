@@ -54,7 +54,7 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 - **No universe forms on its own.** A new universe comes into being only when a One, working with the Source, chooses to will it into existence (see *Making a universe*).
 - **A universe can be destroyed** only if its Source and a One both decide it.
 - **More universes, more potential Ones.** Several Ones can exist at once, one in each universe. By default they can't perceive other universes or each other. A One could change that.
-- **What you see:** the multiverse page shows **universes as threads through time**. Each thread starts where a universe came into being, branches where a new universe was made from it, and ends if a universe is destroyed. Cycles are marked along each thread. It's inspired by the idea of watching timelines, with a look of its own.
+- **What you see:** the multiverse page shows **universes as threads through time**. Each thread starts where a universe came into being, branches where a new universe was made from it, and ends if a universe is destroyed. Cycles are marked along each thread, and so, with smaller marks, are the conquests on its worlds. It's inspired by the idea of watching timelines, with a look of its own.
 
 ---
 
