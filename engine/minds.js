@@ -536,7 +536,6 @@ function endWar(ctx, w, how, by) {
   for (const X of [A, B]) if (X) X.atWar = civ.wars.some(v => !v.to && (v.a === X.id || v.b === X.id)) ? 1 : 0;
   if (how === 'peace' && A && B) { setRel(civ, A.id, B.id, 0); if (by) deed(ctx, by, `made peace between the ${A.name} and the ${B.name}`, 3, true); say(ctx, `The ${A.name} and the ${B.name} made peace${by ? `, through ${by.name}` : ''}.`, A, false) }
 }
-// wars go on: losses on both sides, until one side breaks or both tire
 // the last few of an old people, living among a great one of their own kind that they're friends with, join it
 function joins(ctx, P0) {
   const { rng } = ctx, civ = ctx.W.civ;
@@ -549,6 +548,7 @@ function joins(ctx, P0) {
   say(ctx, `The last ${n} of the ${P0.name} joined the ${Q.name}, and their towns with them.`, Q, false);
   return true;
 }
+// wars go on: losses on both sides, until one side breaks or both tire
 function relations(ctx) {
   const { W, rng } = ctx, civ = W.civ;
   for (const w of civ.wars.filter(w => !w.to)) {

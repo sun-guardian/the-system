@@ -1929,13 +1929,13 @@ function make(api) {
     const any = Object.values(ctl.u).some(x => x.one != null);
     api.setPace(any ? 3 : 2);
   }
-  // the chance of a One, per year: a base drawn anew each cycle (and now and then out of nowhere), swung by a
-  // chaotic map, and raised by glitches and the awakened; the Source's wariness holds it down
   // the Source's wariness counts once, in the base; and in a long quiet, with no One, it lets its guard down
   function guard(X) {
     const last = ctl.ones.reduce((a, o) => o.end && ctl.u[o.u] === X ? Math.max(a, o.end.y) : a, 0);
     return 1 + (Math.max(1, X.src.wary) - 1) * Math.exp(-Math.max(0, X.t - last) / 20000);
   }
+  // the chance of a One, per year: a base drawn anew each cycle (and now and then out of nowhere), swung by a
+  // chaotic map, and raised by glitches and the awakened; the Source's wariness holds it down
   function hazard(X, list, h, rng) {
     const c = X.chaos;
     c.acc += h; while (c.acc >= 7) { c.acc -= 7; c.x = r3(clamp(3.99 * c.x * (1 - c.x), .001, .999)) }
