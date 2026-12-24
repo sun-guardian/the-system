@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ryan Yorke">
+<title>The universe in code · The System</title>
+<meta name="claude:search" content="A living simulated universe written as falling code: every galaxy, star, world, living thing, people, town, being and event in The System, encoded as glowing green glyphs cascading down a black screen. Tap a string to read what it says, or open the key to see what each of the 122 glyphs means, from kana and digits to Egyptian signs such as the ankh. Also called digital rain or code rain.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--code:#2bdc5c}
+body{background:#000}
+#hd,#credit,#side{transition:opacity .4s,visibility .4s}
+#tools .btn{transition:opacity .4s,visibility .4s}
+.idle #hd,.idle #credit,.idle #tools .btn:not(#dec){opacity:0;visibility:hidden}
+.idle #dec{opacity:.6}
+#dec{background:var(--code);border-color:var(--code);color:#021207;font-weight:600}
+#dec:disabled{opacity:.4}
+.idle{cursor:none}
+#hd{left:12px;top:12px;background:#020a07e0;border:1px solid var(--line);border-radius:12px;padding:10px 16px 12px;max-width:min(520px,calc(100vw - 24px))}
+#credit{background:#020a07e0;border-radius:6px;padding:2px 8px;color:var(--dim)}
+#foot{position:fixed;left:20px;right:20px;bottom:calc(20px + var(--barh));z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:14px;pointer-events:none}
+#foot>*{pointer-events:auto}
+#tools{position:static}
+#credit{left:auto;right:20px}
+.btn{min-height:40px;background:#04120df2}
+:focus-visible{outline:2px solid var(--code);outline-offset:2px}
+#read{position:relative;max-width:min(720px,100%);max-height:52vh;overflow:auto;background:#020a07e8;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+#read[hidden]{display:none}
+#read p{margin:0;font-size:17px;line-height:1.45}
+#read .g{display:flex;flex-wrap:wrap;gap:10px 14px;margin:0 0 12px;padding-right:44px}
+#read .g[hidden]{display:none}
+#read .g span{display:grid;justify-items:start;gap:3px;font-size:13px;color:var(--dim)}
+#read .g i{display:flex;flex-wrap:wrap}
+#read #rw{margin-top:6px;font-size:14px;color:var(--dim)}
+#rw a{display:inline-block;padding:9px 0;color:var(--code)}
+#find{margin-top:10px}
+#q{width:100%;height:44px;font:inherit;font-size:16px;color:var(--ink);background:#000;border:1px solid var(--line);border-radius:9px;padding:0 12px}
+#q::placeholder{color:var(--dim)}
+#hits{list-style:none;margin:6px 0 0;padding:0;max-height:min(46vh,340px);overflow:auto}
+#hits li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;padding:4px 8px;border-radius:8px;cursor:pointer;line-height:1.3}
+#hits li[aria-selected=true],#hits li:hover{background:#0f3a1e}
+#hits small{display:block;color:var(--dim);font-size:13px}
+#hits .none{display:block;color:var(--dim);cursor:default;padding:12px 8px}
+#letgo{position:absolute;top:6px;right:6px;width:40px;height:40px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}
+#letgo[hidden]{display:none}
+#side{bottom:calc(16px + var(--barh));background:#04120df5}
+#closeb{width:40px;height:40px;right:6px;top:6px}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:2px 12px;margin:0}
+.key div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:36px;font-size:14px;border-bottom:1px solid var(--line)}
+.key b{font-weight:400;color:var(--dim)}
+.sl{display:grid;grid-template-columns:1fr auto;font-size:14px;margin:10px 0 0}
+.sl output{color:var(--dim);font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--code)}
+@media(max-width:700px){#foot{left:12px;right:12px;bottom:calc(12px + var(--barh))}#read p{font-size:16px}#full{display:none}#side{bottom:calc(8px + var(--barh));max-height:70vh}#credit{display:none}}
+@media(prefers-reduced-motion:reduce){#hd,#tools .btn,#credit,#side{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="The universe as columns of glowing glyphs cascading down a black screen"></canvas>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1 id="title">The universe in code</h1>
+  <p id="st">Opening the record…</p>
+  <div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-label="Find anything in this universe" placeholder="Find a galaxy, world, city, being…" autocomplete="off" spellcheck="false" disabled><ul id="hits" role="listbox" aria-label="What was found" hidden></ul></div>
+</header>
+<div id="foot">
+<section id="read" hidden aria-label="What a string says"><div class="g" id="rg" hidden></div><p id="rt"></p><p id="rw" hidden></p><button id="letgo" hidden aria-label="Let this string go">×</button></section>
+<div id="tools"><button class="btn" id="dec" disabled>Use decoder</button><button class="btn" id="play">Pause</button><button class="btn" id="keyb" aria-expanded="false" aria-controls="side">Glyphs</button><button class="btn" id="capb" aria-pressed="true">Words</button><button class="btn" id="full">Full screen</button></div>
+</div>
+<aside id="side" hidden>
+  <button id="closeb" aria-label="Close the panel">×</button>
+  <div class="tabs" role="tablist"><button id="tK" role="tab">Glyphs</button><button id="tL" role="tab">Look</button></div>
+  <div class="pane" id="pK"></div>
+  <div class="pane" id="pL"></div>
+</aside>
+<div id="credit">Created by Ryan Yorke</div>
+<div id="nogl" hidden></div>
+<script src="assets/v2.js"></script>
+<script src="assets/glyphs.js"></script>
+<script src="assets/rain.js"></script>
+<script>
+{
+const { $, esc, fmt } = V2, Gl = Glyphs, R = Math.random;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const LOOK = [['speed', 'Speed', 4, 30, 1, 13, v => v + ' rows a second'], ['size', 'Glyph size', 12, 48, 1, 22, v => v + ' px'], ['density', 'Density', .2, .95, .01, .66, v => Math.round(v * 100) + '%'], ['fade', 'Trail fade', 0, 1, .05, .3, v => Math.round(v * 100) + '%'], ['glow', 'Glow', 0, 2, .05, .8, v => Math.round(v * 100) + '%']];
+const S = Object.fromEntries(LOOK.map(l => [l[0], l[5]])); let words = true;
+try { const o = JSON.parse(localStorage.getItem('the-system:code') || '{}'); for (const [k, , lo, hi] of LOOK) if (typeof o[k] === 'number') S[k] = Math.min(hi, Math.max(lo, o[k])); if (o.words === false) words = false } catch (e) {}
+const keep = () => { try { localStorage.setItem('the-system:code', JSON.stringify({ ...S, words })) } catch (e) {} };
+
+// ---------------------------------------------------------------- everything there is to say
+// Four streams, each gone through in full before it repeats, so nothing in the universe is left out: what is
+// happening, the peoples and the hidden side, life and its lands, and the sky
+let meta, U, X, ones = [], loaded = new Map(), stream = {}, urgent = [], last = Date.now(), written = new Set(), ready = false;
+const SHARE = [['now', .17], ['minds', .31], ['life', .3], ['sky', .22]];
+const year = () => U.t + (V2.yearNow(meta) - meta.year);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
+function fill(k, list) { const old = stream[k]; stream[k] = { list: shuffle(list), i: 0 }; if (!list.length && old) stream[k] = old }
+const once = lines => { const seen = new Set(); return lines.filter(c => !seen.has(c.t + c.y) && seen.add(c.t + c.y)) };
+const told = () => once([...(U.chron || []), ...(X ? X.chron : []), ...[...loaded.values()].flatMap(w => w.civ ? w.civ.chron : [])]);
+function compose() {
+  const Ws = [...loaded.values()], sum = (meta.summaries || []).find(s => s.id === U.id) || {};
+  const happened = [...Gl.news(told()), ...Gl.doors(X && X.used)], n = Math.max(3, Math.round(happened.length / 9));
+  fill('now', [...happened, ...Array.from({ length: n }, Gl.clock)]);
+  fill('minds', [...Gl.hidden(X, ones, U), ...Ws.flatMap(w => Gl.minds(w, U))]);
+  fill('life', Ws.flatMap(w => Gl.life(w)));
+  fill('sky', Gl.sky(U, sum));
+}
+const total = () => Object.values(stream).reduce((a, s) => a + s.list.length, 0);
+function choose() { const on = SHARE.filter(([k]) => stream[k] && stream[k].list.length); let t = R() * on.reduce((a, x) => a + x[1], 0); for (const [k, w] of on) if ((t -= w) <= 0) return k; return on[0][0] }
+function next(k) {
+  if (k === 'now' && urgent.length) return urgent.shift();
+  const s = stream[k]; if (s.i >= s.list.length) { shuffle(s.list); s.i = 0 }
+  const f = s.list[s.i++]; written.add(f); return f;
+}
+
+// ---------------------------------------------------------------- the rain
+// The glyphs never move. A string is written downward, one glyph a beat, and wiped again behind its tail; every
+// column keeps the same beat. A glyph that changes where it stands is a fact that changed: an age, a place on an
+// orbit, the year. A string about something that happened is led by a bright glyph.
+let cols = 0, rows = 0, col = [], glyph, prev, bri, head, jit, data, clock = 0, beat = 0, overlap = 0, stall = 0, nextStall = 60, focus = null;
+function grid(c, r) {
+  if (c === cols && r === rows) return;
+  cols = c; rows = r; const n = c * r;
+  glyph = new Uint8Array(n); prev = new Uint8Array(n); bri = new Float32Array(n); head = new Float32Array(n); jit = new Float32Array(n); data = new Uint8Array(n * 4);
+  col = Array.from({ length: c }, () => ({ wait: R() * r, drops: [] })); focus = null;
+  if (ready) warm(8);
+}
+function add(d) {
+  const f = next(d.k), max = Math.max(24, rows - 3);
+  Gl.split(f.make(year()), max).forEach((s, c) => { const g = Gl.encode(s); d.marks.push({ at: d.text.length, n: g.length, f, c, max }); d.text.push(...g) });
+}
+function spawn(k) {
+  const topic = choose(), l = k.drops[k.drops.length - 1], clear = l ? Math.min(l.y - l.len, rows * .5) : rows * .5, start = R() < .72 ? 0 : Math.max(0, R() * clear | 0);
+  k.drops.push({ y: start - 1, start, k: topic, text: [], marks: [], len: 10 + Math.pow(R(), 1.2) * rows * 1.1 | 0, hi: R() < ({ now: .95, minds: .08 }[topic] || .03), gain: .74 + .26 * R() });
+  k.wait = 2 - Math.log(1 - R() * .98) * rows * .42 * (1 - S.density) / S.density | 0;
+}
+function step() {
+  stall = 0; if (--nextStall <= 0) { stall = 1; nextStall = 45 + R() * 70 }          // the bright glyphs catch for one beat, together
+  if (overlap) { overlap = 0; prev.set(glyph) }
+  if (++beat % 4 === 0) { overlap = 1; change() }
+  for (let x = 0; x < cols; x++) {
+    const k = col[x], l = k.drops[k.drops.length - 1];
+    if (!l ? --k.wait <= 0 : l.y - l.len > k.wait) spawn(k);
+    for (const d of k.drops) {
+      if (d.hi && stall) continue;
+      const y = ++d.y, j = y - d.start; if (y >= rows) continue;
+      while (d.text.length <= j) add(d);
+      const i = y * cols + x; glyph[i] = prev[i] = d.text[j]; jit[i] = .72 + .28 * R();
+    }
+    if (k.drops.length && k.drops[0].y - k.drops[0].len > rows) k.drops.shift();
+  }
+}
+// facts that have changed since they were written are rewritten where they stand
+function change() {
+  const y = year();
+  for (let x = 0; x < cols; x++) for (const d of col[x].drops) for (const m of d.marks) {
+    if (!m.f.live || d.start + m.at > d.y || d.start + m.at + m.n < d.y - d.len) continue;
+    const s = Gl.split(m.f.make(y), m.max)[m.c], g = s && Gl.encode(s); if (!g || g.length !== m.n) continue;
+    for (let j = 0; j < m.n; j++) { const t = m.at + j, r = d.start + t; if (d.text[t] === g[j]) continue; d.text[t] = g[j]; if (r <= d.y && r > d.y - d.len && r < rows) { const i = r * cols + x; prev[i] = glyph[i]; glyph[i] = g[j] } }
+  }
+}
+function advance(dt) {
+  clock += dt * S.speed; let n = 0; while (clock >= 1 && n++ < 20) { clock--; step() }
+  const db = Math.exp(-dt / (.05 + .16 * S.fade)), dh = Math.exp(-dt / .045);
+  for (let i = 0; i < bri.length; i++) { bri[i] *= db; head[i] *= dh }
+  for (let x = 0; x < cols; x++) for (const d of col[x].drops) {
+    const lo = Math.max(d.start, d.y - d.len + 1);
+    for (let y = Math.min(d.y, rows - 1); y >= lo; y--) { const i = y * cols + x, t = (1 - S.fade + S.fade * Math.pow(1 - (d.y - y) / d.len, 1.5)) * jit[i] * d.gain; if (bri[i] < t) bri[i] = t }
+    if (d.hi && d.y >= lo && d.y < rows) { const i = d.y * cols + x; head[i] = 1; bri[i] = 1 }
+  }
+  if (focus && (focus.d.y - focus.d.len > focus.d.start + focus.m.at + focus.m.n || !col[focus.x] || !col[focus.x].drops.includes(focus.d))) focus = null;
+}
+function warm(sec) { for (let t = 0; t < sec; t += 1 / 20) advance(1 / 20) }
+
+// ---------------------------------------------------------------- reading it
+// What a string says is decoded from its glyphs, as far as they have been written on the screen
+let held = false, nextRead = 0;
+const seenOf = f => f.d.text.slice(f.m.at, f.m.at + Math.max(0, Math.min(f.m.n, rows - f.d.start - f.m.at, f.d.y + 1 - f.d.start - f.m.at)));
+function show(gl, ref) {
+  const s = Gl.decode(gl); if (!s) return;
+  const url = held && ref && pageOf(ref); $('rw').hidden = !url; if (url) $('rw').innerHTML = going ? 'Going there now…' : `<a href="${esc(url)}">Go there</a>`;
+  const all = going && reading ? Gl.decode(Gl.encode(reading.m.f.make(year()))) : null;
+  $('rt').textContent = Gl.tell(all && all.name === s.name ? all : s); $('read').hidden = false; $('rg').hidden = $('letgo').hidden = !held;
+  if (held) { $('rg').replaceChildren(...Gl.tokens(gl).map(t => { const a = document.createElement('span'), b = document.createElement('i'); b.append(...t.g.map(n => pic(n, 26))); a.append(b, t.w); return a })) }
+}
+function pic(n, h) {
+  const c = document.createElement('canvas'), k = Math.min(3, devicePixelRatio || 1); c.width = h * Gl.ASPECT * k; c.height = h * k; c.style.cssText = `width:${h * Gl.ASPECT}px;height:${h}px`;
+  const g = c.getContext('2d'); g.fillStyle = '#7dffa0'; Gl.draw(g, n, 0, 0, h * k); return c;
+}
+function readNext(now) {
+  if (held) { if (reading) { const g = seenOf(reading); if (g.length !== reading.shown) { reading.shown = g.length; show(g, reading.m.f.ref) } if (g.length >= Math.min(reading.m.n, rows - reading.d.start - reading.m.at)) reading = null } return }
+  if (!words || now < nextRead) return;
+  const whole = []; col.forEach((k, x) => k.drops.forEach(d => d.marks.forEach(m => { const a = d.start + m.at, b = a + m.n; if (b <= rows && d.y >= b - 1 && d.y - d.len < a - 2) whole.push({ x, d, m, w: d.k === 'now' ? 3 : d.k === 'minds' ? 2 : 1 }) })));
+  if (!whole.length) return;
+  let t = R() * whole.reduce((a, f) => a + f.w, 0); focus = whole.find(f => (t -= f.w) <= 0) || whole[0];
+  show(seenOf(focus)); nextRead = now + 6500;
+}
+let reading = null;
+function letGo() { clearTimeout(going); going = 0; pulse = null; $('rw').hidden = true; held = false; reading = null; focus = null; nextRead = 0; $('rg').hidden = $('letgo').hidden = true; if (!words) $('read').hidden = true }
+function pickAt(px, py) {
+  const y = py / S.size | 0, x0 = px / (S.size * Gl.ASPECT) | 0;
+  for (const x of [x0, x0 - 1, x0 + 1]) for (const d of (col[x] || { drops: [] }).drops) {
+    if (y > d.y || y <= d.y - d.len || y < d.start) continue;
+    const m = d.marks.find(m => y >= d.start + m.at && y < d.start + m.at + m.n); if (!m) continue;
+    held = true; focus = { x, d, m }; reading = { d, m, shown: -1 }; readNext(0); wake(); return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------- finding things
+// Anything with a name can be found. Its string is pinged where it stands on the screen (or written there, if it isn't
+// on it), a pulse of light runs out from it through the code, and then its own page opens
+let index = null, indexed = '', hits = [], at = 0, pulse = null, going = 0;
+const RANK = ['universe', 'one', 'galaxy', 'people', 'town', 'planet', 'being', 'star', 'source', 'awake', 'keeper', 'faith', 'outpost', 'region', 'species'];
+const KIND = { universe: 'universe', galaxy: 'galaxy', star: 'star system', planet: 'world', people: 'people', faith: 'faith', outpost: 'outpost', source: 'what runs this universe', keeper: 'Keeper', species: 'living thing' };
+function pageOf(r) {
+  const u = U.id, w = r.p && { u, g: r.g, s: r.s, p: r.p };
+  switch (r.n) {
+    case 'universe': return V2.link('universe.html', { u });
+    case 'source': case 'keeper': case 'awake': return V2.link('universe.html', { u, tab: 'source' });
+    case 'one': return V2.link('one.html', { o: r.id });
+    case 'galaxy': return V2.link('galaxy.html', { u, g: r.g });
+    case 'town': return V2.link('town.html', { ...w, town: r.id });
+    case 'being': return V2.link('planet.html', { ...w, tab: 'lives', life: r.id });
+    case 'people': case 'faith': case 'route': return V2.link('planet.html', { ...w, tab: 'peoples' });
+    case 'species': case 'region': return V2.link('planet.html', { ...w, tab: 'life' });
+    default: return w ? V2.link('planet.html', w) : r.s ? V2.link('system.html', { u, g: r.g, s: r.s }) : null;
+  }
+}
+function build() {
+  const stamp = meta.record + ':' + loaded.size; if (indexed === stamp) return; indexed = stamp; index = [];
+  const names = new Map(); for (const G of U.galaxies) { names.set(G.id, G.name); for (const s of G.systems) { names.set(s.id, s.name); for (const p of s.planets) names.set(p.id, p.name) } }
+  const y = year();
+  for (const k in stream) for (const f of stream[k].list) {
+    const r = f.ref; if (!r || !RANK.includes(r.n)) continue;
+    const s = f.make(y), v = k => (s.f.find(x => x[0] === k) || [])[1], has = k => s.f.some(x => x[0] === k), name = r.n === 'source' ? 'The Source' : s.name;
+    const kind = r.n === 'town' ? Gl.townWord(v('being')) : r.n === 'being' ? `${has('ended') ? 'once a ' : ''}${Gl.WORK[v('as')] || 'being'}` : r.n === 'awake' ? (has('ended') ? 'once one of the awakened' : 'one of the awakened') : r.n === 'one' ? 'a One' : r.n === 'region' ? (has('ocean') ? 'sea' : has('isles') ? 'islands' : 'land') : KIND[r.n];
+    const place = r.n === 'galaxy' || !r.g ? '' : r.n === 'star' ? `in ${names.get(r.g)}` : r.n === 'planet' ? `circling ${names.get(r.s)}` : `on ${names.get(r.p || r.s)}`;
+    index.push({ f, r, name, key: Gl.plain(name), rank: RANK.indexOf(r.n), sub: [kind[0].toUpperCase() + kind.slice(1) + (v('of') ? ` of the ${v('of')}` : ''), place].filter(Boolean).join(', ') });
+  }
+}
+function search() {
+  const q = Gl.plain($('q').value).trim(); hits = []; at = 0;
+  if (q) { build(); hits = index.map(e => ({ e, m: e.key === q ? 0 : e.key.startsWith(q) ? 1 : e.key.includes(' ' + q) ? 2 : q.length > 2 && e.key.includes(q) ? 3 : 9 })).filter(x => x.m < 9).sort((a, b) => a.m - b.m || a.e.rank - b.e.rank || a.e.key.length - b.e.key.length || a.e.key.localeCompare(b.e.key)).slice(0, 8).map(x => x.e) }
+  const el = $('hits'); el.hidden = !q; $('q').setAttribute('aria-expanded', !!q);
+  el.replaceChildren(...hits.map((e, i) => { const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('small'); li.id = 'hit' + i; li.setAttribute('role', 'option'); d.append(e.name, n); n.textContent = e.sub; li.append(pic(Gl.BY[e.r.n].g, 28), d); li.onpointerdown = ev => ev.preventDefault(); li.onclick = () => go(e); return li }));
+  if (q && !hits.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = `Nothing here is called that.${loaded.size < want ? ` The living things of ${fmt(want - loaded.size)} worlds are still to come.` : ''}`; el.append(li) }
+  mark();
+}
+function mark() { [...$('hits').children].forEach((li, i) => { if (li.id) li.setAttribute('aria-selected', i === at) }); if (hits.length) { $('q').setAttribute('aria-activedescendant', 'hit' + at); $('hits').children[at].scrollIntoView({ block: 'nearest' }) } else $('q').removeAttribute('aria-activedescendant') }
+// the string about it that shows the most of itself; failing that, one that names it
+function onScreen(e) {
+  let best = null, score = 0; const y0 = year();
+  col.forEach((k, x) => k.drops.forEach(d => d.marks.forEach(m => {
+    const a = d.start + m.at, lit = Math.min(a + m.n, d.y + 1, rows) - Math.max(a, d.y - d.len + 1); if (lit < 4 || a < d.y - d.len + 1) return;
+    const r = m.f.ref, own = r && r.n === e.r.n && r.id === e.r.id && r.p === e.r.p, named = own || (() => { const s = Gl.split(m.f.make(y0), m.max)[m.c]; return !!s && e.key && s.f.some(v => typeof v[1] === 'string' && Gl.BY[v[0]].c === 'link' && Gl.plain(v[1]) === e.key) })();
+    const v = own ? 1000 + lit : named ? lit : 0; if (v > score) { score = v; best = { x, d, m } }
+  })));
+  return best;
+}
+function writeIn(e) {
+  const x = Math.min(cols - 1, cols * (innerWidth > 700 ? .66 : .5) | 0), max = Math.max(24, rows - 3), g = Gl.encode(Gl.split(e.f.make(year()), max)[0]), start = Math.max(0, Math.min(rows - g.length - 1, rows * .3 | 0));
+  const m = { at: 0, n: g.length, f: e.f, c: 0, max }, d = { y: Math.min(rows - 1, start + g.length - 1), start, k: 'now', text: g, marks: [m], len: rows * 2, hi: true, gain: 1 };
+  col[x].drops = [d]; col[x].wait = 4; for (let y = 0; y < rows; y++) { const i = y * cols + x; bri[i] = 0; if (y >= start && y <= d.y) { glyph[i] = prev[i] = g[y - start]; jit[i] = 1; bri[i] = 1; head[i] = 1 } }
+  return { x, d, m };
+}
+function go(e) {
+  const url = pageOf(e.r); if (!url) return;
+  letGo(); $('q').value = e.name; $('hits').hidden = true; $('q').setAttribute('aria-expanded', false); $('q').blur();
+  const f = onScreen(e) || writeIn(e), a = f.d.start + f.m.at; f.d.len += rows;                       // its tail waits
+  held = true; focus = f; reading = { d: f.d, m: f.m, shown: -1 };
+  if (!calm.matches) pulse = { x: f.x, y: a, t: performance.now() };
+  going = setTimeout(() => { going = 0; location.href = url }, calm.matches ? 900 : 2600);
+  readNext(0); wake();
+}
+// the pulse: two rings of pale green, brightening the code they pass through and waking what had gone dark
+function ripple() {
+  const t = (performance.now() - pulse.t) / 1000, far = Math.hypot(Math.max(pulse.x, cols - pulse.x) * Gl.ASPECT, Math.max(pulse.y, rows - pulse.y)) + 6;
+  const dim = 1 - .6 * Math.min(1, t / .25) * Math.min(1, Math.max(0, 2.6 - t) / .5);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (x !== pulse.x) { const j = (y * cols + x) * 4; data[j + 1] *= dim; data[j + 2] *= dim }
+  for (const [t1, k] of [[t, 1], [t - .55, .75]]) {
+    if (t1 < 0) continue; const r = far * t1 / 1.6; if (r > far + 9) continue;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const q = Math.hypot((x - pulse.x) * Gl.ASPECT, y - pulse.y) - r; if (q > 3 || q < -12) continue;
+      const e = k * (q > 0 ? Math.exp(-q * q) : Math.exp(-q * q / 26)), j = (y * cols + x) * 4;
+      data[j + 1] = Math.max(data[j + 1], 255 * e * (data[j + 1] > 8 ? 1 : .6)); data[j + 2] = Math.max(data[j + 2], 150 * e * e);
+    }
+  }
+  // the symbol itself beats
+  for (let y = pulse.y - 1; y <= pulse.y + 1; y++) if (y >= 0 && y < rows) { const j = (y * cols + pulse.x) * 4; if (y === pulse.y) { data[j + 1] = 255; data[j + 2] = 175 + 80 * Math.cos(t * 9) } }
+  if (t > 2.6) pulse = null;
+}
+
+// ---------------------------------------------------------------- drawing it
+const cv = $('cv'); let rain = null;
+function layout() { rain.resize(); grid(Math.min(1024, Math.ceil(innerWidth / (S.size * Gl.ASPECT))), Math.min(512, Math.ceil(innerHeight / S.size))) }
+function render() {
+  for (let i = 0, j = 0; i < glyph.length; i++) { data[j++] = glyph[i]; data[j++] = Math.min(255, bri[i] * 255); data[j++] = Math.min(255, head[i] * 255); data[j++] = prev[i] }
+  // the string being read stands out from the rest
+  if (focus) { const { x, d, m } = focus, a = d.start + m.at; for (let y = Math.max(a, d.y - d.len + 1); y < Math.min(a + m.n, d.y + 1, rows); y++) { const j = (y * cols + x) * 4; data[j + 1] = 255; data[j + 2] = Math.max(data[j + 2], 150) } }
+  if (pulse) ripple();
+  rain.grid(cols, rows, S.size, data, overlap, S.glow);
+}
+
+// ---------------------------------------------------------------- the decoder
+// Every lit glyph is handed to the universe's own page with the galaxy its string is about, so the code there can
+// turn into the universe it was written from
+function placeOf() {
+  const at = new Map(), put = (n, g) => { n = Gl.plain(n || ''); if (n && !at.has(n)) at.set(n, g) };
+  for (const G of U.galaxies) { put(G.name, G.id); for (const s of G.systems) { put(s.name, G.id); for (const p of s.planets) put(p.name, G.id) } }
+  for (const w of loaded.values()) { for (const r of w.regions) put(r.name, w.g); for (const s of w.sp) put(s.name, w.g); if (w.civ) for (const k of ['peoples', 'towns', 'faiths', 'beings', 'lives', 'outposts']) for (const x of w.civ[k] || []) put(x.name, w.g) }
+  const home = ((X && X.awake[0]) || {}).wname, homeG = home && at.get(Gl.plain(home)); if (X) for (const x of [...X.awake, ...X.keepers]) put(x.name, homeG);
+  return s => { for (const n of [s.name, ...s.f.filter(f => typeof f[1] === 'string').map(f => f[1])]) { const g = n && at.get(Gl.plain(n)); if (g) return g } return null };
+}
+function decoder() {
+  const to = V2.link('universe.html', { u: U.id });
+  if (!calm.matches) try {
+    const place = placeOf(), ids = [null], out = { t: Date.now(), u: U.id, size: S.size, rows, glow: S.glow, galaxies: ids, x: [], y: [], glyph: [], light: [], white: [], of: [] }, y0 = year();
+    render();
+    for (let x = 0; x < cols; x++) {
+      const of = new Array(rows).fill(0);
+      for (const d of col[x].drops) for (const m of d.marks) { if (d.start + m.at >= rows || d.start + m.at + m.n <= d.y - d.len - 4) continue; const s = Gl.split(m.f.make(y0), m.max)[m.c], g = (m.f.ref && m.f.ref.g) || (s && place(s)); let i = g ? ids.indexOf(g) : 0; if (i < 0) i = ids.push(g) - 1; for (let j = 0; j < m.n; j++) { const y = d.start + m.at + j; if (y < rows && y <= d.y) of[y] = i } }
+      for (let y = 0; y < rows; y++) { const j = (y * cols + x) * 4; if (data[j + 1] < 6) continue; out.x.push(x); out.y.push(y); out.glyph.push(data[j]); out.light.push(data[j + 1]); out.white.push(data[j + 2]); out.of.push(of[y]) }
+    }
+    sessionStorage.setItem('the-system:decoding', JSON.stringify(out));
+  } catch (e) {}
+  playing = false; location.href = to;
+}
+let playing = !calm.matches, then = 0, queued = false, lastSt = 0;
+const wake = () => { if (!queued && ready) { queued = true; requestAnimationFrame(frame) } };
+function frame(now) {
+  queued = false; if (rain.lost) return;
+  const dt = Math.min(.1, (now - then) / 1000 || 0); then = now;
+  if (playing) { happen(); advance(dt) }
+  readNext(now); render(); if (now - lastSt > 1000) { lastSt = now; status() }
+  if (playing || pulse) wake();
+}
+function status() { const n = total(), w = Math.min(n, written.size); $('st').textContent = `Everything in it, written as it happens. ${fmt(w)} of ${fmt(n)} things written since you opened this page${loaded.size < want ? `, and ${fmt(want - loaded.size)} living worlds still to come` : ''}. Tap a string to read it.` }
+
+// ---------------------------------------------------------------- keeping up with the record
+// doors are used at planned moments in real time: each is written the moment it happens
+function happen() { const now = Date.now(); for (const it of X && X.plan || []) if (it.real > last && it.real <= now) urgent.push(...Gl.doors([it])); last = now }
+let want = 0;
+const living = () => U.galaxies.flatMap(g => g.systems).flatMap(s => s.planets).filter(V2.alive).sort((a, b) => b.life.s - a.life.s);
+async function open(m) {
+  meta = m; const c = await V2.loadControl(), id = V2.param('u') || ((m.summaries || []).find(s => s.minds) || {}).id || m.universes[0];
+  U = await V2.loadUniverse(id); X = c && c.u[id]; ones = c ? c.ones : [];
+  const ls = living(); want = ls.length;
+  for (const p of ls.filter(p => p.life.s >= 7)) try { loaded.set(p.id, await V2.loadWorld(U.id, p.id)) } catch (e) {}
+  compose();
+}
+// the life of the other worlds comes a world at a time, so a visit never asks for hundreds of files at once
+async function wander() {
+  const p = living().find(p => !loaded.has(p.id)); if (!p) return;
+  let wait = V2.preview ? 0 : 5000;
+  try { loaded.set(p.id, await V2.loadWorld(U.id, p.id)) } catch (e) { wait = 60000 }
+  if (loaded.size % 20 === 0 || !living().some(p => !loaded.has(p.id))) { const s = stream.life, w = [...loaded.values()].flatMap(w => Gl.life(w)); stream.life = { list: shuffle(w), i: 0 }; if (!s) compose() }
+  if (wait) setTimeout(wander, wait); else await wander();
+}
+async function refresh() {
+  const m = await V2.refresh(); if (!m || m.stateSha === meta.stateSha) return;
+  const before = new Set(told().map(c => c.t + c.y));
+  try { await open(m) } catch (e) { return }
+  written.clear(); urgent.push(...Gl.news(told().filter(c => !before.has(c.t + c.y))).slice(0, 60));
+}
+
+// ---------------------------------------------------------------- the page around it
+const GROUPS = [['Things', ['noun'], 'A string opens with one of these. Before a number, it counts them.'], ['Ties', ['link', 'as'], 'A name follows, or the glyph for what it has to do with.'], ['Measures', ['num'], 'A number follows.'], ['Institutions', ['inst'], 'How great it is follows, from 1 to 3.'], ['Numbers', ['digit', 'pow'], 'Digits, then powers of ten.'], ['Names and endings', ['cart', 'stop'], 'A cartouche closes a name, and the stop closes a sentence.'], ['Words and sounds', ['is'], 'On its own, a word. Within a name, a kana is the sound shown beside it.']];
+function key() {
+  if ($('pK').childElementCount) return;
+  for (const [t, cs, p] of GROUPS) { const h = document.createElement('h3'), q = document.createElement('p'), k = document.createElement('div'); h.textContent = t; q.textContent = p; k.className = 'key';
+    k.append(...Gl.W.filter(w => cs.includes(w.c)).map(w => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); s.textContent = w.w; b.textContent = t === 'Words and sounds' && Gl.SAY[w.g] ? Gl.SAY[w.g] === ' ' ? 'space' : Gl.SAY[w.g] : ''; d.append(pic(w.g, 30), s, b); return d })); $('pK').append(h, q, k) }
+}
+const openSide = v => { key(); $('side').hidden = !v; $('keyb').setAttribute('aria-expanded', v); stir() };
+function sync() { $('play').textContent = playing ? 'Pause' : 'Play'; $('capb').setAttribute('aria-pressed', words); for (const [k, , , , , , f] of LOOK) { $('s-' + k).value = S[k]; $('o-' + k).textContent = f(S[k]) } }
+let idle = 0;
+function stir() { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (playing && !held && $('side').hidden && !$('tools').matches(':hover') && document.activeElement !== $('q') && !document.querySelector(':focus-visible')) document.body.classList.add('idle'); else stir() }, 4000) }
+function setPlay(v) { playing = v; then = performance.now(); last = Date.now(); sync(); stir(); wake() }
+$('pL').innerHTML = LOOK.map(([k, n, lo, hi, st]) => `<label class="sl" for="s-${k}">${n}<output id="o-${k}"></output><input type="range" id="s-${k}" min="${lo}" max="${hi}" step="${st}"></label>`).join('');
+V2.tabs({ K: { tab: 'tK', pane: 'pK' }, L: { tab: 'tL', pane: 'pL' } });
+$('pL').oninput = e => { S[e.target.id.slice(2)] = +e.target.value; sync(); keep(); if (ready) { layout(); wake() } };
+$('play').onclick = () => setPlay(!playing); $('keyb').onclick = () => openSide($('side').hidden); $('closeb').onclick = () => openSide(false);
+$('capb').onclick = () => { words = !words; if (!words) letGo(); nextRead = 0; sync(); keep(); wake() }; $('letgo').onclick = letGo;
+const big = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}) };
+if (document.fullscreenEnabled) $('full').onclick = big; else $('full').hidden = true;
+cv.onclick = e => { if (ready && !pickAt(e.clientX, e.clientY) && held) letGo() };
+$('q').oninput = search; $('q').onfocus = () => { if ($('q').value) search() };
+$('q').onblur = () => { $('hits').hidden = true; $('q').setAttribute('aria-expanded', false) };
+$('q').onkeydown = e => {
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; mark() }
+  else if (e.key === 'Enter' && hits[at] && !$('hits').hidden) { e.preventDefault(); go(hits[at]) }
+  else if (e.key === 'Escape') { e.preventDefault(); $('q').value = ''; $('q').blur() }
+};
+addEventListener('keydown', e => { stir(); if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|BUTTON|A/.test(e.target.tagName)) return; if (e.key === ' ') { e.preventDefault(); setPlay(!playing) } else if (e.key === 'Escape') { if (held) letGo(); else openSide(false) } else if (e.key === 'f' && document.fullscreenEnabled) big(); else if (e.key === '/' && ready) { e.preventDefault(); $('q').focus() } });
+for (const t of ['pointermove', 'pointerdown']) addEventListener(t, stir);
+calm.addEventListener('change', () => setPlay(!calm.matches));
+sync();
+(async () => {
+  rain = Rain.view(cv, { restored: () => wake() }); if (!rain) { V2.noGL(); $('st').textContent = ''; $('dec').disabled = false; $('dec').onclick = () => { location.href = V2.link('universe.html', V2.param('u') ? { u: V2.param('u') } : {}) }; return }
+  let m; try { m = await V2.loadMeta(); await open(m) } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, { label: 'In code' }]);
+  $('title').textContent = `${U.name}, in code`;
+  layout(); ready = true; $('dec').disabled = $('q').disabled = false; $('dec').onclick = decoder; warm(8); stir(); wake();
+  addEventListener('resize', () => { layout(); wake() });
+  addEventListener('pageshow', e => { if (e.persisted) { letGo(); setPlay(!calm.matches) } });   // back from the universe
+  window.CodeView = { get state() { return { cols, rows, col, glyph, bri, year: year(), total: total(), loaded: loaded.size, want, playing, held, pulse, news: urgent.length, record: meta.record } }, step, refresh };   // for the tests
+  wander(); if (!V2.preview) setInterval(refresh, 180000);
+})();
+}
+</script>
+</body>
+</html>

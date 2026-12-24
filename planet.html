@@ -542,6 +542,7 @@ function climatePane() {
   await Hidden.load(); hX = Hidden.control && Hidden.control.u[U.id] || null;
   if (civ) { $('tP').hidden = $('tV').hidden = false; townsOf(); if (m && !giant()) m.civ = cityLookOf(); document.querySelector('#hd .wide').textContent += ` Towns show as dots in the colour of their people; zoom in and you see the towns themselves, their fields, and their lights at night. ${phone ? 'Tap' : 'Point at'} one to see it.` }
   hiddenOf(); overview(); mapPane(); climatePane(); lifePane(); peoplesPane(); livesPane(); status();
+  if (V2.param('tab') === 'life' && !$('tL').hidden) showPane('l');
   if (civ && V2.param('tab') === 'peoples') showPane('pe');
   if (civ && (V2.param('tab') === 'lives' || V2.param('life'))) showPane('v');
   // ?life=<id>: open one life (a legend, from the hall of legends) and bring it into view

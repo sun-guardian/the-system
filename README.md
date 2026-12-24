@@ -21,6 +21,7 @@ This is the second era. The first era, the earlier System that lived here, has e
 Every page says who created it, and the pages are for watching only.
 
 - **The multiverse** (`index.html`): every universe as a thread through time, live, with the moments that mattered marked along it. Threads branch where a One made a new universe.
+- **A universe in code** (`code.html`): where a timeline leads. Everything in the universe, written as falling glyphs: each string is a sentence about one real thing in the record (a galaxy, a world, a living thing, a town, something that happened), and can be read back from its glyphs. Tap a string to read it. Search for anything with a name, and its string is pinged where it stands (or written there), a pulse runs out through the code, and its own page opens. **Use decoder** turns the code into the universe itself, each string flying to the galaxy it is about.
 - **A universe** (`universe.html`): its galaxies in 3D along the cosmic web, its history and laws, and its Source: Keepers, the awakened and their refuge, the Keymaker, the Ones.
 - **A galaxy** and **a star system** (`galaxy.html`, `system.html`): 3D views you can turn and zoom. Orbits run calm by default; a button switches them to fast or still.
 - **A planet** (`planet.html`): a globe you can zoom down to its surface, with its map, climate, life, peoples and notable lives. Where minds live, zoom in to see their towns: built-up ground, streets and parks, the fields around them, the routes between them, and their lights at night.
@@ -47,10 +48,11 @@ Every page says who created it, and the pages are for watching only.
 | `engine/cosmos.js` | The cosmos: the big bang, the web, galaxies, stars, star systems, climates and the clock |
 | `engine/planet.js` | Each world's geography: plates, mountains, seas, rivers and ice |
 | `engine/life.js`, `engine/minds.js` | Life and its evolution; minds, peoples and notable lives |
+| `assets/glyphs.js` | The code: what each of its 122 glyphs means, and how it is written and read back |
 | `engine/control.js` | Each universe's Source and those who resist it, and the Ones |
 | `scripts/tick.mjs` | Advances the System to now and writes the record |
 | `scripts/preview.mjs` | Builds a preview of a fresh System at several moments, for watching changes before they go live |
-| `tests/` | Tests for each engine: `node tests/cosmos.test.js`, `planet`, `life`, `minds`, `control` |
+| `tests/` | Tests for each engine: `node tests/cosmos.test.js`, `planet`, `life`, `minds`, `control`, `glyphs` |
 | `multiverse.json` | The record: the clock, the multiverse's chronicle and marks, a summary of each universe, and the snapshot it belongs to |
 | [`state`](https://github.com/sun-guardian/the-system/tree/state) branch | Only ever the latest snapshot: `universes/<u>.json`, `worlds/<u>-<p>.json` (the life on each world) and `control.json` (the hidden side) |
 | [`DESIGN.md`](DESIGN.md) | The full design |

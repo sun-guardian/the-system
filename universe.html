@@ -10,6 +10,13 @@
 <link rel="icon" href="data:,">
 </head>
 <body>
+<script>
+// coming here from this universe's code (code.html, "Use decoder"): its glyphs are on screen before anything else, and turn into the view
+try {
+  const k = 'the-system:decoding', d = JSON.parse(sessionStorage.getItem(k)); sessionStorage.removeItem(k);
+  if (d && Date.now() - d.t < 15000 && d.u === new URLSearchParams(location.search).get('u')) { window.__decoding = d; document.write(['glyphs', 'rain', 'decode'].map(f => '<script src="assets/' + f + '.js"><\/script>').join('')) }
+} catch (e) {}
+</script>
 <canvas id="cv" aria-label="A 3D view of the universe and its galaxies"></canvas>
 <div id="labels"></div>
 <header id="hd">
@@ -31,7 +38,7 @@
   <div class="pane" id="pS"></div>
 </aside>
 <button class="btn" id="sideb">Galaxies</button>
-<div id="tools"><button class="btn" id="replay">Watch it from the big bang</button><button class="btn" id="webb" aria-pressed="true">Cosmic web</button></div>
+<div id="tools"><a class="btn" id="codeb" href="code.html">See it in code</a><button class="btn" id="replay">Watch it from the big bang</button><button class="btn" id="webb" aria-pressed="true">Cosmic web</button></div>
 <div id="tip" hidden></div>
 <div id="credit">Created by Ryan Yorke</div>
 <div id="preview" hidden></div>
@@ -200,14 +207,14 @@ function panels() {
 }
 
 (async () => {
-  try { meta = await V2.loadMeta() } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; console.warn(e); return }
+  try { meta = await V2.loadMeta() } catch (e) { if (window.Decode) Decode.stop(); $('st').textContent = 'The record could not be reached. Try again in a moment.'; console.warn(e); return }
   const uid = V2.param('u') || meta.universes[0];
-  try { U = await V2.loadUniverse(uid) } catch (e) { $('st').textContent = 'That universe is not in the record.'; return }
+  try { U = await V2.loadUniverse(uid) } catch (e) { if (window.Decode) Decode.stop(); $('st').textContent = 'That universe is not in the record.'; return }
   document.title = `${U.name} · The System`; $('title').textContent = U.name;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name }]);
   V2.previewBar(); V2.sidePanel();
   const showPane = V2.tabs({ g: { tab: 'tG', pane: 'pG' }, c: { tab: 'tC', pane: 'pC' }, h: { tab: 'tH', pane: 'pH' }, l: { tab: 'tL', pane: 'pL' }, s: { tab: 'tS', pane: 'pS' } });
-  panels(); status(V2.yearNow(meta));
+  panels(); status(V2.yearNow(meta)); $('codeb').href = V2.link('code.html', { u: U.id });
   // the Source of this universe, and those who resist it; years there count from when minds arose in it
   await Hidden.load();
   const t0 = U.firsts && U.firsts.minds ? U.firsts.minds : U.t;
@@ -215,7 +222,7 @@ function panels() {
   sourcePane(); setInterval(() => { if ($('pS').hidden) sourcePane() }, 180000);
   if (V2.param('tab') === 'source') showPane('s');
   Hidden.watch({ u: U.id, ends: d => d.scope === 'universe' ? [d.a, d.b] : [], visible: e => !replay && !!galAt(e.g, 1), flash: e => flashes.push({ g: e.g, t: performance.now() }) });
-  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { V2.noGL(); setInterval(() => status(V2.yearNow(meta)), 1000); return }
+  try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { if (window.Decode) Decode.stop(); V2.noGL(); setInterval(() => status(V2.yearNow(meta)), 1000); return }
   F = Cosmos.makeField(U.seed);
   webObj = view.points(CV.web(U, F, phone ? 14000 : 34000));
   buildGalaxies(V2.yearNow(meta));
@@ -232,6 +239,8 @@ function panels() {
   $('replay').onclick = () => replay ? stopReplay() : startReplay();
   $('webb').onclick = () => { showWeb = !showWeb; $('webb').setAttribute('aria-pressed', showWeb) };
   if (REDUCE) $('replay').hidden = true;
+  // the code each galaxy was written in flies home to it
+  if (window.Decode) { const at = new Map(galList.map(g => [g.G.id, g])); Decode.into((id, o, r) => { const g = at.get(id) || galList[Math.floor(r * galList.length)], S = Cosmos.expansion(V2.yearNow(meta)); return g && view.project(g.p.map((x, i) => (x + o[i] * g.rd) * S)) }) }
   requestAnimationFrame(frame);
 })();
 }
