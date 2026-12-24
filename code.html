@@ -84,10 +84,10 @@ body{background:#000}
 {
 const { $, esc, fmt } = V2, Gl = Glyphs, R = Math.random;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const LOOK = [['speed', 'Speed', 4, 30, 1, 13, v => v + ' rows a second'], ['size', 'Glyph size', 12, 48, 1, 22, v => v + ' px'], ['density', 'Density', .2, .95, .01, .66, v => Math.round(v * 100) + '%'], ['fade', 'Trail fade', 0, 1, .05, .3, v => Math.round(v * 100) + '%'], ['glow', 'Glow', 0, 2, .05, .8, v => Math.round(v * 100) + '%']];
+const LOOK = [['speed', 'Speed', 4, 30, 1, 9, v => v + ' rows a second'], ['size', 'Glyph size', 12, 48, 1, 22, v => v + ' px'], ['density', 'Density', .2, .95, .01, .66, v => Math.round(v * 100) + '%'], ['fade', 'Trail fade', 0, 1, .05, .3, v => Math.round(v * 100) + '%'], ['glow', 'Glow', 0, 2, .05, .8, v => Math.round(v * 100) + '%']];
 const S = Object.fromEntries(LOOK.map(l => [l[0], l[5]])); let words = true;
-try { const o = JSON.parse(localStorage.getItem('the-system:code') || '{}'); for (const [k, , lo, hi] of LOOK) if (typeof o[k] === 'number') S[k] = Math.min(hi, Math.max(lo, o[k])); if (o.words === false) words = false } catch (e) {}
-const keep = () => { try { localStorage.setItem('the-system:code', JSON.stringify({ ...S, words })) } catch (e) {} };
+try { const o = JSON.parse(localStorage.getItem('the-system:code') || '{}'); if (!o.v && o.speed === 13) delete o.speed; for (const [k, , lo, hi] of LOOK) if (typeof o[k] === 'number') S[k] = Math.min(hi, Math.max(lo, o[k])); if (o.words === false) words = false } catch (e) {}
+const keep = () => { try { localStorage.setItem('the-system:code', JSON.stringify({ v: 2, ...S, words })) } catch (e) {} };
 
 // ---------------------------------------------------------------- everything there is to say
 // Four streams, each gone through in full before it repeats, so nothing in the universe is left out: what is
