@@ -88,4 +88,21 @@ ok(slow < 3000, `the slowest thousand years took ${slow} ms`);
   ok(JSON.stringify(A.pack().worlds[key]) === JSON.stringify(B.pack().worlds[key]), 'a reloaded world of minds always carries on the same way');
   checkCiv(A, key, 'after a reload');
 }
+// a world that has gone still, with one vast people filling the land, the rest down to a last few beside them, and
+// all of them friends for good, doesn't stay that way
+{
+  const F = C.create(); F.unpack(JSON.parse(JSON.stringify(E.pack())));
+  const civ = F.plugins[0].worlds[key].civ, all = civ.peoples.filter(P => !P.gone).sort((a, b) => b.pop - a.pop), top = all[0], live = all.filter(P => P.sp === top.sp);
+  const know = ['language', 'tools', 'art', 'fire', 'farming', 'boats', 'building', 'writing', 'wheel', 'numbers', 'healing', 'metal', 'sails', 'printing', 'science', 'engines', 'power', 'flight', 'computing', 'space', 'worlds', 'stars'];
+  for (const P of live) { P.know = know.slice(); P.regs = top.regs.slice(); P.faith = top.faith; P.atWar = 0; P.born -= 5000; if (P !== top) { P.pop = 63; P.start = 20 } }
+  top.pop = 2e10; top.start = 2e9;
+  for (const t of civ.towns) if (!t.gone) t.inst = { school: 3, heal: 3, store: 3 };   // (granaries and hospitals keep the last few alive, and stuck)
+  for (const w of civ.wars) if (!w.to) { w.to = Math.round(F.M.year); w.how = 'peace' }
+  const one = civ.faiths.find(f => f.id === top.faith) || civ.faiths[0]; one.tenets = [{ v: 'co', d: 1, t: 'share what you have' }, { v: 'ma', d: -1, t: 'never draw the first blade' }]; civ.faiths = [one];
+  for (const P of live) { P.faith = one.id; P.cult[Mi.VALS.indexOf('co')] = .6; P.cult[Mi.VALS.indexOf('ma')] = -.6 }   // (and one gentle faith keeps the peace)
+  for (const P of live) for (const Q of live) if (P.id < Q.id) civ.rel[P.id + '-' + Q.id] = 1;
+  F.advanceYears(6000);
+  const at = checkCiv(F, key, 'a still world, 6,000 years on').civ.peoples.filter(P => !P.gone && P.sp === top.sp), few = at.filter(P => P.pop < 500).length;
+  ok(few <= at.length / 3, `a world gone still stirs again: of ${at.length} peoples, ${few} are down to a last few`);
+}
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

@@ -29,7 +29,7 @@ function check(E, label) {
     if (aw.length > 80) no(`${id}: ${aw.length} awakened`);
     if (X.awake.some(a => !(a.skill >= 0 && a.skill <= 1) || (a.died && !a.how))) no(`${id}: an awakened life is malformed`);
     if (aw.length >= 2 && !X.refuge) no(`${id}: awakened with no refuge`);
-    if (X.keepers.some(k => !['active', 'exile', 'rogue', 'gone', 'recalled', 'rogue-copy'].includes(k.state))) no(`${id}: a Keeper in an unknown state`);
+    if (X.keepers.some(k => !['active', 'serving', 'exile', 'rogue', 'gone', 'recalled', 'rogue-copy'].includes(k.state))) no(`${id}: a Keeper in an unknown state`);
     if (X.rogue && !X.keepers.some(k => k.id === X.rogue.id && k.state === 'rogue')) no(`${id}: the rogue is not among the Keepers`);
     if (X.keymaker && !X.keymaker.died) { kms++; if (c.km !== id) no(`${id}: its Keymaker is not the multiverse's one Keymaker`) }
   }

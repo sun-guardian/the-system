@@ -280,8 +280,10 @@ function tick(ctx) {
   const worldPop = live.reduce((a, P0) => a + P0.pop, 0);
   civ.pace = clamp(Math.pow(worldPop / 1e7, .3), .25, 3);
   civ.paces = live.reduce((a, P0) => a + paceOf(P0, k => civ.towns.some(t => t.people === P0.id && !t.gone && t.inst[k])), 0) || 1;
-  const share = new Map();   // region -> total population of the peoples living in it
-  for (const P0 of live) for (const id of P0.regs) share.set(id, (share.get(id) || 0) + P0.pop / P0.regs.length);
+  // region -> how the peoples living in it share it: by their numbers, but the few find room among the many, so
+  // one people never crowds the rest out for good
+  const share = new Map(), hold = n => Math.pow(Math.max(1, n), .9);
+  for (const P0 of live) for (const id of P0.regs) share.set(id, (share.get(id) || 0) + hold(P0.pop / P0.regs.length));
   for (const P0 of live) {
     const sp = ctx.species(P0.sp); if (!sp) { P0.gone = Math.round(now); continue }
     // ---- how many its lands can feed
@@ -289,7 +291,7 @@ function tick(ctx) {
     for (const id of P0.regs) {
       const r = W.regions.find(x => x.id === id); if (!r) continue;
       const tw = sp.tw * (P0.know.includes('fire') ? 2.4 : 1.5), temps = ctx.temps(r), suit = temps.reduce((a, t) => a + Math.exp(-.5 * Math.pow((t - sp.tc) / tw, 2)), 0) / Math.max(1, temps.length);
-      const mine = P0.pop / P0.regs.length, all = share.get(id) || mine;
+      const mine = hold(P0.pop / P0.regs.length), all = share.get(id) || mine;
       K += r.area * area * density(P0) * (P0.sea ? .5 : 1) * suit * (all > 0 ? mine / all : 1);
     }
     K = Math.max(50, K * (1 - clamp(.05 * (civ.warmed - 2), 0, .6)));
@@ -303,6 +305,7 @@ function tick(ctx) {
     if (!mended && rng.chance(1 - Math.exp(-DY * .0015 * (P0.crowd > .9 ? 3 : 1) * fed))) { const f = (has('store') ? .05 : .15) * fed * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.famine++; P0.mood -= .3; if (f > .14 && P0.pop > 2000 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `Famine struck the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const T = towns.find(x => x.inst.store); notable(ctx, P0, rng.chance(.5) ? 'sage' : 'healer', T ? `opened the granaries of ${T.name} to everyone, and kept the ${P0.name} alive through the great famine` : rng.pick([`shared out the last of the food and kept the ${P0.name} alive through the great famine`, `led the hungry of the ${P0.name} to new lands through the great famine`]), true) } }
     if (!mended && towns.some(t => t.pop > 5000) && rng.chance(1 - Math.exp(-DY * .001 * towns.length))) { const f = (has('heal') ? .06 : .2) * (P0.know.includes('science') ? .5 : 1) * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.plague++; P0.mood -= .4; if (f > .14 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `A plague swept the towns of the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const hb = being(ctx, P0, 'healer', Math.round(ctx.now() - 25 - rng.next() * 25), null); deed(ctx, hb, `tended the sick through the great plague of the ${P0.name}`, 2, true); if (rng.chance(.25)) { hb.fate = 'died of the plague they had fought'; hb.span = Math.round(ctx.now() - hb.born) + 1 } } }
     if (P0.pop < 30) { end(ctx, P0, 'dwindled away'); continue }
+    if (P0.pop < 500 && now - P0.born > 500 && joins(ctx, P0)) continue;
     // ---- discoveries: the world's pace, shared out by size and curiosity (and schools)
     for (const K0 of KNOW) {
       if (P0.know.includes(K0.k) || !K0.needs.every(n => P0.know.includes(n))) continue;
@@ -534,6 +537,18 @@ function endWar(ctx, w, how, by) {
   if (how === 'peace' && A && B) { setRel(civ, A.id, B.id, 0); if (by) deed(ctx, by, `made peace between the ${A.name} and the ${B.name}`, 3, true); say(ctx, `The ${A.name} and the ${B.name} made peace${by ? `, through ${by.name}` : ''}.`, A, false) }
 }
 // wars go on: losses on both sides, until one side breaks or both tire
+// the last few of an old people, living among a great one of their own kind that they're friends with, join it
+function joins(ctx, P0) {
+  const { rng } = ctx, civ = ctx.W.civ;
+  if (P0.atWar || !rng.chance(1 - Math.exp(-DY * .004))) return false;
+  const Q = neighbours(ctx, P0).filter(Q => Q.sp === P0.sp && Q.pop > P0.pop * 1000 && rel(civ, P0.id, Q.id) > .2).sort((a, b) => b.pop - a.pop)[0];
+  if (!Q) return false;
+  const n = P0.pop; for (const t of civ.towns) if (t.people === P0.id && !t.gone) t.people = Q.id;
+  for (const b of civ.beings.filter(b => b.people === P0.id)) { deed(ctx, b, `lived to see the last of the ${P0.name} join the ${Q.name}`, 0); retire(ctx, b, null) }
+  end(ctx, P0, `joined the ${Q.name}`); Q.pop += n;
+  say(ctx, `The last ${n} of the ${P0.name} joined the ${Q.name}, and their towns with them.`, Q, false);
+  return true;
+}
 function relations(ctx) {
   const { W, rng } = ctx, civ = W.civ;
   for (const w of civ.wars.filter(w => !w.to)) {
@@ -577,7 +592,9 @@ function relations(ctx) {
   // peoples left alone grow easier with each other; those crowded together, harder
   for (const P0 of civ.peoples.filter(alive)) for (const Q of neighbours(ctx, P0)) if (P0.id < Q.id) {
     const crowd = (P0.crowd + Q.crowd) / 2, d = (crowd > .95 ? -.005 : .003) + (P0.cult[vi('co')] + Q.cult[vi('co')]) * .002 - (P0.cult[vi('ma')] + Q.cult[vi('ma')]) * .001 + (P0.faith && P0.faith === Q.faith ? .004 : 0) - (P0.sp !== Q.sp ? .003 : 0);
-    setRel(civ, P0.id, Q.id, rel(civ, P0.id, Q.id) + d * DY);
+    // (no friendship or grudge lasts by itself: both fade, and either can come out of nowhere)
+    const r = rel(civ, P0.id, Q.id);
+    setRel(civ, P0.id, Q.id, r + (d - r * .003) * DY + rng.gauss() * .02 * Math.sqrt(DY));
   }
   if (civ.wars.length > 60) civ.wars = civ.wars.filter(w => !w.to).concat(civ.wars.filter(w => w.to).slice(-(60 - civ.wars.filter(w => !w.to).length)));
 }
