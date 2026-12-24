@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959195912.104057,
+ "year": 6959195915.185791,
  "launched": 1797561499014,
- "savedAt": 1798153781137,
+ "savedAt": 1798155630177,
  "universes": [
   "u1"
  ],
@@ -627,7 +627,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 6.99,
+   "sfr": 6.83,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -648,6 +648,6 @@
    "refuge": "Mibraebras"
   }
  ],
- "record": 342,
- "stateSha": "fc66f2d5b81acd29c27acfdedf3e87a9adb33829"
+ "record": 343,
+ "stateSha": "abc09bb1c28f8856b1fa873405d452531f777394"
 }
