@@ -1099,7 +1099,7 @@ function make(api) {
     const s = X.src; s.cycle++; U.cycle = (U.cycle || 1) + 1;
     s.watch = r2(s.watch * 1.25); s.wary = r2(s.wary * rng.range(1.5, 3)); s.calm = r2(s.calm * .85);
     s.lessons.push({ y: Math.round(y), t: rng.pick(['to watch the lineages that glitch the most', 'to send Keepers sooner', 'to patch more quietly', 'to look for the One among the restless', 'to keep its door better hidden', 'to hide more of its Keepers in the law']) });
-    X.chaos.base = r2(rng.range(-6.5, -3.5) - Math.log10(s.wary));
+    X.chaos.base = r2(rng.range(-6.5, -3.5) - Math.log10(guard(X)));
     say(X, U, `A cycle ended in ${U.name}: the Source won. Cycle ${s.cycle} began.`, true, 'cycle');
   }
   // the One wins, and does as it chooses: whatever it can think of, from what it has come to understand, weighed
@@ -1929,14 +1929,19 @@ function make(api) {
     const any = Object.values(ctl.u).some(x => x.one != null);
     api.setPace(any ? 3 : 2);
   }
+  // the Source's wariness counts once, in the base; and in a long quiet, with no One, it lets its guard down
+  function guard(X) {
+    const last = ctl.ones.reduce((a, o) => o.end && ctl.u[o.u] === X ? Math.max(a, o.end.y) : a, 0);
+    return 1 + (Math.max(1, X.src.wary) - 1) * Math.exp(-Math.max(0, X.t - last) / 20000);
+  }
   // the chance of a One, per year: a base drawn anew each cycle (and now and then out of nowhere), swung by a
   // chaotic map, and raised by glitches and the awakened; the Source's wariness holds it down
   function hazard(X, list, h, rng) {
     const c = X.chaos;
     c.acc += h; while (c.acc >= 7) { c.acc -= 7; c.x = r3(clamp(3.99 * c.x * (1 - c.x), .001, .999)) }
-    if (rng.chance(h / 6000)) c.base = r2(rng.range(-6.5, -3.5) - Math.log10(X.src.wary));
+    if (rng.chance(h / 6000)) c.base = r2(rng.range(-6.5, -3.5) - Math.log10(guard(X)));
     const awake = X.awake.filter(a => !a.died).length, minds = list.reduce((a, m) => a + Math.log10(1 + m.civ.peoples.filter(Mi.alive).reduce((s, P) => s + P.pop, 0)), 0);
-    return h * Math.pow(10, c.base) * Math.exp(4 * (c.x - .5)) * (1 + .4 * Math.sqrt(awake)) * (1 + X.glitches / 4) * (minds / 7) / X.src.wary;
+    return h * Math.pow(10, c.base) * Math.exp(4 * (c.x - .5)) * (1 + .4 * Math.sqrt(awake)) * (1 + X.glitches / 4) * (minds / 7);
   }
   function tick(U, X, list, rng, y, h) {
     const s = X.src; heal(U, X, list, y); absorbLate(U, X);
