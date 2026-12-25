@@ -49,7 +49,8 @@ Every page says who created it, and the pages are for watching only.
 | `engine/cosmos.js` | The cosmos: the big bang, the web, galaxies, stars, star systems, climates and the clock |
 | `engine/planet.js` | Each world's geography: plates, mountains, seas, rivers and ice |
 | `engine/life.js`, `engine/minds.js` | Life and its evolution; minds, peoples and notable lives |
-| `assets/glyphs.js` | The code: what each of its 122 glyphs means, and how it is written and read back |
+| `assets/glyphs.js` | The code: what each of its glyphs means, how it is written and read back, and the hieroglyph that belongs to everything with a name |
+| `assets/hieroglyphs.woff2` | All 1,072 of Unicode's Egyptian hieroglyphs, from Noto Sans Egyptian Hieroglyphs (SIL Open Font License: `assets/hieroglyphs-license.txt`) |
 | `engine/control.js` | Each universe's Source and those who resist it, and the Ones |
 | `scripts/tick.mjs` | Advances the System to now and writes the record |
 | `scripts/preview.mjs` | Builds a preview of a fresh System at several moments, for watching changes before they go live |

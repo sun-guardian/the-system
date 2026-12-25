@@ -7,6 +7,9 @@
      what it is    its name             then any number of facts, each led by a glyph that says what kind   end
      [town]        ...[cartouche]     [of] name   [beings] 49 million   [school] 3                         [stop]
 
+   After a name comes a hieroglyph that isn't read aloud: a determinative, as in Egypt, showing what kind of thing it
+   is. Everything with a name has one of its own among the thousand and more real hieroglyphs, and always the same.
+
    A cartouche closes a name. Within a name, kana and Egyptian signs are sounds and spell it letter by letter (as in
    Egypt, where the owl is an m and water an n); anywhere else, each is a word. A name comes straight after what a thing is, or after a tie such as [of], so nothing has to open one. Numbers are digits followed by powers: ten, hundred, thousand (the lotus) and million (raised arms), the
    way Egypt wrote them. Below ten thousand a number is exact; above, it keeps three figures.
@@ -64,6 +67,72 @@ const SIGNS = {};
   .forEach(([c, ...ks]) => { SIGNS[c] = ks.map(k => BY[k].g); for (const k of ks) SAY[BY[k].g] = c });
 const isSound = g => SAY[g] !== undefined;
 
+// ---------------------------------------------------------------- the real hieroglyphs
+// All 1,072 signs of Unicode's Egyptian Hieroglyphs, in the groups Alan Gardiner sorted them into, drawn from Noto Sans
+// Egyptian Hieroglyphs (assets/hieroglyphs.woff2, under the SIL Open Font License: assets/hieroglyphs-license.txt).
+// [group, what is in it, one of them, the first sign's code point, every sign's number]
+const GARDINER = [
+  ['A', 'Men and their work', 'a man', 0x13000, '1 2 3 4 5 5A 6 6A 6B 7 8 9 10 11 12 13 14 14A 15 16 17 17A 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 32A 33 34 35 36 37 38 39 40 40A 41 42 42A 43 43A 44 45 45A 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70'],
+  ['B', 'Women and their work', 'a woman', 0x13050, '1 2 3 4 5 5A 6 7 8 9'],
+  ['C', 'Gods', 'a god', 0x1305a, '1 2 2A 2B 2C 3 4 5 6 7 8 9 10 10A 11 12 13 14 15 16 17 18 19 20 21 22 23 24'],
+  ['D', 'Parts of the body', 'a part of the body', 0x13076, '1 2 3 4 5 6 7 8 8A 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 27A 28 29 30 31 31A 32 33 34 34A 35 36 37 38 39 40 41 42 43 44 45 46 46A 47 48 48A 49 50 50A 50B 50C 50D 50E 50F 50G 50H 50I 51 52 52A 53 54 54A 55 56 57 58 59 60 61 62 63 64 65 66 67 67A 67B 67C 67D 67E 67F 67G 67H'],
+  ['E', 'Animals', 'an animal', 0x130d2, '1 2 3 4 5 6 7 8 8A 9 9A 10 11 12 13 14 15 16 16A 17 17A 18 19 20 20A 21 22 23 24 25 26 27 28 28A 29 30 31 32 33 34 34A 36 37 38'],
+  ['F', 'Parts of animals', 'a part of an animal', 0x130fe, '1 1A 2 3 4 5 6 7 8 9 10 11 12 13 13A 14 15 16 17 18 19 20 21 21A 22 23 24 25 26 27 28 29 30 31 31A 32 33 34 35 36 37 37A 38 38A 39 40 41 42 43 44 45 45A 46 46A 47 47A 48 49 50 51 51A 51B 51C 52 53'],
+  ['G', 'Birds', 'a bird', 0x1313f, '1 2 3 4 5 6 6A 7 7A 7B 8 9 10 11 11A 12 13 14 15 16 17 18 19 20 20A 21 22 23 24 25 26 26A 27 28 29 30 31 32 33 34 35 36 36A 37 37A 38 39 40 41 42 43 43A 44 45 45A 46 47 48 49 50 51 52 53 54'],
+  ['H', 'Parts of birds', 'a part of a bird', 0x1317f, '1 2 3 4 5 6 6A 7 8'],
+  ['I', 'Reptiles and frogs', 'a reptile', 0x13188, '1 2 3 4 5 5A 6 7 8 9 9A 10 10A 11 11A 12 13 14 15'],
+  ['K', 'Fish', 'a fish', 0x1319b, '1 2 3 4 5 6 7 8'],
+  ['L', 'Small creatures', 'a small creature', 0x131a3, '1 2 2A 3 4 5 6 6A 7 8'],
+  ['M', 'Trees and plants', 'a plant', 0x131ad, '1 1A 1B 2 3 3A 4 5 6 7 8 9 10 10A 11 12 12A 12B 12C 12D 12E 12F 12G 12H 13 14 15 15A 16 16A 17 17A 18 19 20 21 22 22A 23 24 24A 25 26 27 28 28A 29 30 31 31A 32 33 33A 33B 34 35 36 37 38 39 40 40A 41 42 43 44'],
+  ['N', 'Sky, earth and water', 'sky, earth or water', 0x131ef, '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 18A 18B 19 20 21 22 23 24 25 25A 26 27 28 29 30 31 32 33 33A 34 34A 35 35A 36 37 37A 38 39 40 41 42'],
+  ['NL', 'Districts of the north', 'a northern district', 0x13220, '1 2 3 4 5 5A 6 7 8 9 10 11 12 13 14 15 16 17 17A 18 19 20'],
+  ['NU', 'Districts of the south', 'a southern district', 0x13236, '1 2 3 4 5 6 7 8 9 10 10A 11 11A 12 13 14 15 16 17 18 18A 19 20 21 22 22A'],
+  ['O', 'Buildings', 'a building', 0x13250, '1 1A 2 3 4 5 5A 6 6A 6B 6C 6D 6E 6F 7 8 9 10 10A 10B 10C 11 12 13 14 15 16 17 18 19 19A 20 20A 21 22 23 24 24A 25 25A 26 27 28 29 29A 30 30A 31 32 33 33A 34 35 36 36A 36B 36C 36D 37 38 39 40 41 42 43 44 45 46 47 48 49 50 50A 50B 51'],
+  ['P', 'Ships', 'a ship', 0x1329b, '1 1A 2 3 3A 4 5 6 7 8 9 10 11'],
+  ['Q', 'Furniture', 'furniture', 0x132a8, '1 2 3 4 5 6 7'],
+  ['R', 'Temple emblems', 'a temple emblem', 0x132af, '1 2 2A 3 3A 3B 4 5 6 7 8 9 10 10A 11 12 13 14 15 16 16A 17 18 19 20 21 22 23 24 25 26 27 28 29'],
+  ['S', 'Crowns, dress and staves', 'a crown or dress', 0x132d1, '1 2 2A 3 4 5 6 6A 7 8 9 10 11 12 13 14 14A 14B 15 16 17 17A 18 19 20 21 22 23 24 25 26 26A 26B 27 28 29 30 31 32 33 34 35 35A 36 37 38 39 40 41 42 43 44 45 46'],
+  ['T', 'War and hunting', 'a weapon', 0x13307, '1 2 3 3A 4 5 6 7 7A 8 8A 9 9A 10 11 11A 12 13 14 15 16 16A 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 32A 33 33A 34 35 36'],
+  ['U', 'Farming and crafts', 'a tool', 0x13333, '1 2 3 4 5 6 6A 6B 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 23A 24 25 26 27 28 29 29A 30 31 32 32A 33 34 35 36 37 38 39 40 41 42'],
+  ['V', 'Rope and baskets', 'rope', 0x13362, '1 1A 1B 1C 1D 1E 1F 1G 1H 1I 2 2A 3 4 5 6 7 7A 7B 8 9 10 11 11A 11B 11C 12 12A 12B 13 14 15 16 17 18 19 20 20A 20B 20C 20D 20E 20F 20G 20H 20I 20J 20K 20L 21 22 23 23A 24 25 26 27 28 28A 29 29A 30 30A 31 31A 32 33 33A 34 35 36 37 37A 38 39 40 40A 11D', [0x1342f]],
+  ['W', 'Vessels', 'a vessel', 0x133af, '1 2 3 3A 4 5 6 7 8 9 9A 10 10A 11 12 13 14 14A 15 16 17 17A 18 18A 19 20 21 22 23 24 24A 25'],
+  ['X', 'Bread', 'bread', 0x133cf, '1 2 3 4 4A 4B 5 6 6A 7 8 8A'],
+  ['Y', 'Writing, games and music', 'writing or music', 0x133db, '1 1A 2 3 4 5 6 7 8'],
+  ['Z', 'Strokes', 'a stroke', 0x133e4, '1 2 2A 2B 2C 2D 3 3A 3B 4 4A 5 5A 6 7 8 9 10 11 12 13 14 15 15A 15B 15C 15D 15E 15F 15G 15H 15I 16 16A 16B 16C 16D 16E 16F 16G 16H'],
+  ['AA', 'Signs no one has explained', 'an unexplained sign', 0x1340d, '1 2 3 4 5 6 7 7A 7B 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32'],
+];
+const H0 = STROKES.length, REAL = [], OF = {};   // REAL: each sign's code point and Gardiner number, from glyph H0 on
+for (const [k, , one, first, nums, more] of GARDINER) { const ns = nums.split(' '), run = ns.length - (more || []).length; OF[k] = []; ns.forEach((x, i) => { const g = H0 + REAL.length; OF[k].push(g); REAL.push({ cp: i < run ? first + i : more[i - run], code: k + x, group: k }); W[g] = { g, k: k + x, w: one, c: 'sign' } }) }
+const CODE = Object.fromEntries(REAL.map((x, i) => [x.code, H0 + i]));
+// some of the Egyptian signs that are words are drawn from these too, and so are no one's own sign
+const DRAWN = {}; Object.entries({ 'Ra': 'C2', 'Horus': 'G5', 'Anubis': 'E15', 'Set': 'E20', 'Thoth, the ibis': 'G26', 'Hathor': 'C9', 'Bastet, the cat': 'E13', 'Sekhmet, the lioness': 'E22', 'Sobek, the crocodile': 'I3', 'Bennu, the heron': 'G31', 'scarab of Khepri': 'L1', 'scales of the heart': 'U38', 'raised arms of Heh': 'C11', 'papyrus': 'M13', 'palm rib of years': 'M4', 'seated man': 'A1', 'Eye of Horus': 'D10', 'owl': 'G17' })
+  .forEach(([n, c]) => { DRAWN[Object.keys(NAMES).find(g => NAMES[g] === n)] = CODE[c] });
+const taken = new Set(Object.values(DRAWN)), pool = (...ks) => ks.flatMap(k => OF[k]).filter(g => !taken.has(g));
+// which signs a kind of thing draws its own from
+const POOL = { being: pool('A', 'B'), awake: pool('A', 'B'), one: pool('C'), faith: pool('C', 'R'), keeper: pool('T', 'A', 'B'),   // (a Keeper can look like anyone)
+   people: pool('S', 'R'), town: pool('O', 'NL', 'NU'), outpost: pool('P'), galaxy: pool('C'), star: pool('N', 'V'), universe: pool('N'),
+  planet: pool('O', 'P', 'Q', 'R', 'S', 'T', 'W', 'X', 'X', 'Y'), region: pool('N', 'NL', 'NU', 'U'), plant: pool('M'), cells: pool('AA', 'Z'), land: pool('E', 'F', 'G', 'H'), air: pool('G', 'H', 'E', 'F'), sea: pool('I', 'K', 'L', 'D', 'I', 'K', 'L', 'D', 'E', 'F', 'G', 'H') };
+let on = typeof document === 'undefined';   // the pages have to fetch the signs first; without them, nothing has a sign of its own
+function kindOf(n, f) {
+  if (n !== 'species') return n; const has = k => f.some(x => x[0] === k);
+  return has('plant') || has('algae') ? 'plant' : ['vent', 'mat', 'decomposer', 'celleater'].some(has) ? 'cells' : has('air') || has('shore') ? 'air' : has('land') ? 'land' : 'sea';
+}
+// (the seed was picked so that, as things stood when this was written, no sign is left without something to stand for)
+function signOf(kind, name) { const p = POOL[kind]; if (!on || !p || !name) return 0; let h = 2166144180; for (const c of kind + '|' + plain(name)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h = Math.imul(h ^ h >>> 15, 0x85EBCA6B) >>> 0; return p[((h ^ h >>> 13) >>> 0) % p.length] }
+// what kind of thing a tie leads to, where the sentence says enough to know
+function tied(s, k) {
+  const as = (s.f.find(x => x[0] === 'as') || [])[1], has = x => s.f.some(f => f[0] === x);
+  switch (k) {
+    case 'of': return 'people'; case 'led': return 'being'; case 'follows': return 'faith';
+    case 'at': return { star: 'galaxy', planet: 'star', region: 'planet', species: 'planet', people: 'planet', glitch: 'town', keeper: 'town', outpost: has('star') ? 'star' : 'planet' }[s.n] || (s.n === 'news' ? { town: 'town', temple: 'town', land: 'town', outpost: 'outpost', galaxy: 'galaxy', air: 'planet' }[as] : null);
+    case 'by': return s.n === 'awake' || s.n === 'glitch' ? 'awake' : as === 'galaxy' ? 'galaxy' : as === 'one' ? 'one' : as === 'war' ? (has('to') ? 'being' : 'people') : 'being';
+    case 'from': return s.n === 'faith' ? 'faith' : s.n === 'door' ? 'town' : 'people';
+    case 'to': return s.n === 'door' ? 'town' : as === 'star' ? 'star' : 'people';
+  }
+  return null;
+}
+const ownSign = s => s.sign || (s.name ? signOf(kindOf(s.n, s.f), s.name) : 0);
+
 // ---------------------------------------------------------------- writing
 const plain = s => String(s).normalize('NFD').toLowerCase().replace(/[^a-z ]/g, '');
 // a name is spelled in both, about two letters in five in Egyptian signs, and always the same way for the same name
@@ -86,10 +155,10 @@ const three = n => { n = Math.max(0, Math.round(n)); return n < 1e4 ? n : Number
 // s: { n: noun, name, f: [[key, value], ...] }; a value is a name, a number, { x: '0042' } for exact digits, or nothing
 function encode(s) {
   const out = [BY[s.n].g];
-  if (s.name) out.push(...spell(s.name));
+  const own = ownSign(s); if (s.name) out.push(...spell(s.name)); if (own) out.push(own);
   for (const [k, v] of s.f) {
     const w = BY[k]; out.push(w.g);
-    if (w.c === 'link') out.push(...spell(v));
+    if (w.c === 'link') { out.push(...spell(v)); const g = signOf(tied(s, k), v); if (g) out.push(g) }
     else if (w.c === 'as') out.push(BY[v].g);
     else if (v != null) out.push(...(typeof v === 'object' ? digits(v.x) : number(v)));
   }
@@ -100,8 +169,8 @@ function encode(s) {
 // a sentence with more to say than fits is said as several, each naming its subject again
 function split(s, max) {
   if (!s.name || encode(s).length <= max) return [s];
-  const out = []; let cur = { n: s.n, name: s.name, f: [] };
-  for (const f of s.f) { const next = { ...cur, f: [...cur.f, f] }; if (cur.f.length && encode(next).length > max) { out.push(cur); cur = { n: s.n, name: s.name, f: [f] } } else cur = next }
+  const sign = ownSign(s), out = []; let cur = { n: s.n, name: s.name, sign, f: [] };
+  for (const f of s.f) { const next = { ...cur, f: [...cur.f, f] }; if (cur.f.length && encode(next).length > max) { out.push(cur); cur = { n: s.n, name: s.name, sign, f: [f] } } else cur = next }
   out.push(cur); return out;
 }
 // a sentence's glyphs in the groups they are read in: a name, a number, or a word
@@ -123,11 +192,11 @@ function decode(gl) {
   const num = () => { if (!isDigit(gl[i])) return null; let t = ''; while (i < gl.length && isDigit(gl[i])) t += gl[i++] - D0; let n = +t; while (i < gl.length && isPow(gl[i])) n *= POW.find(p => p[0] === W[gl[i]].k)[1], i++; if (i >= gl.length) s.cut = true; return n };
   const open = W[gl[i++]]; if (!open || open.c !== 'noun') return null;
   s.n = open.k;
-  if (isSound(gl[i])) s.name = name();   // a sound straight after what a thing is begins its name (what else can follow is a sign or a number)
+  if (isSound(gl[i])) { s.name = name(); if (gl[i] >= H0) s.sign = gl[i++] }   // a sound straight after what a thing is begins its name (what else can follow is a sign or a number)
   while (i < gl.length && !s.cut) {
     const w = W[gl[i++]];
     if (w.c === 'stop') return s;
-    if (w.c === 'link') { const v = name(); if (!s.cut) s.f.push([w.k, v]) }
+    if (w.c === 'link') { const v = name(); if (gl[i] >= H0) i++; if (!s.cut) s.f.push([w.k, v]) }
     else if (w.c === 'as') { if (i >= gl.length) break; s.f.push([w.k, W[gl[i++]].k]) }
     else if (w.c === 'is') s.f.push([w.k, null]);
     else { const v = num(); if (!s.cut) s.f.push([w.k, v]) }
@@ -295,10 +364,22 @@ const news = lines => (lines || []).map(newsOf).filter(Boolean);
 const doors = used => (used || []).map(doorOf).filter(Boolean);
 
 // ---------------------------------------------------------------- drawing
-const ASPECT = .8, AC = 12, AR = Math.ceil(STROKES.length / AC), AH = 128, AW = Math.round(AH * ASPECT);
+const ASPECT = .8, COUNT = H0 + REAL.length, AC = 40, AR = Math.ceil(COUNT / AC), AH = 96, AW = Math.round(AH * ASPECT);
 const at10 = c => c >= 'a' ? c.charCodeAt(0) - 96.5 : +c;
-// one glyph, white on whatever is there, in the cell at (ox, oy) of height h
+async function load() {
+  if (on) return true;
+  try { const f = new FontFace('Hieroglyphs', 'url(assets/hieroglyphs.woff2)'); await Promise.race([f.load(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]); document.fonts.add(f); on = true } catch (e) {}
+  return on;
+}
+// a real hieroglyph, filling its cell, its lines thickened a little so that they hold up when small
+function drawReal(g, n, ox, oy, h) {
+  const t = String.fromCodePoint(REAL[n - H0].cp), w = h * ASPECT; g.save(); g.font = `${h}px Hieroglyphs`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const m = g.measureText(t), l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent, k = Math.min(w * .86 / (l + r), h * .86 / (a + d));
+  g.translate(ox + w / 2, oy + h / 2); g.scale(-k, k); g.translate((l - r) / 2, (a - d) / 2); g.strokeStyle = g.fillStyle; g.lineWidth = h * .028 / k; g.lineJoin = 'round'; g.fillText(t, 0, 0); g.strokeText(t, 0, 0); g.restore();
+}
+// one glyph, in the colour g fills with, in the cell at (ox, oy) of height h
 function draw(g, n, ox, oy, h) {
+  if (on && DRAWN[n]) n = DRAWN[n]; if (n >= H0) { if (on) drawReal(g, n, ox, oy, h); return }
   const w0 = h * ASPECT, fine = n >= E0 ? .8 : NAMES[n] ? .72 : 1, X = x => ox + w0 * (.87 - .74 * x / 9), Y = y => oy + h * (.12 + .76 * y / 9);
   const dab = (x, y, k) => { k *= fine; g.beginPath(); g.ellipse(X(x), Y(y), h * .054 * k, h * .043 * k, 0, 0, 7); g.fill() };
   for (const s of STROKES[n].split(' ')) {
@@ -313,9 +394,9 @@ function draw(g, n, ox, oy, h) {
 function atlas() {
   const cv = document.createElement('canvas'); cv.width = AC * AW; cv.height = AR * AH;
   const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#fff';
-  STROKES.forEach((_, n) => draw(g, n, (n % AC) * AW, Math.floor(n / AC) * AH, AH));
+  for (let n = 0; n < COUNT; n++) draw(g, n, (n % AC) * AW, Math.floor(n / AC) * AH, AH);
   return cv;
 }
 
-return { STROKES, NAMES, W, BY, SAY, LETTER, CART, STOP, D0, S0, E0, encode, decode, tell, three, plain, split, tokens, sky, life, minds, hidden, news, doors, clock, draw, atlas, townWord, WORK, ASPECT, AC, AR };
+return { get ready() { return on }, STROKES, NAMES, GARDINER, REAL, DRAWN, H0, load, signOf, ownSign, W, BY, SAY, LETTER, CART, STOP, D0, S0, E0, encode, decode, tell, three, plain, split, tokens, sky, life, minds, hidden, news, doors, clock, draw, atlas, townWord, WORK, ASPECT, AC, AR };
 });

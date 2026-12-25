@@ -4,8 +4,11 @@
 'use strict';
 const fs = require('fs'), path = require('path'), G = require('../assets/glyphs.js');
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++ };
-ok(G.STROKES.length === 122 && G.W.length === 122 && G.W.every(w => w && w.w), `all ${G.W.length} glyphs have a meaning`);
-ok(new Set(G.W.map(w => w.k)).size === 122, 'no two glyphs share one');
+ok(G.STROKES.length === 122 && G.W.length === 122 + G.REAL.length && G.W.every(w => w && w.w), `all ${G.W.length} glyphs have a meaning`);
+ok(G.REAL.length === 1072 && new Set(G.REAL.map(x => x.cp)).size === 1072 && G.REAL.every(x => x.cp >= 0x13000 && x.cp <= 0x1342F), 'all 1,072 of Unicode\'s Egyptian hieroglyphs are here, each once');
+ok(G.REAL.filter(x => /^(A1|D10|G17|L1|V11D|AA32)$/.test(x.code)).map(x => x.cp.toString(16)).join() === '13000,13080,13153,131a3,1342f,1342e', 'their numbers match their code points');
+ok(Object.keys(G.DRAWN).length === 18 && Object.values(G.DRAWN).every(g => g >= G.H0), 'the gods are drawn from the real signs');
+ok(new Set(G.W.map(w => w.k)).size === G.W.length, 'no two glyphs share one');
 ok(new Set(G.STROKES).size === 122, 'no two glyphs are drawn the same');
 ok(new Set(Object.values(G.LETTER)).size === 26 + 1, 'every letter and the space has a sound of its own');
 ok(Object.keys(G.NAMES).length === 55, 'the 55 Egyptian signs are named: ' + ['Eye of Ra', 'Eye of Horus', 'Ra', 'Horus', 'Anubis', 'Isis', 'Osiris'].filter(n => Object.values(G.NAMES).includes(n)).join(', '));
@@ -39,12 +42,15 @@ if (dir) {
     const seen = new Set(); let egypt = 0, glyphs0 = 0; for (const f of all) for (const g of G.encode(f.make(y))) { glyphs0++; if (G.NAMES[g]) { egypt++; seen.add(g) } }
     const idle = Object.keys(G.NAMES).filter(g => !seen.has(+g) && !happened.some(f => G.encode(f.make(y)).includes(+g))).map(g => G.NAMES[g]); ok(idle.length <= 2, `${U.name}: ${55 - idle.length} of 55 Egyptian signs are in use now, ${Math.round(egypt / glyphs0 * 100)}% of every glyph written${idle.length ? ` (waiting: ${idle.join(', ')})` : ''}`);
     const toks = [...all, ...happened].filter(f => { const s = f.make(y), names = [s.name, ...s.f.filter(x => typeof x[1] === 'string' && G.BY[x[0]].c === 'link').map(x => x[1])].filter(Boolean), t = G.tokens(G.encode(s)).filter(x => x.g[x.g.length - 1] === G.CART).map(x => x.w.toLowerCase()); return names.length !== t.length || names.some((n, i) => G.plain(n) !== t[i]) }).length;
+    const own = new Map(), mixed = []; for (const f of all) { const s = f.make(y), g = G.ownSign(s); if (!s.name) continue; const d = G.decode(G.encode(s)); if (d.sign !== g || !g) mixed.push(s.name); }
+    for (const f of [...all, ...happened]) for (const g of G.encode(f.make(y))) if (g >= G.H0) own.set(g, (own.get(g) || 0) + 1);
+    const free = G.REAL.length - Object.keys(G.DRAWN).length; ok(!mixed.length, `${U.name}: everything with a name carries its own hieroglyph, and it reads back`); ok(own.size > free * .98, `${U.name}: ${own.size + Object.keys(G.DRAWN).length} of ${G.REAL.length} real hieroglyphs are in use now`);
     ok(!toks, `${U.name}: every name is picked out of its string`);
     ok(!wrong, `${U.name}: all ${all.length + happened.length} sentences read back exactly (${glyphs} glyphs, ${(glyphs / (all.length + happened.length)).toFixed(1)} each)`);
     ok(!words, `${U.name}: every sentence, whole or cut short, can be put in words`);
     console.log(`     ${happened.length - (X.used || []).length} of ${told.length} chronicle lines have a sentence`);
   }
-  console.log(`     ${used.size} of 122 glyphs in use now; waiting: ${G.W.filter(w => !used.has(w.g)).map(w => w.w).join(', ')}`);
+  console.log(`     words waiting to be needed: ${G.W.filter(w => w.g < G.H0 && !used.has(w.g)).map(w => w.w).join(', ')}`);
   for (const k in first) for (const i of [0, Math.floor(first[k].length / 2)]) console.log(`     ${k}: ${first[k][i]}`);
 }
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

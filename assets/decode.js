@@ -9,15 +9,17 @@
 (function () {
 'use strict';
 const d = window.__decoding; if (!d || !window.Rain) return;
+let over = false;
 const doc = document.documentElement, style = document.createElement('style'), cv = document.createElement('canvas');
 style.textContent = '#hd,#side,#sideb,#tools,#labels,#credit,#preview{transition:opacity .9s}.decoding #hd,.decoding #side,.decoding #sideb,.decoding #tools,.decoding #labels,.decoding #credit,.decoding #preview{opacity:0;pointer-events:none}#decoder{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}';
 cv.id = 'decoder'; cv.setAttribute('aria-hidden', 'true'); document.head.append(style); doc.classList.add('decoding'); document.body.prepend(cv);
 const V = Rain.view(cv, { alpha: true });
+if (V) Glyphs.load().then(ok => { if (ok && !over) V.ink() });
 const N = d.glyph.length, out = new Float32Array(N * 7), S = d.size, A = Glyphs.ASPECT, seed = new Float32Array(N * 6);
 for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
 const gauss = (a, b) => Math.sqrt(-2 * Math.log(1 - a * .999)) * Math.cos(6.2832 * b);
 const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, clamp = x => Math.max(0, Math.min(1, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) };
-const t0 = performance.now(), READ = 900; let where = null, go = 0, over = false;
+const t0 = performance.now(), READ = 900; let where = null, go = 0;
 function end() { if (over) return; over = true; doc.classList.remove('decoding'); cv.remove() }
 function frame(now) {
   if (over) return; if (!V || V.lost || now - t0 > 20000) return end();

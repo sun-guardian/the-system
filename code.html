@@ -52,6 +52,10 @@ body{background:#000}
 .key b{font-weight:400;color:var(--dim)}
 .key.eg{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}
 .key.eg div{grid-template-columns:40px minmax(0,1fr) auto;min-height:60px;line-height:1.25}
+.all details{border-bottom:1px solid var(--line)}
+.all summary{cursor:pointer;min-height:44px;padding:11px 0;font-size:14.5px}
+.hg{display:flex;flex-wrap:wrap;gap:8px 10px;padding:4px 0 16px;font:32px/1.25 Hieroglyphs;color:#7dffa0}
+.hg span{transform:scaleX(-1)}
 .key small{display:block;color:var(--dim);font-size:13px}
 .sl{display:grid;grid-template-columns:1fr auto;font-size:14px;margin:10px 0 0}
 .sl output{color:var(--dim);font-variant-numeric:tabular-nums}
@@ -126,7 +130,7 @@ let cols = 0, rows = 0, col = [], glyph, prev, bri, head, jit, data, clock = 0, 
 function grid(c, r) {
   if (c === cols && r === rows) return;
   cols = c; rows = r; const n = c * r;
-  glyph = new Uint8Array(n); prev = new Uint8Array(n); bri = new Float32Array(n); head = new Float32Array(n); jit = new Float32Array(n); data = new Uint8Array(n * 4);
+  glyph = new Uint16Array(n); prev = new Uint16Array(n); bri = new Float32Array(n); head = new Float32Array(n); jit = new Float32Array(n); data = new Uint16Array(n * 4);
   col = Array.from({ length: c }, () => ({ wait: R() * r, drops: [] })); focus = null;
   if (ready) warm(8);
 }
@@ -242,14 +246,14 @@ function build() {
     const s = f.make(y), v = k => (s.f.find(x => x[0] === k) || [])[1], has = k => s.f.some(x => x[0] === k), name = r.n === 'source' ? 'The Source' : s.name;
     const kind = r.n === 'town' ? Gl.townWord(v('being')) : r.n === 'being' ? `${has('ended') ? 'once a ' : ''}${Gl.WORK[v('as')] || 'being'}` : r.n === 'awake' ? (has('ended') ? 'once one of the awakened' : 'one of the awakened') : r.n === 'one' ? 'a One' : r.n === 'region' ? (has('ocean') ? 'sea' : has('isles') ? 'islands' : 'land') : KIND[r.n];
     const place = r.n === 'galaxy' || !r.g ? '' : r.n === 'star' ? `in ${names.get(r.g)}` : r.n === 'planet' ? `circling ${names.get(r.s)}` : `on ${names.get(r.p || r.s)}`;
-    index.push({ f, r, name, key: Gl.plain(name), rank: RANK.indexOf(r.n), sub: [kind[0].toUpperCase() + kind.slice(1) + (v('of') ? ` of the ${v('of')}` : ''), place].filter(Boolean).join(', ') });
+    index.push({ f, r, name, sign: Gl.ownSign(s), key: Gl.plain(name), rank: RANK.indexOf(r.n), sub: [kind[0].toUpperCase() + kind.slice(1) + (v('of') ? ` of the ${v('of')}` : ''), place].filter(Boolean).join(', ') });
   }
 }
 function search() {
   const q = Gl.plain($('q').value).trim(); hits = []; at = 0;
   if (q) { build(); hits = index.map(e => ({ e, m: e.key === q ? 0 : e.key.startsWith(q) ? 1 : e.key.includes(' ' + q) ? 2 : q.length > 2 && e.key.includes(q) ? 3 : 9 })).filter(x => x.m < 9).sort((a, b) => a.m - b.m || a.e.rank - b.e.rank || a.e.key.length - b.e.key.length || a.e.key.localeCompare(b.e.key)).slice(0, 8).map(x => x.e) }
   const el = $('hits'); el.hidden = !q; $('q').setAttribute('aria-expanded', !!q);
-  el.replaceChildren(...hits.map((e, i) => { const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('small'); li.id = 'hit' + i; li.setAttribute('role', 'option'); d.append(e.name, n); n.textContent = e.sub; li.append(pic(Gl.BY[e.r.n].g, 28), d); li.onpointerdown = ev => ev.preventDefault(); li.onclick = () => go(e); return li }));
+  el.replaceChildren(...hits.map((e, i) => { const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('small'); li.id = 'hit' + i; li.setAttribute('role', 'option'); d.append(e.name, n); n.textContent = e.sub; li.append(pic(e.sign || Gl.BY[e.r.n].g, 28), d); li.onpointerdown = ev => ev.preventDefault(); li.onclick = () => go(e); return li }));
   if (q && !hits.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = `Nothing here is called that.${loaded.size < want ? ` The living things of ${fmt(want - loaded.size)} worlds are still to come.` : ''}`; el.append(li) }
   mark();
 }
@@ -371,13 +375,16 @@ async function refresh() {
 }
 
 // ---------------------------------------------------------------- the page around it
-const GROUPS = [['Egyptian signs', w => Gl.NAMES[w.g], 'What each sign is, and what it means here.'], ['Kana', w => w.g < Gl.D0, ''], ['Numbers', w => w.c === 'digit', 'Digits, then the powers of ten among the Egyptian signs.'], ['Other marks', w => w.g >= Gl.S0 && !Gl.NAMES[w.g], '']];
+const GROUPS = [['Egyptian signs', w => Gl.NAMES[w.g], 'What each sign is, and what it means here.'], ['Kana', w => w.g < Gl.D0, ''], ['Numbers', w => w.c === 'digit', 'Digits, then the powers of ten among the Egyptian signs.'], ['Other marks', w => w.g >= Gl.S0 && w.g < Gl.H0 && !Gl.NAMES[w.g], '']];
 const FIRST = ['Eye of Ra', 'Eye of Horus', 'Ra', 'Horus', 'Anubis', 'Isis', 'Osiris', 'Thoth, the ibis', 'Bastet, the cat', 'Set', 'Hathor', 'Sekhmet, the lioness', 'ankh', 'scarab of Khepri', 'pyramid', 'scales of the heart'], rank = w => { const i = FIRST.indexOf(Gl.NAMES[w.g]); return i < 0 ? 99 : i };   // the best known come first
 const cap = t => t[0].toUpperCase() + t.slice(1);
 function key() {
   if ($('pK').childElementCount) return;
   const how = document.createElement('p'); how.textContent = 'A string opens with what it is about, then its name, then facts, and ends with a stop. Within a name, each glyph is the letter shown beside it, and a cartouche closes the name. Anywhere else, a glyph is a word.'; $('pK').append(how);
-  for (const [t, is, p] of GROUPS) { const h = document.createElement('h3'), q = document.createElement('p'), k = document.createElement('div'), eg = t === 'Egyptian signs'; h.textContent = t; q.textContent = p; q.hidden = !p; k.className = eg ? 'key eg' : 'key';
+  const all = document.createElement('div'); all.className = 'all'; const ah = document.createElement('h3'), ap = document.createElement('p'), ac = document.createElement('p'); ah.textContent = `Every hieroglyph (${Gl.REAL.length.toLocaleString('en-US')})`; ap.textContent = 'After its name, everything here carries a hieroglyph of its own, always the same one, that shows what kind of thing it is: ships for outposts, buildings and districts for towns, animals and birds for what lives on land and in the air, plants for plants.';
+  ac.textContent = 'Drawn from Noto Sans Egyptian Hieroglyphs, by the Noto Project Authors, under the SIL Open Font License.'; ac.className = 'note';
+  all.append(ah, ap, ...Gl.GARDINER.map(([k, what]) => { const d = document.createElement('details'), m = document.createElement('summary'), b = document.createElement('div'), of = Gl.REAL.filter(x => x.group === k); m.textContent = `${what} · ${of.length}`; b.className = 'hg'; d.append(m, b); d.ontoggle = () => { if (d.open && !b.childElementCount) b.append(...of.map(x => { const i = document.createElement('span'); i.textContent = String.fromCodePoint(x.cp); i.title = x.code; return i })) }; return d }), ac);
+  for (const [t, is, p] of GROUPS) { if (t === 'Kana' && Gl.ready) $('pK').append(all); const h = document.createElement('h3'), q = document.createElement('p'), k = document.createElement('div'), eg = t === 'Egyptian signs'; h.textContent = t; q.textContent = p; q.hidden = !p; k.className = eg ? 'key eg' : 'key';
     k.append(...Gl.W.filter(is).sort((a, b) => eg ? rank(a) - rank(b) || a.g - b.g : a.g - b.g).map(w => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'), l = Gl.SAY[w.g];
       if (eg) { const m = document.createElement('small'); m.textContent = cap(w.w); s.append(cap(Gl.NAMES[w.g]), m) } else s.textContent = cap(w.w);
       b.textContent = l ? l === ' ' ? 'space' : l : ''; d.append(pic(w.g, eg ? 46 : 30), s, b); return d })); $('pK').append(h, q, k) }
@@ -407,8 +414,9 @@ for (const t of ['pointermove', 'pointerdown']) addEventListener(t, stir);
 calm.addEventListener('change', () => setPlay(!calm.matches));
 sync();
 (async () => {
-  rain = Rain.view(cv, { restored: () => wake() }); if (!rain) { V2.noGL(); $('st').textContent = ''; $('dec').disabled = false; $('dec').onclick = () => { location.href = V2.link('universe.html', V2.param('u') ? { u: V2.param('u') } : {}) }; return }
-  let m; try { m = await V2.loadMeta(); await open(m) } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
+  const signs = Gl.load(), record = V2.loadMeta().then(open); record.catch(() => {});   // the real hieroglyphs come while the record is read
+  await signs; rain = Rain.view(cv, { restored: () => wake() }); if (!rain) { V2.noGL(); $('st').textContent = ''; $('dec').disabled = false; $('dec').onclick = () => { location.href = V2.link('universe.html', V2.param('u') ? { u: V2.param('u') } : {}) }; return }
+  try { await record } catch (e) { $('st').textContent = 'The record could not be reached. Try again in a moment.'; return }
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name, href: V2.link('universe.html', { u: U.id }) }, { label: 'In code' }]);
   $('title').textContent = `${U.name}, in code`;
   layout(); ready = true; $('dec').disabled = $('q').disabled = false; $('dec').onclick = decoder; warm(8); stir(); wake();
