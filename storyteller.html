@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Ryan Yorke">
+<title>Through the Storyteller's eyes · The System</title>
+<meta name="claude:search" content="A live 3D view from inside a town of The System, seen through the eyes of the Storyteller: drifting down its streets at the height of the beings who live there, its attention going from one of them to another, following whoever interests it, with a few quiet words about what it notices. While a One lives, it is often near them.">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="icon" href="data:,">
+<style>
+html,body{background:#020a0d}
+#cv{cursor:grab}#cv.drag{cursor:grabbing}
+#hd{left:max(20px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top))}
+#hd h1{font-size:17px}
+#hd p{font-size:13px}
+#st i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff7a6b;margin-right:7px;vertical-align:1px;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+#hd,#tools,#credit,#who{transition:opacity .9s}
+.quiet #hd,.quiet #tools,.quiet #credit{opacity:0}
+.quiet #tools:focus-within{opacity:1}
+#who{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:calc(84px + var(--barh) + env(safe-area-inset-bottom));max-width:min(420px,calc(100vw - 40px));font-size:14px;line-height:1.4;color:#c3d6d1;text-shadow:0 0 10px #020a0d,0 0 4px #020a0d,0 1px 2px #020a0d;z-index:2;opacity:0}
+#who.on{opacity:1}
+#who b{display:block;color:#f4faf7;font-weight:600;font-size:17px}
+#who b.one{color:var(--gold)}
+#say{position:fixed;left:50%;bottom:max(calc(21vh + var(--barh)),158px);transform:translate(-50%,8px);width:min(660px,calc(100vw - 48px));text-align:center;font:italic 400 clamp(19px,2.1vw,26px)/1.42 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;color:#f6f3ea;text-shadow:0 0 22px rgba(2,10,13,.95),0 0 9px rgba(2,10,13,.95),0 1px 3px rgba(2,10,13,.9);opacity:0;transition:opacity 1.5s,transform 2.2s;z-index:2;pointer-events:none;text-wrap:balance}
+#say.on{opacity:1;transform:translate(-50%,0)}
+.nowords #say{display:none}
+#tools{left:max(20px,env(safe-area-inset-left))}
+#about{position:fixed;inset:0;margin:auto;z-index:8;width:min(500px,calc(100vw - 32px));height:fit-content;max-height:calc(100vh - 40px);overflow:auto;background:rgba(6,24,22,.95);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+#about::backdrop{background:rgba(2,10,13,.6)}
+#about h2{margin:0 0 8px;font-size:19px}#about p{color:var(--dim);margin:8px 0;font-size:14.5px}
+#town{position:fixed;left:-20px;top:0;width:800px;height:500px;border:0;visibility:hidden;pointer-events:none;transform:translateX(-100%)}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#020a0d;color:var(--dim);z-index:1;transition:opacity 1.8s;pointer-events:none;text-align:center;padding:30px}
+#load.off{opacity:0}
+@media (max-width:700px){#say{bottom:max(calc(30vh + var(--barh)),220px)}#who{bottom:calc(128px + var(--barh) + env(safe-area-inset-bottom))}#tools{right:12px}}
+@media (max-height:480px){#say{bottom:128px}#who{bottom:76px}}
+@media (prefers-reduced-motion:reduce){#st i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="A town seen in 3D from its streets, through the eyes of the Storyteller"></canvas>
+<div id="load"><span id="loadt">Finding where it is…</span></div>
+<header id="hd">
+  <nav class="crumbs" id="crumbs"></nav>
+  <h1>Through the Storyteller's eyes</h1>
+  <p id="st"></p>
+  <p id="stage"></p>
+</header>
+<div id="who" aria-live="off"></div>
+<div id="say" role="status" aria-live="polite"></div>
+<div id="tools"><button class="btn" id="wordsb" aria-pressed="true">Its words</button><a class="btn" id="aboveb">See it from above</a><button class="btn" id="fullb">Full screen</button><button class="btn" id="aboutb">What is this?</button></div>
+<div id="tip" hidden></div>
+<div id="credit">Created by Ryan Yorke</div>
+<div id="preview" hidden></div>
+<div id="nogl" hidden></div>
+<dialog id="about">
+  <h2>What the Storyteller sees</h2>
+  <p>The Storyteller goes about the worlds of The System looking for lives worth telling. This is where it is now, and what it is looking at.</p>
+  <p>It moves on its own. It goes to whoever has caught its attention, stays a while, and wanders off to someone else; every so often it leaves for another town. While a One lives, it is often near them. Everyone who opens this page finds it in the same town.</p>
+  <p>Drag to look round, and scroll or pinch to look closer. After a moment it goes back to what it was watching. Tap anyone to see who they are.</p>
+  <p>The town, its people, what they know and who is alive come from the live record. The streets, the bodies and the lives you see being lived are drawn from that, the same way each time. The sun crosses the sky here in eight minutes.</p>
+  <button class="btn" id="closea" autofocus>Close</button>
+</dialog>
+<script>window.__v2cache = new Map(); /* (the town, framed out of sight, shares what this page has fetched) */</script>
+<script src="assets/v2.js"></script>
+<script src="assets/beings.js"></script>
+<script src="assets/eyes.js"></script>
+<script src="assets/eyes-town.js"></script>
+<script src="assets/eyes-words.js"></script>
+<script>
+/* The System: through the Storyteller's eyes.
+   Created by Ryan Yorke. Ryan Yorke is the author of The System, of its story, and of this code.
+
+   A town (town.html) is run out of sight in a frame, whose clock this page turns, and drawn in 3D (assets/eyes*.js)
+   from where the Storyteller is. This page is the Storyteller's attention: which town it has gone to, who in it has
+   caught its eye, where it stands to watch them, how it looks about, and the few words it says. */
+{
+const { $, esc, fmt } = V2, { V, h01, clamp, lerp, smooth } = Eyes, TAU = Math.PI * 2;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s, article = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const phone = innerWidth <= 700 || matchMedia('(pointer:coarse)').matches, REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = $('cv'), fail = t => { $('load').classList.remove('off'); $('loadt').innerHTML = t };
+let view = null; try { view = Eyes.create(cv, { phone, keep: !!V2.param('keep') }) } catch (e) { console.error(e) }
+
+// ============================================================ where it has gone
+let meta, ctl, U, worlds = [], T = null, fr = null, place = null, slotNow = null, going = false;
+const SLOT = 12 * 60e3, slotOf = t => Math.floor((t || Date.now()) / SLOT);
+async function record() {
+  meta = await V2.loadMeta(); ctl = await V2.loadControl(); worlds = [];
+  for (const id of meta.universes) { const u = await V2.loadUniverse(id); for (const G of u.galaxies) for (const S of G.systems) for (const p of S.planets) if (p.life && p.life.civ && !p.gone) { try { const w = await V2.loadWorld(u.id, p.id); if (w.civ && w.civ.towns && w.civ.towns.some(t => !t.gone)) worlds.push({ U: u, G, S, p, civ: w.civ }) } catch (e) {} } }
+}
+// everywhere it might be, and how much each pulls at it
+function places() {
+  const L = [], add = (w, t, k, why, O) => { if (!t || t.gone) return; const e = L.find(x => x.w === w && x.t === t); if (e) { e.k += k; if (!e.why) e.why = why } else L.push({ w, t, k, why, O }) };
+  for (const w of worlds) {
+    const live = w.civ.towns.filter(t => !t.gone), P = id => w.civ.peoples.find(x => x.id === id), now = V2.yearNow(meta);
+    for (const O of ctl && ctl.ones || []) if (!O.end && O.at && O.at.w === `${w.U.id}/${w.p.id}`) add(w, live.find(t => t.name === O.at.town), 9, `where ${O.name} lives`, O);
+    for (const b of (w.civ.beings || []).filter(b => !b.died && b.home && !(b.span && b.born + b.span < now)).slice(-10)) add(w, live.find(t => t.id === b.home), .9, `where ${b.name} is from`);
+    for (const t of live.slice().sort((a, b) => b.pop - a.pop).slice(0, 4)) add(w, t, .5, `a great city of the ${(P(t.people) || {}).name || 'people'}`);
+    for (const e of (w.civ.chron || []).slice(0, 40)) for (const t of live) if (e.t.includes(t.name)) add(w, t, .5, 'where something has just happened');
+    for (const t of live) if (t.held) add(w, t, 2, 'held still by the Source');
+    const small = live.slice().sort((a, b) => a.pop - b.pop)[0]; add(w, small, .6, 'a small place, a long way from anywhere');
+  }
+  return L.sort((a, b) => a.t.id - b.t.id);
+}
+// the same town for everyone who looks, for a while at a time
+function placeFor(slot) {
+  const L = places(); if (!L.length) return null; const q = V2.param('town'); if (q) { const e = L.find(x => String(x.t.id) === q || x.t.name === q); if (e) return e; for (const w of worlds) { const t = w.civ.towns.find(t => String(t.id) === q || t.name === q); if (t) return { w, t, k: 1, why: '' } } }
+  let v = h01('eyes', meta.launched, slot) * L.reduce((a, x) => a + x.k, 0); for (const e of L) { v -= e.k; if (v <= 0) return e } return L[0];
+}
+function openTown(e) {
+  return new Promise((ok, no) => {
+    const f = document.createElement('iframe'); f.id = 'town'; f.title = ''; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; const q = { show: 1, still: 1, eyes: 1, u: e.w.U.id, g: e.w.G.id, s: e.w.S.id, p: e.w.p.id, town: e.t.id }; if (e.O) q.one = e.O.id; if (V2.param('tod')) q.tod = V2.param('tod'); f.src = V2.link('town.html', q); document.body.appendChild(f);
+    const t0 = Date.now(), t = setInterval(() => { let w = null; try { w = f.contentWindow } catch (x) {} if (w && w.__town && w.__still) { clearInterval(t); w.__show && w.__show(); w.__still.pass(60); ok({ f, T: w.__town, still: w.__still }) } else if (Date.now() - t0 > 45000) { clearInterval(t); f.remove(); no(new Error('the town did not open')) } }, 60);
+  });
+}
+async function go(slot, quick) {
+  if (going) return; going = true;
+  try {
+    const e = placeFor(slot); if (!e) { fail('No one lives in towns anywhere just now. Come back when someone does.'); return }
+    if (T && place && place.t.id === e.t.id && place.w.p.id === e.w.p.id && !quick) { slotNow = slot; return }
+    const n = await openTown(e); if (T) await lids(1, 420);
+    if (fr) fr.f.remove(); fr = n; T = n.T; place = e; slotNow = slot; view.town(T); land(); furniture(); $('load').classList.add('off'); lids(0, T ? 900 : 0);
+  } catch (x) { console.error(x); if (!T) fail('The record could not be reached. Try again in a moment.') } finally { going = false }
+}
+function furniture() {
+  const { w, t } = place; document.title = `${t.name}, through the Storyteller's eyes · The System`;
+  V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: w.p.name, href: V2.link('planet.html', { u: w.U.id, g: w.G.id, s: w.S.id, p: w.p.id, town: t.id }) }, { label: t.name }]);
+  $('aboveb').href = V2.link('town.html', Object.assign({ u: w.U.id, g: w.G.id, s: w.S.id, p: w.p.id, town: t.id }, T.O ? { one: T.O.id } : {})); clock();
+}
+function clock() { if (!T) return; const c = place.w.civ, y0 = c.t0 || Math.min(...c.peoples.map(q => q.born)); $('st').innerHTML = `<i></i>Live: ${esc(place.t.name)}, on ${esc(place.w.p.name)}. ${cap(T.todWord())}, year ${fmt(Math.floor(V2.yearNow(meta) - y0))}`; $('stage').textContent = place.why ? cap(place.why) + '.' : '' }
+
+// ============================================================ its eyes
+const eye = { p: [0, 2, 0], yaw: 0, pitch: 0, fov: 1, lid: 1, focus: 12, dYaw: 0, dPitch: 0, dZoom: 1, touched: -1e9, path: [], sp: 0, bob: 0 };
+let lidAnim = null; const lids = (to, ms) => new Promise(ok => { if (!ms) { eye.lid = to; ok(); return } if (lidAnim) lidAnim.ok(); lidAnim = { a: eye.lid, to, t: performance.now(), ms, ok } });
+let att = null, attUntil = 0, seen = [], T1 = 0, arrivedAt = 0, stand = null, standCheck = 0, glance = null, nextGlance = 6, cutting = false;
+const map = p => [p[0], -p[2]];
+const blds = () => T.SC.bld.filter(b => !b.gone && !b.site);
+// (stalls, fountains and whatever grows here are in the way too: [to stand in, to see through])
+let things = null; const stuff = () => { if (things && things.T === T) return things; const r = (x, y, a, b) => ({ x0: x - a, x1: x + a, y0: y - b, y1: y + b }), S = [], L = []; for (const q of T.SC.props) { const k = { stall: [1.7, 1.4, 1.4, 1], fountain: [2.8, 2.8, .7, .7], well: [1.2, 1.2, .9, .9], rack: [1.2, .4, 1, .2] }[q.kind]; if (k) { S.push(r(q.x, q.y, k[0], k[1])); L.push(r(q.x, q.y, k[2], k[3])) } } for (const f of T.SC.fires) S.push(r(f.x, f.y, 1.5, 1.5)); for (const [x, y, k] of T.flora || []) { S.push(r(x, y, k + .25, k + .25)); L.push(r(x, y, k * .8, k * .8)) } return things = { T, S, L } };
+const inAny = (l, x, y, m) => l.some(b => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m);
+const seesPast = (ax, ay, bx, by) => { for (const b of stuff().L) { if (bx > b.x0 && bx < b.x1 && by > b.y0 && by < b.y1 || Math.max(ax, bx) < b.x0 || Math.min(ax, bx) > b.x1 || Math.max(ay, by) < b.y0 || Math.min(ay, by) > b.y1) continue; const dx = bx - ax, dy = by - ay; let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[ax, dx, b.x0, b.x1], [ay, dy, b.y0, b.y1]]) { if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) t0 = 2; continue } const u = (lo - p) / d, v = (hi - p) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)) } if (t0 <= t1) return false } return true };
+const inside = (x, y, m) => blds().some(b => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m && (b._top || b.h + 3) > 0);
+// can it see from a to b (points on the map), with nothing built between?
+function clear(ax, ay, bx, by, m) { const dx = bx - ax, dy = by - ay; for (const b of blds()) { let t0 = 0, t1 = 1, hit = true; for (const [p, d, lo, hi] of [[ax, dx, b.x0 - m, b.x1 + m], [ay, dy, b.y0 - m, b.y1 + m]]) { if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) { hit = false; break } } else { let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) { hit = false; break } } } if (hit) return false } return true }
+const out = A => !A.inside && !A.hidden, nearTo = (x, y, r, not) => T.AG.filter(A => A !== not && out(A) && Math.hypot(A.x - x, A.y - y) < r);
+const bound = (x, y) => Math.abs(x) < T.SC.w / 2 + 12 && Math.abs(y) < T.SC.h / 2 + 12;
+// where what it's looking at is, now
+function targetOf(a) {
+  if (!a) return null; if (a.A) { if (!out(a.A)) return null; const A = a.A, h = A._head && A._p ? A._head : [A.x, T.sea ? A.z * .72 + .4 : 1.2, -A.y]; return h }
+  if (a.k === 'group') { const g = a.who.filter(out); if (g.length < 2) return null; return [g.reduce((s, A) => s + A.x, 0) / g.length, T.sea ? 1.8 : 1.1, -g.reduce((s, A) => s + A.y, 0) / g.length] }
+  return a.p();
+}
+const DIST = { one: 3.6, child: 3.1, who: 3.7, named: 3.4, aw: 3.4, elder: 3.3, watch: 5, group: 6.2, still: 3.2, place: 17, sky: 0, fish: 0 };
+// how many are in the way
+const between = (ax, ay, bx, by, a) => { const l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l; let n = 0; for (const B of T.AG) { if (B === a.A || !out(B) || a.who && a.who.includes(B) || (B._alt || 0) > 5) continue; const dx = B.x - ax, dy = B.y - ay, t = dx * ux + dy * uy; if (t > 0 && t < l - .3 && Math.abs(dx * uy - dy * ux) < .75) n++ } return n };
+// somewhere to stand to watch it: near enough, not in a wall, with a clear view, in front of them if it can
+function standFor(a, t) {
+  const c = map(eye.p); if (a.k === 'sky' || a.k === 'fish') return null; const [x, y] = map(t), R = DIST[a.k] * (a.big || 1); let best = null, bs = 1e9;
+  const face = a.A && a.A._h != null ? Math.atan2(-Math.sin(a.A._h), Math.cos(a.A._h)) : a.out != null ? a.out : null;
+  for (let i = 0; i < 30; i++) { const g = (i % 15) / 15 * TAU + (i > 14 ? .2 : 0), r = R * (i > 14 ? 1.5 : 1), px = x + Math.cos(g) * r, py = y + Math.sin(g) * r; if (!bound(px, py) || inside(px, py, .9) || T.inWater(px, py, 1) && !T.sea || !clear(px, py, x, y, a.k === 'place' ? -1.2 : .2) || inAny(stuff().S, px, py, .3)) continue; let s = (seesPast(px, py, x, y) ? 0 : 14) + Math.hypot(px - c[0], py - c[1]) * .5 + (i > 14 ? 3 : 0) + nearTo(px, py, 2.2).length * 2.2 + (a.k === 'place' ? 0 : between(px, py, x, y, a) * 5); if (face != null) { const d = Math.abs(Math.atan2(Math.sin(g - face), Math.cos(g - face))); s += Math.abs(d - .75) * (a.k === 'place' ? 9 : 2.4) } if (s < bs) { bs = s; best = [px, py] } }
+  return best;
+}
+const eyeY = () => T.sea ? 2.2 + (att && att.k === 'place' ? 2.2 : att && att.A && att.A._alt ? clamp(att.A._alt - 1.7, -.6, 13) : 0) : 1.62 * clamp(T.F.scale * T.KF, .75, 1.5) + Math.max(0, view.groundY(eye.p[0], eye.p[2]));
+function walkTo(q) {
+  const c = map(eye.p); if (clear(c[0], c[1], q[0], q[1], .5)) { eye.path = [q]; return }
+  const st = T.SC.street.length ? T.SC.street : null, vis = p => { const l = (st || T.SC.nodes.map((_, i) => i)).map(i => [i, Math.hypot(T.SC.nodes[i].x - p[0], T.SC.nodes[i].y - p[1])]).sort((a, b) => a[1] - b[1]).slice(0, 8), k = l.find(([i]) => clear(p[0], p[1], T.SC.nodes[i].x, T.SC.nodes[i].y, .3)); return (k || l[0])[0] }, a = vis(c), b = vis(q); eye.path = [a, ...T.route(a, b)].map(i => [T.SC.nodes[i].x, T.SC.nodes[i].y]).concat([q]);
+  // (cutting the corners it can see past)
+  for (let i = 0; i < eye.path.length - 2;) { if (clear(...(i ? eye.path[i - 1] : c), ...eye.path[i + 1], .8)) eye.path.splice(i, 1); else i++ }
+}
+const pathLen = () => { let c = map(eye.p), l = 0; for (const q of eye.path) { l += Math.hypot(q[0] - c[0], q[1] - c[1]); c = q } return l };
+const kindOf = A => T.still || A.frozen ? (A.one ? 'one' : 'still') : A.one ? 'one' : A.role === 'watch' ? 'watch' : A.aw ? 'aw' : A.name ? 'named' : A.child ? 'child' : A.role === 'elder' ? 'elder' : 'who';
+// what catches its attention next
+function choose() {
+  const c = map(eye.p), L = [], R = Math.random, was = o => seen.lastIndexOf(o), add = (k, o, s, x) => { const w = was(o); if (w >= 0) s *= w > seen.length - 6 ? .04 : .4; L.push(Object.assign({ k, o, s: s * (.35 + R()) }, x)) };
+  for (const A of T.AG) { if (!out(A) || !bound(A.x, A.y) || Math.abs(A.x) > T.SC.w / 2 || Math.abs(A.y) > T.SC.h / 2) continue; const d = Math.hypot(A.x - c[0], A.y - c[1]), k = kindOf(A); add(k, A, { one: seen.length % 3 === 0 ? 40 : 5, child: 1.5, named: 1.8, aw: 1.8, watch: .8, elder: 1, who: .55, still: 1 }[k] * (.25 + 1.4 * Math.exp(-d / 26)) * (T.sea && (A._alt || 0) > 9 ? .5 : 1), { A }) }
+  for (const q of T.SC.pois.filter(q => q.kind === 'gather' || q.kind === 'market' || q.kind === 'play')) { const g = nearTo(q.x, q.y, q.r + 3); if (g.length >= 3 && !T.still) add('group', q, 1.6 * (.4 + Math.exp(-Math.hypot(q.x - c[0], q.y - c[1]) / 30)), { who: g.slice(0, 7), market: q.kind === 'market' }) }
+  for (const b of blds()) { if (!b.door || Math.hypot(b.door[0] - c[0], b.door[1] - c[1]) > 70 || Math.abs(b.door[0]) > T.SC.w / 2 || Math.abs(b.door[1]) > T.SC.h / 2) continue; if (!b.inst && h01(b.x0, b.y0, 'look') > .16) continue; const south = b.door[1] <= b.y0 + .1, tall = Math.min(b.h, 15); add('place', b, b.inst ? 1.3 : .5, { b, big: b.inst ? 1.15 : .8, out: south ? -Math.PI / 2 : Math.PI / 2, p: () => [(b.x0 + b.x1) / 2, clamp(tall * .42, 2, 7), -(south ? b.y0 : b.y1)] }) }
+  const s = T.L.v, sky = [s[0], Math.max(.55, s[2]), -s[1]]; add('sky', 'sky', T.L.warm > .25 && !T.sea ? 2.2 : .7, { p: () => V.add(eye.p, V.nor(sky), 60) });
+  if (T.sea && !T.still) add('fish', 'fish', .55, { p: () => { const t = view.time * .05; return [Math.cos(t) * 40, 14, Math.sin(t) * 32] } });
+  L.sort((a, b) => b.s - a.s); return L[0] || null;
+}
+function attend(a) {
+  if (!a) return; att = a; seen.push(a.o); if (seen.length > 40) seen.shift(); arrivedAt = 0; stand = null; standCheck = 0; told = false; glance = null; nextGlance = T1 + 9 + Math.random() * 6; attUntil = T1 + { one: 52, group: 34, place: 17, sky: 13, fish: 14, still: 16 }[a.k] || T1 + 30; attUntil += Math.random() * 10; $('who').classList.remove('on'); const t = targetOf(a);
+  if (t) { stand = standFor(a, t); if (stand) { walkTo(stand); if (pathLen() > 46) blinkTo(a) } else if (a.k !== 'sky' && a.k !== 'fish') attUntil = T1 + 4 }
+}
+// somewhere too far to go: it shuts its eyes, and is there
+async function blinkTo(a) { if (cutting) return; cutting = true; await lids(1, 260); if (att === a && T) { const t = targetOf(a); if (t) { const s = standFor(a, t) || stand; const c = map(t), k = [lerp(s[0], c[0], -.5), lerp(s[1], c[1], -.5)], at = !inside(k[0], k[1], .8) && clear(k[0], k[1], s[0], s[1], .4) ? k : s; eye.p = [at[0], 0, -at[1]]; eye.p[1] = eyeY(); eye.path = [s]; stand = s; face(t); eye.sp = 0 } } await lids(0, 420); cutting = false }
+function face(t) { const d = V.sub(t, eye.p); eye.yaw = Math.atan2(d[0], -d[2]); eye.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])) }
+function land() {
+  seen = []; att = null; const one = T.one && out(T.one) ? T.one : null, sq = T.SC.plazas[0], st = T.SC.street.map(i => T.SC.nodes[i]).filter(n => Math.abs(n.x) < T.SC.w * .4 && Math.abs(n.y) < T.SC.h * .4), near = one ? [one.x, one.y] : sq ? [(sq.x0 + sq.x1) / 2, (sq.y0 + sq.y1) / 2] : [0, 0]; st.sort((a, b) => Math.abs(Math.hypot(a.x - near[0], a.y - near[1]) - 24) - Math.abs(Math.hypot(b.x - near[0], b.y - near[1]) - 24)); const s = st.find(n => !inside(n.x, n.y, .8)) || { x: 8, y: -8 }; eye.p = [s.x, 2.2, -s.y]; eye.dYaw = eye.dPitch = 0;
+  attend(one ? { k: 'one', o: one, A: one } : choose()); const t = targetOf(att); if (t) face(t); eye.p[1] = eyeY(); arriving = T1 + 3.5;
+}
+let arriving = 0, shuffle = 0;
+function step(dt) {
+  T1 += dt; view.time = T1; let t = targetOf(att);
+  if ((!t || T1 > attUntil) && !cutting) { attend(choose()); t = targetOf(att) }
+  if (!t) return; const c = map(eye.p);
+  // keep up with someone on the move, and step round whatever comes between
+  if (T1 > standCheck && !cutting && att.k !== 'sky' && att.k !== 'fish') { standCheck = T1 + .7; const [x, y] = map(t), d = Math.hypot(x - c[0], y - c[1]), R = DIST[att.k] * (att.big || 1), see = clear(c[0], c[1], x, y, att.k === 'place' ? -1.2 : .1) && (seesPast(c[0], c[1], x, y) || T1 < shuffle); if (!eye.path.length && (d > R * 1.75 || d < R * .45 || !see || att.A && between(c[0], c[1], x, y, att) > 0 && T1 > shuffle) || eye.path.length && stand && Math.hypot(stand[0] - x, stand[1] - y) > R * 2.1) { const s = standFor(att, t); if (s) { stand = s; shuffle = T1 + 6; walkTo(s); if (pathLen() > 60) blinkTo(att) } } }
+  // walking (or drifting)
+  const left = pathLen(), top = T.sea ? clamp(1.3 + left * .11, 1.3, 5.2) : clamp(1.1 + left * .07, 1.1, 3.6), want = eye.path.length ? Math.min(top, left * .9 + .1) : 0; eye.sp += (want - eye.sp) * Math.min(1, dt * 1.6);
+  let mvx = 0, mvy = 0; if (eye.path.length) { const q = eye.path[0], dx = q[0] - c[0], dy = q[1] - c[1], d = Math.hypot(dx, dy); if (d < Math.max(.25, eye.sp * dt * 1.5) || eye.path.length > 1 && d < 1.2) eye.path.shift(); else { mvx = dx / d; mvy = dy / d } }
+  eye.vx = lerp(eye.vx || 0, mvx * eye.sp, Math.min(1, dt * 2.6)); eye.vy = lerp(eye.vy || 0, mvy * eye.sp, Math.min(1, dt * 2.6));
+  // (making room for people)
+  let px = 0, py = 0; for (const A of nearTo(c[0], c[1], 2.3)) { const h = A._head ? Math.abs(A._head[1] - eye.p[1]) : 0; if (h > 1.8) continue; const dx = c[0] - A.x, dy = c[1] - A.y, d = Math.hypot(dx, dy) || .1; px += dx / d * (2.3 - d) * 1.2; py += dy / d * (2.3 - d) * 1.2 }
+  // (and going round stalls, fountains and plants rather than through them)
+  for (const b of stuff().S) { const m = .7; if (c[0] < b.x0 - m || c[0] > b.x1 + m || c[1] < b.y0 - m || c[1] > b.y1 + m) continue; const dx = c[0] - (b.x0 + b.x1) / 2, dy = c[1] - (b.y0 + b.y1) / 2, d = Math.hypot(dx, dy) || .1, side = dx * mvy - dy * mvx > 0 ? 1 : -1, w = 1 + eye.sp * .8; px += dx / d * w - dy / d * side * w * -.7; py += dy / d * w + dx / d * side * w * -.7 }
+  let nx = c[0] + (eye.vx + px) * dt, ny = c[1] + (eye.vy + py) * dt; if (inside(nx, ny, .45) && !inside(c[0], c[1], .45)) { if (!inside(nx, c[1], .45)) ny = c[1]; else if (!inside(c[0], ny, .45)) nx = c[0]; else { nx = c[0]; ny = c[1] } } eye.p[0] = nx; eye.p[2] = -ny; eye.p[1] += (eyeY() - eye.p[1]) * Math.min(1, dt * .9); eye.bob += eye.sp * dt * 3.4;
+  // looking: at them, or where it is going until it can see them; and a glance aside now and then
+  const [x, y] = map(t), see = att.k === 'sky' || att.k === 'fish' || clear(c[0], c[1], x, y, -.3); let at = t; if (!see && eye.path.length) { const q = eye.path[Math.min(1, eye.path.length - 1)]; at = [q[0], eye.p[1], -q[1]] }
+  if (T1 > nextGlance && see && !eye.path.length && !T.still) { const o = nearTo(c[0], c[1], 15, att.A).filter(A => A._head && Math.abs(Math.atan2(Math.sin(Math.atan2(A.x - c[0], A.y - c[1]) - Math.atan2(x - c[0], y - c[1])), Math.cos(Math.atan2(A.x - c[0], A.y - c[1]) - Math.atan2(x - c[0], y - c[1])))) < .55); if (o.length) glance = { A: o[Math.floor(Math.random() * o.length)], to: T1 + 1.3 + Math.random() }; nextGlance = T1 + 11 + Math.random() * 9 } if (glance) { if (T1 > glance.to || !glance.A._head || !out(glance.A)) glance = null; else at = glance.A._head }
+  const d = V.sub(at, eye.p), D = V.len(d), wy = Math.atan2(d[0], -d[2]) + Math.sin(T1 * .37) * .014 + Math.sin(T1 * .83) * .008, wp = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])) + Math.sin(T1 * .29 + 1) * .012, -1.1, 1.25), k = 1 - Math.exp(-dt * (glance ? 3.4 : 1.9)); let dy = Math.atan2(Math.sin(wy - eye.yaw), Math.cos(wy - eye.yaw)); eye.yaw += clamp(dy * k, -1.9 * dt, 1.9 * dt); eye.pitch += clamp((wp - eye.pitch) * k, -1.3 * dt, 1.3 * dt);
+  if (see && !arrivedAt && !cutting && (Math.abs(dy) < .25 && (D < DIST[att.k] * 2.2 || !DIST[att.k]))) { arrivedAt = T1; label() }
+  const lean = arrivedAt && !glance ? smooth(4, 12, T1 - arrivedAt) : 0, base = innerWidth < innerHeight ? 1.14 : .92; eye.fov += ((base - .2 * lean * (att.k === 'sky' ? 0 : 1)) * eye.dZoom - eye.fov) * Math.min(1, dt * 1.1); eye.focus += ((att.k === 'sky' ? 60 : clamp(D, 1.5, 90)) - eye.focus) * Math.min(1, dt * 2.4);
+  if (performance.now() - eye.touched > 4500 && !drag) { const b = Math.min(1, dt * 1.1); eye.dYaw -= eye.dYaw * b; eye.dPitch -= eye.dPitch * b; eye.dZoom += (1 - eye.dZoom) * b * .7 }
+}
+
+// ============================================================ what it says
+let told = false, lastSaid = -30, used = new Set(), saying = 0, news = [];
+function ctx() {
+  const A = att.A, O = T.O, p = targetOf(att), m = p ? map(p) : [0, 0], w = T.tod, near = nearTo(m[0], m[1], att.k === 'group' ? 9 : 6, A), F = T.F, now = V2.yearNow(meta), c = {
+    n: A && A.one ? O.name : A && A.name, t: T.town.name, p: T.P.name, near: near.length, alone: !near.length, far: false, moving: !!(A && A.moving && !A.frozen), child: !!(A && A.child), doing: A && A.doing, keeper: !!(A && A.keeper), high: !!(A && (A._alt || 0) > 5 && A.moving), sea: T.sea, arms: F.limbs === 't', clear: !!F.clear, legs: /^l|^w/.test(F.limbs),
+    night: w < .2 || w > .84, morning: w >= .2 && w < .36, day: w >= .3 && w < .7, evening: w >= .7 && w <= .84, market: !!att.market || !!(A && A.doing === 'market'), fire: att.k === 'group' && T.SC.fires.some(f => !f.vent && Math.hypot(f.x - m[0], f.y - m[1]) < 9), rain: weather().rain > .05, stars: T.P.know.includes('stars'), still: T.still, gone: T.unmade, oneHere: !!T.one,
+  };
+  if (O) { const born = O.born; c.f = O.friend; c.l = O.loved; c.trade = O.trade; c.age = Math.floor(now - born); c.unknowing = O.phase === 'unknowing' && !O.asleep; c.awake = !!O.woke && O.phase !== 'unknowing'; c.drivenOut = (O.deeds || []).some(d => /^was driven out of/.test(d.t) && d.t.includes(T.town.name)); c.sameTown = O.town === T.town.name; c.a = c.age }
+  if (att.b) { const b = att.b; c.inst = b.inst; c.hut = b.hut; c.tower = !b.inst && b.fl > 5; c.home = !b.inst && !b.hut && b.fl <= 5 } return c;
+}
+function put(t, ms) { const el = $('say'); el.textContent = t; el.classList.add('on'); saying = performance.now() + (ms || 3400 + t.length * 62); lastSaid = T1 }
+function speak(kind) {
+  const c = ctx(), fits = EyesWords.map((w, i) => [i, ...w]).filter(([, k, f, , g]) => k === kind && f(c) && (!g || g(c))); let L = fits.filter(l => !used.has(l[0]));
+  // (it has said everything it had to say about this: after a good long while it may say some of it again)
+  if (!L.length && fits.length > 2) { const old = [...used], l = fits.map(l => l[0]).sort((a, b) => old.indexOf(a) - old.indexOf(b))[0]; if (old.length - old.indexOf(l) > 25) { used.delete(l); L = fits.filter(q => q[0] === l) } } if (!L.length) return false;
+  // (the more a line depends on, the better it fits this moment)
+  const w = L.map(l => 1 + (String(l[2]).match(/c\./g) || []).length * 1.4), s = w.reduce((a, b) => a + b, 0); let v = Math.random() * s, i = 0; while (i < L.length - 1 && (v -= w[i]) > 0) i++; used.add(L[i][0]); put(L[i][3].replace(/\{(\w)\}/g, (_, k) => c[k] == null ? '' : c[k])); return true;
+}
+function talk() {
+  if (saying && performance.now() > saying) { $('say').classList.remove('on'); saying = 0 } if (saying || !T) return;
+  if (arriving && T1 > arriving) { arriving = 0; speak('arrive'); return }
+  if (news.length && T1 - lastSaid > 12) { put(news.shift(), 9000); return }
+  if (!told && arrivedAt && T1 - arrivedAt > 3.5 && T1 - lastSaid > 26 && !cutting) { told = true; if (Math.random() < (att.k === 'one' ? .95 : .8)) speak(att.k) || (att.A && att.k !== 'one' && speak('who')) }
+}
+// who (or what) it's looking at
+function nameOf(A) {
+  const O = T.O, doing = A.frozen ? 'stopped where they stood' : T.doing(A);
+  if (A.one) { const yrs = Math.floor(V2.yearNow(meta) - O.born); return [`<b class="one">${esc(O.name)}</b>`, `The One${O.phase === 'unknowing' ? ', though they do not know it' : ''}. ${yrs} years old${O.trade ? `, ${article(O.trade)}` : ''}.`] }
+  if (A.role === 'watch') return [`<b>${A.name ? esc(A.name) : 'An officer of the watch'}</b>`, `${esc(cap(A.note || 'the watch'))}, ${doing}.${A.keeper ? ` In truth the Keeper ${esc(A.keeper.name)}.` : ''}`];
+  if (A.name) return [`<b>${esc(A.name)}</b>`, `${esc(cap(A.note || `of the ${T.P.name}`))}, ${doing}.`];
+  return [`<b>${A.child ? 'A child' : A.role === 'elder' ? 'An elder' : A.soldier ? 'A soldier' : `One of the ${esc(T.P.name)}`}</b>`, `${cap(doing)}.`];
+}
+function label() {
+  const el = $('who'); let h = null; if (att.A) h = nameOf(att.A); else if (att.k === 'group') h = [`<b>${att.market ? 'The market' : 'Some of the ' + esc(T.P.name)}</b>`, `${esc(T.town.name)}.`]; else if (att.b) h = [`<b>${esc(att.b.label ? cap(att.b.label) : att.b.hut ? 'A home' : att.b.fl > 5 ? 'A tower of homes' : 'A home')}</b>`, `${esc(T.town.name)}.`]; else { el.classList.remove('on'); return } el.innerHTML = h.join(''); el.classList.add('on');
+}
+// the weather over a town above the sea: from its climate, the same for everyone, and changing slowly
+function weather() { const p = place.w.p, s = Date.now() / 6e5, k = Math.floor(s), f = s - k, v = i => h01('sky', p.id, place.t.id, i), x = lerp(v(k), v(k + 1), f * f * (3 - 2 * f)), wetness = T.clim === 'dry' ? .25 : p.climate === 'ocean' ? .7 : .5, c = clamp(x * .75 + wetness * .45, .08, .98), r = V2.param('rain') != null ? +V2.param('rain') : smooth(.68, .92, c); return { cloud: V2.param('cloud') != null ? +V2.param('cloud') : r > 0 ? Math.max(c, .55 + r * .4) : c, rain: T.sea ? 0 : r } }
+
+// ============================================================ hands: looking round, closer, and pointing at someone
+let drag = null, idle = 0; const ptr = new Map(); let pinch = 0;
+const wake = () => { idle = performance.now(); document.documentElement.classList.remove('quiet') };
+cv.addEventListener('pointerdown', e => { wake(); cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, m: 0 }; cv.classList.add('drag'); $('tip').hidden = true });
+cv.addEventListener('pointermove', e => { wake(); if (!ptr.has(e.pointerId)) return; const o = ptr.get(e.pointerId), dx = e.clientX - o[0], dy = e.clientY - o[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) eye.dZoom = clamp(eye.dZoom * pinch / d, .42, 1.35); pinch = d } else { const k = eye.fov / innerHeight; eye.dYaw = clamp(eye.dYaw - dx * k * 1.15, -Math.PI * 1.5, Math.PI * 1.5); eye.dPitch = clamp(eye.dPitch + dy * k * 1.15, -1.3, 1.3) } drag.m += Math.abs(dx) + Math.abs(dy); eye.touched = performance.now() });
+const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); pinch = 0; eye.touched = performance.now(); if (!ptr.size) { cv.classList.remove('drag'); if (drag && drag.m < 7 && e.type === 'pointerup') point(e.clientX, e.clientY); drag = null } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); wake(); eye.dZoom = clamp(eye.dZoom * Math.exp(e.deltaY * .0011), .42, 1.35); eye.touched = performance.now() }, { passive: false }); addEventListener('keydown', e => { wake(); const k = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (k && !$('about').open) { eye.dYaw += k[0]; eye.dPitch = clamp(eye.dPitch + k[1], -1.3, 1.3); eye.touched = performance.now(); e.preventDefault() } });
+let tipT = 0; function point(x, y) { const A = view && T && view.pick(x, y, phone ? 34 : 24), tp = $('tip'); clearTimeout(tipT); if (!A) { tp.hidden = true; return } tp.innerHTML = nameOf(A).join(''); tp.hidden = false; tp.style.left = clamp(x + 14, 8, innerWidth - 290) + 'px'; tp.style.top = clamp(y + 14, 8, innerHeight - 110) + 'px'; tipT = setTimeout(() => { tp.hidden = true }, 6000) }
+$('wordsb').onclick = () => { const on = document.documentElement.classList.toggle('nowords'); $('wordsb').setAttribute('aria-pressed', !on) };
+$('aboutb').onclick = () => $('about').showModal(); $('closea').onclick = () => $('about').close(); $('about').onclick = e => { if (e.target === $('about')) $('about').close() };
+if (document.fullscreenEnabled) $('fullb').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); else $('fullb').hidden = true;
+
+// ============================================================ keeping up with the live record
+async function listen() {
+  const m = await V2.refresh(); if (!m || m.savedAt === meta.savedAt) return; const was = {}; for (const O of ctl && ctl.ones || []) was[O.id] = { n: (O.deeds || []).length, end: O.end, last: O.deeds && O.deeds.length ? O.deeds[O.deeds.length - 1].y : 0 };
+  try { await record() } catch (e) { return }
+  let born = false; for (const O of ctl && ctl.ones || []) { const w = was[O.id]; if (!w) { news.push(`A One has been born. ${O.name}, in ${O.at ? O.at.town : O.town}. I am going there.`); born = true; continue } if (O.end && !w.end) { news.push(`${O.name} is gone.`); if (T.O && T.O.id === O.id) born = true; continue } const fresh = (O.deeds || []).filter(d => d.y > w.last); if (fresh.length) news.push(`${O.name} ${fresh[fresh.length - 1].t.replace(/\.$/, '')}.`); if (T.O && T.O.id === O.id) { if ((O.at || {}).town !== T.town.name) born = true; Object.assign(T.O, O) } } news = news.slice(-3);
+  clock(); if (born) go(slotOf(), true);
+}
+
+// ============================================================ frame by frame
+let last = 0, slow = 0, fast = 0, q = 1;
+function frame(now) {
+  requestAnimationFrame(frame); if (!T || document.hidden) { last = now; return } const raw = now - last; if (window.__hand) { if (!window.__hand.dt) return } const dt = window.__hand ? window.__hand.dt : Math.min(.1, raw / 1000); last = now; if (window.__hand) window.__hand.dt = 0;
+  if (lidAnim) { const a = lidAnim, u = clamp((performance.now() - a.t) / a.ms, 0, 1); eye.lid = lerp(a.a, a.to, u * u * (3 - 2 * u)); if (u >= 1) { lidAnim = null; a.ok() } }
+  fr.still.pass(dt * 1000, 34); step(dt); talk(); draw(dt);
+  // (easier on a slower machine: fewer pixels, until it keeps up)
+  if (!window.__hand && raw < 400) { if (raw > 34) slow++; else if (raw < 20) fast++; if (slow + fast > 90) { if (slow > 60 && q > .5) { q *= .82; view.quality(q) } slow = fast = 0 } }
+}
+function draw(dt) {
+  const y = eye.yaw + eye.dYaw, p = clamp(eye.pitch + eye.dPitch, -1.45, 1.45), b = T.sea ? [Math.sin(T1 * .5) * .07, Math.sin(T1 * .71) * .09, Math.cos(T1 * .43) * .07] : [0, Math.sin(eye.bob * 2) * .028 * Math.min(1, eye.sp), 0], e = REDUCE ? eye.p : V.add(eye.p, b), w = weather(); view.render({ dt, eye: e, at: V.add(e, [Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)]), fov: eye.fov, roll: REDUCE ? 0 : Math.sin(T1 * .31) * (T.sea ? .022 : .004) + clamp((eye.vx || 0) * Math.cos(y) - (eye.vy || 0) * Math.sin(y), -1, 1) * .012, focus: eye.focus, lid: eye.lid, soft: att && att.k === 'sky' ? .25 : eye.dZoom < .8 ? .5 : 1, cloud: w.cloud, rain: w.rain, who: att && att.A && arrivedAt && !glance ? att.A : null });
+}
+(async () => {
+  if (!view) { fail('This view needs 3D graphics (WebGL 2), which this browser has turned off. <a href="index.html" style="pointer-events:auto">Back to the multiverse</a>'); return }
+  try { await record() } catch (e) { console.error(e); fail('The record could not be reached. Try again in a moment.'); return }
+  V2.previewBar(); wake(); if (V2.param('quiet')) document.documentElement.classList.add('quiet'); await go(slotOf()); last = performance.now(); requestAnimationFrame(frame);
+  setInterval(() => { clock(); if (performance.now() - idle > 7000 && !$('about').open) document.documentElement.classList.add('quiet'); if (T && slotOf() !== slotNow && !V2.param('town') && !document.hidden) go(slotOf()) }, 5000);
+  setInterval(() => { if (!document.hidden) listen() }, 120000);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 1500) });
+  // (for checking the view by hand)
+  window.__eyes = { eye, view, get T() { return T }, get att() { return att }, attend, choose, get place() { return place }, targetOf, face, speak, EyesWords, set until(v) { attUntil = T1 + v }, kindOf, standFor, get used() { return used }, set lid(v) { lidAnim = null; eye.lid = v }, places, listen, go, slotOf, news: () => news };
+})();
+}
+</script>
+</body>
+</html>

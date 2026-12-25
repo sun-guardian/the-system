@@ -55,6 +55,7 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 - **A universe can be destroyed** only if its Source and a One both decide it.
 - **More universes, more potential Ones.** Several Ones can exist at once, one in each universe. By default they can't perceive other universes or each other. A One could change that.
 - **What you see:** the multiverse page shows **universes as threads through time**. Each thread starts where a universe came into being, branches where a new universe was made from it, and ends if a universe is destroyed. Cycles are marked along each thread, and so, with smaller marks, are the conquests on its worlds. It's inspired by the idea of watching timelines, with a look of its own.
+- **The Storyteller's eyes:** a live 3D view from inside a town, at the height of those who live there. It goes where its attention goes (often to the One, while one lives), and says little. It shows only what the public record holds, and what it says is only ever about what is in front of it.
 
 ---
 

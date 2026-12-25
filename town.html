@@ -407,6 +407,8 @@ function populate() {
   // vehicles, once there are wheels and roads; boats on the water
   const nv = unmade ? 0 : P.know.includes('wheel') || age >= 3 ? [0, 0, 3, 7, 16][age] : 0;
   for (let i = 0; i < nv * (phone ? .6 : 1); i++) { const n0 = R.pick(SC.street); VE.push({ node: n0, from: n0, to: R.pick(SC.adj[n0]) || n0, t: R.next(), speed: age >= 4 ? R.range(7, 11) : age === 3 ? R.range(3, 5) : 1.1, col: age >= 3 ? R.pick([[180, 40, 40], [40, 60, 120], [220, 220, 215], [30, 30, 34], [190, 160, 60], [70, 110, 80]]) : [120, 86, 54], cart: age === 2 }) }
+  // (from street level you see less of the town at once, so more of those who live here are out in it)
+  if (V2.param('eyes')) for (let i = 0; i < n * (phone ? .6 : .9); i++) mkAgent(R, { role: pickRole(R) });
 }
 let one = null;
 const VE = [];
@@ -1208,6 +1210,12 @@ window.__show = startShow;
   window.__onePx = () => one && !one.inside && !one.hidden ? P3(one.x, one.y, (sea ? one.z : 0) + (one.child ? 1.6 : 2.4) * FIG * .8) : null;
   // (and for a panel of another shape: the same amount of the world for the same area of picture)
   window.__resize = () => { resize(); baseS = Math.sqrt(VW * VH) / 45 };
+  // (for the Storyteller's view: the town and everyone in it, to be drawn in 3D from where the Storyteller stands)
+  if (q('eyes')) window.__town = {
+    SC, AG, VE, U, G, S, p, P, civ, town, O, X, age, sea, clim, one, spec: SPEC, F: FV[1], FW, FS, KF, unmade, still: stillNow, taken: takenNow, inWater, shoreAt, route, nearest, meta,
+    pal: { ground: GROUND[sea ? 'sea' : clim], leaf: LEAF[sea ? 'sea' : clim] }, get L() { return L }, get tod() { return tod }, todWord: () => todWord(tod), oneDoing,
+    doing: A => (DOING[A.doing] || DOING.gather)[A.moving ? 1 : 0],
+  };
   window.__ready = true;
   requestAnimationFrame(frame);
   setInterval(() => { if (!V2.show) panes() }, 60000);
