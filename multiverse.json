@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959195942.745004,
+ "year": 6959195945.791142,
  "launched": 1797561499014,
- "savedAt": 1798172165705,
+ "savedAt": 1798173993388,
  "universes": [
   "u1"
  ],
@@ -639,7 +639,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.87,
+   "sfr": 3.86,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -650,8 +650,8 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 3,
-   "awake": 5,
-   "keepers": 23,
+   "awake": 4,
+   "keepers": 20,
    "one": {
     "id": 3,
     "name": "Pokhain",
@@ -660,6 +660,6 @@
    "refuge": "Mibraebras"
   }
  ],
- "record": 352,
- "stateSha": "662f13e2652fd50a283e19c4c399698286936a43"
+ "record": 353,
+ "stateSha": "1ade3b3e49fc12eb06611769a704dea19e976aeb"
 }
