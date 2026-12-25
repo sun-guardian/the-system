@@ -8,6 +8,8 @@ ok(G.STROKES.length === 122 && G.W.length === 122 && G.W.every(w => w && w.w), `
 ok(new Set(G.W.map(w => w.k)).size === 122, 'no two glyphs share one');
 ok(new Set(G.STROKES).size === 122, 'no two glyphs are drawn the same');
 ok(new Set(Object.values(G.LETTER)).size === 26 + 1, 'every letter and the space has a sound of its own');
+ok(Object.keys(G.NAMES).length === 55, 'the 55 Egyptian signs are named: ' + ['Eye of Ra', 'Eye of Horus', 'Ra', 'Horus', 'Anubis', 'Isis', 'Osiris'].filter(n => Object.values(G.NAMES).includes(n)).join(', '));
+ok(Array.from({ length: 38 }, (_, i) => G.E0 + i).every(g => g === G.CART ? G.SAY[g] === undefined : /^[a-z]$/.test(G.SAY[g])), 'every Egyptian sign but the cartouche is a letter too');
 
 const same = (s, y) => {
   const g = G.encode(s), d = G.decode(g), want = s.f.map(([k, v]) => [k, v == null ? null : typeof v === 'object' ? +v.x : typeof v === 'number' ? G.three(v) : G.BY[k].c === 'as' ? v : G.plain(v)]);
@@ -34,6 +36,10 @@ if (dir) {
     for (const f of [...all, ...happened]) { const s = f.make(y), g = G.encode(s); glyphs += g.length; for (const x of g) used.add(x); if (!same(s)) { if (!wrong++) console.log('     ', JSON.stringify(s), '->', JSON.stringify(G.decode(g))) }
       const t = G.tell(G.decode(g)); if (/undefined|null|NaN|\?/.test(t)) { if (!words++) console.log('     ', t) } (first[s.n] = first[s.n] || []).push(t);
       for (let c = 1; c < g.length; c += 3) { const d = G.decode(g.slice(0, c)); if (d && (!d.cut || /undefined|NaN/.test(G.tell(d)))) { if (!words++) console.log('      cut', c, JSON.stringify(s), G.tell(d)) } } }
+    const seen = new Set(); let egypt = 0, glyphs0 = 0; for (const f of all) for (const g of G.encode(f.make(y))) { glyphs0++; if (G.NAMES[g]) { egypt++; seen.add(g) } }
+    const idle = Object.keys(G.NAMES).filter(g => !seen.has(+g) && !happened.some(f => G.encode(f.make(y)).includes(+g))).map(g => G.NAMES[g]); ok(idle.length <= 2, `${U.name}: ${55 - idle.length} of 55 Egyptian signs are in use now, ${Math.round(egypt / glyphs0 * 100)}% of every glyph written${idle.length ? ` (waiting: ${idle.join(', ')})` : ''}`);
+    const toks = [...all, ...happened].filter(f => { const s = f.make(y), names = [s.name, ...s.f.filter(x => typeof x[1] === 'string' && G.BY[x[0]].c === 'link').map(x => x[1])].filter(Boolean), t = G.tokens(G.encode(s)).filter(x => x.g[x.g.length - 1] === G.CART).map(x => x.w.toLowerCase()); return names.length !== t.length || names.some((n, i) => G.plain(n) !== t[i]) }).length;
+    ok(!toks, `${U.name}: every name is picked out of its string`);
     ok(!wrong, `${U.name}: all ${all.length + happened.length} sentences read back exactly (${glyphs} glyphs, ${(glyphs / (all.length + happened.length)).toFixed(1)} each)`);
     ok(!words, `${U.name}: every sentence, whole or cut short, can be put in words`);
     console.log(`     ${happened.length - (X.used || []).length} of ${told.length} chronicle lines have a sentence`);

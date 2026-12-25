@@ -50,6 +50,9 @@ body{background:#000}
 .key{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:2px 12px;margin:0}
 .key div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:36px;font-size:14px;border-bottom:1px solid var(--line)}
 .key b{font-weight:400;color:var(--dim)}
+.key.eg{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}
+.key.eg div{grid-template-columns:40px minmax(0,1fr) auto;min-height:60px;line-height:1.25}
+.key small{display:block;color:var(--dim);font-size:13px}
 .sl{display:grid;grid-template-columns:1fr auto;font-size:14px;margin:10px 0 0}
 .sl output{color:var(--dim);font-variant-numeric:tabular-nums}
 .sl input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--code)}
@@ -183,7 +186,7 @@ function show(gl, ref) {
   const url = held && ref && pageOf(ref); $('rw').hidden = !url; if (url) $('rw').innerHTML = going ? 'Going there now…' : `<a href="${esc(url)}">Go there</a>`;
   const all = going && reading ? Gl.decode(Gl.encode(reading.m.f.make(year()))) : null;
   $('rt').textContent = Gl.tell(all && all.name === s.name ? all : s); $('read').hidden = false; $('rg').hidden = $('letgo').hidden = !held;
-  if (held) { $('rg').replaceChildren(...Gl.tokens(gl).map(t => { const a = document.createElement('span'), b = document.createElement('i'); b.append(...t.g.map(n => pic(n, 26))); a.append(b, t.w); return a })) }
+  if (held) { $('rg').replaceChildren(...Gl.tokens(gl).map(t => { const a = document.createElement('span'), b = document.createElement('i'); b.append(...t.g.map(n => pic(n, 26))); a.append(b, t.w); if (t.g.length === 1 && Gl.NAMES[t.g[0]]) a.title = Gl.NAMES[t.g[0]]; return a })) }
 }
 function pic(n, h) {
   const c = document.createElement('canvas'), k = Math.min(3, devicePixelRatio || 1); c.width = h * Gl.ASPECT * k; c.height = h * k; c.style.cssText = `width:${h * Gl.ASPECT}px;height:${h}px`;
@@ -368,11 +371,16 @@ async function refresh() {
 }
 
 // ---------------------------------------------------------------- the page around it
-const GROUPS = [['Things', ['noun'], 'A string opens with one of these. Before a number, it counts them.'], ['Ties', ['link', 'as'], 'A name follows, or the glyph for what it has to do with.'], ['Measures', ['num'], 'A number follows.'], ['Institutions', ['inst'], 'How great it is follows, from 1 to 3.'], ['Numbers', ['digit', 'pow'], 'Digits, then powers of ten.'], ['Names and endings', ['cart', 'stop'], 'A cartouche closes a name, and the stop closes a sentence.'], ['Words and sounds', ['is'], 'On its own, a word. Within a name, a kana is the sound shown beside it.']];
+const GROUPS = [['Egyptian signs', w => Gl.NAMES[w.g], 'What each sign is, and what it means here.'], ['Kana', w => w.g < Gl.D0, ''], ['Numbers', w => w.c === 'digit', 'Digits, then the powers of ten among the Egyptian signs.'], ['Other marks', w => w.g >= Gl.S0 && !Gl.NAMES[w.g], '']];
+const FIRST = ['Eye of Ra', 'Eye of Horus', 'Ra', 'Horus', 'Anubis', 'Isis', 'Osiris', 'Thoth, the ibis', 'Bastet, the cat', 'Set', 'Hathor', 'Sekhmet, the lioness', 'ankh', 'scarab of Khepri', 'pyramid', 'scales of the heart'], rank = w => { const i = FIRST.indexOf(Gl.NAMES[w.g]); return i < 0 ? 99 : i };   // the best known come first
+const cap = t => t[0].toUpperCase() + t.slice(1);
 function key() {
   if ($('pK').childElementCount) return;
-  for (const [t, cs, p] of GROUPS) { const h = document.createElement('h3'), q = document.createElement('p'), k = document.createElement('div'); h.textContent = t; q.textContent = p; k.className = 'key';
-    k.append(...Gl.W.filter(w => cs.includes(w.c)).map(w => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); s.textContent = w.w; b.textContent = t === 'Words and sounds' && Gl.SAY[w.g] ? Gl.SAY[w.g] === ' ' ? 'space' : Gl.SAY[w.g] : ''; d.append(pic(w.g, 30), s, b); return d })); $('pK').append(h, q, k) }
+  const how = document.createElement('p'); how.textContent = 'A string opens with what it is about, then its name, then facts, and ends with a stop. Within a name, each glyph is the letter shown beside it, and a cartouche closes the name. Anywhere else, a glyph is a word.'; $('pK').append(how);
+  for (const [t, is, p] of GROUPS) { const h = document.createElement('h3'), q = document.createElement('p'), k = document.createElement('div'), eg = t === 'Egyptian signs'; h.textContent = t; q.textContent = p; q.hidden = !p; k.className = eg ? 'key eg' : 'key';
+    k.append(...Gl.W.filter(is).sort((a, b) => eg ? rank(a) - rank(b) || a.g - b.g : a.g - b.g).map(w => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'), l = Gl.SAY[w.g];
+      if (eg) { const m = document.createElement('small'); m.textContent = cap(w.w); s.append(cap(Gl.NAMES[w.g]), m) } else s.textContent = cap(w.w);
+      b.textContent = l ? l === ' ' ? 'space' : l : ''; d.append(pic(w.g, eg ? 46 : 30), s, b); return d })); $('pK').append(h, q, k) }
 }
 const openSide = v => { key(); $('side').hidden = !v; $('keyb').setAttribute('aria-expanded', v); stir() };
 function sync() { $('play').textContent = playing ? 'Pause' : 'Play'; $('capb').setAttribute('aria-pressed', words); for (const [k, , , , , , f] of LOOK) { $('s-' + k).value = S[k]; $('o-' + k).textContent = f(S[k]) } }

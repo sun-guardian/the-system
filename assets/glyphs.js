@@ -7,8 +7,8 @@
      what it is    its name             then any number of facts, each led by a glyph that says what kind   end
      [town]        ...[cartouche]     [of] name   [beings] 49 million   [school] 3                         [stop]
 
-   A cartouche closes a name. Within a name, kana are sounds and spell it letter by letter; anywhere else, each is
-   a word. A name comes straight after what a thing is, or after a tie such as [of], so nothing has to open one. Numbers are digits followed by powers: ten, hundred, thousand (the lotus) and million (raised arms), the
+   A cartouche closes a name. Within a name, kana and Egyptian signs are sounds and spell it letter by letter (as in
+   Egypt, where the owl is an m and water an n); anywhere else, each is a word. A name comes straight after what a thing is, or after a tie such as [of], so nothing has to open one. Numbers are digits followed by powers: ten, hundred, thousand (the lotus) and million (raised arms), the
    way Egypt wrote them. Below ten thousand a number is exact; above, it keeps three figures.
 
    encode() writes a sentence, decode() reads one back from the glyphs alone, tell() puts it in words. */
@@ -24,10 +24,15 @@
 // Every glyph is mirrored left to right when it is drawn.
 const KANA = `118164 ~434629|~704315 5359|4042 151282 ~827639|1181 4148 0898|0393 606948 ~634608|03838869 ~404619|1382 0695 4059|~302305 3282 ~827629|~302305 2292 ~625629|128288 1888|0393 3036 ~707549|1132 0425 ~196792|1181 ~816509 5699|049375 303898|1124 ~817529|~302305 3282 ~827629 3566|~805111 0494 ~515529|0215 4154 ~917629|2171 0494 ~545729|3039 3486|0393 ~505529|2272 0898|1181 ~817509 3488|4051 1282 ~825507 5559 6597|~806619|~322608 ~618598|101888 1483|1181 ~817629|063298|0393 505948 2508 7598|119156 3469|2072 2375 1789|401897 6599|~705609 2388|1181 0494 414888|049275 3059|127268 0898|118189 2585 1989|2070 1383 ~837739|2126 ~707639|~313609 606896|202995|1282881812|151181 ~817639|1133 ~196793|0595`.split('|');
 const DIGIT = `oee3e|224049|~123060827519 1989|~11408244 ~44865918|600696 6069|702014 ~1453865918|~70321649876416|108039|oe2c2 oeg3c|~834512408269`.split('|');
-const SIGN = `1181 4149 1545|2029 2474 7479|1888 4842 4284|~154185 4549|1232 6282 1888 4548|2078 7229 0494|181181 3575|1181 1585 8589|2029 5059 2575|811589 3575|1187 1989|~826228 4478|4049 1363 3686|1080 4046 ~462919|1848 4881 1181|2161 6167 2767 4449|3074 7438 1454|1545 4518 4588 4540|12828828 4555|0252 5259 5292|2088 ~802548|1383 3037 6369|1088 1989 8184|4044 1474 1419 7479|42 47|1484 1787|1535 6585|4144 4649`.split('|');
-const EGYPT = `~e4c2e0g2e4 1484 e4e9|~04eb94 ~04e694 e4 ~0be09b 4649 ~f67i9887|~05e295 ~05e895 e5|04b234e264h294 07b537e567h597|4940 ~407bg546|~05e395 ~05e795|oee3c ee|30f0f6i8 303888|0494 ~04bgehhg94 8472|~0736577684 8472 8492|~71514366481816 7173|~2012356898 2032|3931 ~316082g537 3464|1080 1b8b 1383 3e39 6e69 2979|5951 ~514012 5171 5839 5879|oed3c 1686|oe5cd 2474 e4ei 2411 7481 2607 7697|371712828767|1787 ~1724e37487|~3062346638 ~6032643668|oee3c 2d7d 2f7f|e5e0 e594 e5h9 e5b9 e504|~03e893 ~03e593|10178780 1031 8061|e9e0 ~1124e6 ~8174e6|~31506bg498 ~31344687 575939|oe2c2 d2 f2 ~24265899 ~748699 4849|od1b1 4238887545 4472|4942 ~42e07a7c|1961 6165 6185 6194|a8e1i8a8 c8e5g8|0898 ~08c4e7g498 oeb2b|oe434 1i8i|~e4c2e0g2e4 e4e9 ~e41728 ~e48778|~04286894 e7e0 e085e5|~0543754705 75939775 25|~b8b3e1h3h8|~393350736553`.split('|');
+const SIGN = `1181 4149 1545|2029 2474 7479|5d50 4050 7d80 8090 5d7d ~5dcda6 a6bg4f49 7d8489 55|~154185 4549|1232 6282 1888 4548|2078 7229 0494|54e063 6370h4 ~543e0f 0fag ~ag3g4749 ~h48689 55|~494370 4665|0434 34435463748495 0636 ~366695 1425 4648 6668 43|811589 3575|~5bh3h6ehb6b3db odb11|~05ec95 ~05e795 oe511 oe1b1 5759 ~d72i0817|~3b1307 3b ~3b4cd455 ~d47d96 ~d46796 565949 767969|oeebb 3d0c 3e04 3f1f 6d9c 6e94 6f8f|~03e893 ~03e693 oe322|~33e063 oe4b1 ~292645 ~797655 3668 6638|oe111 ~ec2c06 ~ec7c96 0647 9657 1446 8456 ece9|~351320 ~658370 oe2bb oe722 c7a6 g7i6 46 56|12828828 4555|0252 5259 5292|odcbb c1c0d1 415052 ~5376h9 3439 39h9 ~h9999g|1282 e1e9 1205 1225 ~051625 8275 8295 ~758695 3969|e9e1 ~e42311 ~e47381 ~11e081|4044 1474 1419 7479|42 47|1484 1787|a232 ~324d35 ~355g95 ~355495 3260 3271 5g5949 6g69|oe1b1 oe52b d5 f5 d7e6f7 2413 1f0f 2718 e8e9 7788 8f9f 7483`.split('|');
+const EGYPT = `~e4c2e0g2e4 1484 e4e9|~04eb94 ~04e694 e4 ~0be09b 4649 ~f67i9887|~05e295 ~05e895 e5|04b234e264h294 07b537e567h597|4940 ~407bg546|~05e395 ~05e795|od1b1 ~3ce2f3g59i 3cb33d ~3dcfdh689i 4849c9 f8f949 43|30f0f6i8 303888|0494 ~04bgehhg94 8472|~0736577684 8472 8492|~71514366481816 7173|~2012356898 2032|3931 ~316082g537 3464|1080 1b8b 1383 3e39 6e69 2979|5951 ~514012 5171 5839 5879|oed3c 1686|oe5cd 2474 e4ei 2411 7481 2607 7697|371712828767|1787 ~1724e37487|~3062346638 ~6032643668|oee3c 2d7d 2f7f|e5e0 e594 e5h9 e5b9 e504|~03e893 ~03e593|10178780 1031 8061|e9e0 ~1124e6 ~8174e6|~31eafb649i 31b23c ~3cced76h9i 4749c9 fhf949 ~5d668h 41|oe2c2 d2 f2 ~24265899 ~748699 4849|od1b1 4238887545 4472|4942 ~42e07a7c|1961 6165 6185 6194|a8e1i8a8 c8e5g8|0898 ~08c4e7g498 oeb2b|oe434 1i8i|~e4c2e0g2e4 e4e9 ~e41728 ~e48778|~04286894 e7e0 e085e5|~0543754705 75939775 25|~b8b3e1h3h8|~393350736553`.split('|');
+// what the Egyptian signs are, by glyph: most of them real hieroglyphs, and the gods and emblems among the rest
+const NAMES = {};
 const STROKES = [...KANA, ...DIGIT, ...SIGN, ...EGYPT];
 const K0 = 0, D0 = KANA.length, S0 = D0 + DIGIT.length, E0 = S0 + SIGN.length;
+
+Object.entries({ 2: 'Set', 6: 'Anubis', 7: 'palm rib of years', 8: 'Sobek, the crocodile', 10: 'ouroboros', 11: 'Eye of Ra', 12: 'Thoth, the ibis', 13: 'winged sun', 14: 'Khonsu, the moon', 15: 'Osiris', 16: 'Isis', 17: 'Hathor', 20: 'Bastet, the cat', 21: 'scales of the heart', 22: 'papyrus', 26: 'Bennu, the heron', 27: 'Sekhmet, the lioness' }).forEach(([i, n]) => { NAMES[S0 + +i] = n });
+['ankh', 'Eye of Horus', 'eye', 'water', 'reed leaf', 'mouth', 'Ra', 'leg', 'basket', 'horned viper', 'rearing cobra', 'resting cobra', 'feather of Ma\'at', 'djed, the spine of Osiris', 'was sceptre', 'shen ring', 'scarab of Khepri', 'house', 'loaf', 'twisted wick', 'sieve', 'star', 'crescent moon', 'raised arms of Heh', 'lotus', 'Horus', 'owl', 'seated man', 'crook', 'flail', 'pyramid', 'horizon', 'cartouche', 'knot of Isis', 'boat', 'fish', 'hoop, ten', 'coil, a hundred'].forEach((n, i) => { NAMES[E0 + i] = n });
 
 // ---------------------------------------------------------------- the words
 // class: noun (opens a sentence; later on, a count of that thing), link (a name follows), num (a number follows),
@@ -51,10 +56,21 @@ const POW = [['million', 1e6], ['thousand', 1e3], ['hundred', 100], ['ten', 10]]
 // the sounds of the kana, inside a cartouche (the last is the space between words)
 const LETTER = {}, SAY = {};
 [['a', 0], ['i', 1], ['u', 2], ['e', 3], ['o', 4], ['k', 5], ['x', 6], ['q', 7], ['g', 9], ['s', 10], ['j', 11], ['z', 14], ['t', 15], ['c', 16], ['d', 19], ['n', 20], ['h', 25], ['b', 26], ['f', 27], ['v', 28], ['p', 29], ['m', 30], ['y', 35], ['r', 38], ['l', 40], ['w', 43], [' ', 45]].forEach(([c, i]) => { LETTER[c] = i; SAY[i] = c });
+// and of the Egyptian signs: every one but the cartouche. Many keep the sound they had in Egypt (the reed leaf i, the
+// leg b, the owl m, water n, the mouth r, the wick h, the loaf t, the viper f, the basket k); the commonest letters have
+// two or three, so that each sign turns up about as often as the next
+const SIGNS = {};
+[['a', 'life', 'region', 'million'], ['b', 'from'], ['c', 'led'], ['d', 'ended', 'source'], ['e', 'awake', 'clock', 'faith'], ['f', 'hunter'], ['g', 'planet'], ['h', 'knows', 'one'], ['i', 'kind', 'watch'], ['k', 'route'], ['l', 'thousand', 'guard'], ['m', 'school'], ['n', 'ocean', 'outpost'], ['o', 'galaxy', 'hundred'], ['p', 'town'], ['q', 'keeper'], ['r', 'news', 'universe'], ['s', 'star', 'being'], ['t', 'store', 'people'], ['u', 'law'], ['v', 'temple'], ['x', 'species'], ['y', 'amount'], ['z', 'ten']]
+  .forEach(([c, ...ks]) => { SIGNS[c] = ks.map(k => BY[k].g); for (const k of ks) SAY[BY[k].g] = c });
+const isSound = g => SAY[g] !== undefined;
 
 // ---------------------------------------------------------------- writing
 const plain = s => String(s).normalize('NFD').toLowerCase().replace(/[^a-z ]/g, '');
-const spell = s => [...[...plain(s)].map(c => LETTER[c]), CART];
+// a name is spelled in both, about two letters in five in Egyptian signs, and always the same way for the same name
+function spell(s) {
+  const t = plain(s); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0;
+  return [...[...t].map((c, i) => { let r = Math.imul(h ^ (i + 1) * 0x9E3779B1, 0x85EBCA6B) >>> 0; r = Math.imul(r ^ r >>> 13, 0xC2B2AE35) >>> 0; r = (r ^ r >>> 16) >>> 0; const e = SIGNS[c]; return e && r % 100 < 42 ? e[(r >>> 8) % e.length] : LETTER[c] }), CART];
+}
 const digits = s => [...String(s)].map(c => D0 + +c);
 function number(n) {
   n = Math.max(0, Math.round(n));
@@ -91,9 +107,9 @@ function split(s, max) {
 // a sentence's glyphs in the groups they are read in: a name, a number, or a word
 function tokens(gl) {
   const out = []; let i = 0;
-  while (i < gl.length) { const named = i && ['noun', 'link'].includes(W[gl[i - 1]].c) && gl[i] < D0, g = [gl[i++]], c = W[g[0]].c;
+  while (i < gl.length) { const named = isSound(gl[i]) && (i === 1 || i > 1 && W[gl[i - 1]].c === 'link' && W[gl[i - 2]].c !== 'as'), g = [gl[i++]], c = W[g[0]].c;
     if (named) { while (i < gl.length && gl[i - 1] !== CART) g.push(gl[i++]); out.push({ g, w: g.filter(x => x !== CART).map(x => SAY[x] || '?').join('').replace(/(^| )[a-z]/g, x => x.toUpperCase()) }) }
-    else if (c === 'digit') { while (i < gl.length && ['digit', 'pow'].includes(W[gl[i]].c)) g.push(gl[i++]); out.push({ g, w: say(decode([BY.clock.g, BY.clock.g, ...g, STOP]).f[0][1]) }) }
+    else if (c === 'digit') { while (i < gl.length && ['digit', 'pow'].includes(W[gl[i]].c)) g.push(gl[i++]); out.push({ g, w: say(decode([BY.clock.g, BY.age.g, ...g, STOP]).f[0][1]) }) }
     else out.push({ g, w: W[g[0]].w }) }
   return out;
 }
@@ -107,7 +123,7 @@ function decode(gl) {
   const num = () => { if (!isDigit(gl[i])) return null; let t = ''; while (i < gl.length && isDigit(gl[i])) t += gl[i++] - D0; let n = +t; while (i < gl.length && isPow(gl[i])) n *= POW.find(p => p[0] === W[gl[i]].k)[1], i++; if (i >= gl.length) s.cut = true; return n };
   const open = W[gl[i++]]; if (!open || open.c !== 'noun') return null;
   s.n = open.k;
-  if (gl[i] < D0) s.name = name();   // a kana straight after what a thing is begins its name
+  if (isSound(gl[i])) s.name = name();   // a sound straight after what a thing is begins its name (what else can follow is a sign or a number)
   while (i < gl.length && !s.cut) {
     const w = W[gl[i++]];
     if (w.c === 'stop') return s;
@@ -140,7 +156,7 @@ function tell(s) {
   const age = v('age'), ago = has('age') ? `${many(age, 'year')} ago` : '', S = [];
   const first = keys => is.find(k => keys.includes(k));
   switch (s.n) {
-    case 'clock': S.push(`The year is ${v('clock') != null ? Math.round(v('clock')).toLocaleString('en-US') : '…'}${has('orbit') ? `, ${(v('orbit') / 100).toFixed(1)}% gone` : ''}`); break;
+    case 'clock': S.push(`The year is ${v('age') != null ? Math.round(v('age')).toLocaleString('en-US') : '…'}${has('orbit') ? `, ${(v('orbit') / 100).toFixed(1)}% gone` : ''}`); break;
     case 'universe': S.push(`${N}, a universe${has('galaxy') ? ` of ${list([many(v('galaxy'), 'galaxy', 'galaxies'), has('star') && many(v('star'), 'known star'), has('planet') && many(v('planet'), 'known world')].filter(Boolean))}` : ''}`); if (has('life')) S.push(`${many(v('life'), 'world has', 'worlds have')} life`); break;
     case 'source': S.push(`The Source${has('cycle') ? `, in cycle ${v('cycle')}` : ''}${has('ver') ? `, version ${v('ver')}` : ''}`); if (has('alert')) S.push(`Its alert stands at ${v('alert')}%${has('watch') ? ` and its watchfulness at ${v('watch')}%` : ''}`); if (has('choice')) S.push(`It understands ${v('choice')}% of choice`); if (has('keeper')) S.push(`It has ${many(v('keeper'), 'Keeper')}${has('awake') ? ` and hunts ${say(v('awake'))} awakened` : ''}`); if (has('door')) S.push('Its door is hidden'); break;
     case 'galaxy': S.push(`${N}, ${an((first(['dwarf', 'irregular', 'spiral', 'elliptical']) || '') + ' galaxy').replace('  ', ' ')}`.replace(/, an? +galaxy/, ', a galaxy') + (has('mass') ? ` with stars worth ${say(v('mass'))} Suns` : '')); if (has('star')) S.push(`${many(v('star'), 'of its stars is known', 'of its stars are known')}`); break;
@@ -274,7 +290,7 @@ function doorOf(it) {
   const m = it.t.match(/from ([A-Z]\w+)(?: on [A-Z]\w+)? to ([A-Z]\w+)/), who = { keeper: 'keeper', awake: 'awake', exile: 'exile', one: 'one' }[it.who]; if (!who) return null;
   return fact(() => ({ n: 'door', name: '', f: [['as', who], ...(m ? [['from', m[1]], ['to', m[2]]] : []), ...(/Source noticed/.test(it.t) ? [['noticed', null]] : [])] }));
 }
-const clock = () => fact(y => ({ n: 'clock', name: '', f: [['clock', { x: String(Math.floor(y)) }], ['orbit', turn(y)]] }), true);
+const clock = () => fact(y => ({ n: 'clock', name: '', f: [['age', { x: String(Math.floor(y)) }], ['orbit', turn(y)]] }), true);
 const news = lines => (lines || []).map(newsOf).filter(Boolean);
 const doors = used => (used || []).map(doorOf).filter(Boolean);
 
@@ -283,7 +299,7 @@ const ASPECT = .8, AC = 12, AR = Math.ceil(STROKES.length / AC), AH = 128, AW = 
 const at10 = c => c >= 'a' ? c.charCodeAt(0) - 96.5 : +c;
 // one glyph, white on whatever is there, in the cell at (ox, oy) of height h
 function draw(g, n, ox, oy, h) {
-  const w0 = h * ASPECT, fine = n >= E0 ? .8 : 1, X = x => ox + w0 * (.87 - .74 * x / 9), Y = y => oy + h * (.12 + .76 * y / 9);
+  const w0 = h * ASPECT, fine = n >= E0 ? .8 : NAMES[n] ? .72 : 1, X = x => ox + w0 * (.87 - .74 * x / 9), Y = y => oy + h * (.12 + .76 * y / 9);
   const dab = (x, y, k) => { k *= fine; g.beginPath(); g.ellipse(X(x), Y(y), h * .054 * k, h * .043 * k, 0, 0, 7); g.fill() };
   for (const s of STROKES[n].split(' ')) {
     if (s[0] === 'o') { const [x, y, a, b] = [...s.slice(1)].map(at10); for (let k = 0; k < 120; k++) dab(x + a * Math.cos(k * Math.PI / 60), y + b * Math.sin(k * Math.PI / 60), .95); continue }
@@ -301,5 +317,5 @@ function atlas() {
   return cv;
 }
 
-return { STROKES, W, BY, SAY, LETTER, CART, STOP, D0, S0, E0, encode, decode, tell, three, plain, split, tokens, sky, life, minds, hidden, news, doors, clock, draw, atlas, townWord, WORK, ASPECT, AC, AR };
+return { STROKES, NAMES, W, BY, SAY, LETTER, CART, STOP, D0, S0, E0, encode, decode, tell, three, plain, split, tokens, sky, life, minds, hidden, news, doors, clock, draw, atlas, townWord, WORK, ASPECT, AC, AR };
 });
