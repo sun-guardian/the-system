@@ -120,7 +120,7 @@ async function go(slot, quick) {
     const e = placeFor(slot); if (!e) { fail('No one lives in towns anywhere just now. Come back when someone does.'); return }
     if (T && place && place.t.id === e.t.id && place.w.p.id === e.w.p.id && !quick) { slotNow = slot; return }
     const n = await openTown(e); if (T) await lids(1, 420);
-    if (fr) fr.f.remove(); fr = n; T = n.T; place = e; slotNow = slot; view.town(T); land(); furniture(); $('load').classList.add('off'); lids(0, T ? 900 : 0);
+    if (fr) fr.f.remove(); fr = n; T = n.T; place = e; slotNow = slot; view.town(T); n.f.contentWindow.__way = view.way; n.f.contentWindow.__brake = view.brake; land(); furniture(); $('load').classList.add('off'); lids(0, T ? 900 : 0);
   } catch (x) { console.error(x); if (!T) fail('The record could not be reached. Try again in a moment.') } finally { going = false }
 }
 function furniture() {
@@ -138,25 +138,11 @@ const map = p => [p[0], -p[2]];
 const blds = () => T.SC.bld.filter(b => !b.gone && !b.site);
 // (stalls, fountains and whatever grows here are in the way too: [to stand in, to see through])
 let things = null; const stuff = () => { if (things && things.T === T) return things; const r = (x, y, a, b) => ({ x0: x - a, x1: x + a, y0: y - b, y1: y + b }), S = [], L = []; for (const q of T.SC.props) { const k = { stall: [1.7, 1.4, 1.4, 1], fountain: [2.8, 2.8, .7, .7], well: [1.2, 1.2, .9, .9], rack: [1.2, .4, 1, .2] }[q.kind]; if (k) { S.push(r(q.x, q.y, k[0], k[1])); L.push(r(q.x, q.y, k[2], k[3])) } } for (const f of T.SC.fires) S.push(r(f.x, f.y, 1.5, 1.5)); for (const [x, y, k] of T.flora || []) { S.push(r(x, y, k + .25, k + .25)); L.push(r(x, y, k * .8, k * .8)) } return things = { T, S, L } };
-// a map of where there's room to be, a metre at a time: nothing built, no stall, no fountain, nothing growing
+// where there's room for it to be: nothing built, no stall, no fountain, nothing growing
 let nav = null; const room = () => {
-  if (nav && nav.T === T) return nav; const x0 = -Math.ceil(T.SC.w / 2 + 16), y0 = -Math.ceil(T.SC.h / 2 + 16), w = -2 * x0 + 1, h = -2 * y0 + 1, g = new Uint8Array(w * h);
-  const block = (b, m) => { for (let j = Math.max(0, Math.ceil(b.y0 - m - y0)); j <= Math.min(h - 1, Math.floor(b.y1 + m - y0)); j++) for (let i = Math.max(0, Math.ceil(b.x0 - m - x0)); i <= Math.min(w - 1, Math.floor(b.x1 + m - x0)); i++) g[j * w + i] = 1 };
-  for (const b of T.SC.bld) if (!b.gone) block(b, 1.15); for (const b of stuff().S) block(b, .55); if (T.SC.water && !T.sea) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (T.inWater(i + x0, j + y0, 1.5)) g[j * w + i] = 1;
-  return nav = { T, x0, y0, w, h, g, cost: new Float32Array(w * h), from: new Int32Array(w * h) } };
-const cell = (x, y) => { const N = room(), i = Math.round(x - N.x0), j = Math.round(y - N.y0); return i < 0 || j < 0 || i >= N.w || j >= N.h ? -1 : j * N.w + i }, free = (x, y) => { const c = cell(x, y); return c >= 0 && !room().g[c] };
-const straight = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .45); for (let i = 1; i <= n; i++) if (!free(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n))) return false; return true };
-const nearFree = (x, y) => { if (free(x, y)) return [x, y]; for (let r = 1; r < 14; r++) for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, q = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (free(...q)) return q } return null };
-// the way from a to b round everything between them (or null, if there is none)
-function way(a, b) {
-  const A = nearFree(...a), B = nearFree(...b); if (!A || !B) return null; if (straight(A, B)) return [B]; const N = room(), w = N.w, s = cell(...A), e = cell(...B), ex = e % w, ey = (e / w) | 0, H = [], K = []; N.cost.fill(Infinity); N.cost[s] = 0; N.from[s] = -1;
-  const put = (c, k) => { let i = H.length; H.push(c); K.push(k); while (i) { const q = (i - 1) >> 1; if (K[q] <= k) break; H[i] = H[q]; K[i] = K[q]; i = q } H[i] = c; K[i] = k }, take = () => { const r = H[0], c = H.pop(), k = K.pop(), n = H.length; if (n) { let i = 0; for (;;) { let q = 2 * i + 1; if (q >= n) break; if (q + 1 < n && K[q + 1] < K[q]) q++; if (K[q] >= k) break; H[i] = H[q]; K[i] = K[q]; i = q } H[i] = c; K[i] = k } return r };
-  const est = c => { const dx = Math.abs(c % w - ex), dy = Math.abs(((c / w) | 0) - ey); return Math.max(dx, dy) + .414 * Math.min(dx, dy) }; put(s, est(s)); let ok = false;
-  while (H.length) { const c = take(); if (c === e) { ok = true; break } const x = c % w; for (const [dx, dy, l] of STEPS) { if (x + dx < 0 || x + dx >= w) continue; const n = c + dx + dy * w; if (n < 0 || n >= N.g.length || N.g[n] || dx && dy && (N.g[c + dx] || N.g[c + dy * w])) continue; const k = N.cost[c] + l; if (k < N.cost[n]) { N.cost[n] = k; N.from[n] = c; put(n, k + est(n)) } } }
-  if (!ok) return null; const P = []; for (let c = e; c >= 0; c = N.from[c]) P.push([c % w + N.x0, ((c / w) | 0) + N.y0]); P.reverse(); P[P.length - 1] = B;
-  const out = []; let i = 0, at = A; while (i < P.length - 1) { let j = P.length - 1; while (j > i + 1 && !straight(at, P[j])) j--; out.push(at = P[j]); i = j } return out;
-}
-const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+  if (nav && nav.T === T) return nav; const N = new Eyes.Ways(-Math.ceil(T.SC.w / 2 + 16), -Math.ceil(T.SC.h / 2 + 16), 1); N.T = T;
+  for (const b of T.SC.bld) if (!b.gone) N.block(b, 1.15); for (const b of stuff().S) N.block(b, .55); if (T.SC.water && !T.sea) N.where((x, y) => T.inWater(x, y, 1.5)); return nav = N.settle() };
+const free = (x, y) => room().free(x, y), straight = (a, b) => room().straight(a, b), nearFree = (x, y) => room().near(x, y), way = (a, b) => room().way(a, b);
 const seesPast = (ax, ay, bx, by) => { for (const b of stuff().L) { if (bx > b.x0 && bx < b.x1 && by > b.y0 && by < b.y1 || Math.max(ax, bx) < b.x0 || Math.min(ax, bx) > b.x1 || Math.max(ay, by) < b.y0 || Math.min(ay, by) > b.y1) continue; const dx = bx - ax, dy = by - ay; let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[ax, dx, b.x0, b.x1], [ay, dy, b.y0, b.y1]]) { if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) t0 = 2; continue } const u = (lo - p) / d, v = (hi - p) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)) } if (t0 <= t1) return false } return true };
 const inside = (x, y, m) => blds().some(b => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m && (b._top || b.h + 3) > 0);
 // can it see from a to b (points on the map), with nothing built between?

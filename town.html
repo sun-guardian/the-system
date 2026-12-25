@@ -469,9 +469,14 @@ function stepAgent(A, dt) {
     if (A.wait > 0) { A.wait -= dt; if (A.role === 'child' && RA.chance(dt * .6)) A.goal = { x: A.x + RA.range(-3, 3), y: A.y + RA.range(-2, 2), kind: 'play', short: 1 }; return }
     plan(A, RA); return;
   }
+  // (seen from the street, nobody walks through a wall or a stall: whoever draws it says the way round)
+  if (window.__way) {
+    if (A.wx !== tx || A.wy !== ty) { A.wx = tx; A.wy = ty; A.way = window.__way(A, tx, ty, !!(A.goal && A.goal.inside && !A.path.length)); if (A.way === undefined) { A.wx = null; A.moving = false; return } }
+    if (A.way) { const e = A.way[A.way.length - 1], q = A.way[0], dx = q[0] - A.x, dy = q[1] - A.y, d = Math.hypot(dx, dy), sp = A.speed * dt; if (A.way.length > 1 || d > sp) { if (d <= sp) { A.x = q[0]; A.y = q[1]; A.way.shift() } else { A.x += dx / d * sp; A.y += dy / d * sp; if (Math.abs(dx) > .01) A.dir = Math.sign(dx) } A.moving = true; A.walk += sp * 3.2; return } tx = e[0]; ty = e[1] }
+  }
   const dx = tx - A.x, dy = ty - A.y, d = Math.hypot(dx, dy), sp = A.speed * dt;
   if (d <= sp) {
-    A.x = tx; A.y = ty;
+    A.x = tx; A.y = ty; A.wx = null;
     if (A.path.length) A.node = A.path.shift();
     else {
       const gl = A.goal; A.goal = null;
@@ -484,7 +489,8 @@ function stepAgent(A, dt) {
 }
 function stepVehicle(V, dt) {
   const a = SC.nodes[V.from], b = SC.nodes[V.to], len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  V.t += V.speed * dt / len;
+  if (window.__brake) { const b = window.__brake(V); V.ease = (V.ease == null ? 1 : V.ease) + Math.max(-dt * 1.6, Math.min(dt * .7, b - (V.ease == null ? 1 : V.ease))) }
+  V.t += V.speed * (V.ease == null ? 1 : V.ease) * dt / len;
   if (V.t >= 1) { const nb = SC.adj[V.to].filter(n => SC.street.includes(n) && n !== V.from); V.from = V.to; V.to = nb.length ? nb[Math.floor(RA.next() * nb.length)] : V.from; V.t = 0 }
   const a2 = SC.nodes[V.from], b2 = SC.nodes[V.to], dx = b2.x - a2.x, dy = b2.y - a2.y, l = Math.hypot(dx, dy) || 1, side = AGE[age].st * .22;
   V.dx = dx / l; V.dy = dy / l; V.x = a2.x + dx * V.t + V.dy * side; V.y = a2.y + dy * V.t - V.dx * side;

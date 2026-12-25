@@ -165,5 +165,32 @@ class Mesh {
   tube(a, b, ra, rb, col, m, seg) { const d = V.nor(V.sub(b, a)), u = V.nor(V.cross(d, Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), w = V.cross(d, u), n = seg || 7, base = this.n; for (const [c, r] of [[a, ra], [b, rb]]) for (let i = 0; i <= n; i++) { const t = i / n * TAU, q = V.add([u[0] * Math.cos(t), u[1] * Math.cos(t), u[2] * Math.cos(t)], w, Math.sin(t)); this.v(V.add(c, q, r), q, col, [i, 0, m, 1]) } for (let i = 0; i < n; i++) this.i.push(base + i, base + i + n + 1, base + i + 1, base + i + 1, base + i + n + 1, base + i + n + 2) }
 }
 
-window.Eyes = { V, h01, hash, clamp, lerp, smooth, lin, fbm, mul, look, persp, ortho, Mesh, HEAD, SOLID_VS, SOLID_FS, GROUND_VS, GROUND_FS, WATER_FS, PART_VS, PART_FS, ARM_VS, ARM_FS, BELL_VS, BELL_FS, GLOW_VS, GLOW_FS, SKY_VS, SKY_FS, DEP_FS, DOWN_FS, UP_FS, RAYS_FS, OUT_FS };
+// ---------- finding a way: a map of where there's room, and the shortest way over it round everything in between.
+// It covers x from x0 to -x0 and y from y0 to -y0, in squares c metres wide
+class Ways {
+  constructor(x0, y0, c) { this.x0 = x0; this.y0 = y0; this.c = c; this.w = Math.round(-2 * x0 / c) + 1; this.h = Math.round(-2 * y0 / c) + 1; const n = this.w * this.h; this.g = new Uint8Array(n); this.cost = new Float64Array(n).fill(Infinity); this.from = new Int32Array(n) }
+  block(b, m) { const { x0, y0, c, w, h, g } = this; for (let j = Math.max(0, Math.ceil((b.y0 - m - y0) / c)); j <= Math.min(h - 1, Math.floor((b.y1 + m - y0) / c)); j++) for (let i = Math.max(0, Math.ceil((b.x0 - m - x0) / c)); i <= Math.min(w - 1, Math.floor((b.x1 + m - x0) / c)); i++) g[j * w + i] = 1 }
+  round(x, y, r) { const { x0, y0, c, w, h, g } = this; for (let j = Math.max(0, Math.ceil((y - r - y0) / c)); j <= Math.min(h - 1, Math.floor((y + r - y0) / c)); j++) for (let i = Math.max(0, Math.ceil((x - r - x0) / c)); i <= Math.min(w - 1, Math.floor((x + r - x0) / c)); i++) if (Math.hypot(i * c + x0 - x, j * c + y0 - y) <= r) g[j * w + i] = 1 }
+  where(f) { for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) if (f(i * this.c + this.x0, j * this.c + this.y0)) this.g[j * this.w + i] = 1 }
+  // anywhere shut in on every side counts as built on: what's left all joins up, so there is always a way
+  settle() { const { w, h, g } = this, id = new Int32Array(g.length), Q = new Int32Array(g.length); let k = 0, best = 0, most = 0; for (let s = 0; s < g.length; s++) { if (g[s] || id[s]) continue; k++; let a = 0, b = 0; Q[b++] = s; id[s] = k; while (a < b) { const c = Q[a++], x = c % w; if (x && !g[c - 1] && !id[c - 1]) id[Q[b++] = c - 1] = k; if (x < w - 1 && !g[c + 1] && !id[c + 1]) id[Q[b++] = c + 1] = k; if (c >= w && !g[c - w] && !id[c - w]) id[Q[b++] = c - w] = k; if (c < w * (h - 1) && !g[c + w] && !id[c + w]) id[Q[b++] = c + w] = k } if (b > most) { most = b; best = k } } for (let s = 0; s < g.length; s++) if (id[s] !== best) g[s] = 1; return this }
+  cell(x, y) { const i = Math.round((x - this.x0) / this.c), j = Math.round((y - this.y0) / this.c); return i < 0 || j < 0 || i >= this.w || j >= this.h ? -1 : j * this.w + i }
+  free(x, y) { const c = this.cell(x, y); return c >= 0 && !this.g[c] }
+  straight(a, b) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (this.c * .45)); for (let i = 1; i <= n; i++) if (!this.free(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true }
+  near(x, y, far) { if (this.free(x, y)) return [x, y]; for (let r = this.c; r < (far || 14); r += this.c) { const n = Math.max(8, Math.ceil(r * 6)), o = h01(x, y, r) * TAU; for (let k = 0; k < n; k++) { const a = o + k / n * TAU, q = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (this.free(...q)) return q } } return null }
+  // the way from a to b, as the corners to turn at (or null, if there is none)
+  way(a, b) { const s = this.seek(a, b); let r; while (!(r = s.next()).done); return r.value }
+  // the same, a little at a time, so a long search can be spread over many frames (one at a time: they share the map)
+  *seek(a, b) {
+    const A = this.near(...a, 60), B = this.near(...b, 60); if (!A || !B) return null; const lead = this.free(...a) ? [] : [A]; if (this.straight(A, B)) return lead.concat([B]); const { w, g, cost, from, c: z } = this, s = this.cell(...A), e = this.cell(...B), ex = e % w, ey = (e / w) | 0, H = [], K = [], seen = [s]; cost[s] = 0; from[s] = -1;
+    const put = (c, k) => { let i = H.length; H.push(c); K.push(k); while (i) { const q = (i - 1) >> 1; if (K[q] <= k) break; H[i] = H[q]; K[i] = K[q]; i = q } H[i] = c; K[i] = k }, take = () => { const r = H[0], c = H.pop(), k = K.pop(), n = H.length; if (n) { let i = 0; for (;;) { let q = 2 * i + 1; if (q >= n) break; if (q + 1 < n && K[q + 1] < K[q]) q++; if (K[q] >= k) break; H[i] = H[q]; K[i] = K[q]; i = q } H[i] = c; K[i] = k } return r };
+    const est = c => { const dx = Math.abs(c % w - ex), dy = Math.abs(((c / w) | 0) - ey); return (Math.max(dx, dy) + .414 * Math.min(dx, dy)) * 1.3 }; put(s, est(s)); let ok = false, n0 = 0;
+    while (H.length) { if (++n0 % 400 === 0) yield; const c = take(); if (c === e) { ok = true; break } const x = c % w; for (const [dx, dy, l] of STEPS) { if (x + dx < 0 || x + dx >= w) continue; const n = c + dx + dy * w; if (n < 0 || n >= g.length || g[n] || dx && dy && (g[c + dx] || g[c + dy * w])) continue; const k = cost[c] + l; if (k < cost[n]) { if (cost[n] === Infinity) seen.push(n); cost[n] = k; from[n] = c; put(n, k + est(n)) } } }
+    const P = []; if (ok) for (let c = e; c >= 0; c = from[c]) P.push([c % w * z + this.x0, ((c / w) | 0) * z + this.y0]); for (const c of seen) cost[c] = Infinity; if (!ok) return null; P.reverse(); P[P.length - 1] = B;
+    const out = lead; let i = 0, at = A; while (i < P.length - 1) { yield; let j = Math.min(P.length - 1, i + 120); while (j > i + 1 && !this.straight(at, P[j])) j--; out.push(at = P[j]); i = j } return out;
+  }
+}
+const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+
+window.Eyes = { Ways, V, h01, hash, clamp, lerp, smooth, lin, fbm, mul, look, persp, ortho, Mesh, HEAD, SOLID_VS, SOLID_FS, GROUND_VS, GROUND_FS, WATER_FS, PART_VS, PART_FS, ARM_VS, ARM_FS, BELL_VS, BELL_FS, GLOW_VS, GLOW_FS, SKY_VS, SKY_FS, DEP_FS, DOWN_FS, UP_FS, RAYS_FS, OUT_FS };
 })();
