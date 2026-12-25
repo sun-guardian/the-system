@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959195933.560904,
+ "year": 6959195936.6411,
  "launched": 1797561499014,
- "savedAt": 1798166655245,
+ "savedAt": 1798168503363,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959195936,
+   "t": "The One, Pokhain, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959195900,
    "t": "A One was born: Pokhain, of the Raanen, on Selazyani. No one knew it, least of all Pokhain.",
@@ -551,6 +556,13 @@
    "k": "one",
    "t": "A One was born: Pokhain, of the Raanen, on Selazyani. No one knew it, least of all Pokhain.",
    "u": "u1"
+  },
+  {
+   "y": 6959195936,
+   "real": 1798168119258,
+   "k": "onewoke",
+   "t": "The One, Pokhain, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -627,7 +639,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.35,
+   "sfr": 6.71,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -638,16 +650,16 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 3,
-   "awake": 8,
+   "awake": 6,
    "keepers": 23,
    "one": {
     "id": 3,
     "name": "Pokhain",
-    "woke": false
+    "woke": true
    },
    "refuge": "Mibraebras"
   }
  ],
- "record": 349,
- "stateSha": "4ec0cf94e69da75813ab6a3e42301b67f75351ac"
+ "record": 350,
+ "stateSha": "a1cdb40170c5f9ad6d29eefddfb60c4df6960a77"
 }
