@@ -131,14 +131,32 @@ function furniture() {
 function clock() { if (!T) return; const c = place.w.civ, y0 = c.t0 || Math.min(...c.peoples.map(q => q.born)); $('st').innerHTML = `<i></i>Live: ${esc(place.t.name)}, on ${esc(place.w.p.name)}. ${cap(T.todWord())}, year ${fmt(Math.floor(V2.yearNow(meta) - y0))}`; $('stage').textContent = place.why ? cap(place.why) + '.' : '' }
 
 // ============================================================ its eyes
-const eye = { p: [0, 2, 0], yaw: 0, pitch: 0, fov: 1, lid: 1, focus: 12, dYaw: 0, dPitch: 0, dZoom: 1, touched: -1e9, path: [], sp: 0, bob: 0 };
+const eye = { p: [0, 2, 0], yaw: 0, pitch: 0, fov: 1, lid: 1, focus: 12, dYaw: 0, dPitch: 0, dZoom: 1, touched: -1e9, path: [], sp: 0, bob: 0, v: [0, 0], a: [0, 0], wy: 0, wp: 0, vh: 0, idle: 0 };
 let lidAnim = null; const lids = (to, ms) => new Promise(ok => { if (!ms) { eye.lid = to; ok(); return } if (lidAnim) lidAnim.ok(); lidAnim = { a: eye.lid, to, t: performance.now(), ms, ok } });
 let att = null, attUntil = 0, seen = [], T1 = 0, arrivedAt = 0, stand = null, standCheck = 0, glance = null, nextGlance = 6, cutting = false;
 const map = p => [p[0], -p[2]];
 const blds = () => T.SC.bld.filter(b => !b.gone && !b.site);
 // (stalls, fountains and whatever grows here are in the way too: [to stand in, to see through])
 let things = null; const stuff = () => { if (things && things.T === T) return things; const r = (x, y, a, b) => ({ x0: x - a, x1: x + a, y0: y - b, y1: y + b }), S = [], L = []; for (const q of T.SC.props) { const k = { stall: [1.7, 1.4, 1.4, 1], fountain: [2.8, 2.8, .7, .7], well: [1.2, 1.2, .9, .9], rack: [1.2, .4, 1, .2] }[q.kind]; if (k) { S.push(r(q.x, q.y, k[0], k[1])); L.push(r(q.x, q.y, k[2], k[3])) } } for (const f of T.SC.fires) S.push(r(f.x, f.y, 1.5, 1.5)); for (const [x, y, k] of T.flora || []) { S.push(r(x, y, k + .25, k + .25)); L.push(r(x, y, k * .8, k * .8)) } return things = { T, S, L } };
-const inAny = (l, x, y, m) => l.some(b => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m);
+// a map of where there's room to be, a metre at a time: nothing built, no stall, no fountain, nothing growing
+let nav = null; const room = () => {
+  if (nav && nav.T === T) return nav; const x0 = -Math.ceil(T.SC.w / 2 + 16), y0 = -Math.ceil(T.SC.h / 2 + 16), w = -2 * x0 + 1, h = -2 * y0 + 1, g = new Uint8Array(w * h);
+  const block = (b, m) => { for (let j = Math.max(0, Math.ceil(b.y0 - m - y0)); j <= Math.min(h - 1, Math.floor(b.y1 + m - y0)); j++) for (let i = Math.max(0, Math.ceil(b.x0 - m - x0)); i <= Math.min(w - 1, Math.floor(b.x1 + m - x0)); i++) g[j * w + i] = 1 };
+  for (const b of T.SC.bld) if (!b.gone) block(b, 1.15); for (const b of stuff().S) block(b, .55); if (T.SC.water && !T.sea) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (T.inWater(i + x0, j + y0, 1.5)) g[j * w + i] = 1;
+  return nav = { T, x0, y0, w, h, g, cost: new Float32Array(w * h), from: new Int32Array(w * h) } };
+const cell = (x, y) => { const N = room(), i = Math.round(x - N.x0), j = Math.round(y - N.y0); return i < 0 || j < 0 || i >= N.w || j >= N.h ? -1 : j * N.w + i }, free = (x, y) => { const c = cell(x, y); return c >= 0 && !room().g[c] };
+const straight = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .45); for (let i = 1; i <= n; i++) if (!free(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n))) return false; return true };
+const nearFree = (x, y) => { if (free(x, y)) return [x, y]; for (let r = 1; r < 14; r++) for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, q = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (free(...q)) return q } return null };
+// the way from a to b round everything between them (or null, if there is none)
+function way(a, b) {
+  const A = nearFree(...a), B = nearFree(...b); if (!A || !B) return null; if (straight(A, B)) return [B]; const N = room(), w = N.w, s = cell(...A), e = cell(...B), ex = e % w, ey = (e / w) | 0, H = [], K = []; N.cost.fill(Infinity); N.cost[s] = 0; N.from[s] = -1;
+  const put = (c, k) => { let i = H.length; H.push(c); K.push(k); while (i) { const q = (i - 1) >> 1; if (K[q] <= k) break; H[i] = H[q]; K[i] = K[q]; i = q } H[i] = c; K[i] = k }, take = () => { const r = H[0], c = H.pop(), k = K.pop(), n = H.length; if (n) { let i = 0; for (;;) { let q = 2 * i + 1; if (q >= n) break; if (q + 1 < n && K[q + 1] < K[q]) q++; if (K[q] >= k) break; H[i] = H[q]; K[i] = K[q]; i = q } H[i] = c; K[i] = k } return r };
+  const est = c => { const dx = Math.abs(c % w - ex), dy = Math.abs(((c / w) | 0) - ey); return Math.max(dx, dy) + .414 * Math.min(dx, dy) }; put(s, est(s)); let ok = false;
+  while (H.length) { const c = take(); if (c === e) { ok = true; break } const x = c % w; for (const [dx, dy, l] of STEPS) { if (x + dx < 0 || x + dx >= w) continue; const n = c + dx + dy * w; if (n < 0 || n >= N.g.length || N.g[n] || dx && dy && (N.g[c + dx] || N.g[c + dy * w])) continue; const k = N.cost[c] + l; if (k < N.cost[n]) { N.cost[n] = k; N.from[n] = c; put(n, k + est(n)) } } }
+  if (!ok) return null; const P = []; for (let c = e; c >= 0; c = N.from[c]) P.push([c % w + N.x0, ((c / w) | 0) + N.y0]); P.reverse(); P[P.length - 1] = B;
+  const out = []; let i = 0, at = A; while (i < P.length - 1) { let j = P.length - 1; while (j > i + 1 && !straight(at, P[j])) j--; out.push(at = P[j]); i = j } return out;
+}
+const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 const seesPast = (ax, ay, bx, by) => { for (const b of stuff().L) { if (bx > b.x0 && bx < b.x1 && by > b.y0 && by < b.y1 || Math.max(ax, bx) < b.x0 || Math.min(ax, bx) > b.x1 || Math.max(ay, by) < b.y0 || Math.min(ay, by) > b.y1) continue; const dx = bx - ax, dy = by - ay; let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[ax, dx, b.x0, b.x1], [ay, dy, b.y0, b.y1]]) { if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) t0 = 2; continue } const u = (lo - p) / d, v = (hi - p) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)) } if (t0 <= t1) return false } return true };
 const inside = (x, y, m) => blds().some(b => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m && (b._top || b.h + 3) > 0);
 // can it see from a to b (points on the map), with nothing built between?
@@ -156,18 +174,14 @@ const DIST = { one: 3.6, child: 3.1, who: 3.7, named: 3.4, aw: 3.4, elder: 3.3, 
 const between = (ax, ay, bx, by, a) => { const l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l; let n = 0; for (const B of T.AG) { if (B === a.A || !out(B) || a.who && a.who.includes(B) || (B._alt || 0) > 5) continue; const dx = B.x - ax, dy = B.y - ay, t = dx * ux + dy * uy; if (t > 0 && t < l - .3 && Math.abs(dx * uy - dy * ux) < .75) n++ } return n };
 // somewhere to stand to watch it: near enough, not in a wall, with a clear view, in front of them if it can
 function standFor(a, t) {
-  const c = map(eye.p); if (a.k === 'sky' || a.k === 'fish') return null; const [x, y] = map(t), R = DIST[a.k] * (a.big || 1); let best = null, bs = 1e9;
+  const c = map(eye.p); if (a.k === 'sky' || a.k === 'fish') return null; let [x, y] = map(t); if (a.A && (a.A._sp || 0) > .35 && a.A._h != null) { const l = Math.min(4, a.A._sp * 2.6), q = [x + Math.cos(a.A._h) * l, y - Math.sin(a.A._h) * l]; if (!inside(q[0], q[1], .2)) [x, y] = q }   // (where someone walking will be by the time it gets there)
+  const R = DIST[a.k] * (a.big || 1); let best = null, bs = 1e9;
   const face = a.A && a.A._h != null ? Math.atan2(-Math.sin(a.A._h), Math.cos(a.A._h)) : a.out != null ? a.out : null;
-  for (let i = 0; i < 30; i++) { const g = (i % 15) / 15 * TAU + (i > 14 ? .2 : 0), r = R * (i > 14 ? 1.5 : 1), px = x + Math.cos(g) * r, py = y + Math.sin(g) * r; if (!bound(px, py) || inside(px, py, .9) || T.inWater(px, py, 1) && !T.sea || !clear(px, py, x, y, a.k === 'place' ? -1.2 : .2) || inAny(stuff().S, px, py, .3)) continue; let s = (seesPast(px, py, x, y) ? 0 : 14) + Math.hypot(px - c[0], py - c[1]) * .5 + (i > 14 ? 3 : 0) + nearTo(px, py, 2.2).length * 2.2 + (a.k === 'place' ? 0 : between(px, py, x, y, a) * 5); if (face != null) { const d = Math.abs(Math.atan2(Math.sin(g - face), Math.cos(g - face))); s += Math.abs(d - .75) * (a.k === 'place' ? 9 : 2.4) } if (s < bs) { bs = s; best = [px, py] } }
+  for (let i = 0; i < 30; i++) { const g = (i % 15) / 15 * TAU + (i > 14 ? .2 : 0), r = R * (i > 14 ? 1.5 : 1), px = x + Math.cos(g) * r, py = y + Math.sin(g) * r; if (!bound(px, py) || !free(px, py) || !clear(px, py, x, y, a.k === 'place' ? -1.2 : .2)) continue; let s = (seesPast(px, py, x, y) ? 0 : 14) + Math.hypot(px - c[0], py - c[1]) * .5 + (i > 14 ? 3 : 0) + nearTo(px, py, 2.2).length * 2.2 + (a.k === 'place' ? 0 : between(px, py, x, y, a) * 5); if (face != null) { const d = Math.abs(Math.atan2(Math.sin(g - face), Math.cos(g - face))); s += Math.abs(d - .75) * (a.k === 'place' ? 9 : 2.4) } if (s < bs) { bs = s; best = [px, py] } }
   return best;
 }
 const eyeY = () => T.sea ? 2.2 + (att && att.k === 'place' ? 2.2 : att && att.A && att.A._alt ? clamp(att.A._alt - 1.7, -.6, 13) : 0) : 1.62 * clamp(T.F.scale * T.KF, .75, 1.5) + Math.max(0, view.groundY(eye.p[0], eye.p[2]));
-function walkTo(q) {
-  const c = map(eye.p); if (clear(c[0], c[1], q[0], q[1], .5)) { eye.path = [q]; return }
-  const st = T.SC.street.length ? T.SC.street : null, vis = p => { const l = (st || T.SC.nodes.map((_, i) => i)).map(i => [i, Math.hypot(T.SC.nodes[i].x - p[0], T.SC.nodes[i].y - p[1])]).sort((a, b) => a[1] - b[1]).slice(0, 8), k = l.find(([i]) => clear(p[0], p[1], T.SC.nodes[i].x, T.SC.nodes[i].y, .3)); return (k || l[0])[0] }, a = vis(c), b = vis(q); eye.path = [a, ...T.route(a, b)].map(i => [T.SC.nodes[i].x, T.SC.nodes[i].y]).concat([q]);
-  // (cutting the corners it can see past)
-  for (let i = 0; i < eye.path.length - 2;) { if (clear(...(i ? eye.path[i - 1] : c), ...eye.path[i + 1], .8)) eye.path.splice(i, 1); else i++ }
-}
+function walkTo(q) { const p = way(map(eye.p), q); eye.path = p || []; eye.idle = 0; return !!p }
 const pathLen = () => { let c = map(eye.p), l = 0; for (const q of eye.path) { l += Math.hypot(q[0] - c[0], q[1] - c[1]); c = q } return l };
 const kindOf = A => T.still || A.frozen ? (A.one ? 'one' : 'still') : A.one ? 'one' : A.role === 'watch' ? 'watch' : A.aw ? 'aw' : A.name ? 'named' : A.child ? 'child' : A.role === 'elder' ? 'elder' : 'who';
 // what catches its attention next
@@ -182,35 +196,39 @@ function choose() {
 }
 function attend(a) {
   if (!a) return; att = a; seen.push(a.o); if (seen.length > 40) seen.shift(); arrivedAt = 0; stand = null; standCheck = 0; told = false; glance = null; nextGlance = T1 + 9 + Math.random() * 6; attUntil = T1 + { one: 52, group: 34, place: 17, sky: 13, fish: 14, still: 16 }[a.k] || T1 + 30; attUntil += Math.random() * 10; $('who').classList.remove('on'); const t = targetOf(a);
-  if (t) { stand = standFor(a, t); if (stand) { walkTo(stand); if (pathLen() > 46) blinkTo(a) } else if (a.k !== 'sky' && a.k !== 'fish') attUntil = T1 + 4 }
+  if (t) { stand = standFor(a, t); if (stand) { if (!walkTo(stand) || pathLen() > 46) blinkTo(a) } else if (a.k !== 'sky' && a.k !== 'fish') attUntil = T1 + 4 }
 }
 // somewhere too far to go: it shuts its eyes, and is there
-async function blinkTo(a) { if (cutting) return; cutting = true; await lids(1, 260); if (att === a && T) { const t = targetOf(a); if (t) { const s = standFor(a, t) || stand; const c = map(t), k = [lerp(s[0], c[0], -.5), lerp(s[1], c[1], -.5)], at = !inside(k[0], k[1], .8) && clear(k[0], k[1], s[0], s[1], .4) ? k : s; eye.p = [at[0], 0, -at[1]]; eye.p[1] = eyeY(); eye.path = [s]; stand = s; face(t); eye.sp = 0 } } await lids(0, 420); cutting = false }
+async function blinkTo(a) { if (cutting) return; cutting = true; await lids(1, 260); if (att === a && T) { const t = targetOf(a); if (t) { const s = standFor(a, t) || stand || nearFree(...map(t)) || map(eye.p); const c = map(t), k = [lerp(s[0], c[0], -.5), lerp(s[1], c[1], -.5)], at = free(...k) && straight(k, s) ? k : s; eye.p = [at[0], 0, -at[1]]; eye.p[1] = eyeY(); eye.path = at === s ? [] : [s]; stand = s; face(t); halt() } } await lids(0, 420); cutting = false }
+const halt = () => { eye.v = [0, 0]; eye.a = [0, 0]; eye.wy = eye.wp = eye.vh = 0; eye.idle = 0; eye.was = null };
 function face(t) { const d = V.sub(t, eye.p); eye.yaw = Math.atan2(d[0], -d[2]); eye.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])) }
 function land() {
-  seen = []; att = null; const one = T.one && out(T.one) ? T.one : null, sq = T.SC.plazas[0], st = T.SC.street.map(i => T.SC.nodes[i]).filter(n => Math.abs(n.x) < T.SC.w * .4 && Math.abs(n.y) < T.SC.h * .4), near = one ? [one.x, one.y] : sq ? [(sq.x0 + sq.x1) / 2, (sq.y0 + sq.y1) / 2] : [0, 0]; st.sort((a, b) => Math.abs(Math.hypot(a.x - near[0], a.y - near[1]) - 24) - Math.abs(Math.hypot(b.x - near[0], b.y - near[1]) - 24)); const s = st.find(n => !inside(n.x, n.y, .8)) || { x: 8, y: -8 }; eye.p = [s.x, 2.2, -s.y]; eye.dYaw = eye.dPitch = 0;
+  seen = []; att = null; const one = T.one && out(T.one) ? T.one : null, sq = T.SC.plazas[0], st = T.SC.street.map(i => T.SC.nodes[i]).filter(n => Math.abs(n.x) < T.SC.w * .4 && Math.abs(n.y) < T.SC.h * .4), near = one ? [one.x, one.y] : sq ? [(sq.x0 + sq.x1) / 2, (sq.y0 + sq.y1) / 2] : [0, 0]; st.sort((a, b) => Math.abs(Math.hypot(a.x - near[0], a.y - near[1]) - 24) - Math.abs(Math.hypot(b.x - near[0], b.y - near[1]) - 24)); const s0 = st.find(n => free(n.x, n.y)), n0 = s0 ? [s0.x, s0.y] : nearFree(8, -8) || [8, -8], s = { x: n0[0], y: n0[1] }; halt(); eye.p = [s.x, 2.2, -s.y]; eye.dYaw = eye.dPitch = 0;
   attend(one ? { k: 'one', o: one, A: one } : choose()); const t = targetOf(att); if (t) face(t); eye.p[1] = eyeY(); arriving = T1 + 3.5;
 }
-let arriving = 0, shuffle = 0;
+let arriving = 0;
+const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
+// ease from a towards b, starting and stopping gently (v is how fast it's going, s about how long it takes, m the most speed)
+function ease(a, b, v, s, m, dt) { const w = 2 / Math.max(.05, s), x = w * dt, k = 1 / (1 + x + .48 * x * x + .235 * x * x * x), lim = m * s, c = clamp(a - b, -lim, lim), g = a - c, t = (v + w * c) * dt, o = (v - w * t) * k; let r = g + (c + t) * k; if ((b - a > 0) === (r > b)) return [b, 0]; return [r, o] }
 function step(dt) {
   T1 += dt; view.time = T1; let t = targetOf(att);
   if ((!t || T1 > attUntil) && !cutting) { attend(choose()); t = targetOf(att) }
   if (!t) return; const c = map(eye.p);
-  // keep up with someone on the move, and step round whatever comes between
-  if (T1 > standCheck && !cutting && att.k !== 'sky' && att.k !== 'fish') { standCheck = T1 + .7; const [x, y] = map(t), d = Math.hypot(x - c[0], y - c[1]), R = DIST[att.k] * (att.big || 1), see = clear(c[0], c[1], x, y, att.k === 'place' ? -1.2 : .1) && (seesPast(c[0], c[1], x, y) || T1 < shuffle); if (!eye.path.length && (d > R * 1.75 || d < R * .45 || !see || att.A && between(c[0], c[1], x, y, att) > 0 && T1 > shuffle) || eye.path.length && stand && Math.hypot(stand[0] - x, stand[1] - y) > R * 2.1) { const s = standFor(att, t); if (s) { stand = s; shuffle = T1 + 6; walkTo(s); if (pathLen() > 60) blinkTo(att) } } }
-  // walking (or drifting)
-  const left = pathLen(), top = T.sea ? clamp(1.3 + left * .11, 1.3, 5.2) : clamp(1.1 + left * .07, 1.1, 3.6), want = eye.path.length ? Math.min(top, left * .9 + .1) : 0; eye.sp += (want - eye.sp) * Math.min(1, dt * 1.6);
-  let mvx = 0, mvy = 0; if (eye.path.length) { const q = eye.path[0], dx = q[0] - c[0], dy = q[1] - c[1], d = Math.hypot(dx, dy); if (d < Math.max(.25, eye.sp * dt * 1.5) || eye.path.length > 1 && d < 1.2) eye.path.shift(); else { mvx = dx / d; mvy = dy / d } }
-  eye.vx = lerp(eye.vx || 0, mvx * eye.sp, Math.min(1, dt * 2.6)); eye.vy = lerp(eye.vy || 0, mvy * eye.sp, Math.min(1, dt * 2.6));
-  // (making room for people)
-  let px = 0, py = 0; for (const A of nearTo(c[0], c[1], 2.3)) { const h = A._head ? Math.abs(A._head[1] - eye.p[1]) : 0; if (h > 1.8) continue; const dx = c[0] - A.x, dy = c[1] - A.y, d = Math.hypot(dx, dy) || .1; px += dx / d * (2.3 - d) * 1.2; py += dy / d * (2.3 - d) * 1.2 }
-  // (and going round stalls, fountains and plants rather than through them)
-  for (const b of stuff().S) { const m = .7; if (c[0] < b.x0 - m || c[0] > b.x1 + m || c[1] < b.y0 - m || c[1] > b.y1 + m) continue; const dx = c[0] - (b.x0 + b.x1) / 2, dy = c[1] - (b.y0 + b.y1) / 2, d = Math.hypot(dx, dy) || .1, side = dx * mvy - dy * mvx > 0 ? 1 : -1, w = 1 + eye.sp * .8; px += dx / d * w - dy / d * side * w * -.7; py += dy / d * w + dx / d * side * w * -.7 }
-  let nx = c[0] + (eye.vx + px) * dt, ny = c[1] + (eye.vy + py) * dt; if (inside(nx, ny, .45) && !inside(c[0], c[1], .45)) { if (!inside(nx, c[1], .45)) ny = c[1]; else if (!inside(c[0], ny, .45)) nx = c[0]; else { nx = c[0]; ny = c[1] } } eye.p[0] = nx; eye.p[2] = -ny; eye.p[1] += (eyeY() - eye.p[1]) * Math.min(1, dt * .9); eye.bob += eye.sp * dt * 3.4;
-  // looking: at them, or where it is going until it can see them; and a glance aside now and then
-  const [x, y] = map(t), see = att.k === 'sky' || att.k === 'fish' || clear(c[0], c[1], x, y, -.3); let at = t; if (!see && eye.path.length) { const q = eye.path[Math.min(1, eye.path.length - 1)]; at = [q[0], eye.p[1], -q[1]] }
-  if (T1 > nextGlance && see && !eye.path.length && !T.still) { const o = nearTo(c[0], c[1], 15, att.A).filter(A => A._head && Math.abs(Math.atan2(Math.sin(Math.atan2(A.x - c[0], A.y - c[1]) - Math.atan2(x - c[0], y - c[1])), Math.cos(Math.atan2(A.x - c[0], A.y - c[1]) - Math.atan2(x - c[0], y - c[1])))) < .55); if (o.length) glance = { A: o[Math.floor(Math.random() * o.length)], to: T1 + 1.3 + Math.random() }; nextGlance = T1 + 11 + Math.random() * 9 } if (glance) { if (T1 > glance.to || !glance.A._head || !out(glance.A)) glance = null; else at = glance.A._head }
-  const d = V.sub(at, eye.p), D = V.len(d), wy = Math.atan2(d[0], -d[2]) + Math.sin(T1 * .37) * .014 + Math.sin(T1 * .83) * .008, wp = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])) + Math.sin(T1 * .29 + 1) * .012, -1.1, 1.25), k = 1 - Math.exp(-dt * (glance ? 3.4 : 1.9)); let dy = Math.atan2(Math.sin(wy - eye.yaw), Math.cos(wy - eye.yaw)); eye.yaw += clamp(dy * k, -1.9 * dt, 1.9 * dt); eye.pitch += clamp((wp - eye.pitch) * k, -1.3 * dt, 1.3 * dt);
+  // keep up with someone on the move, and step round whatever stays in the way: but only once it really must, and not too often
+  const [x, y] = map(t), far = att.k === 'sky' || att.k === 'fish', dist = Math.hypot(x - c[0], y - c[1]), R = DIST[att.k] * (att.big || 1), open = far || clear(c[0], c[1], x, y, att.k === 'place' ? -1.2 : -.1);
+  eye.hid = open && (far || eye.path.length || seesPast(c[0], c[1], x, y) && !(att.A && between(c[0], c[1], x, y, att) > 1)) ? 0 : (eye.hid || 0) + dt; eye.view = clamp((eye.view == null ? 1 : eye.view) + (open ? dt * 2 : -dt * 1.2), 0, 1);
+  if (!far && !cutting && T1 > standCheck) { const gone = eye.path.length && stand && Math.hypot(stand[0] - x, stand[1] - y) > R * 2.3, bad = !eye.path.length && (dist > R * 1.9 || dist < R * .38 || eye.hid > 1.4); if (gone || bad) { const s = standFor(att, t); standCheck = T1 + (eye.path.length ? 2.2 : 3.2); eye.hid = 0; if (s && Math.hypot(s[0] - c[0], s[1] - c[1]) > .8) { stand = s; if (!walkTo(s) || pathLen() > 60) blinkTo(att) } } }
+  // going: along the way it has found, gathering speed and slowing gently, and never pushed about
+  while (eye.path.length > 1 && (Math.hypot(eye.path[0][0] - c[0], eye.path[0][1] - c[1]) < .9 || straight(c, eye.path[1]))) eye.path.shift();
+  const left = pathLen(), top = T.sea ? clamp(1.2 + left * .1, 1.2, 4.6) : clamp(1.1 + left * .06, 1.1, 3.2), want = [0, 0]; if (eye.path.length) { const q = eye.path[0], dx = q[0] - c[0], dy = q[1] - c[1], d = Math.hypot(dx, dy); if (eye.path.length === 1 && d < .3) eye.path.shift(); else { const v = Math.min(top, Math.sqrt(1.1 * left) * .85); want[0] = dx / d * v; want[1] = dy / d * v } }
+  const most = T.sea ? 1.7 : 2.1, h = Math.max(1, Math.ceil(dt / .02)), e = dt / h; let nx = c[0], ny = c[1]; for (let i = 0; i < h; i++) { let ax = (want[0] - eye.v[0]) * 2.1, ay = (want[1] - eye.v[1]) * 2.1; const l = Math.hypot(ax, ay); if (l > most) { ax *= most / l; ay *= most / l } const k = 1 - Math.exp(-e * 7); eye.a[0] += (ax - eye.a[0]) * k; eye.a[1] += (ay - eye.a[1]) * k; eye.v[0] += eye.a[0] * e; eye.v[1] += eye.a[1] * e; nx += eye.v[0] * e; ny += eye.v[1] * e }
+  if (!free(nx, ny) && inside(nx, ny, .5) && !inside(c[0], c[1], .5)) { nx = c[0]; ny = c[1]; eye.v = [eye.v[0] * .8, eye.v[1] * .8] } eye.p[0] = nx; eye.p[2] = -ny; eye.sp = Math.hypot(...eye.v); eye.bob += eye.sp * dt * 3.1; [eye.p[1], eye.vh] = ease(eye.p[1], eyeY(), eye.vh, 1.3, 1.6, dt);
+  // (if it isn't getting anywhere, it thinks again)
+  if (eye.path.length) { eye.idle += dt; if (!eye.was || Math.hypot(eye.was[0] - nx, eye.was[1] - ny) > .5) { eye.was = [nx, ny]; eye.idle = 0 } if (eye.idle > 2.6) { eye.path = []; eye.idle = 0; eye.was = null; if (!open) attUntil = 0 } } else eye.idle = 0;
+  // looking: at them, or along the way until it can see them; and a glance aside now and then
+  const see = far || eye.view > .5; let at = t; if (!see && eye.path.length) { let l = 5, a = [nx, ny]; for (const q of eye.path) { const d = Math.hypot(q[0] - a[0], q[1] - a[1]); if (d >= l) { a = [lerp(a[0], q[0], l / d), lerp(a[1], q[1], l / d)]; l = 0; break } l -= d; a = q } at = [a[0], eye.p[1] - .1, -a[1]] }
+  if (T1 > nextGlance && see && !eye.path.length && !T.still) { const o = nearTo(nx, ny, 15, att.A).filter(A => A._head && Math.abs(turn(Math.atan2(A.x - nx, A.y - ny) - Math.atan2(x - nx, y - ny))) < .5); if (o.length) glance = { A: o[Math.floor(Math.random() * o.length)], to: T1 + 2 + Math.random() }; nextGlance = T1 + 20 + Math.random() * 16 } if (glance) { if (T1 > glance.to || !glance.A._head || !out(glance.A)) glance = null; else at = glance.A._head }
+  const d = V.sub(at, eye.p), D = V.len(d), dy = turn(Math.atan2(d[0], -d[2]) - eye.yaw), wp = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])), -1.1, 1.25); [eye.yaw, eye.wy] = ease(eye.yaw, eye.yaw + dy, eye.wy, glance ? .75 : .85, 1.25, dt); [eye.pitch, eye.wp] = ease(eye.pitch, wp, eye.wp, 1, .8, dt);
   if (see && !arrivedAt && !cutting && (Math.abs(dy) < .25 && (D < DIST[att.k] * 2.2 || !DIST[att.k]))) { arrivedAt = T1; label() }
   const lean = arrivedAt && !glance ? smooth(4, 12, T1 - arrivedAt) : 0, base = innerWidth < innerHeight ? 1.14 : .92; eye.fov += ((base - .2 * lean * (att.k === 'sky' ? 0 : 1)) * eye.dZoom - eye.fov) * Math.min(1, dt * 1.1); eye.focus += ((att.k === 'sky' ? 60 : clamp(D, 1.5, 90)) - eye.focus) * Math.min(1, dt * 2.4);
   if (performance.now() - eye.touched > 4500 && !drag) { const b = Math.min(1, dt * 1.1); eye.dYaw -= eye.dYaw * b; eye.dPitch -= eye.dPitch * b; eye.dZoom += (1 - eye.dZoom) * b * .7 }
@@ -275,16 +293,16 @@ async function listen() {
 }
 
 // ============================================================ frame by frame
-let last = 0, slow = 0, fast = 0, q = 1;
+let last = 0, slow = 0, count = 0, q = 1, even = 16.7, shadows = true;
 function frame(now) {
-  requestAnimationFrame(frame); if (!T || document.hidden) { last = now; return } const raw = now - last; if (window.__hand) { if (!window.__hand.dt) return } const dt = window.__hand ? window.__hand.dt : Math.min(.1, raw / 1000); last = now; if (window.__hand) window.__hand.dt = 0;
+  requestAnimationFrame(frame); if (!T || document.hidden) { last = now; return } const raw = now - last; if (window.__hand) { if (!window.__hand.dt) return } if (raw < 250) even += (raw - even) * .12; const dt = window.__hand ? window.__hand.dt : Math.min(.08, even / 1000); last = now; if (window.__hand) window.__hand.dt = 0;
   if (lidAnim) { const a = lidAnim, u = clamp((performance.now() - a.t) / a.ms, 0, 1); eye.lid = lerp(a.a, a.to, u * u * (3 - 2 * u)); if (u >= 1) { lidAnim = null; a.ok() } }
   fr.still.pass(dt * 1000, 34); step(dt); talk(); draw(dt);
   // (easier on a slower machine: fewer pixels, until it keeps up)
-  if (!window.__hand && raw < 400) { if (raw > 34) slow++; else if (raw < 20) fast++; if (slow + fast > 90) { if (slow > 60 && q > .5) { q *= .82; view.quality(q) } slow = fast = 0 } }
+  if (!window.__hand && raw < 400 && T1 > 1) { slow += raw; if (++count >= 45) { if (slow / count > 23) { if (q > .46) view.quality(q *= .8); else shadows = false } slow = count = 0 } }
 }
 function draw(dt) {
-  const y = eye.yaw + eye.dYaw, p = clamp(eye.pitch + eye.dPitch, -1.45, 1.45), b = T.sea ? [Math.sin(T1 * .5) * .07, Math.sin(T1 * .71) * .09, Math.cos(T1 * .43) * .07] : [0, Math.sin(eye.bob * 2) * .028 * Math.min(1, eye.sp), 0], e = REDUCE ? eye.p : V.add(eye.p, b), w = weather(); view.render({ dt, eye: e, at: V.add(e, [Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)]), fov: eye.fov, roll: REDUCE ? 0 : Math.sin(T1 * .31) * (T.sea ? .022 : .004) + clamp((eye.vx || 0) * Math.cos(y) - (eye.vy || 0) * Math.sin(y), -1, 1) * .012, focus: eye.focus, lid: eye.lid, soft: att && att.k === 'sky' ? .25 : eye.dZoom < .8 ? .5 : 1, cloud: w.cloud, rain: w.rain, who: att && att.A && arrivedAt && !glance ? att.A : null });
+  const y = eye.yaw + eye.dYaw, p = clamp(eye.pitch + eye.dPitch, -1.45, 1.45), b = T.sea ? [Math.sin(T1 * .31) * .04, Math.sin(T1 * .43) * .05, Math.cos(T1 * .27) * .04] : [0, Math.sin(eye.bob * 2) * .009 * Math.min(1, eye.sp), 0], e = REDUCE ? eye.p : V.add(eye.p, b), w = weather(); view.render({ dt, eye: e, at: V.add(e, [Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)]), fov: eye.fov, roll: REDUCE ? 0 : Math.sin(T1 * .19) * (T.sea ? .009 : 0), focus: eye.focus, lid: eye.lid, soft: att && att.k === 'sky' ? .25 : eye.dZoom < .8 ? .5 : 1, cloud: w.cloud, rain: w.rain, shadows, who: att && att.A && arrivedAt && !glance ? att.A : null });
 }
 (async () => {
   if (!view) { fail('This view needs 3D graphics (WebGL 2), which this browser has turned off. <a href="index.html" style="pointer-events:auto">Back to the multiverse</a>'); return }
