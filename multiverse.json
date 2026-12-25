@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959196025.316898,
+ "year": 6959196028.372048,
  "launched": 1797561499014,
- "savedAt": 1798221708841,
+ "savedAt": 1798223541931,
  "universes": [
   "u1"
  ],
@@ -651,7 +651,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 7.56,
+   "sfr": 4.61,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -663,7 +663,7 @@
    "minds": 1,
    "srcCycle": 3,
    "awake": 0,
-   "keepers": 33,
+   "keepers": 22,
    "one": {
     "id": 3,
     "name": "Pokhain",
@@ -672,6 +672,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 379,
- "stateSha": "51cbf2f3817409ebcb01cfb990818ef3d8f24655"
+ "record": 380,
+ "stateSha": "fff4827ba1cba7c62ad018d856c54c05d43d3012"
 }
