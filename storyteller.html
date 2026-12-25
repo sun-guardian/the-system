@@ -57,9 +57,9 @@ html,body{background:#020a0d}
 <dialog id="about">
   <h2>What the Storyteller sees</h2>
   <p>The Storyteller goes about the worlds of The System looking for lives worth telling. This is where it is now, and what it is looking at.</p>
-  <p>It moves on its own. It goes to whoever has caught its attention, stays a while, and wanders off to someone else; every so often it leaves for another town. While a One lives, it is often near them. Everyone who opens this page finds it in the same town.</p>
+  <p>It moves on its own. It goes to whoever has caught its attention, stays a while, and wanders off to someone else; every eight minutes it may leave for another town, and it never stays for more than two turns running. While a One lives, it is often near them. Everyone who opens this page finds it in the same town.</p>
   <p>Drag to look round, and scroll or pinch to look closer. After a moment it goes back to what it was watching. Tap anyone to see who they are.</p>
-  <p>The town, its people, what they know and who is alive come from the live record. The streets, the bodies and the lives you see being lived are drawn from that, the same way each time. The sun crosses the sky here in eight minutes.</p>
+  <p>The town, its people, what they know and who is alive come from the live record. The streets, the bodies and the errands you see being run are drawn from that. The sun crosses the sky here in eight minutes.</p>
   <button class="btn" id="closea" autofocus>Close</button>
 </dialog>
 <script>window.__v2cache = new Map(); /* (the town, framed out of sight, shares what this page has fetched) */</script>
@@ -84,7 +84,7 @@ let view = null; try { view = Eyes.create(cv, { phone, keep: !!V2.param('keep') 
 
 // ============================================================ where it has gone
 let meta, ctl, U, worlds = [], T = null, fr = null, place = null, slotNow = null, going = false;
-const SLOT = 12 * 60e3, slotOf = t => Math.floor((t || Date.now()) / SLOT);
+const SLOT = 8 * 60e3, slotOf = t => Math.floor((t || Date.now()) / SLOT);
 async function record() {
   meta = await V2.loadMeta(); ctl = await V2.loadControl(); worlds = [];
   for (const id of meta.universes) { const u = await V2.loadUniverse(id); for (const G of u.galaxies) for (const S of G.systems) for (const p of S.planets) if (p.life && p.life.civ && !p.gone) { try { const w = await V2.loadWorld(u.id, p.id); if (w.civ && w.civ.towns && w.civ.towns.some(t => !t.gone)) worlds.push({ U: u, G, S, p, civ: w.civ }) } catch (e) {} } }
@@ -94,7 +94,7 @@ function places() {
   const L = [], add = (w, t, k, why, O) => { if (!t || t.gone) return; const e = L.find(x => x.w === w && x.t === t); if (e) { e.k += k; if (!e.why) e.why = why } else L.push({ w, t, k, why, O }) };
   for (const w of worlds) {
     const live = w.civ.towns.filter(t => !t.gone), P = id => w.civ.peoples.find(x => x.id === id), now = V2.yearNow(meta);
-    for (const O of ctl && ctl.ones || []) if (!O.end && O.at && O.at.w === `${w.U.id}/${w.p.id}`) add(w, live.find(t => t.name === O.at.town), 9, `where ${O.name} lives`, O);
+    for (const O of ctl && ctl.ones || []) if (!O.end && O.at && O.at.w === `${w.U.id}/${w.p.id}`) add(w, live.find(t => t.name === O.at.town), 6, `where ${O.name} lives`, O);
     for (const b of (w.civ.beings || []).filter(b => !b.died && b.home && !(b.span && b.born + b.span < now)).slice(-10)) add(w, live.find(t => t.id === b.home), .9, `where ${b.name} is from`);
     for (const t of live.slice().sort((a, b) => b.pop - a.pop).slice(0, 4)) add(w, t, .5, `a great city of the ${(P(t.people) || {}).name || 'people'}`);
     for (const e of (w.civ.chron || []).slice(0, 40)) for (const t of live) if (e.t.includes(t.name)) add(w, t, .5, 'where something has just happened');
@@ -103,10 +103,12 @@ function places() {
   }
   return L.sort((a, b) => a.t.id - b.t.id);
 }
-// the same town for everyone who looks, for a while at a time
+// the same town for everyone who looks, for a while at a time; and never the same one for more than two turns running,
+// however much it would like to stay (each town draws its own lot, so a change in the record doesn't reshuffle the rest)
 function placeFor(slot) {
   const L = places(); if (!L.length) return null; const q = V2.param('town'); if (q) { const e = L.find(x => String(x.t.id) === q || x.t.name === q); if (e) return e; for (const w of worlds) { const t = w.civ.towns.find(t => String(t.id) === q || t.name === q); if (t) return { w, t, k: 1, why: '' } } }
-  let v = h01('eyes', meta.launched, slot) * L.reduce((a, x) => a + x.k, 0); for (const e of L) { v -= e.k; if (v <= 0) return e } return L[0];
+  const lot = (n, not) => { let b = null, bs = Infinity; for (const e of L) { if (e.t.id === not && L.length > 1) continue; const v = -Math.log(Math.max(1e-9, h01('eyes', meta.launched, n, e.w.p.id, e.t.id))) / e.k; if (v < bs) { bs = v; b = e } } return b };
+  let a = null, b = null; for (let n = slot - slot % 30; n <= slot; n++) { const e = lot(n, a && b && a.t.id === b.t.id ? b.t.id : null); a = b; b = e } return b;
 }
 function openTown(e) {
   return new Promise((ok, no) => {
@@ -118,9 +120,9 @@ async function go(slot, quick) {
   if (going) return; going = true;
   try {
     const e = placeFor(slot); if (!e) { fail('No one lives in towns anywhere just now. Come back when someone does.'); return }
-    if (T && place && place.t.id === e.t.id && place.w.p.id === e.w.p.id && !quick) { slotNow = slot; return }
+    if (T && place && place.t.id === e.t.id && place.w.p.id === e.w.p.id && !quick) { slotNow = slot; leaving = false; place.why = e.why; clock(); return }
     const n = await openTown(e); if (T) await lids(1, 420);
-    if (fr) fr.f.remove(); fr = n; T = n.T; place = e; slotNow = slot; view.town(T); n.f.contentWindow.__way = view.way; n.f.contentWindow.__brake = view.brake; land(); furniture(); $('load').classList.add('off'); lids(0, T ? 900 : 0);
+    if (fr) fr.f.remove(); fr = n; T = n.T; place = e; slotNow = slot; view.town(T); n.f.contentWindow.__way = view.way; n.f.contentWindow.__brake = view.brake; leaving = false; if (!resume()) { scatter(); land() } furniture(); wake(); $('load').classList.add('off'); lids(0, T ? 900 : 0);
   } catch (x) { console.error(x); if (!T) fail('The record could not be reached. Try again in a moment.') } finally { going = false }
 }
 function furniture() {
@@ -128,7 +130,21 @@ function furniture() {
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: w.p.name, href: V2.link('planet.html', { u: w.U.id, g: w.G.id, s: w.S.id, p: w.p.id, town: t.id }) }, { label: t.name }]);
   $('aboveb').href = V2.link('town.html', Object.assign({ u: w.U.id, g: w.G.id, s: w.S.id, p: w.p.id, town: t.id }, T.O ? { one: T.O.id } : {})); clock();
 }
-function clock() { if (!T) return; const c = place.w.civ, y0 = c.t0 || Math.min(...c.peoples.map(q => q.born)); $('st').innerHTML = `<i></i>Live: ${esc(place.t.name)}, on ${esc(place.w.p.name)}. ${cap(T.todWord())}, year ${fmt(Math.floor(V2.yearNow(meta) - y0))}`; $('stage').textContent = place.why ? cap(place.why) + '.' : '' }
+function clock() { if (!T) return; const c = place.w.civ, y0 = c.t0 || Math.min(...c.peoples.map(q => q.born)); $('st').innerHTML = `<i></i>Live: ${esc(place.t.name)}, on ${esc(place.w.p.name)}. ${cap(T.todWord())}, year ${fmt(Math.floor(V2.yearNow(meta) - y0))}`; const nx = V2.param('town') ? null : placeFor(slotOf() + 1), left = Math.max(1, Math.ceil((SLOT - Date.now() % SLOT) / 60e3)), min = `${left} minute${left > 1 ? 's' : ''}`; $('stage').innerHTML = `${place.why ? esc(cap(place.why)) + '. ' : ''}${nx ? (nx.t.id === place.t.id && nx.w.p.id === place.w.p.id ? `It means to stay a while longer.` : `It moves on in ${min}.`) : ''}<br>The record was last updated at ${new Date(meta.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` }
+
+// Nobody waits for you to look. When it comes to a town, people are already in the middle of their day, wherever it has
+// taken them; and if you were here a moment ago, everyone (and it) is where you left them.
+let leaving = false; const KEEP = 'eyes-visit';
+function scatter() {
+  const st = T.SC.street.length ? T.SC.street : T.SC.nodes.map((_, i) => i), ok = st.filter(i => { const n = T.SC.nodes[i]; return Math.abs(n.x) < T.SC.w * .47 && Math.abs(n.y) < T.SC.h * .47 && view.ways.free(n.x, n.y) }); if (!ok.length || T.still) return;
+  for (const A of T.AG) { if (A.inside || A.frozen || Math.random() < .35) continue; const i = ok[Math.floor(Math.random() * ok.length)], n = T.SC.nodes[i], q = view.ways.near(n.x + (Math.random() - .5) * 12, n.y + (Math.random() - .5) * 12, 20); if (!q || A.one && Math.hypot(...q) > 90) continue; A.x = q[0]; A.y = q[1]; A.node = i; A.path = []; A.goal = null; A.act = null; A.wait = 0; A.wx = null; A.way = null }
+}
+const keepVisit = () => { if (!T || cutting || V2.param('town')) return; try { localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), slot: slotNow, p: place.w.p.id, t: place.t.id, eye: eye.p.map(v => +v.toFixed(2)), yaw: eye.yaw, pitch: eye.pitch, on: att && att.A ? T.AG.indexOf(att.A) : -1, used: [...used], folk: T.AG.map(A => [+A.x.toFixed(1), +A.y.toFixed(1), A.inside ? 1 : 0, A.node]) })) } catch (e) {} };
+function resume() {
+  let v = null; try { v = JSON.parse(localStorage.getItem(KEEP)) } catch (e) {} if (V2.param('town') || !v) return false; for (const i of v.used || []) used.add(i); if (v.slot !== slotNow || v.p !== place.w.p.id || v.t !== place.t.id || Date.now() - v.at > SLOT || v.folk.length !== T.AG.length || eye.settled) return false;
+  T.AG.forEach((A, i) => { const [x, y, inn, n] = v.folk[i]; if (A.frozen || !T.SC.nodes[n]) return; A.x = x; A.y = y; A.inside = !!inn; A._in = inn; A.node = n; A.path = []; A.goal = null; A.act = null; A.wait = inn ? 3 + Math.random() * 20 : 0; A.wx = null; A.way = null });
+  seen = []; att = null; halt(); eye.p = v.eye; eye.yaw = v.yaw; eye.pitch = v.pitch; const A = T.AG[v.on]; attend(A && out(A) ? { k: kindOf(A), o: A, A } : choose()); eye.settled = true; return true;
+}
 
 // ============================================================ its eyes
 const eye = { p: [0, 2, 0], yaw: 0, pitch: 0, fov: 1, lid: 1, focus: 12, dYaw: 0, dPitch: 0, dZoom: 1, touched: -1e9, path: [], sp: 0, bob: 0, v: [0, 0], a: [0, 0], wy: 0, wp: 0, vh: 0, idle: 0 };
@@ -189,8 +205,8 @@ async function blinkTo(a) { if (cutting) return; cutting = true; await lids(1, 2
 const halt = () => { eye.v = [0, 0]; eye.a = [0, 0]; eye.wy = eye.wp = eye.vh = 0; eye.idle = 0; eye.was = null };
 function face(t) { const d = V.sub(t, eye.p); eye.yaw = Math.atan2(d[0], -d[2]); eye.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])) }
 function land() {
-  seen = []; att = null; const one = T.one && out(T.one) ? T.one : null, sq = T.SC.plazas[0], st = T.SC.street.map(i => T.SC.nodes[i]).filter(n => Math.abs(n.x) < T.SC.w * .4 && Math.abs(n.y) < T.SC.h * .4), near = one ? [one.x, one.y] : sq ? [(sq.x0 + sq.x1) / 2, (sq.y0 + sq.y1) / 2] : [0, 0]; st.sort((a, b) => Math.abs(Math.hypot(a.x - near[0], a.y - near[1]) - 24) - Math.abs(Math.hypot(b.x - near[0], b.y - near[1]) - 24)); const s0 = st.find(n => free(n.x, n.y)), n0 = s0 ? [s0.x, s0.y] : nearFree(8, -8) || [8, -8], s = { x: n0[0], y: n0[1] }; halt(); eye.p = [s.x, 2.2, -s.y]; eye.dYaw = eye.dPitch = 0;
-  attend(one ? { k: 'one', o: one, A: one } : choose()); const t = targetOf(att); if (t) face(t); eye.p[1] = eyeY(); arriving = T1 + 3.5;
+  seen = []; att = null; const one = T.one && out(T.one) ? T.one : null, sq = T.SC.plazas[0], st = T.SC.street.map(i => T.SC.nodes[i]).filter(n => Math.abs(n.x) < T.SC.w * .4 && Math.abs(n.y) < T.SC.h * .4), near = one ? [one.x, one.y] : sq ? [(sq.x0 + sq.x1) / 2, (sq.y0 + sq.y1) / 2] : [0, 0]; const far0 = n => Math.abs(Math.hypot(n.x - near[0], n.y - near[1]) - 24) + (n._r = n._r || Math.random() * 26); st.sort((a, b) => far0(a) - far0(b)); const s0 = st.find(n => free(n.x, n.y)), n0 = s0 ? [s0.x, s0.y] : nearFree(8, -8) || [8, -8], s = { x: n0[0], y: n0[1] }; halt(); eye.p = [s.x, 2.2, -s.y]; eye.dYaw = eye.dPitch = 0;
+  attend(one ? { k: 'one', o: one, A: one } : choose()); const t = targetOf(att); if (t) face(t); eye.p[1] = eyeY(); arriving = T1 + 3.5; eye.settled = true;
 }
 let arriving = 0;
 const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -241,6 +257,7 @@ function speak(kind) {
 function talk() {
   if (saying && performance.now() > saying) { $('say').classList.remove('on'); saying = 0 } if (saying || !T) return;
   if (arriving && T1 > arriving) { arriving = 0; speak('arrive'); return }
+  if (!leaving && !V2.param('town') && SLOT - Date.now() % SLOT < 14000) { leaving = true; const nx = placeFor(slotOf() + 1); if (nx && (nx.t.id !== place.t.id || nx.w.p.id !== place.w.p.id)) { speak('leave'); return } }
   if (news.length && T1 - lastSaid > 12) { put(news.shift(), 9000); return }
   if (!told && arrivedAt && T1 - arrivedAt > 3.5 && T1 - lastSaid > 26 && !cutting) { told = true; if (Math.random() < (att.k === 'one' ? .95 : .8)) speak(att.k) || (att.A && att.k !== 'one' && speak('who')) }
 }
@@ -274,6 +291,8 @@ if (document.fullscreenEnabled) $('fullb').onclick = () => document.fullscreenEl
 async function listen() {
   const m = await V2.refresh(); if (!m || m.savedAt === meta.savedAt) return; const was = {}; for (const O of ctl && ctl.ones || []) was[O.id] = { n: (O.deeds || []).length, end: O.end, last: O.deeds && O.deeds.length ? O.deeds[O.deeds.length - 1].y : 0 };
   try { await record() } catch (e) { return }
+  // (what it had fetched of the older record is no use now)
+  if (meta.stateSha) for (const k of [...window.__v2cache.keys()]) if (/githubusercontent/.test(k) && !k.includes(meta.stateSha)) window.__v2cache.delete(k);
   let born = false; for (const O of ctl && ctl.ones || []) { const w = was[O.id]; if (!w) { news.push(`A One has been born. ${O.name}, in ${O.at ? O.at.town : O.town}. I am going there.`); born = true; continue } if (O.end && !w.end) { news.push(`${O.name} is gone.`); if (T.O && T.O.id === O.id) born = true; continue } const fresh = (O.deeds || []).filter(d => d.y > w.last); if (fresh.length) news.push(`${O.name} ${fresh[fresh.length - 1].t.replace(/\.$/, '')}.`); if (T.O && T.O.id === O.id) { if ((O.at || {}).town !== T.town.name) born = true; Object.assign(T.O, O) } } news = news.slice(-3);
   clock(); if (born) go(slotOf(), true);
 }
@@ -295,10 +314,11 @@ function draw(dt) {
   try { await record() } catch (e) { console.error(e); fail('The record could not be reached. Try again in a moment.'); return }
   V2.previewBar(); wake(); if (V2.param('quiet')) document.documentElement.classList.add('quiet'); await go(slotOf()); last = performance.now(); requestAnimationFrame(frame);
   setInterval(() => { clock(); if (performance.now() - idle > 7000 && !$('about').open) document.documentElement.classList.add('quiet'); if (T && slotOf() !== slotNow && !V2.param('town') && !document.hidden) go(slotOf()) }, 5000);
-  setInterval(() => { if (!document.hidden) listen() }, 120000);
+  setInterval(() => { if (!document.hidden) listen() }, 60000); setInterval(keepVisit, 4000); addEventListener('pagehide', keepVisit);
+  document.addEventListener('visibilitychange', async () => { if (document.hidden) { keepVisit(); return } wake(); await listen(); if (slotOf() !== slotNow && !V2.param('town')) go(slotOf()) });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 1500) });
   // (for checking the view by hand)
-  window.__eyes = { eye, view, get T() { return T }, get att() { return att }, attend, choose, get place() { return place }, targetOf, face, speak, EyesWords, set until(v) { attUntil = T1 + v }, kindOf, standFor, get used() { return used }, set lid(v) { lidAnim = null; eye.lid = v }, places, listen, go, slotOf, news: () => news };
+  window.__eyes = { eye, view, get T() { return T }, get att() { return att }, attend, choose, get place() { return place }, targetOf, face, speak, EyesWords, set until(v) { attUntil = T1 + v }, kindOf, standFor, get used() { return used }, set lid(v) { lidAnim = null; eye.lid = v }, places, placeFor, listen, go, slotOf, news: () => news };
 })();
 }
 </script>

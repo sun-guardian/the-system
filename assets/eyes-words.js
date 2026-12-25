@@ -126,6 +126,15 @@ window.EyesWords = [
   ['arrive', yes, 'I will just have a look round {t}. I do not expect anything of it.'],
   ['arrive', c => c.still, 'Do not be frightened. They are only stopped. I walk quietly here all the same.'],
   ['arrive', c => c.gone, 'There was a town here. I remember where the corner was.'],
+  // ---- about to go somewhere else
+  ['leave', yes, 'I am going to go and see how somebody else is getting on.'],
+  ['leave', yes, 'That will do for {t}, for now. They will manage without me.'],
+  ['leave', c => c.night, 'I will let {t} sleep. There is another town I want to look in on.'],
+  ['leave', c => c.oneHere && c.n, 'I should look at somebody else for a while. I always say that.'],
+  ['leave', c => c.near > 2, 'They have not finished talking. I hate leaving in the middle.'],
+  ['leave', c => c.evening, 'The lamps are coming on. I will remember it like this.'],
+  ['leave', c => c.morning, 'They have the whole day still to go. I will hear about it.'],
+  ['leave', yes, 'Somewhere else, now. I have not decided what I am hoping for.'],
   ['still', yes, 'That one was in the middle of a word.'],
   ['still', yes, 'I keep thinking I saw one of them move. I would tell you.'],
 ];
