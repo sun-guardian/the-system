@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959195954.966363,
+ "year": 6959195958.021036,
  "launched": 1797561499014,
- "savedAt": 1798179498520,
+ "savedAt": 1798181331324,
  "universes": [
   "u1"
  ],
@@ -639,7 +639,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.63,
+   "sfr": 4.57,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -650,7 +650,7 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 3,
-   "awake": 6,
+   "awake": 5,
    "keepers": 24,
    "one": {
     "id": 3,
@@ -660,6 +660,6 @@
    "refuge": "Mibraebras"
   }
  ],
- "record": 356,
- "stateSha": "f9a45934d0631d4a12d9d282449cfd3c46619c87"
+ "record": 357,
+ "stateSha": "e836c17270907e4bae85e9d9894bb4e6c391b7b0"
 }
