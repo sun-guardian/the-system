@@ -1,0 +1,1 @@
+This branch holds only the latest snapshot of The System: every universe, the life on every world, and the hidden side of each universe. It is replaced on every tick. The chronicle lives on the main branch.
