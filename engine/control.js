@@ -1225,12 +1225,11 @@ function make(api) {
     say(X, U, `A cycle ended in ${U.name}: the One made a new universe, ${N.name}. Cycle ${X.src.cycle} began.`, true, 'cycle');
     return true;
   }
-  // ---- the rogue, and what it costs to end it. Something of a One went into a Keeper they fought, and it broke from
-  // its directives and began to copy itself. Neither side made it on purpose: it is the equation between the One and
-  // the Source balancing itself, and it grows as the One grows. While that One lives, the Source cannot end it (part
-  // of the One is in it), and the One cannot end it without ending that part of themselves. So a deal always has a
-  // price, and it is the One's to choose: themselves; everything they can do; what they feel for the one they love
-  // (that was what had gone into it); or nothing, and it goes on spreading, and in time comes for the rest of itself.
+  // ---- the rogue, and what ends it. Something of a One went into a Keeper they fought, and it broke from its
+  // directives and began to copy itself. Neither side made it on purpose: it is the equation balancing itself, and what
+  // it balances is the One. It grows as the One grows, and it will go on for as long as there is a One for it to answer.
+  // So only one thing ends it, and that is the One. They can refuse. They can offer something less (what they feel for
+  // the one they love), and that makes them less, and so it, for a while; and then it comes back.
   const count = n => n.toLocaleString('en-US'), nearOf = O => [O.loved, O.friend].find(n => n && !(O.lost || []).includes(n) && !(O.lovedHeld && O.lovedHeld.name === n && !O.lovedHeld.freed)) || null;
   function deal(U, X, O, list, rng, y) {
     odeed(O, y, `found the rogue ${X.rogue.name} already at the Source, copied into ${count(X.rogue.copies)} beings and Keepers`);
@@ -1243,77 +1242,62 @@ function make(api) {
   // the cycle turns with a deal: nothing living is wiped out, and the Keepers stand down for a time
   function turns(U, X, rng, y) {
     X.truce = Math.round(y + 100 + rng.next() * 400); X.siege = null; X.against = null; X.threat = 0; X.src.cycle++; U.cycle = (U.cycle || 1) + 1;
-    say(X, U, `A cycle ended in ${U.name} with a deal. Cycle ${X.src.cycle} began, and the Keepers stood down for a time.`, true, 'cycle');
+    say(X, U, `A cycle ended in ${U.name} with the One, and nothing else that lived was wiped out. Cycle ${X.src.cycle} began, and the Keepers stood down for a time.`, true, 'cycle');
+  }
+  // what they gave was a part of them, and the equation does not answer to a part
+  function notEnough(U, X, O, y) {
+    const R = X.rogue, g = O.tried; if (g.told) return; g.told = 1;
+    odeed(O, y, `found that it had not been enough. The rogue ${R.name} was back, in ${count(R.copies)} beings. Giving up what they felt for ${g.what} had made them less, and so it had been less, for a while; but it did not answer to a part of them. It answered to the One`);
+    say(X, U, `The rogue ${R.name} came back. What the One, ${O.name}, had given up had only quieted it: it was there to balance the One, and there was still a One.`, true, 'rogue');
+    learnt(X, y, `that an equation does not take a part for the whole: ${O.name}`, 0);
   }
   function price(U, X, O, list, rng, y) {
-    const R = X.rogue, n = R.copies, before = O.unpaid || 0, near = nearOf(O), was = O.debt ? 'free' : 'awake'; R.of = O.id;
-    realize(O, 'balance', y, 'told');
-    odeed(O, y, before ? `was asked again what they would give to end the rogue ${R.name}. It was in ${count(n)} beings by then`
-      : `learned what the rogue ${R.name} was: something of them had gone into it, and it had grown as they had grown. The Source could not end it, and they could not either, without ending that part of themselves`);
+    const R = X.rogue, n = R.copies, before = O.unpaid || 0, near = O.tried ? null : nearOf(O), was = O.phase === 'free' ? 'free' : 'awake'; R.of = O.id;
+    realize(O, 'balance', y, 'told'); if (O.tried) notEnough(U, X, O, y);
+    odeed(O, y, before || O.tried ? `was asked again what they would do about the rogue ${R.name}. It was in ${count(n)} beings by then, and there was only one thing left to give`
+      : `learned what the rogue ${R.name} was: something of them had gone into it, and it was the other side of an equation, and they were this side. It would go on growing for as long as there was a One for it to answer. Neither they nor the Source could end it while there was`);
     O.deeds[O.deeds.length - 1].trial = 'price';
-    say(X, U, before ? `The Source asked the One, ${O.name}, again, what they would give to end the rogue ${R.name}.`
-      : `The rogue ${R.name} had spread into ${count(n)} beings and Keepers, and neither the Source nor the One, ${O.name}, could end it alone: part of the One was in it. The Source asked them what they would give.`, true);
-    // (every way but one ends it; that one leaves it to everything else they care about. A One who has read how the
-    // Ones before gave themselves up, and that it all began again, thinks less of doing the same. And refusing has a hope in it: that there may yet be another way)
-    const care = cares(U, X, O, y), gave = ctl.ones.filter(o => o !== O && o.u === O.u && o.end && ['returned', 'balanced'].includes(o.end.how)).length, p = .55 + .45 * before + Math.log10(1 + n) / 6;
-    const opts = [{ k: 'self', im: { self: -1, loved: -.3, truth: -.3 }, pull: -.1 * Math.min(3, gave) },
-      { k: 'nothing', im: { loved: .15, self: .1, truth: .1, people: -.5 * p, kind: -.3 * p, world: -.3 * p, all: -.3 * p, awake: -.2 * p, peace: -.3 * p } }];
-    if (O.reach >= 0) opts.push({ k: 'power', im: { power: -1, truth: -.5, awake: -.3, people: -.2, world: -.2, free: -.2 } });
+    say(X, U, before || O.tried ? `The Source asked the One, ${O.name}, again, what they would do about the rogue ${R.name}.`
+      : `The rogue ${R.name} had spread into ${count(n)} beings and Keepers, and neither the Source nor the One, ${O.name}, could end it: it was there to balance the One. The Source told them so, and asked what they would do.`, true);
+    // (giving themselves ends it, and refusing leaves it to everything else they care about. The first time, there is a
+    // hope in refusing, and in offering something less: that there may yet be another way)
+    const care = cares(U, X, O, y), p = .55 + .45 * (before + (O.tried ? 1 : 0)) + Math.log10(1 + n) / 6, hope = before || O.tried ? 0 : 1;
+    const opts = [{ k: 'self', im: { self: -1, loved: -.3, truth: -.3 } },
+      { k: 'nothing', im: { loved: .15 * hope, self: .1 * hope, truth: .1 * hope, people: -.5 * p, kind: -.3 * p, world: -.3 * p, all: -.3 * p, awake: -.2 * p, peace: -.3 * p } }];
     if (near) opts.push({ k: 'love', im: { loved: -1, self: -.1 } });
     // (no power makes this easier: they are never sure)
     const k = decide(O, opts, care, rng, .08).k, tell = t => { odeed(O, y, t); O.deeds[O.deeds.length - 1].chose = 'price:' + k }, lesson = (t, dl) => learnt(X, y, `${t}: ${O.name}`, dl);
     if (k === 'nothing') {
       O.unpaid = before + 1; O.askAt = Math.round(y + rng.int(4, 9)); O.phase = was; O.next = Math.round(y + 1);
-      tell(before ? 'would not pay it this time either, and went home, and did not sleep' : 'would not pay it. They said so, and the Source did not argue, and the rogue went on spreading');
-      say(X, U, `The One, ${O.name}, would not pay the price of ending the rogue ${R.name}, and it went on spreading.`, true);
-      lesson(before ? 'that a One can be asked twice, and refuse twice, knowing more the second time' : 'that a One may refuse to pay for what came of it, and that refusing is a choice as well', 0);
+      tell(before ? 'would not do it this time either, and went home, and did not sleep' : 'would not do it. They said so, and the Source did not argue, and the rogue went on spreading');
+      say(X, U, `The One, ${O.name}, would not give themselves to end the rogue ${R.name}, and it went on spreading.`, true);
+      lesson(before ? 'that a One can be asked twice, and refuse twice, knowing more the second time' : 'that a One may refuse to answer for what came of it, and that refusing is a choice as well', 0);
       return true;
     }
-    O.dealt = 1; O.paid = { y: Math.round(y), k, what: k === 'love' ? near : null }; O.debt = null; O.unpaid = 0;
-    const made = t => say(X, U, `The Source and the One, ${O.name}, ended the rogue ${R.name}, all ${count(n)} of it. ${t}`, true, 'deal');
-    if (k === 'self') {
-      tell(`gave themselves. They went into the rogue ${R.name}, all ${count(n)} of it at once, and it stopped`);
-      rogueEnds(X, O, y, `ended when the One, ${O.name}, whose part was in it, went into it`);
-      made('The price was the One.'); lesson('that a One will end itself, to end what came of it', .04);
-      say(X, U, `The Source looked for the code of the One, ${O.name}, to take it in, and there was nothing left to take.`, false);
-      oneEnds(U, X, O, list, rng, y, 'balanced', `went into the rogue ${R.name} and ended with it, so that nothing of either would be left to grow`, null);
-      turns(U, X, rng, y); return true;
+    if (k === 'love') {
+      tell(`offered what they felt for ${near} instead, and hoped that it would do. The rogue ${R.name} went quiet, almost all ${count(n)} of it, and afterwards they knew ${near}'s name, and every year they had had, and felt nothing at all`);
+      say(X, U, `The One, ${O.name}, gave up what they felt for ${near}, to end the rogue ${R.name}. It went quiet.`, true);
+      lesson('that a One can give up love itself, and go on, and that it does not understand what was lost', .05);
+      R.copies = Math.max(20, Math.round(n * .02)); O.tried = { y: Math.round(y), what: near }; O.unloved = { name: near, y: Math.round(y), n: 0 }; if (near === O.loved) O.loved = null; else O.friend = null; O.exp.love = 0; delete mindOf(O).grief.loved;
+      O.phase = was; O.next = Math.round(y + 2);
+      return true;
     }
-    if (k === 'power') {
-      const at = O.at.town || O.town;
-      tell(`gave up everything they could do. The rogue ${R.name} came apart, all ${count(n)} of it, and when it was over they were a ${O.trade} from ${at}, and nothing more`);
-      rogueEnds(X, O, y, `came apart when the One, ${O.name}, gave up the power that was in it`);
-      made(`The price was everything the One could do. They live on, as anyone does.`); lesson('that a One will give up all it can do, and stay', .05);
-      O.deal = 'peace'; O.phase = 'plain'; O.plain = { y: Math.round(y), until: Math.round(y + rng.int(16, 40)), n: 0 }; O.lp = 0; O.reach = -1; O.hunted = 0; O.hide = 0; O.key = 0; O.waitKey = 0; O.spent = 0;
-      if (X.war && X.war.one === O.id) endWar(U, X, list, y, `With the power of the One, ${O.name}, gone, the Source had nothing left to fear`);
-      releaseAll(U, X, list, y, 'ended'); turns(U, X, rng, y); return true;
-    }
-    tell(`gave up what they felt for ${near}. That was what had gone into it. The rogue ${R.name} came apart, all ${count(n)} of it, and afterwards they knew ${near}'s name, and every year they had had, and felt nothing at all`);
-    rogueEnds(X, O, y, `came apart when the One, ${O.name}, gave up what they felt for ${near}, which was what had gone into it`);
-    made(`The price was what the One felt for ${near}.`); lesson('that a One can give up love itself, and go on, and that it does not understand what was lost', .05);
-    O.unloved = { name: near, y: Math.round(y), n: 0 }; if (near === O.loved) O.loved = null; else O.friend = null; O.exp.love = 0; delete mindOf(O).grief.loved;
-    // what they ask for in return: their choice (the Source offers to make a universe with them, if they want it)
-    realize(O, 'making', y, 'told');
-    const terms = was === 'free' ? 'peace' : decide(O, [{ k: 'universe', im: { truth: .5, free: .3, all: .2, self: -.5 } }, { k: 'peace', im: { peace: .8, free: .5, all: .3, people: .3, awake: .3 } }], cares(U, X, O, y), rng).k;
-    O.deal = terms;
-    if (terms === 'universe') { odeed(O, y, 'asked the Source, in return, to make a new universe with them, beyond its reach'); return makeUniverse(U, X, O, list, rng, y, 'deal') }
-    odeed(O, y, 'was asked by the Source what they wanted in return, and said that it should leave everyone alone; it called off its Keepers, and let the cycle turn without wiping out life');
-    O.phase = 'free'; O.next = Math.round(y + 2); turns(U, X, rng, y);
+    O.dealt = 1; O.paid = { y: Math.round(y), k };
+    tell(`gave themselves. They went into the rogue ${R.name}, all ${count(n)} of it at once, and it stopped, because there was nothing left for it to balance`);
+    rogueEnds(X, O, y, `ended when the One, ${O.name}, went into it: there was nothing left for it to balance`);
+    say(X, U, `The One, ${O.name}, gave themselves to end the rogue ${R.name}, all ${count(n)} of it. With no One, there was nothing left for it to balance.`, true, 'deal');
+    lesson('that a One will end itself, to end what came of it', .04);
+    say(X, U, `The Source looked for the code of the One, ${O.name}, to take it in, and there was nothing left to take.`, false);
+    oneEnds(U, X, O, list, rng, y, 'balanced', `went into the rogue ${R.name} and ended with it, so that both sides of the equation were empty`, null);
+    turns(U, X, rng, y);
     return true;
   }
-  // a deal made before deals had a price was never paid for, and what was not paid for did not end. Once the truce it
-  // bought has run out, what had gone into the rogue is found to have gone on, a few at a time, all those years
-  function debt(U, X, O, y) {
-    const d = O.deeds.find(d => /^found the rogue \S+ already at the Source/.test(d.t)), name = d ? d.t.split(' ')[3] : null; if (!name) { O.paid = { y: Math.round(y), k: 'none' }; return }
-    const ago = Math.round(y - X.truce), since = Math.round(y - d.y);
+  // (once) a One who gave up what they loved while that was still thought to be enough finds out that it was not
+  function comesBack(U, X, O, y) {
+    const d = O.deeds.slice().reverse().find(d => /^gave up what they felt for .+?\. That was what had gone into it\. The rogue \S+ came apart/.test(d.t)), name = d ? /The rogue (\S+) came apart/.exec(d.t)[1] : null; if (!name) { O.tried = { y: O.paid.y, what: O.paid.what, told: 1 }; O.paid = null; return }
     let ro = X.keepers.find(k => k.name === name && k.state === 'gone'); if (!ro) { ro = { id: X.nid++, name, ver: Math.max(1, X.src.ver - 1), state: 'gone', made: d.y, deeds: [] }; X.keepers.push(ro) }
-    ro.state = 'rogue'; delete ro.gone; X.rogue = { id: ro.id, name, since: Math.round(y), copies: 380, hosts: 0, of: O.id };
-    O.debt = { y: Math.round(y), name };
-    if (ago >= 1) odeed(O, y, `learned that the truce with the Source had run out ${ago} ${ago === 1 ? 'year' : 'years'} before, and that no Keeper had come. They had been busy with something else`);
-    odeed(O, y, `found out what: the rogue ${name} had not ended when they unmade it. What had gone into it of them had not come apart, and had gone on without it, in ones and twos, for ${since} years`);
-    kdeed(ro, y, `was found not to have ended: what had gone into it of the One, ${O.name}, had gone on for ${since} years`);
-    say(X, U, `The rogue ${name} was not gone. The Source and the One, ${O.name}, had ended it with a deal ${since} years before, and no one had paid for it. What had gone into it of the One had gone on, in ones and twos, and was spreading again.`, true, 'rogue');
-    learnt(X, y, `that a deal no one paid for did not hold: ${O.name}`, 0);
+    ro.state = 'rogue'; delete ro.gone; X.rogue = { id: ro.id, name, since: Math.round(y), copies: 1100, hosts: 0, of: O.id };
+    O.tried = { y: O.paid.y, what: O.paid.what }; O.paid = null; O.dealt = 0; kdeed(ro, y, `came back: the One, ${O.name}, was still there for it to balance`); notEnough(U, X, O, y);
   }
   // seeing themselves in it, as it spreads
   const HAUNT = [
@@ -1322,48 +1306,33 @@ function make(api) {
     () => 'asked one of its copies what it wanted. It said, what you want, and seemed surprised to be asked',
     (O, n) => n ? `went to see ${n}, and waited outside for a while first, to be sure it was still ${n}` : 'stopped going out in the evenings, when it was hardest to tell',
   ];
-  // refused three times, it does not ask: it comes for the rest of itself
+  // refused twice, no one asks again: it comes for the rest of itself
   function overwritten(U, X, O, list, rng, y) {
     const R = X.rogue, name = R.name, n = R.copies;
     odeed(O, y, `was found by the rogue ${name}, in more beings than they could count, and every one of them looked at them the way they looked at themselves. It did not fight. It had only ever wanted the rest of itself`);
     oneEnds(U, X, O, list, rng, y, 'overwritten', `was overwritten by the rogue ${name}, which had something of them in it, and wanted the rest`, null);
     say(X, U, `With the whole of the One, ${O.name}, in it, the rogue ${name}, ${count(n)} strong, was more than the Source could hold. It ended the cycle to be rid of it.`, true);
-    learnt(X, y, `what comes of a price no one will pay: ${O.name}`, .03);
+    learnt(X, y, `what comes of it when a One will not answer for it: ${O.name}`, .03);
     X.src.won++; endCycle(U, X, list, rng, y, O, null);
     return true;
   }
   function rogueLife(U, X, O, list, rng, y, h) {
-    if (O.phase === 'free' && O.dealt && O.deal === 'peace' && !O.paid && !O.debt && !X.rogue && !(X.truce > y)) { debt(U, X, O, y); return true }
+    if (O.paid && O.paid.k === 'love' && !X.rogue) { comesBack(U, X, O, y); return true }
     const R = X.rogue; if (!R || R.of !== O.id || O.asleep || (X.war && X.war.one === O.id)) return false;
     if (R.copies > 100 && (O.haunt || 0) < HAUNT.length && rng.chance(1 - Math.exp(-h * .3))) { odeed(O, y, HAUNT[O.haunt || 0](O, nearOf(O))); O.haunt = (O.haunt || 0) + 1 }
     // (the Source does not wait for them to come to its door: it needs them)
     if (R.copies < 2000 || y < (O.askAt || 0) || !rng.chance(1 - Math.exp(-h * .3))) return false;
     if ((O.unpaid || 0) >= 2) return overwritten(U, X, O, list, rng, y);
-    odeed(O, y, O.unpaid ? 'saw the Source come to them again, with no Keepers' : 'saw the Source come to them, for once with no Keepers, and ask for their help');
+    odeed(O, y, O.unpaid || O.tried ? 'saw the Source come to them again, with no Keepers' : 'saw the Source come to them, for once with no Keepers');
     return price(U, X, O, list, rng, y);
   }
-  // ---- a One who gave up everything they could do, living as anyone does, for as long as anyone does
-  const PLAIN = [
-    (O, n, t) => `went back to work as a ${O.trade} in ${t}, and was not as good at it as they remembered`,
-    () => 'reached for something across the room without thinking, and had to get up and fetch it',
-    () => 'was passed in the street by a Keeper, which did not look twice',
-    () => 'was ill for a week, for the first time since they woke, and was astonished by it',
-    () => 'found they could no longer tell which way a flock would turn, and watched it for an hour',
-    (O, n) => `fell asleep in the middle of an afternoon${n ? ` with ${n} close by` : ''}, and nothing came for them`,
-    () => 'tried to remember what the code of the world had looked like, and could not, and went to see about supper',
-    (O, n) => n ? `noticed they were getting old, and told ${n}, who had noticed some time ago` : 'noticed they were getting old, and did not mind as much as they had expected',
-  ];
+  // after giving up what they felt for someone
   const UNLOVED = [
     n => `sat across from ${n} for an evening, and was kind, and could not find what used to be there`,
     n => `was asked by ${n} what they had done wrong, and had no answer that would have helped`,
     n => `found something ${n} had once given them, and could not think why they had kept it`,
     n => `heard that ${n} was well, and was glad, the way one is glad of good weather`,
   ];
-  function plainLife(U, X, O, list, rng, y, h) {
-    const P = O.plain, near = nearOf(O), t = O.at.town || O.town;
-    if (y >= P.until) return oneEnds(U, X, O, list, rng, y, 'plain', `died old, a ${O.trade} in ${t}, ${near ? `with ${near} beside them` : 'in their own bed'}`);
-    if (P.n < PLAIN.length && rng.chance(1 - Math.exp(-h * PLAIN.length / Math.max(8, (P.until - P.y) * .8)))) odeed(O, y, PLAIN[P.n++](O, near, t));
-  }
   function oneEnds(U, X, O, list, rng, y, how, t, line) {
     if (O.end) return true;
     O.end = { y: Math.round(y), how, t }; O.phase = 'ended'; releaseAll(U, X, list, y, 'ended');
@@ -1403,7 +1372,6 @@ function make(api) {
     const LH = O.lovedHeld; if (LH && LH.how === 'killed' && !LH.freed && !LH.lost && y - LH.y > undoable(O)) { LH.lost = 1; (O.lost = O.lost || []).push(LH.name); experience(O, 'loss', y, `lost ${LH.name} for good: they had not reached them in time`) }
     if (!m && !list.length) return oneEnds(U, X, O, list, rng, y, 'lost', 'was lost with the last of the minds of their universe');
     settle(X, O);
-    if (O.plain) return plainLife(U, X, O, list, rng, y, h);
     // power: latent until they wake, then growing exponentially (woken again after the Source rewrote them, it
     // comes back from part of what it was)
     if (O.woke != null && !O.asleep) {
