@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959196214.937933,
+ "year": 6959196217.994965,
  "launched": 1797561499014,
- "savedAt": 1798335481463,
+ "savedAt": 1798337315682,
  "universes": [
   "u1"
  ],
@@ -675,7 +675,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.84,
+   "sfr": 4.77,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -696,6 +696,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 441,
- "stateSha": "b610ac0b9a6d8bc539cae22546ae5279853ce7f7"
+ "record": 442,
+ "stateSha": "f5358ae5b68efda94a962b605040992ff2383fc4"
 }
