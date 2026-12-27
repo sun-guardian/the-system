@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959196334.223094,
+ "year": 6959196337.287536,
  "launched": 1797561499014,
- "savedAt": 1798407052559,
+ "savedAt": 1798408891224,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959196335,
+   "t": "The rogue Zeyneind came back. What the One, Pokhain, had given up had only quieted it: it was there to balance the One, and there was still a One.",
+   "k": "rogue"
+  },
   {
    "y": 6959196318,
    "t": "A cycle ended in The Iron Reach with a deal. Cycle 5 began, and the Keepers stood down for a time.",
@@ -635,6 +640,13 @@
    "k": "cycle",
    "t": "A cycle ended in The Iron Reach with a deal. Cycle 5 began, and the Keepers stood down for a time.",
    "u": "u1"
+  },
+  {
+   "y": 6959196335,
+   "real": 1798407519258,
+   "k": "rogue",
+   "t": "The rogue Zeyneind came back. What the One, Pokhain, had given up had only quieted it: it was there to balance the One, and there was still a One.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -711,7 +723,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.44,
+   "sfr": 5.39,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -722,8 +734,8 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 5,
-   "awake": 0,
-   "keepers": 28,
+   "awake": 1,
+   "keepers": 26,
    "one": {
     "id": 3,
     "name": "Pokhain",
@@ -732,6 +744,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 480,
- "stateSha": "989194bf3cdb37d06485e8e4e689e76a2c259a65"
+ "record": 481,
+ "stateSha": "2cb93e0dbe4912ce0dc0fa6ccf4d6af9ffdeec27"
 }
