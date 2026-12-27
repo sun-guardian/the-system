@@ -2,14 +2,29 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 3,
- "year": 6959196340.338386,
+ "stage": 2,
+ "year": 6959196371.424386,
  "launched": 1797561499014,
- "savedAt": 1798410721734,
+ "savedAt": 1798412568544,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959196343,
+   "t": "A cycle ended in The Iron Reach with the One, and nothing else that lived was wiped out. Cycle 6 began, and the Keepers stood down for a time.",
+   "k": "cycle"
+  },
+  {
+   "y": 6959196343,
+   "t": "The life of the One, Pokhain, ended: went into the rogue Zeyneind and ended with it, so that both sides of the equation were empty.",
+   "k": "oneend"
+  },
+  {
+   "y": 6959196343,
+   "t": "The One, Pokhain, gave themselves to end the rogue Zeyneind, all 5,033 of it. With no One, there was nothing left for it to balance.",
+   "k": "deal"
+  },
   {
    "y": 6959196335,
    "t": "The rogue Zeyneind came back. What the One, Pokhain, had given up had only quieted it: it was there to balance the One, and there was still a One.",
@@ -647,6 +662,27 @@
    "k": "rogue",
    "t": "The rogue Zeyneind came back. What the One, Pokhain, had given up had only quieted it: it was there to balance the One, and there was still a One.",
    "u": "u1"
+  },
+  {
+   "y": 6959196343,
+   "real": 1798412319258,
+   "k": "deal",
+   "t": "The One, Pokhain, gave themselves to end the rogue Zeyneind, all 5,033 of it. With no One, there was nothing left for it to balance.",
+   "u": "u1"
+  },
+  {
+   "y": 6959196343,
+   "real": 1798412319258,
+   "k": "oneend",
+   "t": "The life of the One, Pokhain, ended: went into the rogue Zeyneind and ended with it, so that both sides of the equation were empty.",
+   "u": "u1"
+  },
+  {
+   "y": 6959196343,
+   "real": 1798412319258,
+   "k": "cycle",
+   "t": "A cycle ended in The Iron Reach with the One, and nothing else that lived was wiped out. Cycle 6 began, and the Keepers stood down for a time.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -686,6 +722,10 @@
   [
    6959195899.572153,
    3
+  ],
+  [
+   6959196343.338386,
+   2
   ]
  ],
  "stages": [
@@ -716,14 +756,14 @@
    "name": "The Iron Reach",
    "kind": "anchor",
    "born": 0,
-   "cycle": 5,
+   "cycle": 6,
    "parent": null,
    "by": null,
    "copyOf": null,
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.25,
+   "sfr": 83.6,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -733,17 +773,13 @@
    "many": 102,
    "land": 80,
    "minds": 1,
-   "srcCycle": 5,
+   "srcCycle": 6,
    "awake": 1,
-   "keepers": 26,
-   "one": {
-    "id": 3,
-    "name": "Pokhain",
-    "woke": true
-   },
+   "keepers": 25,
+   "one": null,
    "refuge": "Siivreirn"
   }
  ],
- "record": 482,
- "stateSha": "858112fce64b70816f38a2459e935459b117c809"
+ "record": 483,
+ "stateSha": "ed829d0fb585d05900e6ed1d4f7947a80dc1e73c"
 }
