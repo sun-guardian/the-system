@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959196371.424386,
+ "year": 6959197469.884586,
  "launched": 1797561499014,
- "savedAt": 1798412568544,
+ "savedAt": 1798414399311,
  "universes": [
   "u1"
  ],
@@ -774,12 +774,12 @@
    "land": 80,
    "minds": 1,
    "srcCycle": 6,
-   "awake": 1,
-   "keepers": 25,
+   "awake": 0,
+   "keepers": 17,
    "one": null,
    "refuge": "Siivreirn"
   }
  ],
- "record": 483,
- "stateSha": "ed829d0fb585d05900e6ed1d4f7947a80dc1e73c"
+ "record": 484,
+ "stateSha": "16340e5c3b8676cc4ad96e874af7f5130951c9a4"
 }
