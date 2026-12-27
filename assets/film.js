@@ -11,7 +11,7 @@ const ord = n => ORD[n - 1] || `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : 
 // what each thing a One does looks like, acted out in their town
 const ACT = [
   // the rogue with something of them in it, and what it cost to end it
-  [/^was found by the rogue|^counted forty of it/, 'swarm'], [/^gave themselves\. They went into the rogue|^went into the rogue|^was overwritten by the rogue/, 'power'], [/^gave up everything they could do|^went back to work as a|^reached for something across the room|^was passed in the street|^was ill for a week|^found they could no longer tell|^fell asleep in the middle|^tried to remember what the code|^noticed they were getting old|^died old, a /, 'ordinary'], [/^gave up what they felt for/, 'loss'], [/^sat across from|^was asked by .+? what they had done wrong|^heard that .+? was well|^found something .+? had once given|^went to see /, 'friend'], [/^saw a stranger in|^found out what: the rogue/, 'witness'],
+  [/^was found by the rogue|^counted forty of it/, 'swarm'], [/^gave themselves\. They went into the rogue|^went into the rogue|^was overwritten by the rogue/, 'power'], [/^gave up what they felt for|^offered what they felt for/, 'loss'], [/^found that it had not been enough/, 'swarm'], [/^sat across from|^was asked by .+? what they had done wrong|^heard that .+? was well|^found something .+? had once given|^went to see /, 'friend'], [/^saw a stranger in|^found out what: the rogue/, 'witness'],
   [/^was born/, 'born'], [/^woke on their own|^was found and woken|^woke again|remembered what they were, and what the Source had done/, 'wake'], [/^made the world glitch|every shadow on .* pointed/, 'glitch'], [/^was consumed/, 'power'],
   // what they come to understand and set out to do
   [/^learned from the awakened what they knew/, 'learn'], [/^set out (for|to find|to bring|to undo)/, 'leave'], [/^went back among the living|^stayed among the living/, 'among'],
@@ -36,7 +36,7 @@ const ACT = [
 const actOf = t => (ACT.find(([re]) => re.test(t)) || [0, 'wonder'])[1];
 // what is shown as a scene of its own (vista.html): the sea, the sky, a shell up close, the town on the horizon
 const VISTA = [
-  [/^learned what the rogue .+? was: something of them|^was asked again what they would give/, 'insight', 'speak'],
+  [/^learned what the rogue .+? was: something of them|^was asked again what they would (give|do about)/, 'insight', 'speak'],
   // the Source, afraid of them: Harrows sent against the refuge, two doors, the Source rewritten
   [/had made Harrows/, 'harrows'], [/the Harrows came through its walls, and stopped them/, 'harrows', 'stop'], [/Harrows broke into|another refuge, .* to the Harrows/, 'harrows', 'fall'],
   [/^was brought before the Source, which/, 'doors'], [/^chose to forget, and let the Source rewrite them|^refused to forget/, 'doors', 'back'],
@@ -85,7 +85,7 @@ const PARTS = ['', 'Not knowing', 'Awake', 'Power', 'The Source'];
 const REPEAT_V = new Set(['waves', 'flock', 'shoal', 'shell', 'rise', 'stars', 'sea', 'songs', 'count', 'numbers', 'storm', 'ray', 'message']);
 const REPEAT = new Set(['fight', 'wonder', 'mend', 'protect', 'teach', 'hide', 'witness', 'ordinary', 'swarm']);
 const PART_N = ['', 'Part one', 'Part two', 'Part three', 'Part four'];
-const partOf = (k, t, was) => Math.max(was, /^felt the Source|^refused, and chose|^refused to forget|^chose to forget|^saw the Source turn everything|door of the Source|^saw the Source stop holding back|^was brought before the Source|^was caught by the Source|^rewrote the Source itself|Harrows|^found the Keymaker|given the key|^bargained|^fought the exile|^found the rogue|^unmade the rogue|^learned what the rogue|^learned that the truce with the Source|^found out what: the rogue|^was found by the rogue|^saw the Source come to them|^came out ahead|^was defeated by the defences|^chose to return|^worked with the Source|^reached past the Source|decided together/.test(t) ? 4 : /^could now reach/.test(t) ? 3 : k === 'wake' ? 2 : 1);
+const partOf = (k, t, was) => Math.max(was, /^felt the Source|^refused, and chose|^refused to forget|^chose to forget|^saw the Source turn everything|door of the Source|^saw the Source stop holding back|^was brought before the Source|^was caught by the Source|^rewrote the Source itself|Harrows|^found the Keymaker|given the key|^bargained|^fought the exile|^found the rogue|^unmade the rogue|^learned what the rogue|^learned that the truce with the Source|^found out what: the rogue|^was found by the rogue|^saw the Source come to them|^found that it had not been enough|^came out ahead|^was defeated by the defences|^chose to return|^worked with the Source|^reached past the Source|decided together/.test(t) ? 4 : /^could now reach/.test(t) ? 3 : k === 'wake' ? 2 : 1);
 
 // ---------- the film: their world, then a chapter for each thing they did (each once), then their end
 function build(O, opts) {

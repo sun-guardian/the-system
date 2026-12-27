@@ -243,7 +243,7 @@ function ctx() {
     n: A && A.one ? O.name : A && A.name, t: T.town.name, p: T.P.name, near: near.length, alone: !near.length, far: false, moving: !!(A && A.moving && !A.frozen), child: !!(A && A.child), doing: A && A.doing, keeper: !!(A && A.keeper), high: !!(A && (A._alt || 0) > 5 && A.moving), sea: T.sea, arms: F.limbs === 't', clear: !!F.clear, legs: /^l|^w/.test(F.limbs),
     night: w < .2 || w > .84, morning: w >= .2 && w < .36, day: w >= .3 && w < .7, evening: w >= .7 && w <= .84, market: !!att.market || !!(A && A.doing === 'market'), fire: att.k === 'group' && T.SC.fires.some(f => !f.vent && Math.hypot(f.x - m[0], f.y - m[1]) < 9), rain: weather().rain > .05, stars: T.P.know.includes('stars'), still: T.still, gone: T.unmade, oneHere: !!T.one,
   };
-  if (O) { const born = O.born; c.f = O.friend; c.l = O.loved; c.trade = O.trade; c.age = Math.floor(now - born); c.unknowing = O.phase === 'unknowing' && !O.asleep; c.awake = !!O.woke && O.phase !== 'unknowing' && O.phase !== 'plain'; c.plain = O.phase === 'plain'; c.unloved = !!O.unloved; { const X = ctl && ctl.u && ctl.u[O.u]; c.rogue = !!(X && X.rogue && X.rogue.of === O.id) } c.drivenOut = (O.deeds || []).some(d => /^was driven out of/.test(d.t) && d.t.includes(T.town.name)); c.sameTown = O.town === T.town.name; c.a = c.age }
+  if (O) { const born = O.born; c.f = O.friend; c.l = O.loved; c.trade = O.trade; c.age = Math.floor(now - born); c.unknowing = O.phase === 'unknowing' && !O.asleep; c.awake = !!O.woke && O.phase !== 'unknowing'; c.unloved = !!O.unloved; { const X = ctl && ctl.u && ctl.u[O.u]; c.rogue = !!(X && X.rogue && X.rogue.of === O.id) } c.drivenOut = (O.deeds || []).some(d => /^was driven out of/.test(d.t) && d.t.includes(T.town.name)); c.sameTown = O.town === T.town.name; c.a = c.age }
   if (att.b) { const b = att.b; c.inst = b.inst; c.hut = b.hut; c.tower = !b.inst && b.fl > 5; c.home = !b.inst && !b.hut && b.fl <= 5 } return c;
 }
 function put(t, ms) { const el = $('say'); el.textContent = t; el.classList.add('on'); saying = performance.now() + (ms || 3400 + t.length * 62); lastSaid = T1 }
@@ -264,7 +264,7 @@ function talk() {
 // who (or what) it's looking at
 function nameOf(A) {
   const O = T.O, doing = A.frozen ? 'stopped where they stood' : T.doing(A);
-  if (A.one) { const yrs = Math.floor(V2.yearNow(meta) - O.born); return [`<b class="one">${esc(O.name)}</b>`, `${O.phase === 'plain' ? 'The One, once' : 'The One'}${O.phase === 'unknowing' ? ', though they do not know it' : ''}. ${yrs} years old${O.trade ? `, ${article(O.trade)}` : ''}.`] }
+  if (A.one) { const yrs = Math.floor(V2.yearNow(meta) - O.born); return [`<b class="one">${esc(O.name)}</b>`, `The One${O.phase === 'unknowing' ? ', though they do not know it' : ''}. ${yrs} years old${O.trade ? `, ${article(O.trade)}` : ''}.`] }
   if (A.role === 'watch') return [`<b>${A.name ? esc(A.name) : 'An officer of the watch'}</b>`, `${esc(cap(A.note || 'the watch'))}, ${doing}.${A.keeper ? ` In truth the Keeper ${esc(A.keeper.name)}.` : ''}`];
   if (A.name) return [`<b>${esc(A.name)}</b>`, `${esc(cap(A.note || `of the ${T.P.name}`))}, ${doing}.`];
   return [`<b>${A.child ? 'A child' : A.role === 'elder' ? 'An elder' : A.soldier ? 'A soldier' : `One of the ${esc(T.P.name)}`}</b>`, `${cap(doing)}.`];
