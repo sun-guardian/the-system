@@ -64,12 +64,12 @@ const watchWord = a => a < .1 ? 'calm' : a < .3 ? 'watchful' : a < .6 ? 'on aler
 const reachWord = r => r < 0 ? 'only themselves: they had not woken' : REACH[r];
 const whereWord = a => a ? (a.town ? `${a.town} on ${a.name}` : a.name) : 'somewhere';
 const oneLink = (O, label) => `<a href="${V2.link('one.html', { o: O.id })}">${esc(label || O.name)}</a>`;
-const PHASE = { unknowing: 'not knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free, after the contest', ended: 'gone' };
+const PHASE = { unknowing: 'not knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free, after the contest', plain: 'living an ordinary life, having given up everything they could do', ended: 'gone' };
 // (a One the Source caught and rewrote into an ordinary life doesn't know what they are either, but not for the first time)
 const phaseWord = O => O.asleep ? 'rewritten by the Source into an ordinary life, remembering nothing of what they are' : PHASE[O.phase] || O.phase;
 // how far the Source has gone against a One, as it comes to fear them
 const FEAR = ['watching them', 'warning them, harming no one', 'holding lives still to move them', 'hunting them with Keepers made against them alone, in threes', 'taking those they love', 'sending Harrows against the refuge', 'setting them a choice, to watch what they choose', 'trying to rewrite the One themselves'];
-const ENDS = { became: 'rewrote the Source and took its place', killed: 'killed by Keepers', old: 'died old', defeated: 'defeated at the Source', returned: 'returned to the Source', made: 'consumed making a new universe', ended: 'ended with their universe', beyond: 'went beyond the System', lost: 'lost with the last minds of their universe' };
+const ENDS = { became: 'rewrote the Source and took its place', killed: 'killed by Keepers', old: 'died old', defeated: 'defeated at the Source', returned: 'returned to the Source', made: 'consumed making a new universe', ended: 'ended with their universe', beyond: 'went beyond the System', lost: 'lost with the last minds of their universe', balanced: 'ended themselves, to end the rogue', plain: 'gave up their power, and died old', overwritten: 'overwritten by the rogue' };
 // ---- a One's mind, as the record shows it: not a bigger brain, but a capacity for thought beyond any other
 // being's, and what it learned (from its own choices, and from the Ones before it)
 const OSEES = ['hunted', 'alert', 'watch', 'threat', 'shield', 'awake', 'belief', 'key', 'keymaker', 'reach', 'left', 'persecution', 'love', 'loss', 'wonder', 'promise', 'forced', 'rogue', 'lessons'];

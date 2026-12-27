@@ -502,7 +502,7 @@ const lastChoice = () => O && O.choices && O.choices.length ? O.choices[O.choice
 function hiding() { return O && O.hide && O.hide > yearNowF() }
 function oneRole() {
   if (!O) return 'gather';
-  if (O.phase === 'unknowing') return { fisher: SC.water ? 'water' : 'market', weaver: 'craft', builder: SC.pois.some(q => q.kind === 'site') ? 'site' : 'craft', healer: 'gather', scribe: age >= 1 ? 'market' : 'gather', boatwright: SC.water ? 'water' : 'craft', singer: 'gather', farmer: age === 0 ? 'forage' : 'field', trader: SC.pois.some(q => q.kind === 'market') ? 'market' : 'gather' }[O.trade] || 'gather';
+  if (O.phase === 'unknowing' || O.phase === 'plain') return { fisher: SC.water ? 'water' : 'market', weaver: 'craft', builder: SC.pois.some(q => q.kind === 'site') ? 'site' : 'craft', healer: 'gather', scribe: age >= 1 ? 'market' : 'gather', boatwright: SC.water ? 'water' : 'craft', singer: 'gather', farmer: age === 0 ? 'forage' : 'field', trader: SC.pois.some(q => q.kind === 'market') ? 'market' : 'gather' }[O.trade] || 'gather';
   return hiding() ? 'craft' : RA.chance(.5) ? 'gather' : 'market';
 }
 function oneDoing() {
@@ -518,12 +518,14 @@ function oneDoing() {
     const w = { fisher: SC.water ? 'fishing at the water' : 'mending nets', weaver: 'weaving outside their home', builder: 'helping to build a house', healer: 'tending the sick', scribe: P.know.includes('writing') ? 'writing for those who cannot' : 'telling the old stories', boatwright: SC.water ? 'working on a boat by the water' : 'shaping wood for a boat', singer: 'singing for anyone who will listen', farmer: age === 0 ? 'gathering food at the edge of the camp' : 'working in the fields', trader: 'trading at the market' }[O.trade] || 'going about their day';
     return `${O.name} is ${w}, an ordinary ${O.trade} as far as anyone can tell. They do not yet know what they are.`;
   }
+  if (O.phase === 'plain') return `${O.name} gave up everything they could do, and lives here now as an ordinary ${O.trade}, remembering all of it.`;
   if (hiding()) return `${O.name} is in hiding from the Keepers, and goes about unseen.`;
   // what the Source is doing to them now, as it comes to fear them
   const X = H && H.control && H.control.u[O.u], L = O.lovedHeld && !O.lovedHeld.freed ? O.lovedHeld : null;
   if (X && X.siege) return `${O.name} is awake, and knows what they are. The Source has sent ${Number(X.siege.n).toLocaleString('en-US')} Harrows to break into the refuge, ${X.siege.refuge}, and they are cutting through its walls.`;
   if (L) return `${O.name} is awake, and knows what they are. The Source has taken ${L.name}${L.how === 'forgot' ? ', and rewritten them into a stranger' : ', and holds them where no one can reach'}, to see what ${O.name} will give for one life.`;
   if (X && X.against && X.against.one === O.id) return `${O.name} is awake, and knows what they are. The Source has made Keepers against them alone; they come in threes.`;
+  if (X && X.rogue && X.rogue.of === O.id) return `${O.name} is awake, and knows what they are. The rogue ${X.rogue.name} has something of them in it, and is spreading: ${Number(X.rogue.copies).toLocaleString('en-US')} beings, so far.`;
   const c = lastChoice();
   return `${O.name} is awake, and knows what they are. ${{ protect: 'They keep watch over their people.', teach: 'They wake those who are ready.', fight: 'They are hunted, and fight back.', seek: 'They are searching for the Keymaker.', source: 'They are making for the Source.', mend: 'They are quietly mending the world.' }[c] || ''}`.trim();
 }

@@ -202,7 +202,7 @@ const ACT_OF = [
 const actOf = t => (ACT_OF.find(([re]) => re.test(t)) || [0, 'wonder'])[1];
 const howOf = t => /unmade|came out ahead/.test(t) ? 'unmade' : /wounded|barely escaped/.test(t) ? 'wounded' : /survived/.test(t) ? 'survived' : '';
 const ACT_TITLE = { born: 'The One is born', wake: 'The One wakes', glitch: 'The world glitches around them', teach: 'The One wakes others', fight: 'The One fights', hide: 'The One hides', protect: 'The One stands guard', questioned: 'The One is questioned', leave: 'The One is driven out', love: 'The One falls in love', cross: 'The One crosses to another world', mend: 'The One mends the world', wonder: 'Something only the One could do' };
-const PHASE_WORDS = { unknowing: 'not yet knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free, after the contest' };
+const PHASE_WORDS = { unknowing: 'not yet knowing what they are', awake: 'awake, and growing', contest: 'at the Source', free: 'living free, after the contest', plain: 'living an ordinary life, having given up everything they could do' };
 const CHOICE_WORDS = { protect: 'They keep watch over their people.', teach: 'They wake those who are ready.', fight: 'They are hunted, and fight back.', seek: 'They are searching for the Keymaker.', source: 'They are making for the Source.', mend: 'They are quietly mending the world.' };
 function doingOf(O) {
   if (O.phase === 'unknowing') return `${O.name} lives as an ordinary ${O.trade}, as far as anyone can tell, and does not yet know what they are. Here is their town, going about its day.`;

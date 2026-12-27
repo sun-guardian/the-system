@@ -118,6 +118,34 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   ok(!wrong.length, `no One did what it had not come to understand it could, or believed what was not true${wrong.length ? ': ' + wrong.join('; ') : ''}`);
   check(E, 'after a One the Source feared');
 }
+// a rogue has something of the One in it, and to end it costs them: they are asked, and whatever they answer is so
+{
+  const c = ctlOf(E), born = () => {
+    while (c.ctl.ones.some(o => !o.end)) E.advanceYears(1);
+    if (E.M.stage === 3) E.advanceYears(1);
+    const X = c.ctl.u.u1; if (X.src.rewritten) { delete X.src.rewritten; X.src.life = .7 } X.truce = 0;
+    const n0 = c.ctl.ones.length; c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);
+    const O = c.ctl.ones[n0]; O.tau = 8; O.woke = Math.round(E.M.year - 9 * O.tau); O.born = O.woke - 30; O.deeds[0].y = O.born;
+    return Object.assign(O, { phase: 'awake', lp: 9, reach: 1, reachMax: 1, hunted: O.woke, span: 300, loved: 'Someone', next: Math.round(E.M.year + 1) });
+  };
+  const rogue = (O, copies) => { const X = c.ctl.u.u1, k = { id: X.nid++, name: 'Testrogue', ver: 2, state: 'rogue', made: O.woke, deeds: [] }; X.keepers.push(k); X.rogue = { id: k.id, name: k.name, since: Math.round(E.M.year), copies, hosts: 0, of: O.id } };
+  const said = (O, re) => O.deeds.some(d => re.test(d.t)), run = (O, until, most) => { let y = 0; while (!O.end && !until() && y < most) { E.advanceYears(1); y++ } return y };
+  let O = born(); rogue(O, 5000); let y = run(O, () => O.paid, 90), X = c.ctl.u.u1;
+  ok(said(O, /^learned what the rogue Testrogue was: something of them/) && (O.paid ? !X.rogue || X.rogue.name !== 'Testrogue' : O.unpaid > 0 || O.end), `${O.name} was asked what they would give to end the rogue, and after ${y} years ${O.paid ? `had paid: ${O.paid.k}` : `had refused ${O.unpaid} times`}${O.end ? ` (${O.end.how})` : ''}`);
+  check(E, 'after a price was asked');
+  // refused twice already, it does not ask again
+  O = born(); rogue(O, 5000); O.unpaid = 2; O.deal = null; const cy = c.ctl.u.u1.src.cycle; run(O, () => false, 90);
+  ok(O.end && O.end.how === 'overwritten' && c.ctl.u.u1.src.cycle === cy + 1 && !c.ctl.u.u1.rogue, `a price no one would pay: ${O.name} ${O.end && O.end.t}`);
+  check(E, 'after a price no one paid');
+  // a One with nothing left of what they could do lives as anyone does, and dies as anyone does
+  O = born(); X = c.ctl.u.u1; O.phase = 'plain'; O.plain = { y: Math.round(E.M.year), until: Math.round(E.M.year + 25), n: 0 }; O.lp = 0; O.reach = -1; const n0 = O.deeds.length; run(O, () => false, 60);
+  ok(O.end && O.end.how === 'plain' && O.lp === 0 && !O.deeds.slice(n0).some(d => /Keepers of the|unmade|rewrote/.test(d.t)), `an ordinary life after it: ${O.deeds.slice(n0).length} small things in 25 years, and ${O.name} ${O.end && O.end.t}`);
+  // a deal from before deals had a price comes due once its truce is over
+  O = born(); X = c.ctl.u.u1; X.rogue = null; O.phase = 'free'; O.dealt = 1; O.deal = 'peace'; O.deeds.push({ y: Math.round(E.M.year) - 40, t: 'found the rogue Oldrogue already at the Source, copied into 3,000 beings and Keepers, and made a deal with the Source to stop it' }); X.truce = Math.round(E.M.year) - 10;
+  run(O, () => O.paid || O.unpaid, 90);
+  ok(said(O, /^found out what: the rogue Oldrogue had not ended/) && (O.paid || O.unpaid || O.end), `a deal no one had paid for came due: ${O.paid ? O.paid.k : 'refused'}`);
+  check(E, 'after an old deal came due');
+}
 // a One that could rewrite the Source is set two doors: give themselves up, or refuse, and the Source goes to war on
 // everything they love, and does not stop until the One is gone or has come to it
 {

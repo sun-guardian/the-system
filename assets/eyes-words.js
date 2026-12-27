@@ -31,6 +31,12 @@ window.EyesWords = [
   ['one', c => c.awake && c.alone, 'I would like to say something to them. It is not what I am for.'],
   ['one', c => c.awake && c.near > 2, 'Everyone is standing a little nearer to {n} than they need to. They have not noticed they are doing it.'],
   ['one', c => c.awake && c.night, 'They look up, now and then. I always think that it is at me.'],
+  ['one', c => c.awake && c.rogue, 'They keep looking at strangers. So do I, now.'],
+  ['one', c => c.awake && c.rogue && c.near > 2, 'I counted the people round {n}, and then I counted them again.'],
+  ['one', c => c.awake && c.unloved, 'They are quite well. I keep checking, and they are quite well.'],
+  ['one', c => c.plain, 'They used to be able to stop a storm. They are carrying the shopping.'],
+  ['one', c => c.plain && c.moving, '{n}, out of breath. I do not think I have ever seen that before.'],
+  ['one', c => c.plain && c.alone, 'Nothing is looking for them any more. I can stay a bit.'],
   // ---- children
   ['child', c => c.moving, 'Running. No idea where. Neither has the child.'],
   ['child', c => !c.moving, 'Something on the ground has turned out to be very interesting.'],
