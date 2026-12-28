@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200698.957402,
+ "year": 6959200702.050759,
  "launched": 1797561499014,
- "savedAt": 1798438256086,
+ "savedAt": 1798440112100,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200701,
+   "t": "The One, Anein, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959200668,
    "t": "A One was born: Anein, of the Codo, on Selazyani. No one knew it, least of all Anein.",
@@ -695,6 +700,13 @@
    "k": "one",
    "t": "A One was born: Anein, of the Codo, on Selazyani. No one knew it, least of all Anein.",
    "u": "u1"
+  },
+  {
+   "y": 6959200701,
+   "real": 1798439482200,
+   "k": "onewoke",
+   "t": "The One, Anein, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -779,7 +791,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.23,
+   "sfr": 7.81,
    "bh": 6250000000,
    "systems": 650,
    "planets": 1248,
@@ -791,15 +803,15 @@
    "minds": 1,
    "srcCycle": 6,
    "awake": 0,
-   "keepers": 14,
+   "keepers": 15,
    "one": {
     "id": 4,
     "name": "Anein",
-    "woke": false
+    "woke": true
    },
    "refuge": "Siivreirn"
   }
  ],
- "record": 497,
- "stateSha": "ab95aafe9bca8a2d331608d328d7ed3f51082fbc"
+ "record": 498,
+ "stateSha": "6090ce2cc56dd7fe4d0d4e9ce91775092561c01c"
 }
