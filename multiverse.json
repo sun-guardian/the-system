@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200769.397671,
+ "year": 6959200772.479202,
  "launched": 1797561499014,
- "savedAt": 1798480520247,
+ "savedAt": 1798482369166,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200769,
+   "t": "On Elobeik, 210 light-years from Selazyani, the Varu have started to talk. It has been 5,000 years. They have no eyes, and nobody has ever told them that there are stars.",
+   "k": "others"
+  },
   {
    "y": 6959200766,
    "t": "There is somebody at Miakanarn, 340 light-years from Selazyani. The Thekhasken have been thinking for 15,000 years. They find their way by listening to the shape of a sound, and have a great many opinions.",
@@ -779,6 +784,13 @@
    "k": "others",
    "t": "There is somebody at Miakanarn, 340 light-years from Selazyani. The Thekhasken have been thinking for 15,000 years. They find their way by listening to the shape of a sound, and have a great many opinions.",
    "u": "u1"
+  },
+  {
+   "y": 6959200769,
+   "real": 1798480520803,
+   "k": "others",
+   "t": "On Elobeik, 210 light-years from Selazyani, the Varu have started to talk. It has been 5,000 years. They have no eyes, and nobody has ever told them that there are stars.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -863,16 +875,16 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 7.01,
+   "sfr": 6.82,
    "bh": 6250000000,
-   "systems": 701,
-   "planets": 1514,
-   "hab": 227,
+   "systems": 720,
+   "planets": 1606,
+   "hab": 243,
    "seed": 1249925610,
-   "living": 311,
-   "many": 146,
-   "land": 117,
-   "minds": 6,
+   "living": 339,
+   "many": 159,
+   "land": 128,
+   "minds": 7,
    "ruins": 1,
    "srcCycle": 6,
    "awake": 0,
@@ -885,6 +897,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 520,
- "stateSha": "d2d8c3e946c0e55981e9e73042c93dc257ac6e41"
+ "record": 521,
+ "stateSha": "1d2adce26a50fac4acd73b6bf7c833a35ec307ad"
 }
