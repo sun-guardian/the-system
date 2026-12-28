@@ -9,6 +9,19 @@
 <meta name="claude:search" content="The System's multiverse shown as glowing threads through time, one per universe, with milestones such as the big bang, the first stars and the first galaxy marked along them. You scroll through time and tap a thread to enter its universe. A dark, starlit timeline view of a living simulation.">
 <link rel="stylesheet" href="assets/v2.css">
 <link rel="icon" href="data:,">
+<style>
+/* the canvas is exactly the part of the screen that can be seen, also while a phone's address bar comes and goes */
+#cv{height:100vh;height:100dvh}
+#zoom{display:inline-flex;gap:8px}#zoom .btn{min-width:40px;text-align:center}
+/* on a short screen (a small phone, or one turned on its side) the buttons share one row that slides, and the words make room */
+@media (max-height:620px){
+  #hd .wide{display:none}
+  #tools{flex-wrap:nowrap;right:0;overflow-x:auto;scrollbar-width:none;padding-right:130px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 170px),transparent calc(100% - 118px));mask-image:linear-gradient(90deg,#000 calc(100% - 170px),transparent calc(100% - 118px))}
+  #zoom{order:-1}#tools::-webkit-scrollbar{display:none}#tools .btn{white-space:nowrap;flex:none}
+  #sideb{top:auto;bottom:calc(36px + var(--barh))}
+}
+@media (max-height:480px){#hd{top:8px}#hd .crumbs{display:none}#hd h1{font-size:19px}#hd p{margin-top:1px;font-size:13px}#credit{display:none}#tools,#sideb{bottom:calc(10px + var(--barh))}}
+</style>
 </head>
 <body>
 <canvas id="cv" aria-label="The multiverse as threads through time"></canvas>
@@ -17,7 +30,7 @@
   <h1>The System</h1>
   <p id="st">Opening the record…</p>
   <p id="stage"></p>
-  <p class="wide">Every universe is a thread through time. It begins where its universe began, branches where a new universe is made from it, and ends only if a universe is destroyed. Drag or scroll to move through time, and tap a thread to enter its universe.</p>
+  <p class="wide">Every universe is a thread through time. It begins where its universe began, branches where a new universe is made from it, and ends only if a universe is destroyed. Drag to move through time, scroll or pinch to zoom, and tap a thread to enter its universe.</p>
 </header>
 <aside id="side">
   <button id="closeb" aria-label="Close the panel">×</button>
@@ -27,7 +40,7 @@
   <div class="pane" id="pA"></div>
 </aside>
 <button class="btn" id="sideb">Universes</button>
-<div id="tools"><a class="btn" id="hlb" href="highlights.html">Highlights</a><a class="btn" id="lgb" href="legends.html">Legends</a><a class="btn" id="oneb" hidden></a><a class="btn" id="eyesb" href="storyteller.html" hidden>Through the Storyteller's eyes</a><button class="btn" id="nowb">Back to now</button><button class="btn" id="allb">All of time</button></div>
+<div id="tools"><a class="btn" id="hlb" href="highlights.html">Highlights</a><a class="btn" id="lgb" href="legends.html">Legends</a><a class="btn" id="oneb" hidden></a><a class="btn" id="eyesb" href="storyteller.html" hidden>Through the Storyteller's eyes</a><span id="zoom"><button class="btn" id="outb" aria-label="Zoom out: more time">−</button><button class="btn" id="inb" aria-label="Zoom in: less time">+</button></span><button class="btn" id="nowb">Back to now</button><button class="btn" id="allb">All of time</button></div>
 <div id="tip" hidden></div>
 <div id="credit">Created by Ryan Yorke</div>
 <div id="preview" hidden></div>
@@ -58,10 +71,17 @@ const freeWidth = () => { const side = $('side'); return side.hidden || V2.show 
 const clockNow = () => Math.max(Date.now(), meta.savedAt || 0, meta.launched || 0);
 const X = ms => (ms - view.a) / (view.b - view.a) * Wv;
 const T = x => view.a + x / Wv * (view.b - view.a);
-function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr }
+function resize() {
+  const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, cw = Math.round(w * d), ch = Math.round(h * d);
+  dpr = d; W = w; H = h; if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch;
+}
+// the space between the words above and the buttons below, where the timeline can be read
+let top0 = 0, bot0 = 0;
 function threadY() {
-  const hd = $('hd').getBoundingClientRect().bottom, side = $('side'), phone = innerWidth <= 700, bottom = phone && !side.hidden ? side.getBoundingClientRect().top : H - 90;
-  return Math.max(hd + 140, (hd + bottom) / 2);
+  const hd = $('hd').getBoundingClientRect().bottom, side = $('side'), phone = innerWidth <= 700, tools = $('tools').getBoundingClientRect(), bottom = phone && !side.hidden ? side.getBoundingClientRect().top : tools.height ? tools.top : H - 90;
+  top0 = hd; bot0 = Math.max(bottom, hd + 60);
+  // (what is drawn reaches about 135 above the thread and 122 below it: where there is less room than that, it shares it out)
+  const room = bot0 - top0; return room > 262 ? Math.max(hd + 140, (hd + bot0) / 2) : top0 + room * .52;
 }
 function draw(nowP) {
   if (!window.__drawn) window.__drawn = performance.now(); // a scene in the highlights is ready to be seen
@@ -75,12 +95,13 @@ function draw(nowP) {
   sh.forEach((s0, i) => { if (s0[1] !== 3) return; const nx = sh[i + 1]; stages.push({ from: V2.realAt(meta, s0[0]), to: nx ? V2.realAt(meta, nx[0]) : now, col: 'rgba(255,214,140,', label: 'A One lives' }) });
   for (const s of stages) { const a = Math.max(0, X(s.from)), b = Math.min(right, X(s.to)); if (b > a) { const g = ctx.createLinearGradient(0, y0 - 125, 0, y0 + 125); g.addColorStop(0, s.col + '0)'); g.addColorStop(.5, s.col + '.07)'); g.addColorStop(1, s.col + '0)'); ctx.fillStyle = g; ctx.fillRect(a, y0 - 125, b - a, 250); ctx.fillStyle = s.col + '.6)'; ctx.font = '12px Figtree,system-ui,sans-serif'; ctx.textAlign = 'left'; if (b - a > 90) ctx.fillText(s.label.toUpperCase(), a + 8, y0 - 112) } }
   // time ticks: real time below, the world's years above them
+  const ty = Math.min(80, bot0 - 42 - y0);
   ctx.strokeStyle = 'rgba(163,188,182,.12)'; ctx.fillStyle = '#6f8a84'; ctx.font = '12px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 1;
-  const span = view.b - view.a, steps = [60e3, 300e3, 900e3, 1800e3, 3600e3, 7200e3, 21600e3, 43200e3, 86400e3, 172800e3, 604800e3], step = steps.find(s => span / s < Math.max(3, W / 140)) || 604800e3;
+  const span = view.b - view.a, steps = [60e3, 300e3, 900e3, 1800e3, 3600e3, 7200e3, 21600e3, 43200e3, 86400e3, 172800e3, 604800e3, 1209600e3, 2419200e3, 4838400e3], step = steps.find(s => span / s < Math.max(3, W / 140)) || 9676800e3;
   for (let k = Math.ceil((view.a - meta.launched) / step), n = 0; n < 400; k++, n++) {
     const ms = meta.launched + k * step, x = X(ms); if (x > right) break; if (ms < meta.launched || ms > now) continue;
-    ctx.beginPath(); ctx.moveTo(x, y0 + 80); ctx.lineTo(x, y0 + 88); ctx.stroke();
-    ctx.fillText(k === 0 ? 'launch' : '+' + real(k * step).replace(' minutes', ' min'), x, y0 + 103); ctx.fillText(k === 0 ? 'year 0' : years(yearAt(ms)).replace(' years', ' yrs'), x, y0 + 118);
+    ctx.beginPath(); ctx.moveTo(x, y0 + ty); ctx.lineTo(x, y0 + ty + 8); ctx.stroke();
+    ctx.fillText(k === 0 ? 'launch' : '+' + real(k * step).replace(' minutes', ' min'), x, y0 + ty + 23); ctx.fillText(k === 0 ? 'year 0' : years(yearAt(ms)).replace(' years', ' yrs'), x, y0 + ty + 38);
   }
   // the threads
   threads = []; const boxes = [];
@@ -136,13 +157,13 @@ function draw(nowP) {
     const label = small(m) || NAMES[m.k] || m.k, w = ctx.measureText(label).width + 8;
     for (const dy of [-46, 36, -62, 52, -78, 68]) {
       const box = [x - w / 2, th.y + dy - 12, x + w / 2, th.y + dy + 4];
-      if (box[0] < 0 || box[2] > right || boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      if (box[1] < top0 - 6 || box[3] > y0 + ty - 2 && th.y === y0 || box[0] < 0 || box[2] > right || boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       boxes.push(box); ctx.strokeStyle = 'rgba(163,188,182,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, th.y + (dy < 0 ? -r : r)); ctx.lineTo(x, th.y + dy + (dy < 0 ? 4 : -12)); ctx.stroke();
       ctx.fillStyle = m === hover ? '#e9f2ee' : col; ctx.textAlign = 'center'; ctx.fillText(label, x, th.y + dy); break;
     }
   });
   // now
-  if (xNow <= right) { ctx.strokeStyle = 'rgba(255,196,110,.5)'; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(xNow, y0 - 120); ctx.lineTo(xNow, y0 + 90); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ffc46e'; ctx.textAlign = 'center'; ctx.font = '600 13px Figtree,system-ui,sans-serif'; ctx.fillText('now', xNow, y0 - 126) }
+  if (xNow <= right) { ctx.strokeStyle = 'rgba(255,196,110,.5)'; ctx.setLineDash([3, 5]); ctx.beginPath(); const nt = Math.max(top0 + 20, y0 - 120); ctx.moveTo(xNow, nt); ctx.lineTo(xNow, y0 + Math.min(90, ty + 10)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ffc46e'; ctx.textAlign = 'center'; ctx.font = '600 13px Figtree,system-ui,sans-serif'; ctx.fillText('now', Math.min(xNow, right - 16), nt - 6) }
   if (nowP - lastDom > 1000) { lastDom = nowP; status() }
   requestAnimationFrame(draw);
 }
@@ -152,23 +173,54 @@ function status() {
   $('stage').textContent = `${st.label}: ${V2.paceWords(st)}.`;
 }
 // pointing and dragging
-function markAt(x, y) { let best = null, bd = 14; for (const m of meta.marks || []) { if (m._y == null) continue; const d = Math.hypot(X(m.real) - x, m._y - y) + (m.s ? 4 : 0); if (d < bd) { bd = d; best = m } } return best }
+function markAt(x, y, reach) { let best = null, bd = reach || 14; for (const m of meta.marks || []) { if (m._y == null) continue; const d = Math.hypot(X(m.real) - x, m._y - y) + (m.s ? 4 : 0); if (d < bd) { bd = d; best = m } } return best }
 function threadAt(x, y) { return threads.find(th => x >= th.a - 10 && x <= th.b + 30 && Math.abs(y - th.y) < 24) }
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, a: view.a, b: view.b, moved: 0 } });
+// how much time may be on screen, and how far from the story it may wander: there is always something of it to see
+function look(a, b) {
+  const now = clockNow(), all = Math.max(60000, now - meta.launched), span = Math.max(20000, Math.min(all * 4, b - a)), mid = Math.max(meta.launched - span * .3, Math.min(now + span * .3, (a + b) / 2));
+  view.a = mid - span / 2; view.b = mid + span / 2;
+}
+// closer or further, keeping the moment at x where it is
+function zoomAt(x, k) { const at = T(x), now = clockNow(), all = Math.max(60000, now - meta.launched), s0 = view.b - view.a, s = Math.max(20000, Math.min(all * 4, s0 * k)); look(at - (at - view.a) * s / s0, at + (view.b - at) * s / s0) }
+// fingers (or a mouse) on the timeline: one moves it; two hold the two moments they touched, and stretch the time between
+const down = new Map(); let grab = null;
+function regrab(moved) {
+  const p = [...down.values()]; if (!p.length) { grab = drag = null; return }
+  const x = p.length > 1 ? (p[0].x + p[1].x) / 2 : p[0].x; grab = { n: Math.min(2, p.length), x, d: p.length > 1 ? Math.max(24, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)) : 0, at: T(x), span: view.b - view.a };
+  drag = { x: p[0].x, y: p[0].y, moved: moved || (p.length > 1 ? 99 : 0) };
+}
+function pull() {
+  const p = [...down.values()]; if (!grab || !p.length) return;
+  const x = grab.n > 1 ? (p[0].x + p[1].x) / 2 : p[0].x, all = Math.max(60000, clockNow() - meta.launched);
+  const span = grab.n > 1 ? Math.max(20000, Math.min(all * 4, grab.span * grab.d / Math.max(24, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)))) : grab.span;
+  const a = grab.at - x / Wv * span; look(a, a + span);
+}
+const lift = e => { if (!down.delete(e.pointerId)) return; regrab(drag ? drag.moved : 0) };
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId) } catch (x) {} if (down.size >= 2) return; down.set(e.pointerId, { x: e.clientX, y: e.clientY }); regrab() });
+cv.addEventListener('pointercancel', lift);
+for (const n of ['gesturestart', 'gesturechange']) cv.addEventListener(n, e => e.preventDefault());   // (Safari's own page zoom)
 cv.addEventListener('pointermove', e => {
-  if (drag) { const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); const k = (drag.b - drag.a) / W; view.a = drag.a - dx * k; view.b = drag.b - dx * k; return }
-  const m = markAt(e.clientX, e.clientY), th = !m && threadAt(e.clientX, e.clientY); hover = m; const tp = $('tip');
+  const f = down.get(e.pointerId); if (down.size && !f) return;
+  if (f) { f.x = e.clientX; f.y = e.clientY; drag.moved = Math.max(drag.moved, Math.hypot(f.x - drag.x, f.y - drag.y)); if (drag.moved > (e.pointerType === 'touch' ? 10 : 5)) { $('tip').hidden = true; hover = null; pull() } return }
+  const m = markAt(e.clientX, e.clientY, e.detail === 1 ? 24 : 14), th = !m && threadAt(e.clientX, e.clientY); hover = m; const tp = $('tip');
   cv.style.cursor = m || th ? 'pointer' : 'grab';
   if (m) { tp.innerHTML = `<b>${esc(NAMES[m.k] || m.k)}</b>${esc(m.t)}<br>${m.y < 1 ? 'At the very start' : years(m.y) + ' after the big bang'}, ${real(Date.now() - m.real)} ago in real time.`; tp.hidden = false }
   else if (th) { tp.innerHTML = th.ended ? `<b>${esc(th.s.name)}</b>This universe has ended. Its Source and a One decided it together.` : `<b>${esc(th.s.name)}</b>${th.s.kind === 'made' ? `Made by the One ${esc(th.s.by || '')}${th.s.copyOf ? ' as a copy of another universe' : ' from a fresh big bang'}` : 'The anchor universe'}: ${th.s.galaxies} galaxies${th.s.forming ? `, ${th.s.forming} still gathering` : ''}, ${big(th.s.stars)} stars. Tap to enter it.`; tp.hidden = false }
   else tp.hidden = true;
   tp.style.left = Math.min(e.clientX + 14, innerWidth - 290) + 'px'; tp.style.top = Math.min(e.clientY + 14, innerHeight - 140) + 'px';
 });
-cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.moved < 6) { const th = threadAt(e.clientX, e.clientY); if (th && !th.ended && !markAt(e.clientX, e.clientY)) location.href = V2.link('code.html', { u: th.id }); else { const m = markAt(e.clientX, e.clientY); if (m) { hover = m; cv.dispatchEvent(new PointerEvent('pointermove', { clientX: e.clientX, clientY: e.clientY })) } } } });
-cv.addEventListener('wheel', e => { e.preventDefault(); const at = T(e.clientX), k = Math.exp(e.deltaY * .0015), a = at - (at - view.a) * k, b = at + (view.b - at) * k; if (b - a > 20000) { view.a = a; view.b = b } }, { passive: false });
-addEventListener('resize', resize);
-$('nowb').onclick = () => { const span = view.b - view.a, now = clockNow(); view.b = now + span * .14; view.a = view.b - span };
-$('allb').onclick = () => fit(true);
+cv.addEventListener('pointerup', e => { const d = drag, one = down.size === 1, far = e.pointerType === 'touch' ? 24 : 14; lift(e); if (one && d && d.moved < (e.pointerType === 'touch' ? 10.5 : 6)) { const th = threadAt(e.clientX, e.clientY); if (th && !th.ended && !markAt(e.clientX, e.clientY, far)) location.href = V2.link('code.html', { u: th.id }); else { const m = markAt(e.clientX, e.clientY, far); hover = m; if (m) cv.dispatchEvent(new PointerEvent('pointermove', { clientX: e.clientX, clientY: e.clientY, detail: 1 })); else $('tip').hidden = true } } });
+cv.addEventListener('wheel', e => { e.preventDefault(); $('tip').hidden = true; zoomAt(e.clientX, Math.exp(Math.max(-1.2, Math.min(1.2, e.deltaY * .0015)))) }, { passive: false });
+addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+// a step closer or further, about the middle (or about now, when now is on screen), gliding there
+function step(k) {
+  const x = X(clockNow()), at = x > 0 && x < Wv ? x : Wv / 2, n = REDUCE ? 1 : 12; let i = 0; $('tip').hidden = true;
+  const go = () => { zoomAt(at, Math.pow(k, 1 / n)); if (++i < n) requestAnimationFrame(go) }; go();
+}
+$('inb').onclick = () => step(.45); $('outb').onclick = () => step(1 / .45);
+$('nowb').onclick = () => { $('tip').hidden = true; const span = view.b - view.a, now = clockNow(); view.b = now + span * .14; view.a = view.b - span };
+$('allb').onclick = () => { $('tip').hidden = true; fit(true) };
+window.__view = () => ({ a: view.a, b: view.b, W, H, Wv, launched: meta.launched, now: clockNow() });
 function panels() {
   $('ulist').innerHTML = (meta.summaries || []).map(s => `<li><a href="${V2.link('code.html', { u: s.id })}"><span class="dot" style="background:#7fe0d0"></span><span>${esc(s.name)}<small>${s.kind === 'made' ? `made by ${esc(s.by || 'a One')}` : 'the anchor'} · cycle ${s.srcCycle || s.cycle || 1}${s.one ? ` · <b>a One lives: ${esc(s.one.name)}</b>` : ''}${s.awake ? ` · ${s.awake} awakened` : ''} · ${s.galaxies} galaxies${s.forming ? `, ${s.forming} gathering` : ''} · ${s.systems} star systems in detail · ${s.hab} worlds where life could begin${s.living ? ` · ${s.living} with life${s.minds ? `, ${s.minds} with minds` : ''}` : ''}</small></span><span class="n">${big(s.stars)} stars</span></a></li>`).join('');
   V2.chronicle($('pC'), meta.chron);
@@ -187,7 +239,7 @@ function panels() {
   // while a One lives, their life can be watched as a film, then live
   V2.loadControl().then(c => { const O = c && (c.ones || []).find(o => !o.end && o.at); if (O) { $('oneb').hidden = false; $('oneb').textContent = `${O.name}'s life, live`; $('oneb').href = V2.link('story.html', { o: O.id }) } }).catch(() => {});
   V2.crumbs([{ label: 'Multiverse' }]);
-  V2.previewBar(); V2.sidePanel();
+  V2.previewBar(); V2.sidePanel(); if (innerHeight <= 480) $('side').hidden = true;
   V2.tabs({ u: { tab: 'tU', pane: 'pU' }, c: { tab: 'tC', pane: 'pC' }, a: { tab: 'tA', pane: 'pA' } });
   panels(); resize(); fit(true); status(); requestAnimationFrame(draw);
   // the multiverse is live: each new record is taken in as it lands, without reloading
