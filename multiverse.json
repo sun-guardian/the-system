@@ -3,13 +3,23 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200784.899573,
+ "year": 6959200788.049592,
  "launched": 1797561499014,
- "savedAt": 1798489821389,
+ "savedAt": 1798491711400,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200786,
+   "t": "For the first time, the beings of one world heard another. Zeanyx of the Shodru, listening to a part of the sky that had never done anything, heard voices. They came from Vronex, 1,000 light-years away, and they were 1,000 years old. It was an argument, and one side of it was winning.",
+   "k": "others"
+  },
+  {
+   "y": 6959200785,
+   "t": "In another galaxy, Lehia, there is Sothux, and the Loiv, who have been thinking for 40,000 years. They have neighbours. They have not noticed yet.",
+   "k": "others"
+  },
   {
    "y": 6959200782,
    "t": "Along the shores of Komais, 1,900 light-years from Selazyani, live the Bahav. They feel warmth the way others see colours, and have been trying to describe it to each other for 20,000 years.",
@@ -839,6 +849,28 @@
    "k": "others",
    "t": "Along the shores of Komais, 1,900 light-years from Selazyani, live the Bahav. They feel warmth the way others see colours, and have been trying to describe it to each other for 20,000 years.",
    "u": "u1"
+  },
+  {
+   "y": 6959200785,
+   "real": 1798489821944,
+   "k": "others",
+   "t": "In another galaxy, Lehia, there is Sothux, and the Loiv, who have been thinking for 40,000 years. They have neighbours. They have not noticed yet.",
+   "u": "u1"
+  },
+  {
+   "y": 6959200786,
+   "real": 1798490421944,
+   "k": "others",
+   "t": "For the first time, the beings of one world heard another. Zeanyx of the Shodru, listening to a part of the sky that had never done anything, heard voices. They came from Vronex, 1,000 light-years away, and they were 1,000 years old. It was an argument, and one side of it was winning.",
+   "u": "u1"
+  },
+  {
+   "y": 6959200787,
+   "real": 1798491021944,
+   "k": "others",
+   "t": "Khysy heard Dekubul, 1,000 light-years away.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -923,20 +955,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 11.8,
+   "sfr": 12.5,
    "bh": 6250000000,
-   "systems": 934,
-   "planets": 2468,
-   "hab": 406,
+   "systems": 999,
+   "planets": 2758,
+   "hab": 463,
    "seed": 1249925610,
-   "living": 537,
-   "many": 285,
-   "land": 232,
-   "minds": 10,
+   "living": 613,
+   "many": 327,
+   "land": 271,
+   "minds": 11,
    "ruins": 2,
    "srcCycle": 6,
-   "awake": 11,
-   "keepers": 47,
+   "awake": 9,
+   "keepers": 50,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -945,6 +977,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 525,
- "stateSha": "1070928270e0987b75819f1391c3298a7ddea1f6"
+ "record": 526,
+ "stateSha": "4d94ca4a4ff06eb9f196ba997a99baf93ad3a3e5"
 }
