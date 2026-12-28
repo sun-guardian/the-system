@@ -203,6 +203,9 @@ function focusOn(p) { if (!p) return; choose(p); follow = p; followAt = null; vi
 function choose(p) { chosen = p; $('pcard').innerHTML = p ? planetCard(p) : ''; if (p) { $('side').hidden = false; tabSet('p'); $('pcard').scrollIntoView({ block: 'nearest' }) } }
 let tabSet;
 function panels() {
+  // the stars near enough for a ship to try for
+  const by = G.systems.filter(o => o !== S).map(o => ({ o, ly: 1000 * Math.hypot(o.pos[0] - S.pos[0], o.pos[1] - S.pos[1], o.pos[2] - S.pos[2]) })).filter(x => x.ly < 90).sort((a, b) => a.ly - b.ly).slice(0, 14);
+  const nearby = by.length ? `<h3>Nearby stars</h3><ul class="list">${by.map(({ o, ly }) => { const t = o.planets.find(q => !q.gone && q.life && q.life.civ), n = o.planets.filter(q => !q.gone && V2.alive(q)).length, set = o.planets.flatMap(q => q.outposts || []).length; return `<li><a href="${V2.link('system.html', { u: U.id, g: G.id, s: o.id })}"><span class="dot" style="background:${V2.rgb(CV.starColor(o.star))}"></span><span>${esc(o.name)}<small>${t ? `${esc(t.name)}: ${esc(V2.lifeWord(t))}` : n ? `${n === 1 ? 'one world' : `${n} worlds`} with life` : `${o.planets.filter(q => !q.gone).length} planets, no life`}${set ? ', settled from afar' : ''}</small></span><span class="n">${ly.toFixed(1)} light-years</span></a></li>` }).join('')}</ul>` : '';
   const st = S.star, life = st.life, age = U.t - S.born;
   const none = st.st === 'remnant' && st.rem === 'bh' ? 'Nothing circles this black hole but its disk of gas, and comets from the far belt.' : 'No planets circle this star.';
   $('plist').innerHTML = planets().length ? planets().map(p => `<li><button data-p="${p.id}"><span class="dot" style="background:${V2.rgb(climate(p)[1])}"></span><span>${esc(p.name)}<small>${climate(p)[0]}${V2.alive(p) ? ' · ' + V2.lifeWord(p) : p.hab ? ' · life could begin here' : ''}</small></span><span class="n">${p.type === 'gas' || p.type === 'icegiant' ? '' : fmt(p.T - 273) + ' °C'}</span></button></li>`).join('') : `<p>${none}</p>`;
@@ -218,7 +221,7 @@ function panels() {
     ${S.comp ? `<dt>Companion</dt><dd>${starWords(S.comp)}, ${S.comp.m.toFixed(2)} Suns, ${S.comp.a < 1 ? 'in a tight embrace' : `${fmt(S.comp.a)} times Earth's distance away`}</dd>` : ''}
     <dt>Belts</dt><dd>${S.belts.length ? S.belts.map(b => b.kind === 'asteroids' ? 'an asteroid belt' : 'a far belt of comets').join(', ') : 'none'}</dd>
     ${lost.length ? `<dt>Lost worlds</dt><dd>${lost.map(p => `${esc(p.name)} (${p.gone})`).join(', ')}</dd>` : ''}
-  </dl>`;
+  </dl>${nearby}`;
   V2.chronicle($('pC'), S.chron);
 }
 (async () => {

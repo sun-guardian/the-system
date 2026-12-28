@@ -479,6 +479,7 @@ function stars(ctx, live) {
 }
 function finish(ctx, s, how) {
   const civ = ctx.W.civ, P = civ.peoples.find(x => x.id === s.by); s.end = { y: civ.t, how }; s.pop = 0; delete s.news;
+  if (s.sys) { const S = ctx.G.systems.find(x => x.id === s.sys); if (S) for (const q of S.planets) if (q.outposts) q.outposts = q.outposts.filter(o => o.name !== s.set) }
   line(ctx, P && alive(P) ? P : null, `${s.set}, around ${s.star}, came to an end: ${how}.`, .7);
 }
 // a star near enough to try for, that no one has gone to yet
@@ -486,7 +487,7 @@ function target(ctx, from) {
   const { rng } = ctx, civ = ctx.W.civ, o = from ? from.at : [0, 0, 0], taken = civ.stars.map(s => s.at).concat(civ.ships.map(s => s.at), [[0, 0, 0]]);
   let best = null;
   // a real star, with worlds of its own, if one is near: nobody at home knows yet what is there (see others.js)
-  for (const n of civ.near || []) { const d = Math.hypot(...n.at.map((x, i) => x - o[i])); if (d < 32 && !civ.stars.some(s => s.w === n.w) && !civ.ships.some(s => s.w === n.w) && rng.next() < .22) return { s: d, d, at: n.at, star: n.star, w: n.w } }
+  for (const n of civ.near || []) { const d = Math.hypot(...n.at.map((x, i) => x - o[i])); if (d < 32 && !civ.stars.some(s => s.sys === n.sys) && !civ.ships.some(s => s.sys === n.sys) && rng.next() < .3) return { s: d, d, at: n.at, star: n.star, w: n.w, sys: n.sys } }
   for (let i = 0; i < 14; i++) {
     const d = 3.6 - Math.log(1 - rng.next() * .97) * (rng.next() < .12 ? 9 : 3.4), a = rng.next() * Math.PI * 2, z = (rng.next() * 2 - 1) * .8, h = Math.sqrt(1 - z * z), at = [o[0] + Math.cos(a) * h * d, o[1] + Math.sin(a) * h * d, o[2] + z * d].map(x => +x.toFixed(1));
     if (taken.some(t => Math.hypot(t[0] - at[0], t[1] - at[1], t[2] - at[2]) < 3.3)) continue;
@@ -503,7 +504,7 @@ function launch(ctx, P, from) {
   const fx = civ.fx || {}, speed = Math.min(.28, Math.min(.12, C_OLD + civ.sent * .001) * (fx.speed || 1)) * (.85 + rng.next() * .3), star = T.star || C.properName(rng), aboard = Math.round((from ? 1500 : 4000) * (.6 + rng.next() * 1.6) / 10) * 10, ship = rng.pick(['Second Morning', 'No Need to Wait Up', 'The Good Coat', 'Everyone We Could Carry', 'Patience', 'Somebody Has To', 'My Sister\'s Idea', 'Further', 'Bring a Light', 'The Long Way', 'Not Lost', 'A Door Left Open', 'What Is It Like', 'Tell Them We Went', 'Room for One More', 'Ask Me When We Get There', 'Thank You for Supper', 'The Quiet Neighbour', 'Late but Coming', 'It Was Only a Thought']);
   const by = from ? null : Mi.notable(ctx, P, 'explorer', `left ${ctx.p.name} aboard ${ship}, for the star ${star}, ${fx.sleep ? 'to sleep the whole way' : 'knowing that only the children of the ones aboard would arrive'}`, false, 4);
   if (by) { by.fate = fx.sleep ? `was last seen at ${ctx.p.name}, asleep aboard ${ship}` : `died aboard ${ship}, on the way to ${star}`; by.span = Math.max(by.span, Math.round(now - by.born) + 12) }
-  civ.ships.push({ id: civ.nid++, n: ship, star, w: T.w, at: T.at, ly: +Math.hypot(...T.at).toFixed(1), d: +T.d.toFixed(1), y: now, eta: Math.round(now + T.d / speed), by: P ? P.id : null, pname: from && from.own ? from.own.n : P ? P.name : from ? from.set : '', from: from ? from.id : null, aboard, k, why, asleep: fx.sleep, who: by ? by.name : undefined });
+  civ.ships.push({ id: civ.nid++, n: ship, star, w: T.w, sys: T.sys, at: T.at, ly: +Math.hypot(...T.at).toFixed(1), d: +T.d.toFixed(1), y: now, eta: Math.round(now + T.d / speed), by: P ? P.id : null, pname: from && from.own ? from.own.n : P ? P.name : from ? from.set : '', from: from ? from.id : null, aboard, k, why, asleep: fx.sleep, who: by ? by.name : undefined });
   if (!civ.firsts.starship) { civ.firsts.starship = now; ctx.first('starship', `For the first time, a ship set out between the stars: the ${P.name} of ${ctx.p.name} left for ${star}. Their reason: ${why}.`, 'starship', true) }
   const v = civ.ships[civ.ships.length - 1], yrs = v.eta - now;
   if (from) line(ctx, P && alive(P) ? P : null, `A ship left ${from.set}, which ships had once come to, for the star ${star}: ${why}.`, .3);
@@ -515,13 +516,29 @@ function arrive(ctx, v) {
     civ.lostShips = (civ.lostShips || []).concat([{ n: v.n, star: v.star, y: now, pname: v.pname }]).slice(-12);
     line(ctx, home, `The year came when ${v.n} should have reached ${v.star}, and then the year came when word of it should have reached ${ctx.p.name}. Nothing did.`, .7); return;
   }
-  const pl = pick(rng, PLACES, x => x.w * (P && P.sea ? x.sea : 1) * (x.k === 'open' && civ.fx && civ.fx.open || 1)), set = C.properName(rng), first = !civ.stars.length && !civ.firsts.settled;
-  const s = { id: v.id, star: v.star, w: v.w, set, at: v.at, ly: v.ly, place: pl.k, max: Math.round(pl.max * (.5 + rng.next())), pop: v.aboard, y: now, by: v.by, pname: v.pname, from: v.from, asleep: v.asleep, k: v.k, why: v.why, ship: v.n, left: v.y };
+  const real = v.sys && ctx.G.systems.find(S => S.id === v.sys), pl = real && ground(ctx, real, P) || pick(rng, PLACES, x => x.w * (P && P.sea ? x.sea : 1) * (x.k === 'open' && civ.fx && civ.fx.open || 1)), set = C.properName(rng), first = !civ.stars.length && !civ.firsts.settled;
+  const s = { id: v.id, star: v.star, w: v.w, sys: v.sys, on: pl.on, pn: pl.on ? pl.n : undefined, set, at: v.at, ly: v.ly, place: pl.k, max: Math.round(pl.max * (.5 + rng.next())), pop: v.aboard, y: now, by: v.by, pname: v.pname, from: v.from, asleep: v.asleep, k: v.k, why: v.why, ship: v.n, left: v.y };
   if (first) civ.firsts.settled = now;
   const took = fmt(now - v.y);
   s.news = { y: Math.round(now + v.ly), t: `Word came from ${v.star}, ${v.ly} light-years away. ${v.n} had arrived ${took} years after it left, and those aboard had founded ${set} in ${pl.n}.${first ? ' Nobody who heard it had ever met anybody who went.' : v.asleep ? ' They were the same people who had left.' : ''}`, big: first ? 1 : 0 };
   if (first) s.news.first = `For the first time, beings heard from people of their own who live around another star: ${set}, around ${v.star}, founded from ${ctx.p.name}.`;
   civ.stars.push(s);
+  if (pl.p) pl.p.outposts = (pl.p.outposts || []).concat([{ name: set, people: v.pname, from: ctx.p.name, y: now }]).slice(-12);
+}
+// a real star has worlds of its own: which of them they would choose, and what they would find there
+function ground(ctx, S, P) {
+  const at = S.planets.filter(p => !p.gone), sea = P && P.sea, L = p => p.life && !p.life.dead && p.life.s || 0, was = k => PLACES.find(x => x.k === k);
+  const best = at.filter(p => p.hab).sort((a, b) => L(b) - L(a))[0], cold = at.find(p => p.type === 'icy'), rock = at.find(p => p.type === 'rock' && p.T < 420), big = at.find(p => p.type === 'gas' || p.type === 'icegiant');
+  const mk = (k, p, n, max) => ({ ...was(k), n, max: max || was(k).max, on: p.name, p });
+  if (best && L(best) >= 7) return null;
+  if (best && L(best) >= 5) {
+    const a = ctx.lifeOn && ctx.lifeOn(best), { rng } = ctx;
+    return mk('open', best, `a few towns on ${best.name}, which was full of living things before they came.${a ? ` ${rng.pick([`There is one there that they call the ${a.n}: ${a.p}. It had never seen anybody, and walked straight up to them`.replace('walked', a.sea ? 'swam' : 'walked'), `The children are not supposed to feed the ${a.n}, ${a.p}, and do`, `They share it with the ${a.n}, ${a.p}, which was there first and behaves like it`, a.smart ? `The ${a.n}, ${a.p}, watch the houses at night, and seem to be working something out` : `Every house has a wall against the ${a.n}, ${a.p}, which means no harm and is very heavy`, `The first law that they made was about the ${a.n}, ${a.p}: leave it alone`])}` : ''}`, 9e8);
+  }
+  if (best && L(best) > 0) return mk('open', best, `towns on ${best.name}, where nothing had ever lived but cells`);
+  if (best) return mk('open', best, `towns on ${best.name}, where nothing had ever lived at all`);
+  if (cold && (sea || !rock)) return mk('ice', cold, `a warm sea under the ice of ${cold.name}`); if (rock) return mk('dome', rock, `halls under domes, on ${rock.name}`); if (big) return mk('ring', big, `a ring of turning halls, in the light of ${big.name}`);
+  return null;
 }
 // the first ship of all, sent before anyone wrote down why: what it has to say has been on its way ever since
 function firstWord(ctx, live) {

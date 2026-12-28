@@ -52,8 +52,37 @@ const ROSTER = [
   { k: 'peer', seed: 122, ly: 780, lived: 46000 },
   { k: 'old', seed: 138, ly: 2600, lived: 42000, still: 1240000 },
   { k: 'far', seed: 523, lived: 21000 },
+  // and then others, less far apart from each other than anyone would think. (by: found from another of them)
+  { k: 'mid', seed: 128, ly: 340, lived: 15000 },
+  { k: 'blind', seed: 281, ly: 210, lived: 5000 },
+  { k: 'dust', seed: 275, ly: 48, lived: 24000, gone: 2130000 },
+  { k: 'glad', seed: 124, ly: 1450, lived: 30000 },
+  { k: 'deep', seed: 316, ly: 3900, lived: 38000 },
+  { k: 'shore', seed: 276, ly: 1900, lived: 20000 },
+  { k: 'three1', seed: 262, home: 1, lived: 40000 },
+  { k: 'three2', seed: 370, by: 'three1', ly: 150, lived: 33000 },
+  { k: 'three3', seed: 398, by: 'three1', ly: 900, lived: 9000 },
+  { k: 'lone', seed: 168, home: 'dwarf', lived: 24000 },
+  { k: 'oldest', seed: 297, home: 'elliptical', lived: 45000, still: 3380000 },
 ];
+// how each of the later ones is told
+const TOLD = {
+  mid: (w, at, n, age) => `There is somebody at ${w}, ${at}. The ${n.n} have been thinking for ${fmt(age)} years. They find their way by listening to the shape of a sound, and have a great many opinions.`,
+  blind: (w, at, n, age) => `On ${w}, ${at}, the ${n.n} have started to talk. It has been ${fmt(age)} years. They have no eyes, and nobody has ever told them that there are stars.`,
+  dust: (w, at, n, age, R) => `On ${w}, ${at}, there is one thin line in the rock that should not be there. It is a city. The ${n.n} left it ${(R.gone / 1e6).toFixed(1)} million years ago, and that is what is left of them.`,
+  glad: (w, at, n, age) => `And at ${w}, ${at}, the ${n.n} have been getting on with it for ${fmt(age)} years.`,
+  deep: (w, at, n, age) => `In the seas of ${w}, ${at}, the ${n.n} have been thinking for ${fmt(age)} years, by the light of a small red star that has never moved in their sky.`,
+  shore: (w, at, n, age) => `Along the shores of ${w}, ${at}, live the ${n.n}. They feel warmth the way others see colours, and have been trying to describe it to each other for ${fmt(age)} years.`,
+  three1: (w, at, n, age) => `${cap(at)}, there is ${w}, and the ${n.n}, who have been thinking for ${fmt(age)} years. They have neighbours. They have not noticed yet.`,
+  three2: (w, at, n, age) => `${cap(at)}, on ${w}, are the ${n.n}: ${n.p}, ${fmt(age)} years into thinking about it.`,
+  three3: (w, at, n, age) => `The third of them is ${w}, ${at}. It is very hot there, and the ${n.n} have been thinking for ${fmt(age)} years that this is how everything is.`,
+  lone: (w, at, n, age) => `${cap(at)}, a very small one, there is ${w}. The ${n.n} have been alone there for ${fmt(age)} years, and are going to go on being alone, and have written some very good songs about it.`,
+  oldest: (w, at, n, age) => `The oldest of all of them are ${at}. The ${n.n} of ${w} have been thinking for ${(age / 1e6).toFixed(1)} million years. If they have found out what it is for, they have not said.`,
+};
 const SPARE = [209, 311, 371, 239, 498];
+// how many stars are looked at closely round each world that thinks; how many more at each tick; and how many times as
+// many as there were are followed in the end
+const LOOK = { near: 9, batch: 55, times: 3 };
 const WAIT = 100000;   // a universe is searched for others once its first minds have been thinking for this long
 const fmt = n => Math.round(n).toLocaleString('en-US'), clamp = C.clamp, alive = P => !P.gone, cap = s => s[0].toUpperCase() + s.slice(1);
 const val = (P, k) => P.cult[Mi.VALS.indexOf(k)], knows = (civ, k) => civ.peoples.some(P => alive(P) && P.know.includes(k)), living = civ => civ.peoples.some(alive);
@@ -70,7 +99,7 @@ function make(api) {
 
   // ---- finding one: a world grown on its own, given its history, and put in its place
   function find(U, R, now) {
-    let g = null; for (const seed of [R.seed, ...SPARE.slice(ROSTER.indexOf(R)), ...SPARE]) { if (U.others.seeds.includes(seed)) continue; U.others.seeds.push(seed); g = evolve(seed, 6.1e9); if (g) break }
+    let g = null; for (const seed of [R.seed, ...SPARE.slice(ROSTER.indexOf(R)), ...SPARE]) { if (U.others.seeds.includes(seed)) continue; U.others.seeds.push(seed); g = evolve(seed, 6.1e9); if (g && now - g.dawn - R.lived - (R.still || 0) - (R.gone || 0) < 3e8) g = null; if (g) break }   // (its star can't be older than the stars)
     if (!g) return null;
     const W = g.W, civ = W.civ;
     for (let y = 0; y < R.lived && living(civ); y += 1000) g.E.grow.step(g.U, g.G, 1000, g.rng);
@@ -82,20 +111,20 @@ function make(api) {
     for (const [k, V] of Object.entries(g.life.worlds)) if (k.startsWith('u1/')) for (const f of Object.keys(V)) if (f[0] === '_') delete V[f];
     const by = v => D + (v < cut ? still : 0); move(g.S, by); for (const V of Object.values(g.life.worlds)) move(V, by);
     // its place: some way off from the first world to think, or in the richest galaxy that is not theirs
-    const F = api.M.firstMinds, home = U.galaxies.find(x => x.systems.some(s => s.id === F.s)), H = home && home.systems.find(s => s.id === F.s), rng = new C.RNG(C.hashStr(`place/${U.seed}/${R.k}`));
+    const F = api.M.firstMinds, B0 = R.by && U.others.list.find(o => o.k === R.by), F0 = B0 || F, home = U.galaxies.find(x => x.systems.some(s => s.id === F0.s)), H = home && home.systems.find(s => s.id === F0.s), rng = new C.RNG(C.hashStr(`place/${U.seed}/${R.k}`));
     let G = home; const S = g.S;
     if (R.ly && H) { const z = (rng.next() * 2 - 1) * .7, a = rng.next() * 2 * Math.PI, h = Math.sqrt(1 - z * z), r = R.ly / 1000; S.pos = [H.pos[0] + Math.cos(a) * h * r, H.pos[1] + Math.sin(a) * h * r, H.pos[2] + z * r].map(x => +x.toFixed(5)) }
-    else { G = U.galaxies.filter(x => x !== home && x.shape.kind === 'spiral').sort((a, b) => b.systems.length - a.systems.length)[0] || U.galaxies.find(x => x !== home); if (!G) return null; const q = G.systems.length ? rng.pick(G.systems).pos : [1, 1, 0]; S.pos = [q[0] + .8, q[1] - .5, q[2]].map(x => +x.toFixed(3)) }
+    else { const taken = new Set(U.others.list.map(o => o.g).concat([F.g])), kind = typeof R.home === 'string' ? R.home : 'spiral'; G = U.galaxies.filter(x => x !== home && !taken.has(x.id) && x.shape.kind === kind).sort((a, b) => b.systems.length - a.systems.length)[0] || U.galaxies.find(x => x !== home); if (!G) return null; const q = G.systems.length ? rng.pick(G.systems).pos : [1, 1, 0]; S.pos = [q[0] + .8, q[1] - .5, q[2]].map(x => +x.toFixed(3)) }
     S.g = G.id; S.age = now - S.born; delete S.blast; G.systems.push(S);
     for (const V of Object.values(g.life.worlds)) { V.u = U.id; V.g = G.id; worlds()[U.id + '/' + V.id] = V }
     const o = { k: R.k, g: G.id, s: S.id, p: W.id, name: W.name, star: S.name, y: Math.round(now) }; U.others.list.push(o);
-    const n = folk(W), age = now - W.sp.concat(W.rec).filter(s => s.mind).reduce((a, s) => Math.min(a, s.mind), now), H0 = F.name, at = R.ly ? `${fmt(R.ly)} light-years from ${H0}` : `in another galaxy, ${G.name}`;
-    const t = R.k === 'ruin' ? `There had been others. On ${W.name}, only ${at}, there are streets with nobody in them. The ${n.n}, who built them, thought and argued there for ${fmt(R.lived)} years, and have been gone for ${fmt(R.gone)}. Nobody knows that yet.`
+    const n = folk(W), age = now - W.sp.concat(W.rec).filter(s => s.mind).reduce((a, s) => Math.min(a, s.mind), now), H0 = F0.name, at = R.ly ? `${fmt(R.ly)} light-years from ${H0}` : `in another galaxy, ${G.name}`;
+    const t = TOLD[R.k] ? TOLD[R.k](W.name, at, n, age, R) : R.k === 'ruin' ? `There had been others. On ${W.name}, only ${at}, there are streets with nobody in them. The ${n.n}, who built them, thought and argued there for ${fmt(R.lived)} years, and have been gone for ${fmt(R.gone)}. Nobody knows that yet.`
       : R.k === 'young' ? `Another world turned out to be thinking. On ${W.name}, ${at}, the ${n.n} have been putting words to things for ${fmt(age)} years. They have never wondered if there is anybody else.`
       : R.k === 'old' ? `Somebody was here long before. On ${W.name}, ${at}, the ${n.n} have been thinking for ${(age / 1e6).toFixed(1)} million years. They stopped being in a hurry a long time ago.`
       : R.k === 'far' ? `And very far away, ${at}, on ${W.name}, there are the ${n.n}. No light of theirs will ever be told apart from the rest of it here. They are having a perfectly ordinary day.`
       : `They were not the only ones. On ${W.name}, ${at}, the ${n.n} have been thinking for ${fmt(age)} years, and wondering where everybody is.`;
-    api.mlog(t, 'others', U); api.ulog(U, t, 'others'); return o;
+    api.mlog(t, 'others', U); api.ulog(U, t, 'others'); round(U, G, S, now); return o;
   }
   // a world whose people went away, and shut the doors behind them
   function leave(g, W, civ) {
@@ -108,6 +137,44 @@ function make(api) {
     for (const b of civ.beings) if (!b.died) { b.died = y; b.how = 'somewhere else' }
     civ.left = y; civ.outposts = []; civ.stars = []; civ.ships = []; civ.deals = [];
     for (const s of W.sp.slice()) if (s.mind) { W.sp.splice(W.sp.indexOf(s), 1); W.rec.push({ id: s.id, name: s.name, par: s.par, born: s.born, died: y, kind: s.kind, hab: s.hab, size: s.size, limbs: s.limbs, cover: s.cover, mind: s.mind, why: 'left their world' }) }
+  }
+
+  // ---------------------------------------------------------------- more stars, close up
+  // one star, from its first light until now, with whatever came to live there. (Where minds arise it is set aside: a
+  // history of millions of years can't be lived through in a moment, and the ones who think have their own list above.)
+  function star(U, G, now, rng, near) {
+    for (let i = 0; i < 80; i++) {
+      const c = rng.pick(G.coh.length ? G.coh : [[now * .5, 1, .004]]), born = Math.round(clamp(near ? now - rng.range(2e9, 6e9) : c[0] + rng.next() * 9e7, 3e8, now - 2e7)), Z = near ? .012 : clamp(c[2], 0, .1);
+      const E = C.create(['life']), V = { v: 1, id: U.id, name: U.name, kind: U.kind, seed: U.seed, laws: U.laws, born: 0, cycle: 1, t: born, rs: 0, chron: [], firsts: { ...U.firsts }, hist: [], nid: U.nid, sn: 0, galaxies: [] };
+      const g = { id: G.id, name: G.name, gas: 1, zg: Z, sfr: 0, coh: [], shape: G.shape, systems: [], rogues: 0, rogueList: [], chron: [] }; V.galaxies.push(g); E.M.universes.push(U.id); E.M.stage = 1;
+      const S = E.grow.system(V, g, rng); if (near && (S.star.m > 1.5 || S.star.m < .2 || S.comp && S.comp.m > 1.5 || !S.planets.length)) continue; if (S.star.m > 1.2 && now - born > S.star.life) continue;
+      g.systems.push(S); const W = E.plugins[0].worlds; let bad = false;
+      for (let t = born; t < now && !bad;) { const dt = Math.min(5e6, now - t); E.grow.step(V, g, dt, rng); t += dt; if (!g.systems.length || Object.values(W).some(w => w.civ)) bad = true }
+      if (bad) continue;
+      U.nid = V.nid; delete S.blast; for (const [k, w] of Object.entries(W)) { for (const f of Object.keys(w)) if (f[0] === '_') delete w[f]; worlds()[k] = w }
+      G.systems.push(S); return S;
+    }
+    return null;
+  }
+  // the stars close to a world that thinks: the ones its ships would try for first
+  function round(U, G, S, now) {
+    const rng = new C.RNG(C.hashStr(`round/${U.seed}/${S.id}`)), got = [];
+    for (let i = 0; i < LOOK.near; i++) {
+      const T = star(U, G, now, rng, true); if (!T) continue; let at = null;
+      for (let j = 0; j < 30; j++) { const d = 4 + 26 * Math.pow((i + rng.next()) / LOOK.near, .8), z = (rng.next() * 2 - 1) * .8, a = rng.next() * 2 * Math.PI, h = Math.sqrt(1 - z * z); at = [Math.cos(a) * h * d, Math.sin(a) * h * d, z * d]; if (got.every(g => Math.hypot(g[0] - at[0], g[1] - at[1], g[2] - at[2]) > 4)) break }
+      got.push(at); T.pos = at.map((x, k) => +(S.pos[k] + x / 1000).toFixed(5));
+    }
+    (U.others.round = U.others.round || []).push(S.id);
+  }
+  // the rest: every galaxy's share, a batch at each tick, until three times as many are followed as when it began
+  function more(U, now) {
+    const o = U.others; if (o.next < 5 && o.next < ROSTER.length) return;   // (the first few come first)
+    if (!o.goal) { o.goal = {}; const own = new Set(o.list.map(x => x.s)); for (const G of U.galaxies) { const n = G.systems.filter(S => !own.has(S.id)).length; if (n) o.goal[G.id] = Math.round(n * LOOK.times) } }
+    for (const G of U.galaxies) for (const S of G.systems.slice()) if (S.planets.some(p => { const W = worlds()[U.id + '/' + p.id]; return W && W.civ }) && !(o.round || []).includes(S.id)) { round(U, G, S, now); return }
+    if (o.full) return;
+    const rng = new C.RNG(C.hashStr(`more/${U.seed}/${U.nid}`)); let n = 0;
+    while (n < LOOK.batch) { const lack = U.galaxies.filter(G => (o.goal[G.id] || 0) > G.systems.length && !(o.shut || []).includes(G.id)).sort((a, b) => o.goal[b.id] - b.systems.length - o.goal[a.id] + a.systems.length)[0]; if (!lack) break; if (!star(U, lack, now, rng, false)) (o.shut = o.shut || []).push(lack.id); n++ }
+    if (!n) { o.full = Math.round(now); const all = U.galaxies.reduce((a, G) => a + G.systems.length, 0), t = `The record of ${U.name} looked closer. It follows ${fmt(all)} stars now, and everything that lives around them.`; api.mlog(t, 'others', U); api.ulog(U, t, 'others') }
   }
 
   // ---------------------------------------------------------------- hearing, writing, and going there
@@ -234,14 +301,14 @@ function make(api) {
   function universe(U, dt) {
     const F = api.M.firstMinds, y = api.time(); if (!F || F.u !== U.id && !U.others || api.M.stage < 2) return;
     if (!U.others) { if (y - F.year < WAIT) return; U.others = { list: [], seeds: [], next: 0 } }
-    if (!looked && U.others.next < ROSTER.length && F.u === U.id) { looked = true; find(U, ROSTER[U.others.next++], y) }
+    if (!looked && F.u === U.id) { looked = true; if (U.others.next < ROSTER.length) find(U, ROSTER[U.others.next++], y); more(U, y) }
     const all = places(U); if (all.length < 2) return;
     const by = Object.fromEntries(all.map(c => [c.id, c])), rng = new C.RNG(C.hashStr(`contact/${U.seed}/${Math.round(y)}/${(U.post || []).length}`));
     for (const c of all) loud(c);
     for (const A of all) {
       if (!living(A.civ)) continue; const near = all.filter(B => B !== A && B.G === A.G), can = knows(A.civ, 'space'), fx = A.civ.fx || {}, ear = can ? (knows(A.civ, 'computing') ? 1.5 : 1) * (Sc.has(A.civ, 'listen') ? 12 : 1) / 4500 : 0;
       // (real stars close enough for its ships to try for: see target() in culture.js)
-      A.civ.near = near.map(B => ({ star: B.S.name, w: B.id, ly: lyOf(A, B), at: B.S.pos.map((x, i) => +((x - A.S.pos[i]) * 1000).toFixed(1)) })).filter(x => x.ly < 90);
+      if (!A.civ.near || A.civ.nearOf !== A.G.systems.length) { A.civ.nearOf = A.G.systems.length; A.civ.near = A.G.systems.filter(T => T !== A.S && T.star.st !== 'remnant').map(T => ({ T, at: T.pos.map((x, i) => +((x - A.S.pos[i]) * 1000).toFixed(1)) })).filter(x => Math.hypot(...x.at) < 90).map(({ T, at }) => { const m = near.find(B => B.S === T); return { star: T.name, sys: T.id, ...(m ? { w: m.id } : {}), at } }) }
       for (const B of near) {
         const r = recOf(A, B), ly = lyOf(A, B), s = (A.civ.stars || []).find(s => !s.end && s.w === B.id);
         if (s && !(r && r.there)) { arrive(U, A, B, s, y, rng); continue }
@@ -264,5 +331,5 @@ function make(api) {
   return { id: 'others', name: 'others', universe, places };
 }
 const plugin = C.use({ make, id: 'others' });
-return { plugin, evolve, FAR, ROSTER, WAIT };
+return { plugin, evolve, FAR, ROSTER, WAIT, LOOK };
 });

@@ -1082,7 +1082,7 @@ function make(api) {
       const keep = live.slice().sort((a, b) => score(a) - score(b)).slice(0, Math.max(live.length > 6 ? 2 : 1, live.filter(spared).length)).map(P => P.id);
       life().withMinds(U, m.p, ctx => Mi.restart(ctx, keep, words));
       // settlements this world's peoples made on other worlds go with them
-      for (const q of m.S.planets) if (q.outposts) q.outposts = q.outposts.filter(o => o.from !== m.p.name);
+      for (const S of m.G.systems) for (const q of S.planets) if (q.outposts) q.outposts = q.outposts.filter(o => o.from !== m.p.name);
     }
     // the refuge falls, all but a few, who rebuild
     if (X.refuge && !(spare && spare.refuge) && !s0.rules.includes('mercy-refuge')) {

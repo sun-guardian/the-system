@@ -302,7 +302,7 @@ it has lived through, and change as it does:
 ## The others (engine/others.js)
 
 A universe has trillions of stars and keeps close detail of a few hundred. Once its first minds have been thinking for
-100,000 years, it is searched for others, one at each tick until there are five:
+100,000 years, it is searched for others, one at each tick:
 
 - **Nothing about them is made to order.** Each is a star and its planets grown from its first light by the same rules as
   everything else, and kept only because minds arose there without help. Then its peoples live through a history of
@@ -318,3 +318,12 @@ A universe has trillions of stars and keeps close detail of a few hundred. Once 
   the other worlds hear a voice stop in the middle of a sentence, and they remember. If new voices come from there one
   day, they write: we have written to you before, not to you, but to somebody who lived where you live.
 - A One can be born on any of them, no oftener than before: only somewhere else.
+- **And more of them:** after the first five, eleven more, one at each tick: neighbours in the same galaxy, three within
+  reach of each other in another, a lonely one in a very small galaxy, the oldest of all (more than three million
+  years), and one that left nothing but a line in the rock.
+- **The closer look.** Each world that thinks gets nine stars of its own close by (4 to 30 light-years), and then every
+  galaxy's share is filled in, 55 stars at a tick, until three times as many are followed as when it began. Each is
+  grown from its own first light, with whatever came to live there. A star where minds would have arisen is set aside:
+  a history of millions of years can't be lived through in a moment, and those who think have a list of their own.
+- **Ships find real places.** A ship that reaches one of these stars settles one of its own worlds: under the ice, under
+  domes, or among creatures that had never seen anybody.
