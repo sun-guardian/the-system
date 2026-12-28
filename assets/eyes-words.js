@@ -3,7 +3,9 @@
 
    Each line belongs to a kind of moment, and is only ever said when that moment is really in front of it: what it
    can see (who, what they're doing, who else is there, the light), and what the record says is so. [kind, test, line].
-   In a line: {n} their name, {f} the One's friend, {l} the one they love, {t} the town, {p} the people, {a} their age.
+   In a line: {n} their name, {f} the One's friend, {l} the one they love, {t} the town, {p} the people, {a} their age,
+   {g} the game they play, {m} what they build in, {w} the work they love most and {b} who made it, {r} the newest of their arts,
+   {s} the last of them to answer one of the great questions, {i} something one of them invented.
    Nothing here comes from the Storyteller's own books. */
 (function () {
 'use strict';
@@ -42,7 +44,10 @@ window.EyesWords = [
   ['child', c => c.alone, 'That one is telling itself a story. I know the look.'],
   ['child', c => c.moving && c.sea, 'All arms. They will grow into them.', c => c.arms],
   ['child', yes, 'I make a point of finding the children first. They are easier to follow than anybody important.'],
+  ['child', c => c.g && c.near > 0, 'That is {g}. I have watched it for longer than they have been alive, and I still could not tell you who is winning.'],
+  ['child', c => c.g && c.moving, '{g}, again. They were called in an hour ago.'],
   // ---- the old
+  ['elder', c => c.w && !c.moving, 'That one knew somebody who knew {b}. It comes up a good deal.'],
   ['elder', c => c.moving, 'Slow, this one. I have slowed down as well. It seemed rude not to.'],
   ['elder', c => !c.moving, 'I think that is their spot. They went to it without looking.', c => !c.sea],
   ['elder', c => c.near > 1, 'The old one is talking and the others have heard it before, and nobody says so.'],
@@ -98,6 +103,14 @@ window.EyesWords = [
   ['place', c => c.inst === 'council', 'They decide things in there. I usually hear about it from the people it was decided about.'],
   ['place', c => c.inst === 'store', 'Granaries. It is not much to look at. Somebody was hungry once and did something about it.'],
   ['place', c => c.inst === 'art', 'I stand outside this one more than I should admit.'],
+  ['place', c => c.inst === 'art' && c.w, 'They are doing {w} in there tonight. I have stood outside it four times, and I still do not know if I like it.', c => c.night || c.evening],
+  ['place', c => c.inst === 'art' && c.w, '{b} made {w}, and I would give a lot to have been in the room.'],
+  ['place', c => c.inst === 'art' && c.r, 'It is all {r} here now. The old ones say that it is not proper art. The old ones always do.'],
+  ['place', c => c.inst === 'school' && c.s, '{s} was asked to leave this school once. They have put the name over the door since.'],
+  ['place', c => c.home && c.i, 'Somebody here came up with {i}. I think about that more than I think about most kings.'],
+  ['sky', c => c.grain, 'They have found the edges of the squares. I did not think that they would. I am trying not to look pleased.'],
+  ['place', c => c.home && c.m, 'They build in {m}. Put a hand on it, somebody. Tell me what it is like.'],
+  ['place', c => c.square && c.wonder, 'Nobody who started that ever saw it done. They knew they would not. They started it.'],
   ['place', c => c.inst === 'law', 'The watch house. The lamp stays on.', c => c.night],
   ['place', c => c.inst === 'law', 'People cross to the other side here. They would tell you they always walk on that side.'],
   ['place', c => c.inst === 'guard', 'So much room, for something they hope not to need.'],
@@ -112,6 +125,9 @@ window.EyesWords = [
   ['sky', c => c.sea && c.night, 'Dark above. All the light here is theirs.'],
   ['sky', c => c.sea && c.evening, 'It goes from the top down. The street will have a little longer.'],
   ['sky', c => c.sea, 'They went to the stars from down here. I think about how many ceilings that is.', c => c.stars],
+  ['sky', c => c.gone2 && c.night, 'Some of theirs live up there now. They will never meet. They write.'],
+  ['sky', c => c.d === 'home', 'They could go. They have decided that they would rather not. I think that is allowed.', c => c.stars],
+  ['sky', c => c.d === 'wonder' && c.stars, 'It is the same thing every time. Somebody looks up for a bit too long.'],
   ['sky', c => !c.sea && c.night, 'I know most of those. I am not supposed to have favourites.'],
   ['sky', c => !c.sea && c.evening, 'I have seen a good many of these. I stopped anyway.'],
   ['sky', c => !c.sea && c.morning, 'Early. The air has not been used yet.'],
@@ -137,6 +153,7 @@ window.EyesWords = [
   ['leave', c => c.near > 2, 'They have not finished talking. I hate leaving in the middle.'],
   ['leave', c => c.evening, 'The lamps are coming on. I will remember it like this.'],
   ['leave', c => c.morning, 'They have the whole day still to go. I will hear about it.'],
+  ['arrive', c => c.empty, '{t}. It is quieter round here than it was. There used to be more that swam, or flew.'],
   ['leave', yes, 'Somewhere else, now. I have not decided what I am hoping for.'],
   ['still', yes, 'That one was in the middle of a word.'],
   ['still', yes, 'I keep thinking I saw one of them move. I would tell you.'],

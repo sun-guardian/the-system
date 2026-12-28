@@ -19,7 +19,7 @@
 
    The engine plugs into the cosmos engine (Cosmos.use) and steps each world after its climate. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./cosmos.js'), require('./planet.js'), require('./minds.js'));
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./cosmos.js'), require('./planet.js'), (require('./science.js'), require('./minds.js')));
   else root.Life = factory(root.Cosmos, root.Planet, root.Minds);
 })(typeof self !== 'undefined' ? self : this, function (C, P, Mi) {
 'use strict';

@@ -45,6 +45,8 @@
 <script src="engine/cosmos.js"></script>
 <script src="engine/planet.js"></script>
 <script src="engine/minds.js"></script>
+<script src="engine/culture.js"></script>
+<script src="engine/science.js"></script>
 <script src="assets/v2.js"></script>
 <script src="assets/hidden.js"></script>
 <script src="assets/beings.js"></script>
@@ -128,6 +130,9 @@ const lit = (c, f, a) => rgbs([Math.min(255, c[0] * f[0]), Math.min(255, c[1] * 
 const lightOf = () => !P ? .3 : P.know.includes('power') ? 1 : P.know.includes('engines') ? .8 : P.know.includes('metal') ? .6 : P.know.includes('farming') ? .45 : .3;
 const todWord = t => t < .2 ? 'night' : t < .28 ? 'dawn' : t < .45 ? 'morning' : t < .58 ? 'midday' : t < .72 ? 'afternoon' : t < .8 ? 'dusk' : t < .9 ? 'evening' : 'night';
 
+// ---------- what its people build in, and the shape they give it (engine/culture.js), once the record knows
+let MAT = null, FORM = null, WONDER = null;
+function waysOf() { const Cu = window.Culture; MAT = Cu && P ? Cu.matOf(P) : null; FORM = Cu && P && P.cul && P.cul.build ? P.cul.build.f : null; WONDER = (civ.wonders || []).find(w => w.town === town.id && w.done) || null }
 // ---------- the town, laid out from its seed
 function addNode(x, y) { SC.nodes.push({ x, y }); SC.adj.push([]); return SC.nodes.length - 1 }
 function join(a, b) { if (typeof a === 'number' && typeof b === 'number' && a !== b && !SC.adj[a].includes(b)) { SC.adj[a].push(b); SC.adj[b].push(a) } }
@@ -149,7 +154,7 @@ function inWater(x, y, m) { const W = SC.water; if (!W) return false; return W.s
 function poi(x, y, kind, node, r) { const q = { x, y, kind, node, r: r || 1 }; SC.pois.push(q); return q }
 
 function gen() {
-  const A = AGE[age], R = new C.RNG(hash('town', U.id, p.id, town.id));
+  waysOf(); const A = AGE[age], R = new C.RNG(hash('town', U.id, p.id, town.id));
   SC = { w: A.w, h: A.h, roads: [], plazas: [], fields: [], water: null, bld: [], trees: [], fires: [], lamps: [], props: [], nodes: [], adj: [], pois: [], homes: [], street: [] };
   if (!sea && R.chance(.5)) { const side = R.chance(.55) ? 'n' : 'e'; SC.water = { side, at: side === 'n' ? SC.h / 2 - R.range(26, 40) : SC.w / 2 - R.range(30, 46), wob: R.range(2, 8), ph: R.range(0, 6) } }
   if (age === 0) genCamp(R); else genGrid(R, A);
@@ -190,7 +195,7 @@ function genCamp(R) {
     const x = R.range(-SC.w / 2 + 20, SC.w / 2 - 20), y = R.range(-SC.h / 2 + 18, SC.h / 2 - 18);
     if (!inWater(x, y, 16) && cl.every(c => Math.hypot(c.x - x, c.y - y) > 40)) cl.push({ x, y });
   }
-  const hutWall = sea ? [206, 178, 160] : [128, 102, 74], hutRoof = sea ? [222, 196, 172] : clim === 'cold' ? [150, 136, 120] : [150, 124, 80];
+  const hutWall = MAT ? MAT.wall : sea ? [206, 178, 160] : [128, 102, 74], hutRoof = MAT ? MAT.roof : sea ? [222, 196, 172] : clim === 'cold' ? [150, 136, 120] : [150, 124, 80];
   for (const c of cl) {
     c.node = addNode(c.x, c.y); SC.street.push(c.node);
     if (fire) SC.fires.push({ x: c.x, y: c.y, k: R.next(), vent: sea }); else SC.props.push({ kind: 'stone', x: c.x, y: c.y });
@@ -285,6 +290,19 @@ function mkBuilding(x0, y0, x1, y1, fl, R, A, extra) {
   const b = Object.assign({ x0, y0, x1, y1, fl, h: fl * 3.1 + (age === 1 ? -.6 : 0), roof: gable ? (w >= d ? 'gx' : 'gy') : 'flat', rh: gable ? Math.min(w, d) * R.range(.28, .42) : 0, wall: sea ? mixc(wall, [200, 160, 170], .5) : wall, roofc: sea ? mixc(roofc, [150, 190, 170], .5) : roofc, win: age >= 2, lit: R.next(), id: SC.bld.length, kind: 'home' }, extra || {});
   if ((age === 3 && R.chance(.45)) || (age === 2 && P.know.includes('metal') && R.chance(.08))) b.chim = [x0 + w * R.range(.2, .8), y0 + d * R.range(.3, .7)];
   if (age === 4 && b.roof === 'flat' && R.chance(.5)) b.box = [x0 + w * R.range(.2, .6), y0 + d * R.range(.2, .6), Math.min(w, d) * .25];
+  if (MAT) {
+    const k = extra ? .45 : .82, tone = h01(b.id, 'tone') * .3 + .85; b.mat = 1;
+    b.wall = mixc(wall, MAT.wall.map(v => clamp(v * tone, 0, 255)), k); b.roofc = mixc(roofc, MAT.roof.map(v => clamp(v * tone, 0, 255)), k);
+    // (the homes take the shape their people like; the great halls keep their own)
+    if (!extra && FORM) {
+      if (FORM === 'domes' || FORM === 'rings' && h01(b.id, 'd') < .4) { b.roof = 'dome'; b.rh = Math.min(w, d) * .36; b.box = null }
+      else if (FORM === 'spires') { b.roof = w >= d ? 'gx' : 'gy'; b.rh = Math.min(w, d) * lerp(.7, 1.1, h01(b.id, 's')); b.box = null }
+      else if (FORM === 'boxes' || FORM === 'frames') { b.roof = 'flat'; b.rh = 0 }
+      else if (FORM === 'towers') { b.fl += 1 + Math.round(b.fl * .3 * h01(b.id, 't')); b.h = b.fl * 3.1 }
+      else if (FORM === 'burrows') { b.fl = Math.max(1, Math.round(b.fl * .5)); b.h = age <= 2 ? 1.7 : b.fl * 2.9; b.win = b.win && age > 2 }
+      else if (FORM === 'porches' && age < 4) { b.fl = Math.min(b.fl, 2); b.h = b.fl * 3 }
+    }
+  }
   SC.bld.push(b); return b;
 }
 function fillBlock(B, R, A) {
@@ -314,6 +332,7 @@ function plaza(B, R) {
   poi(B.cx, B.cy, 'play', n, Math.min(B.x1 - B.x0, B.y1 - B.y0) * .3);
   if (age === 1) { if (P.know.includes('fire')) SC.fires.push({ x: B.cx + 5, y: B.cy - 3, k: R.next(), vent: sea }); SC.props.push({ kind: 'well', x: B.cx - 4, y: B.cy + 2 }) }
   else SC.props.push({ kind: age >= 3 ? 'fountain' : 'well', x: B.cx, y: B.cy });
+  if (WONDER) SC.props.push({ kind: 'monument', x: lerp(B.x0, B.x1, .2), y: lerp(B.y0, B.y1, .8), h: 7 + age * 2 });
   if (age >= 2) {
     const cols = [[200, 70, 60], [220, 190, 80], [70, 120, 180], [90, 160, 90], [200, 120, 60]];
     for (let i = 0; i < (age === 4 ? 4 : 8); i++) { const a = i / 8 * TAU, x = B.cx + Math.cos(a) * (B.x1 - B.x0) * .33, y = B.cy + Math.sin(a) * (B.y1 - B.y0) * .33; SC.props.push({ kind: 'stall', x, y, col: R.pick(cols) }); poi(x, y - 1.6, 'market', n, 1) }
@@ -381,6 +400,7 @@ function mkAgent(R, o) {
   AG.push(A); return A;
 }
 function populate() {
+  { const w = window.Culture && Culture.ways(P); if (w && w.play) DOING.child = [`playing ${w.play.n}`, `playing ${w.play.n}`]; if (w && w.arts.length) DOING.elder = [`resting, and talking about ${w.arts[0].n}`, 'out for a walk'] }
   const R = new C.RNG(hash('folk', U.id, p.id, town.id)), n = unmade ? 0 : Math.round([44, 64, 92, 112, 140][age] * (phone ? .65 : 1));
   for (let i = 0; i < n; i++) mkAgent(R, { role: pickRole(R) });
   // notable lives of this town who are alive now walk its streets too
@@ -914,6 +934,10 @@ function drawProp(q, now) {
   else if (q.kind === 'stone') { g.fillStyle = lit([120, 116, 110], L.top); g.beginPath(); g.ellipse(c[0], c[1], 1.2 * s, .7 * s, 0, 0, TAU); g.fill() }
   else if (q.kind === 'rack') { g.strokeStyle = lit([110, 86, 60], L.south); g.lineWidth = Math.max(1, .2 * s); const a = P3(q.x - 1, q.y, 0), b = P3(q.x - 1, q.y, 1.6), cc = P3(q.x + 1, q.y, 1.6), d = P3(q.x + 1, q.y, 0); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(cc[0], cc[1]); g.lineTo(d[0], d[1]); g.stroke(); g.fillStyle = lit(sea ? [160, 200, 170] : [170, 140, 100], L.south); g.fillRect(b[0] + .2 * s, b[1], (cc[0] - b[0]) - .4 * s, 1 * s * ZH) }
   else if (q.kind === 'well' || q.kind === 'fountain') { const r = (q.kind === 'well' ? 1 : 2.2) * s; g.fillStyle = lit([150, 146, 138], L.south); g.beginPath(); g.ellipse(c[0], c[1], r, r * K, 0, 0, TAU); g.fill(); g.fillStyle = lit([60, 100, 130], L.top); g.beginPath(); g.ellipse(c[0], c[1] - .3 * s, r * .7, r * K * .7, 0, 0, TAU); g.fill() }
+  else if (q.kind === 'monument') {   // their great work, or the marker that stands for it
+    const c0 = MAT ? MAT.wall : [190, 184, 170], n = 5; for (let i = 0; i < n; i++) { const z0 = q.h * i / n, z1 = q.h * (i + 1) / n, w = 1.7 * (1 - i / (n + .6)); drawBox(q.x - w, q.y - w, q.x + w, q.y + w, z0, z1, c0) }
+    const t = P3(q.x, q.y, q.h); g.fillStyle = `rgba(255,214,140,${.35 + .5 * L.night})`; g.beginPath(); g.arc(t[0], t[1], Math.max(1.5, .7 * s), 0, TAU); g.fill();
+  }
   else if (q.kind === 'stall') { const t = P3(q.x - 1.2, q.y + .8, 2.1), w = 2.4 * s; g.fillStyle = lit([120, 94, 66], L.south); g.fillRect(c[0] - w / 2, c[1] - .9 * s * ZH, w, .9 * s * ZH); for (let i = 0; i < 4; i++) { g.fillStyle = lit(i % 2 ? [236, 230, 214] : q.col, L.sS); g.fillRect(t[0] + i * w / 4, t[1], w / 4 + .5, .8 * s) } }
   else if (q.kind === 'boat') {
     const W = SC.water, tt = now * .00002 * (q.k + .5) + q.k * 10, qq = (((tt % 1) + 1) % 1 - .5) * SC.w * 1.2, d = 8 + q.k * 20;
@@ -1092,7 +1116,7 @@ function tip(x, y) {
   } else {
     const wx = cam.x + (x - vcx) / cam.s, wy = cam.y - (y - vcy) / cam.s / K;
     const b = SC.bld.filter(b => !b.gone && wx > b.x0 - 1 && wx < b.x1 + (b.h || 2) * ZX && wy > b.y0 - (b.h || 2) * ZH / K && wy < b.y1 + 1).sort((a, b2) => a.d - b2.d)[0];
-    if (b) html = b.inst ? `<b>${esc(cap(b.label))}</b>${esc(cap(MI.INST[b.inst].eff))}, for the ${esc(P.name)} of ${esc(town.name)}.` : b.site ? `<b>A house going up</b>` : `<b>${b.hut ? 'A hut' : age >= 4 && b.fl > 6 ? 'A tower' : 'A home'}</b>${b.fl > 1 ? `${b.fl} floors. ` : ''}`;
+    if (b) html = b.inst ? `<b>${esc(cap(b.label))}</b>${esc(cap(MI.INST[b.inst].eff))}, for the ${esc(P.name)} of ${esc(town.name)}.` : b.site ? `<b>A house going up</b>` : `<b>${b.hut ? 'A hut' : age >= 4 && b.fl > 6 ? 'A tower' : 'A home'}</b>${b.fl > 1 ? `${b.fl} floors. ` : ''}${b.mat && MAT ? `Built in ${esc(MAT.n)}.` : ''}`;
   }
   if (!html) { tp.hidden = true; return }
   tp.innerHTML = html; tp.hidden = false; tp.style.pointerEvents = link ? 'auto' : 'none';
@@ -1108,7 +1132,16 @@ function panes() {
   const lives = (civ.beings || []).filter(b => b.home === town.id).slice(-8).reverse();
   const legends = (p.legends || []).filter(l => l.home === town.id);
   const lines = (civ.chron || []).filter(c => c.t && c.t.includes(town.name)).slice(0, 10);
+  // how they live here
+  const Wy = window.Culture && Culture.ways(P), made = (civ.works || []).filter(w => w.people === P.id && !w.lost).sort((a, b) => b.g - a.g).slice(0, 4);
+  const Sc = window.Science, works = Sc && Wy && civ.finds ? Sc.how(P, civ) : null, no = works && Sc.refusal(P), dealt = (civ.deals || []).filter(d => d.a === P.id || d.b === P.id), nm = id => { const q = civ.peoples.find(x => x.id === id); return q ? q.name : 'someone' };
+  const buys = dealt.filter(d => d.b === P.id).map(d => `${Sc.rword(P, d.r)} from the ${nm(d.a)}`), sells = P.cul && P.cul.has && Sc ? P.cul.has.map(k => { const to = dealt.filter(d => d.a === P.id && d.r === k).map(d => `the ${nm(d.b)}`); return Sc.rword(P, k) + (to.length ? ` (sold to ${to.join(', ')})` : '') }) : [];
+  const techHtml = works ? `<h3>How things are done</h3><dl class="facts">${works.map(([a, t]) => `<dt>${esc(a)}</dt><dd>${esc(cap(t))}.</dd>`).join('')}${no ? `<dt>They will not</dt><dd>${esc(cap(no.n))}: ${esc(no.why)}.</dd>` : ''}${sells.length ? `<dt>They have</dt><dd>${esc(cap(sells.join('; ')))}.</dd>` : ''}${P.cul.lacks ? `<dt>They lack</dt><dd>${esc(cap(Sc.rword(P, P.cul.lacks)))}${buys.length ? `, and buy ${esc(buys.join(' and '))}` : ', and nobody sells them any'}.</dd>` : ''}</dl>` : '';
+  const livesHtml = Wy ? `<h3>How they live</h3><dl class="facts"><dt>Building</dt><dd>${esc(Wy.build)}</dd><dt>Harvest</dt><dd>${esc(Wy.take)}</dd>${Wy.arts.length ? `<dt>Arts</dt><dd>${Wy.arts.map(a => `${esc(cap(a.n))}: ${esc(a.d)}${a.from ? ` (learned from the ${esc(a.from)})` : ''}.`).join('<br>')}</dd>` : ''}${Wy.play ? `<dt>They play</dt><dd><b>${esc(Wy.play.n)}</b>: ${esc(Wy.play.d)}.</dd>` : ''}${Wy.fest ? `<dt>They keep</dt><dd><b>${esc(cap(Wy.fest.n))}</b>: ${esc(Wy.fest.d)}.</dd>` : ''}${Wy.drive ? `<dt>They long for</dt><dd>${esc(cap(Wy.drive.n))}: ${esc(Wy.drive.why)}.</dd>` : ''}${WONDER ? `<dt>Their great work</dt><dd>${esc(cap(WONDER.n))}: ${esc(WONDER.d)}.</dd>` : ''}</dl>${made.length ? `<h3>Works they love</h3><ul class="chron">${made.map(w => `<li><span class="y">${yr(w.y)}</span><span><b>${esc(w.t)}</b>, ${esc(Culture.artOf(w.a).of)} ${esc(w.w)}, by ${esc(w.by)}</span></li>`).join('')}</ul>` : ''}` : '';
   $('pT').innerHTML = `<p>${esc(cap(article(word)))} of the ${esc(P.name)} on ${esc(p.name)}, ${V2.big(town.pop)} ${town.pop === 1 ? 'being' : 'beings'}${P.sea ? ', under the sea' : ''}, founded in ${yr(town.founded)} of its minds. ${SPEC && SPEC.name ? `They are ${esc(SPEC.name)}: ${esc(FV[0].words)}. ` : ''}${town.gone ? `It is gone since ${yr(town.gone)}.` : town.held ? `Since ${yr(town.held)} the Source has held it still: every being in it stopped where they stood, unharmed, until the One comes or the Source lets it go.` : `They live in the age of ${esc(MI.ageOf(P))}.`}</p>
+    ${livesHtml}
+    ${techHtml}
+    ${livesHtml ? '<h3>What they have</h3>' : ''}
     <dl class="facts"><dt>They know</dt><dd>${esc(kn.join(', '))}</dd>${inst.length ? `<dt>It has</dt><dd>${esc(inst.join(', '))}</dd>` : ''}${town.inst && town.inst.law ? `<dt>Its watch</dt><dd>${esc(cap(MI.INST.law.names[town.inst.law - 1]))}${covers.length ? `; ${covers.length === 1 ? 'one of its officers is a Keeper' : `${covers.length} of its officers are Keepers`}, hidden in the law: ${covers.map(k => `${esc(k.cover.as)} (in truth ${esc(k.name)})`).join('; ')}` : ''}</dd>` : ''}</dl>
     ${legends.length ? `<h3>Its legends</h3><ul class="chron">${legends.map(l => `<li><span class="y">${esc(l.role || '')}</span><span>${esc(l.name)}, who ${esc(l.who || '')}</span></li>`).join('')}</ul>` : ''}
     ${lives.length ? `<h3>Lives from ${esc(town.name)}</h3><ul class="chron">${lives.map(b => `<li><span class="y">${yr(b.born)}</span><span>${esc(b.name)}, ${esc(b.role || 'notable')}${b.died ? '' : ', alive now'}</span></li>`).join('')}</ul>` : ''}
@@ -1220,7 +1253,7 @@ window.__show = startShow;
   // (for the Storyteller's view: the town and everyone in it, to be drawn in 3D from where the Storyteller stands)
   if (q('eyes')) window.__town = {
     SC, AG, VE, U, G, S, p, P, civ, town, O, X, age, sea, clim, one, spec: SPEC, F: FV[1], FW, FS, KF, unmade, still: stillNow, taken: takenNow, inWater, shoreAt, route, nearest, meta,
-    pal: { ground: GROUND[sea ? 'sea' : clim], leaf: LEAF[sea ? 'sea' : clim] }, get L() { return L }, get tod() { return tod }, todWord: () => todWord(tod), oneDoing,
+    pal: { ground: GROUND[sea ? 'sea' : clim], leaf: LEAF[sea ? 'sea' : clim] }, mat: MAT, form: FORM, wonder: WONDER, ways: window.Culture ? Culture.ways(P) : null, get L() { return L }, get tod() { return tod }, todWord: () => todWord(tod), oneDoing,
     doing: A => (DOING[A.doing] || DOING.gather)[A.moving ? 1 : 0],
   };
   window.__ready = true;

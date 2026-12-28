@@ -2045,7 +2045,7 @@ function make(api) {
       let woke = null;
       for (let i = 0; i < n; i++) {
         const P = m.civ.peoples.find(x => x.id === t.people && Mi.alive(x)) || pickPeople(m.civ, rng); if (!P) break;
-        if (rng.chance(.22 / Math.sqrt(s.watch) * (s.rules.includes('gentle') ? 1.6 : 1) * (office(X, 'mender') ? (office(X, 'mender').doubt ? 1.3 : .7) : 1))) woke = awaken(U, X, m, P, null, rng) || woke;
+        if (rng.chance(.22 / Math.sqrt(s.watch) * (s.rules.includes('gentle') ? 1.6 : 1) * (office(X, 'mender') ? (office(X, 'mender').doubt ? 1.3 : .7) : 1) * (m.civ.fx && m.civ.fx.wake || 1))) woke = awaken(U, X, m, P, null, rng) || woke;
         else X.stir.push({ w: m.k, people: P.id, y: Math.round(y) });
       }
       if (woke || rng.chance(.15)) say(X, U, `A glitch on ${m.p.name}: ${what}.${woke ? ` ${woke.name} of the ${woke.pname} noticed, and woke.` : n ? ` ${cap(num(n))} ${n === 1 ? 'being' : 'beings'} noticed, and could not forget it.` : ''}`);

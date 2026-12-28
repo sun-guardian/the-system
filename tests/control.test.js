@@ -75,7 +75,7 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   const O = c.ctl.ones[n0];
   ok(O && X.one === O.id && E.M.stage === 3 && E.M.shifts.length === shifts0 + 1, `a One was born: ${O && O.name} of the ${O && O.pname}, and the clock slowed to a year every ten minutes`);
   const real0 = E.M.launched + C.realSeconds(E.M, E.M.year) * 1000, ya = E.M.year;
-  let years = 0; while (!O.end && years < 600) { E.advanceYears(1); years++ }
+  let years = 0; while (!O.end && years < 1000) { E.advanceYears(1); years++ }   // (one whose power reaches far can live six times as long as its kind)
   ok(O.end && E.M.stage === 2, `${O.name}'s life ended after ${years} years (${O.end && O.end.how}: ${O.end && O.end.t}), and the clock returned to the pace of minds`);
   const realSpan = (E.M.launched + C.realSeconds(E.M, E.M.year) * 1000 - real0) / 60000;
   ok(Math.abs(realSpan - (E.M.year - ya) * 10) < 15, `their ${Math.round(E.M.year - ya)} years took ${Math.round(realSpan)} real minutes`);
@@ -152,16 +152,18 @@ ok(slow < 4000, `the slowest step took ${slow} ms`);
   const c = ctlOf(E), X = c.ctl.u.u1;
   while (c.ctl.ones.some(o => !o.end)) E.advanceYears(1);
   if (E.M.stage === 3) E.advanceYears(1);
-  if (X.src.rewritten) { delete X.src.rewritten; X.truce = 0; X.src.life = .7 }
+  if (X.src.rewritten) { delete X.src.rewritten; X.src.life = .7 }
+  X.truce = 0;   // (the One before may have left a peace behind them)
   const n0 = c.ctl.ones.length; c.summon(E.univ.u1); E.advanceYears(E.M.stage === 3 ? 1 : 1000);
   const O = c.ctl.ones[n0];
   O.tau = 8; O.woke = Math.round(E.M.year - 21 * O.tau); O.born = O.woke - 30; O.deeds[0].y = O.born;
   Object.assign(O, { phase: 'awake', lp: 21, reach: 4, reachMax: 4, unmade: 200, hunted: O.woke, span: 400, next: Math.round(E.M.year + 3), fear: { step: 5, at: Math.round(E.M.year - 5), loved: 1, sieged: 1 } });
   let years = 0, war = null;
   while (!O.end && years < 60) { E.advanceYears(1); years++; if (X.war) { war = war || { frac: 0 }; war.frac = Math.max(war.frac, X.war.frac) } }
-  const said = re => O.deeds.some(d => re.test(d.t)), gave = said(/^chose the door to the Source, and gave themselves up/), refused = said(/^refused, and chose/);
+  const said = re => O.deeds.some(d => re.test(d.t)), gave = said(/^chose the door to the Source, and gave themselves up/), refused = said(/^refused, and chose|^refused to forget/);
   ok(said(/^was brought before the Source/), `${O.name}, able to rewrite the Source, was set the two doors`);
-  ok(gave || (refused && war && said(/taken in a single night|^saw the first towns/)), gave ? `${O.name} gave themselves up: ${O.end && O.end.t}` : `${O.name} refused, and the Source went to war on everything they loved: it took ${Math.round(((war || {}).frac || 0) * 100)}% of their world${O.end ? `; their life ended: ${O.end.t}` : ''}`);
+  // (one of them may reach the Source, and win or lose there, before the first town is taken)
+  ok(gave || (war && war.frac > .03) || (refused && said(/^saw the Source turn everything it had/) && O.end), gave ? `${O.name} gave themselves up: ${O.end && O.end.t}` : `${O.name} refused, and the Source went to war on everything they loved: it took ${Math.round(((war || {}).frac || 0) * 100)}% of their world${O.end ? `; their life ended: ${O.end.t}` : ''}`);
   ok(!(O.end && X.war), 'once the One is gone, the war is over, and the Source lets go of what it took');
   check(E, 'after the doors');
 }

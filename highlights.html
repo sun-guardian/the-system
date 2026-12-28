@@ -79,9 +79,9 @@ const TITLES = {
   freeze: 'A world freezes', thaw: 'A world thaws', quasar: 'A quasar blazes', bhmerge: 'Two black holes merge', merger: 'Galaxies collide',
   flare: 'A black hole flares', born: 'A galaxy is born', tde: 'A star torn apart', swallowstar: 'A star swallowed whole', legend: 'A legend',
   life: 'Life begins', many: 'Life grows complex', land: 'Life reaches the land', oxygen: 'Oxygen fills the air', minds: 'Minds awaken',
-  farming: 'The first farms', writing: 'The first writing', space: 'Into space', starship: 'The first starship', met: 'Two worlds meet',
+  farming: 'The first farms', writing: 'The first writing', space: 'Into space', starship: 'The first starship', settled: 'Word from the stars', met: 'Two worlds meet',
 };
-const FIRSTS = ['life', 'many', 'land', 'oxygen', 'minds', 'farming', 'writing', 'space', 'starship', 'met'];
+const FIRSTS = ['life', 'many', 'land', 'oxygen', 'minds', 'farming', 'writing', 'space', 'starship', 'settled', 'met'];
 // a small random number source that changes each hour, so the showcases vary over a day
 function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296 } }
 
@@ -128,7 +128,7 @@ function scenesOf(U) {
     if (!FIRSTS.includes(c.k)) continue;
     let f = null; for (const [name, v] of planetsByName) if (c.t.includes(name) && (!f || name.length > f.p.name.length)) f = v;
     if (!f) continue;
-    const civ = civOf(f.p), late = ['farming', 'writing', 'space', 'starship', 'met'].includes(c.k);
+    const civ = civOf(f.p), late = ['farming', 'writing', 'space', 'starship', 'settled', 'met'].includes(c.k);
     ev.push(scene({ kind: c.k, y: c.y, text: c.t, where: `${f.S.name}, in ${f.G.name}` }, 'planet.html', planetQ(f.G, f.S, f.p, late && civ ? { town: 'biggest', when: 'night' } : {})));
   }
   // legends: someone becoming one, from the story of their world, seen at the town where they were born

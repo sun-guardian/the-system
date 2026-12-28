@@ -31,6 +31,7 @@
 'use strict';
 const clamp = C.clamp, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000;
 const DY = 5;   // a civilisation moves in steps of five years
+const hooks = {};   // culture.js plugs in here: a people's ways, its harvest and its ships
 
 // ---------------------------------------------------------------- values
 const VALS = ['co', 'tr', 'cu', 'pi', 'ma', 'ca'];
@@ -109,7 +110,7 @@ function weigh(mind, x) { return CHOICES.map((c, j) => { let s = 0; for (let i =
 function learn(mind, choice, x, reward) { const j = CHOICES.indexOf(choice); for (let i = 0; i < x.length; i++) mind.w[j * SEES.length + i] = r2(clamp(mind.w[j * SEES.length + i] + .08 * reward * x[i], -3, 3)); mind.xp++ }
 
 // ---------------------------------------------------------------- the engine of a world's minds
-const ROLE = { leader: 'leader', founder: 'founder', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage' };
+const ROLE = { leader: 'leader', founder: 'founder', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage', artist: 'artist', player: 'player', scholar: 'scholar' };
 function titleOf(P, civ) { const k = P.know; const town = civ.towns.find(t => t.people === P.id && !t.gone && t.inst && t.inst.council); return town && k.includes('writing') ? 'first of the assembly' : k.includes('metal') ? 'ruler' : k.includes('farming') ? 'chief' : 'elder' }
 
 // ctx: { rng, now(), say(text, big), slog(text), first(key, text, kind, toM), U, G, S, p, W, life (world list),
@@ -141,7 +142,7 @@ function people(ctx, s, r, pop, parent) {
 function being(ctx, P0, role, born, parent) {
   const { W, rng } = ctx, civ = W.civ, sp = ctx.species(P0.sp);
   const vals = VALS.map((k, i) => clamp((parent ? parent.mind.v[i] * .5 + P0.cult[i] * .5 : P0.cult[i]) + rng.gauss() * .3, -1, 1));
-  const span = Math.round((38 + 30 * clamp(sp ? sp.size / 3 : .6, .3, 1.2)) * (P0.know.includes('healing') ? 1.12 : 1) * (P0.know.includes('computing') ? 1.12 : 1) * (.85 + rng.next() * .3));
+  const span = Math.round((38 + 30 * clamp(sp ? sp.size / 3 : .6, .3, 1.2)) * (P0.know.includes('healing') ? 1.12 : 1) * (P0.know.includes('computing') ? 1.12 : 1) * (civ.fx && civ.fx.span && P0.know.includes('healing') ? civ.fx.span : 1) * (.85 + rng.next() * .3));
   const b = { id: civ.nid++, name: newName(ctx, new Set(civ.beings.map(x => x.name).concat(civ.lives.map(x => x.name)))), people: P0.id, pname: P0.name, role, born, span, par: parent ? parent.id : null, mind: newMind(rng, vals, parent && parent.mind), deeds: [], fame: role === 'leader' ? 1 : 0 };
   const home = civ.towns.filter(t => t.people === P0.id && !t.gone).sort((a, c) => c.pop - a.pop)[0];
   b.deeds.push({ y: born, t: `was born${home ? ` in ${home.name}` : ''}, one of the ${P0.name}` }); b.home = home ? home.id : null;
@@ -197,7 +198,7 @@ function enshrine(ctx, b) {
 const TALL = {
   leader: 'they had never lost a battle', founder: 'they had led their people across a sea no one else could cross', prophet: 'they had walked and talked with their god',
   inventor: 'they had dreamed of machines long before anyone built one', explorer: 'they had walked to the edge of the world and looked over', healer: 'they could heal with a touch',
-  warrior: 'they had held the walls alone for a whole season', trader: 'they had bought a peace with a single gift', sage: 'they had known the answer to every question',
+  warrior: 'they had held the walls alone for a whole season', trader: 'they had bought a peace with a single gift', sage: 'they had known the answer to every question', scholar: 'they had asked the sky a question, and it had answered', artist: 'nobody who saw their work was ever the same shape again', player: 'they had once won without moving',
 };
 const ORD = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'];
 function remember(ctx, P0) {
@@ -294,16 +295,17 @@ function tick(ctx) {
       const mine = hold(P0.pop / P0.regs.length), all = share.get(id) || mine;
       K += r.area * area * density(P0) * (P0.sea ? .5 : 1) * suit * (all > 0 ? mine / all : 1);
     }
-    K = Math.max(50, K * (1 - clamp(.05 * (civ.warmed - 2), 0, .6)));
+    // (a world whose soil or sea has been worn out feeds fewer: see culture.js)
+    K = Math.max(50, K * (1 - clamp(.05 * (civ.warmed - 2), 0, .6)) * (civ.land ? .7 + .3 * civ.land.live : 1) * (civ.fx && civ.fx.feed && P0.know.includes('power') ? civ.fx.feed : 1));
     const g = P0.know.includes('power') ? .006 : P0.know.includes('engines') ? .01 : P0.know.includes('farming') ? .004 : .0015;
     P0.pop = Math.max(0, Math.round(P0.pop + P0.pop * g * DY * (1 - P0.pop / K)));
     P0.crowd = r2(P0.pop / K);
     // ---- hard times: famine and plague (houses of healing and granaries soften them)
     const towns = civ.towns.filter(t => t.people === P0.id && !t.gone), has = k => towns.some(t => t.inst[k]);
     // famine: rarer once machines work the land; a people's story tells of the worst ones, not every lean year
-    const fed = P0.know.includes('power') ? .15 : P0.know.includes('engines') ? .35 : 1, mended = civ.mend && now < civ.mend.until;
-    if (!mended && rng.chance(1 - Math.exp(-DY * .0015 * (P0.crowd > .9 ? 3 : 1) * fed))) { const f = (has('store') ? .05 : .15) * fed * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.famine++; P0.mood -= .3; if (f > .14 && P0.pop > 2000 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `Famine struck the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const T = towns.find(x => x.inst.store); notable(ctx, P0, rng.chance(.5) ? 'sage' : 'healer', T ? `opened the granaries of ${T.name} to everyone, and kept the ${P0.name} alive through the great famine` : rng.pick([`shared out the last of the food and kept the ${P0.name} alive through the great famine`, `led the hungry of the ${P0.name} to new lands through the great famine`]), true) } }
-    if (!mended && towns.some(t => t.pop > 5000) && rng.chance(1 - Math.exp(-DY * .001 * towns.length))) { const f = (has('heal') ? .06 : .2) * (P0.know.includes('science') ? .5 : 1) * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.plague++; P0.mood -= .4; if (f > .14 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `A plague swept the towns of the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const hb = being(ctx, P0, 'healer', Math.round(ctx.now() - 25 - rng.next() * 25), null); deed(ctx, hb, `tended the sick through the great plague of the ${P0.name}`, 2, true); if (rng.chance(.25)) { hb.fate = 'died of the plague they had fought'; hb.span = Math.round(ctx.now() - hb.born) + 1 } } }
+    const fed = P0.know.includes('power') ? .15 : P0.know.includes('engines') ? .35 : 1, fx = civ.fx || {}, mended = civ.mend && now < civ.mend.until;
+    if (!mended && rng.chance(1 - Math.exp(-DY * .0015 * (P0.crowd > .9 ? 3 : 1) * fed * (fx.hunger || 1)))) { const f = (has('store') ? .05 : .15) * fed * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.famine++; P0.mood -= .3; if (f > .14 && P0.pop > 2000 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `Famine struck the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const T = towns.find(x => x.inst.store); notable(ctx, P0, rng.chance(.5) ? 'sage' : 'healer', T ? `opened the granaries of ${T.name} to everyone, and kept the ${P0.name} alive through the great famine` : rng.pick([`shared out the last of the food and kept the ${P0.name} alive through the great famine`, `led the hungry of the ${P0.name} to new lands through the great famine`]), true) } }
+    if (!mended && towns.some(t => t.pop > 5000) && rng.chance(1 - Math.exp(-DY * .001 * towns.length))) { const f = (has('heal') ? .06 : .2) * (P0.know.includes('science') ? .5 : 1) * (fx.sick || 1) * (.5 + rng.next()); P0.pop = Math.round(P0.pop * (1 - f)); P0.exp.plague++; P0.mood -= .4; if (f > .14 && !(P0.told && ctx.now() - P0.told < 150)) { P0.told = Math.round(ctx.now()); say(ctx, `A plague swept the towns of the ${P0.name}; ${Math.round(f * 100)} in every hundred died.`, P0, false); const hb = being(ctx, P0, 'healer', Math.round(ctx.now() - 25 - rng.next() * 25), null); deed(ctx, hb, `tended the sick through the great plague of the ${P0.name}`, 2, true); if (rng.chance(.25)) { hb.fate = 'died of the plague they had fought'; hb.span = Math.round(ctx.now() - hb.born) + 1 } } }
     if (P0.pop < 30) { end(ctx, P0, 'dwindled away'); continue }
     if (P0.pop < 500 && now - P0.born > 500 && joins(ctx, P0)) continue;
     // ---- discoveries: the world's pace, shared out by size and curiosity (and schools)
@@ -336,6 +338,7 @@ function tick(ctx) {
   relations(ctx);
   faiths(ctx);
   space(ctx);
+  if (hooks.tick) hooks.tick(ctx);
   // the air warms with the smoke of engines
   if (civ.warmed > 0) { p.civG = r2(civ.warmed); if (civ.warmed > 1 && !civ.firsts.warm) { civ.firsts.warm = Math.round(now); say(ctx, `The air of ${p.name} began to warm with the smoke of engines.`, null, true) } }
   if (civ.beings.length > 120) civ.beings = civ.beings.slice(-120);
@@ -643,7 +646,7 @@ function space(ctx) {
       const others = S.planets.filter(q => q !== p && !q.gone && !civ.outposts.some(o => o.world === q.id));
       if (others.length) { const q = rng.pick(others), n = newName(ctx, names(civ, W)); civ.outposts.push({ world: q.id, name: n, people: P0.id, pname: P0.name, founded: Math.round(ctx.now()) }); q.outposts = (q.outposts || []).concat([{ name: n, people: P0.name, from: p.name, y: Math.round(ctx.now()) }]); const ex = notable(ctx, P0, 'explorer', `led the first settlers of the ${P0.name} to ${q.name}`); say(ctx, `The ${P0.name} founded ${n} on ${q.name}, ${ex.name} leading the way.`, P0, civ.outposts.length === 1); if (civ.outposts.length === 1) ctx.slog(`The ${P0.name} of ${p.name} settled on ${q.name}.`) }
     }
-    if (P0.know.includes('stars') && !civ.firsts.starship && rng.chance(DY * .005)) {
+    if (P0.know.includes('stars') && !hooks.stars && !civ.firsts.starship && rng.chance(DY * .005)) {
       civ.firsts.starship = Math.round(ctx.now());
       const to = ctx.nearestStar();
       const ex = notable(ctx, P0, 'explorer', `led the first voyage to another star${to ? `, ${to.name}` : ''}`, false, 5);
@@ -659,7 +662,7 @@ function summary(civ) {
   if (!civ) return null;
   const live = civ.peoples.filter(alive), pop = live.reduce((a, P0) => a + P0.pop, 0);
   let best = live[0]; for (const P0 of live) if (P0.know.length > best.know.length) best = P0;
-  return { pop, peoples: live.length, towns: civ.towns.filter(t => !t.gone).length, age: best ? ageOf(best) : '', space: live.some(P0 => P0.know.includes('space')) ? 1 : 0, outposts: civ.outposts.length };
+  return { pop, peoples: live.length, towns: civ.towns.filter(t => !t.gone).length, age: best ? ageOf(best) : '', space: live.some(P0 => P0.know.includes('space')) ? 1 : 0, outposts: civ.outposts.length, ...(civ.stars && civ.stars.length ? { stars: civ.stars.filter(s => !s.end).length } : {}) };
 }
 // a person's leaning: the choice its mind favours most when things are calm
 function leaning(mind) { const s = weigh(mind, [1, 0, 0, .5, .5, .5, .5, 0, 0, 0]); const j = s.indexOf(Math.max(...s)); return { war: 'war', peace: 'peace', trade: 'trade', explore: 'exploring', build: 'building', teach: 'teaching' }[CHOICES[j]] }
@@ -695,10 +698,11 @@ function restart(ctx, keep, words) {
     succeed(ctx, P0, null);
   }
   civ.rel = {}; civ.routes = []; civ.outposts = []; civ.warmed = 0; civ.met = []; civ.mend = null;
+  if (hooks.restart) hooks.restart(ctx);
   civ.past = (civ.past || []).concat([civ.firsts]).slice(-5); civ.firsts = {};
   // whole kinds of thinking beings with no lineage brought back are gone
   for (const id of new Set(live.map(P0 => P0.sp))) if (!civ.peoples.some(Q => alive(Q) && Q.sp === id)) ctx.extinct(id, 'unmade when the cycle ended');
   say(ctx, words.world, null, true);
 }
-return { begin, step, summary, valueWords, ageOf, density, leaning, townWord, note, tell, restart, alive, KNOW, KN, INST, VALS, VAL, CHOICES, SEES, TENET, DY };
+return { hooks, say, notable, rel, setRel, endWar, begin, step, summary, valueWords, ageOf, density, leaning, townWord, note, tell, restart, alive, KNOW, KN, INST, VALS, VAL, CHOICES, SEES, TENET, DY };
 });
