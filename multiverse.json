@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200772.479202,
+ "year": 6959200775.5549135,
  "launched": 1797561499014,
- "savedAt": 1798482369166,
+ "savedAt": 1798484214593,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200772,
+   "t": "On Nyrim, 48 light-years from Selazyani, there is one thin line in the rock that should not be there. It is a city. The Thyeth left it 2.1 million years ago, and that is what is left of them.",
+   "k": "others"
+  },
   {
    "y": 6959200769,
    "t": "On Elobeik, 210 light-years from Selazyani, the Varu have started to talk. It has been 5,000 years. They have no eyes, and nobody has ever told them that there are stars.",
@@ -791,6 +796,13 @@
    "k": "others",
    "t": "On Elobeik, 210 light-years from Selazyani, the Varu have started to talk. It has been 5,000 years. They have no eyes, and nobody has ever told them that there are stars.",
    "u": "u1"
+  },
+  {
+   "y": 6959200772,
+   "real": 1798482369722,
+   "k": "others",
+   "t": "On Nyrim, 48 light-years from Selazyani, there is one thin line in the rock that should not be there. It is a city. The Thyeth left it 2.1 million years ago, and that is what is left of them.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -875,20 +887,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 6.82,
+   "sfr": 6.33,
    "bh": 6250000000,
-   "systems": 720,
-   "planets": 1606,
-   "hab": 243,
+   "systems": 739,
+   "planets": 1695,
+   "hab": 261,
    "seed": 1249925610,
-   "living": 339,
-   "many": 159,
-   "land": 128,
+   "living": 359,
+   "many": 173,
+   "land": 138,
    "minds": 7,
-   "ruins": 1,
+   "ruins": 2,
    "srcCycle": 6,
-   "awake": 0,
-   "keepers": 35,
+   "awake": 3,
+   "keepers": 38,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -897,6 +909,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 521,
- "stateSha": "1d2adce26a50fac4acd73b6bf7c833a35ec307ad"
+ "record": 522,
+ "stateSha": "80577b66685e0d9bc26c4c03ff7fcc9bdfa251bc"
 }
