@@ -87,7 +87,13 @@ let meta, ctl, U, worlds = [], T = null, fr = null, place = null, slotNow = null
 const SLOT = 8 * 60e3, slotOf = t => Math.floor((t || Date.now()) / SLOT);
 async function record() {
   meta = await V2.loadMeta(); ctl = await V2.loadControl(); worlds = [];
-  for (const id of meta.universes) { const u = await V2.loadUniverse(id); for (const G of u.galaxies) for (const S of G.systems) for (const p of S.planets) if (p.life && p.life.civ && !p.gone) { try { const w = await V2.loadWorld(u.id, p.id); if (w.civ && w.civ.towns && w.civ.towns.some(t => !t.gone)) worlds.push({ U: u, G, S, p, civ: w.civ }) } catch (e) {} } }
+  // the worlds where someone thinks. It can't be everywhere at once: for some hours at a time it goes about a few of
+  // them, always counting the one where a One lives (and every one of them, if a town was asked for by name)
+  const all = [], block = Math.floor(slotOf() / 30), q = V2.param('town');
+  for (const id of meta.universes) { const u = await V2.loadUniverse(id); for (const G of u.galaxies) for (const S of G.systems) for (const p of S.planets) if (p.life && p.life.civ && !p.life.civ.left && !p.gone) all.push({ U: u, G, S, p }) }
+  const one = w => (ctl && ctl.ones || []).some(O => !O.end && O.at && O.at.w === `${w.U.id}/${w.p.id}`), lot = w => one(w) ? -1 : h01('worlds', meta.launched, block, w.p.id);
+  all.sort((a, b) => lot(a) - lot(b));
+  for (const w of all) { if (worlds.length >= 3 && !(q && !worlds.some(x => x.civ.towns.some(t => String(t.id) === q || t.name === q)))) break; try { const r = await V2.loadWorld(w.U.id, w.p.id); if (r.civ && r.civ.towns && r.civ.towns.some(t => !t.gone)) worlds.push({ ...w, civ: r.civ }) } catch (e) {} }
 }
 // everywhere it might be, and how much each pulls at it
 function places() {

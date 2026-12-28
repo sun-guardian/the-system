@@ -86,7 +86,7 @@ fs.writeFileSync(metaPath, JSON.stringify(record, null, 1) + '\n');
 
 // ---- the chronicle entry: what the multiverse saw since the last record
 const fresh = [];
-for (const c of M.chron) { if (before && before.chron && c.y === before.chron.y && c.t === before.chron.t) break; if (before && c.y < before.year) break; fresh.push(c) }
+for (const c of M.chron) { if (before && before.chron && c.y === before.chron.y && c.t === before.chron.t) break; if (before && c.y < Math.floor(before.year) - 1) break; fresh.push(c) }
 const when = M.firstMinds ? `Year ${fmt(M.year - M.firstMinds.year)} of minds` : `${years(M.year)} after the big bang`;
 const S = record.summaries, living = S.reduce((a, s) => a + (s.living || 0), 0), minds = S.reduce((a, s) => a + (s.minds || 0), 0), ones = S.filter(s => s.one);
 const many = (n, one, more) => `${fmt(n)} ${n === 1 ? one : more}`;

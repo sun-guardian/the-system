@@ -356,7 +356,8 @@ async function open(m) {
   meta = m; const c = await V2.loadControl(), id = V2.param('u') || ((m.summaries || []).find(s => s.minds) || {}).id || m.universes[0];
   U = await V2.loadUniverse(id); X = c && c.u[id]; ones = c ? c.ones : [];
   const ls = living(); want = ls.length;
-  for (const p of ls.filter(p => p.life.s >= 7)) try { loaded.set(p.id, await V2.loadWorld(U.id, p.id)) } catch (e) {}
+  const at = (ones.find(O => !O.end && O.at && O.at.w.startsWith(U.id + '/')) || { at: { w: '' } }).at.w.split('/')[1];
+  for (const p of ls.filter(p => p.life.s >= 7).sort((a, b) => (b.id === at) - (a.id === at)).slice(0, 3)) try { loaded.set(p.id, await V2.loadWorld(U.id, p.id)) } catch (e) {}
   compose();
 }
 // the life of the other worlds comes a world at a time, so a visit never asks for hundreds of files at once

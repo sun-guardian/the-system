@@ -353,6 +353,8 @@ function make(api) {
       temps: r => tempsOf(W, p, r),
       cells: () => W._cells || (W._cells = unruns(W.cells, RW * RH)),
       regionWord,
+      // the most striking creature of another world (one that settlers would write home about)
+      lifeOn: q => { const V = worlds[keyOf(U, q)]; if (!V || V.dead || V.civ) return null; const a = V.sp.filter(s => isAnimal(s) && !s.mind); if (!a.length) return null; const s = a.slice().sort((x, y) => (y.hab !== 'sea') - (x.hab !== 'sea') || y.size + y.brain * 2 - x.size - x.brain * 2)[0]; return { n: s.name, p: phrase(s), sea: s.hab === 'sea', smart: s.brain >= .45 } },
       // a thinking kind whose peoples are all gone is gone from the world
       extinct: (id, how) => { const s = W.sp.find(x => x.id === id); if (s) die(W, s, how) },
       nearestStar: () => { let best = null, bd = Infinity; for (const O of G.systems) { if (O === S || O.star.st === 'remnant') continue; const d = Math.hypot(O.pos[0] - S.pos[0], O.pos[1] - S.pos[1], O.pos[2] - S.pos[2]); if (d < bd) { bd = d; best = O } } return best ? { id: best.id, name: best.name } : null },
