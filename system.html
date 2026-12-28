@@ -181,6 +181,7 @@ function pick(x, y) {
 function minds(p) {
   const c = p.life && p.life.civ, out = [];
   if (c && c.peoples) out.push(`<p>Minds live here: ${V2.big(c.pop)} beings in ${c.peoples} ${c.peoples === 1 ? 'people' : 'peoples'}, the furthest along in the age of ${esc(c.age)}${c.outposts ? `. They have settled ${c.outposts} ${c.outposts === 1 ? 'place' : 'places'} beyond their world` : ''}${c.stars ? `${c.outposts ? ', and' : '. They have settled'} ${c.stars === 1 ? 'one other star' : `${c.stars} other stars`}` : ''}. Their peoples and lives are on its own page.</p>`);
+  else if (c && c.left) out.push(`<p>Minds lived here once. They left ${years(V2.yearNow(meta) - c.left)} ago, and their streets are still here.</p>`);
   else if (c) out.push('<p>Minds lived here once. Their peoples are gone.</p>');
   if (p.outposts && p.outposts.length) out.push(`<p>Settled from afar: ${p.outposts.map(o => `${esc(o.name)}, by the ${esc(o.people)} of ${esc(o.from)}`).join('; ')}.</p>`);
   return out.join('');

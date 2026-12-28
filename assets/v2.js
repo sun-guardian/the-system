@@ -97,7 +97,7 @@ const loadUniverse = id => getJSON(base + `universes/${id}.json`);
 // life on a world, in a few words (or '' if none lives there)
 const LIFE_WORDS = ['', 'simple cells', 'cells living on light', 'simple life', 'complex cells', 'creatures in its seas', 'life on land', 'minds'];
 const alive = p => !!(p && p.life && p.life.s > 0 && !p.gone);
-const lifeWord = p => alive(p) ? LIFE_WORDS[p.life.s] || 'life' : '';
+const lifeWord = p => alive(p) ? p.life.civ && p.life.civ.left ? 'life, and empty streets' : LIFE_WORDS[p.life.s] || 'life' : '';
 // a world's own record of its life: a file for each world in the live record, or one file for all of them
 // in a preview snapshot
 let bundle = null;

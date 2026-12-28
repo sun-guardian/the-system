@@ -298,3 +298,23 @@ it has lived through, and change as it does:
 - **Resources:** ore, bright metals and buried fuel are used up; living things come back if they are let. Every people
   has plenty of two things and none of another. They buy from each other, come to depend on it, and fall out over it, and
   a war stops the trade.
+
+## The others (engine/others.js)
+
+A universe has trillions of stars and keeps close detail of a few hundred. Once its first minds have been thinking for
+100,000 years, it is searched for others, one at each tick until there are five:
+
+- **Nothing about them is made to order.** Each is a star and its planets grown from its first light by the same rules as
+  everything else, and kept only because minds arose there without help. Then its peoples live through a history of
+  their own.
+- **An empty world** (23 light-years away), whose people left 41,300 years ago and shut the doors. **A young one** (64),
+  with no idea. **One of about the same age** (780). **A very old one** (2,600), quiet for more than a million years. And
+  **one in another galaxy**, which nobody else will ever hear from.
+- **They are not told about each other.** A world that knows how to send voices through the air can be heard by one that
+  knows how to listen, but only as far as those voices have got. They may answer, or decide to keep quiet. Letters take
+  as long as light takes: they carry questions and answers, works of art, findings, the moves of a game, and sometimes
+  a warning. A ship takes thousands of years. The empty world can only be found by going there.
+- **What the Source ends, it ends on the world where the One was.** It keeps its worlds apart. So when a cycle ends,
+  the other worlds hear a voice stop in the middle of a sentence, and they remember. If new voices come from there one
+  day, they write: we have written to you before, not to you, but to somebody who lived where you live.
+- A One can be born on any of them, no oftener than before: only somewhere else.

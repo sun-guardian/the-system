@@ -1,0 +1,55 @@
+// Tests for the others: worlds grown on their own, their places, and what passes between them.
+// Run: node tests/others.test.js
+// Created by Ryan Yorke. Ryan Yorke is the author of The System, of its story, and of this code.
+const C = require('../engine/cosmos.js'), L = require('../engine/life.js'); require('../engine/control.js');
+const O = require('../engine/others.js'), Mi = L.Minds;
+let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('FAIL', msg) } else console.log('ok  ', msg) };
+const bad = o => { const out = []; (function walk(x, path) { if (typeof x === 'number' && (!isFinite(x) || x > 1e12)) out.push(path); else if (x && typeof x === 'object') for (const k in x) walk(x[k], path + '.' + k) })(o, ''); return out };
+
+// every world on the list grows minds by itself, and grows the same way every time
+for (const R of O.ROSTER) { const a = O.evolve(R.seed, 6.1e9); ok(a && a.W.sp.some(s => s.mind) && a.dawn > 1e9, `${R.k}: minds arose by themselves on ${a && a.W.name}, ${a && (a.dawn / 1e9).toFixed(1)} billion years after its star lit`) }
+{ const a = O.evolve(O.ROSTER[0].seed, 6.1e9), b = O.evolve(O.ROSTER[0].seed, 6.1e9); ok(JSON.stringify(a.W.sp) === JSON.stringify(b.W.sp), 'the same star always grows the same life') }
+
+// a universe whose first minds have been thinking for a long time
+let E = C.create(); E.start({ seed: 20261217, launched: 1 });
+while (E.M.stage < 2 && E.M.year < 8e9) E.advanceYears(5e6);
+const F = E.M.firstMinds; E.advanceYears(200);
+ok(!E.univ.u1.others, 'a universe whose minds are young is not searched yet');
+F.year -= O.WAIT;   // (as if they had been thinking for that long already)
+const again = () => { const rec = JSON.parse(JSON.stringify(E.pack())); E = C.create(); E.unpack(rec) };
+let heard = 0, letters = 0; const life = () => E.plugins.find(p => p.name === 'life'), U = () => E.univ.u1;
+for (let i = 0; i < 7; i++) {
+  again(); E.advanceYears(600); const l = U().others.list;
+  ok(l.length === Math.min(i + 1, O.ROSTER.length), `after ${i + 1} run${i ? 's' : ''} of the clock, ${l.length} found: ${l.map(o => o.name).join(', ')}`);
+}
+const at = id => { for (const G of U().galaxies) for (const S of G.systems) for (const p of S.planets) if (p.id === id) return { G, S, p, W: life().worlds['u1/' + id] }; return null };
+const H = at(F.p), ly = o => 1000 * Math.hypot(...at(o.p).S.pos.map((x, i) => x - H.S.pos[i]));
+for (const o of U().others.list) {
+  const w = at(o.p), R = O.ROSTER.find(r => r.k === o.k), c = w.W.civ, probs = [], now = U().t;
+  if (bad(w.W).length || bad(w.S).length) probs.push(`years out of place: ${bad(w.W).concat(bad(w.S)).slice(0, 3)}`);
+  if (/undefined|NaN|\[object/.test(JSON.stringify(c.chron) + JSON.stringify(w.W.chron))) probs.push('a broken line');
+  if (!(w.S.born > 0 && w.S.born < now)) probs.push('its star is older than the universe');
+  if (c.chron.some((x, i) => x.y > now + 1 || i && x.y > c.chron[i - 1].y + 5)) probs.push('its story is out of order');
+  if (R.ly ? w.G !== H.G || Math.abs(ly(o) - R.ly) > 1 : w.G === H.G) probs.push('it is in the wrong place');
+  if (!!R.gone !== !c.peoples.some(P => !P.gone)) probs.push(R.gone ? 'someone still lives there' : 'nobody lives there');
+  if (R.still && now - w.W.sp.find(s => s.mind).mind < 1e6) probs.push('it is not old');
+  ok(!probs.length, `${o.name} (${o.k}): ${c.peoples.filter(P => !P.gone).length} peoples, in its place, with its years in order ${probs.join('; ')}`);
+}
+ok(E.summary(U()).ruins === 1 && E.summary(U()).minds >= 4, 'the record tells an empty world from a living one');
+
+// let them hear each other: nobody hears anything sooner than light could bring it
+const names = () => U().others.list.map(o => o.p).concat([F.p]), sent = new Map();
+const lawful = () => { const p = []; for (const id of names()) for (const r of life().worlds['u1/' + id].civ.ct || []) { const B = life().worlds['u1/' + r.w].civ; if (r.how === 'voices' && !(B.loud || []).some(i => i.from + r.ly <= r.y + 1) && !(B.cycles || []).length) p.push(`${r.name} was heard too soon`); if (r.log.some(l => /undefined|NaN|\[object/.test(l.t))) p.push('a broken letter') } for (const d of U().post || []) if (d.due - d.y < Math.round(1000 * Math.hypot(...at(d.f).S.pos.map((x, i) => x - at(d.t).S.pos[i]))) - 1) p.push('a letter went faster than light'); for (const e of U().envoys || []) if (e.due - e.y < 3 * 50) p.push('a ship went too fast'); return p };
+const read = () => names().reduce((a, id) => a + (life().worlds['u1/' + id].civ.ct || []).reduce((b, r) => b + r.n, 0), 0);
+for (let i = 0; i < 60 && read() < 4; i++) { again(); E.advanceYears(1500); const p = lawful(); if (p.length) { ok(false, p.slice(0, 3).join('; ')); break } }
+const all = names().map(id => life().worlds['u1/' + id].civ); heard = all.reduce((a, c) => a + (c.ct || []).length, 0); letters = all.reduce((a, c) => a + (c.ct || []).reduce((b, r) => b + r.n, 0), 0);
+ok(heard > 0 && letters > 0, `they heard each other ${heard} times and read ${letters} letters, none of them faster than light`);
+
+// the Source ends a cycle where the One was, and only there
+{
+  const X = E.plugins.find(p => p.ctl).ctl.u.u1, old = names().map(id => [id, (life().worlds['u1/' + id].civ.cycles || []).length]); let n = 0, c0 = X.src.cycle;
+  while (X && X.src.cycle === c0 && n++ < 60) E.advanceYears(500);
+  const now = names().map(id => (life().worlds['u1/' + id].civ.cycles || []).length), hit = now.filter((c, i) => c > old[i][1]).length;
+  ok(hit <= E.plugins.find(p => p.ctl).ctl.u.u1.src.cycle - c0, `cycles ended: ${E.plugins.find(p => p.ctl).ctl.u.u1.src.cycle - c0}; worlds that began again: ${hit}`);
+}
+console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);

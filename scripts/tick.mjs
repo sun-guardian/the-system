@@ -21,6 +21,7 @@ const require = createRequire(import.meta.url);
 const C = require('../engine/cosmos.js');
 require('../engine/life.js');      // life plugs into the cosmos engine
 require('../engine/control.js');   // and so does the Source, with those who resist it
+require('../engine/others.js');    // and the other worlds that think, and what passes between them
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const metaPath = path.join(root, 'multiverse.json');

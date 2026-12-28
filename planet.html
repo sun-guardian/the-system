@@ -193,7 +193,7 @@ function status() {
 // ---- life
 const lifeNow = () => !!(W && !W.dead && W.sp && W.sp.length);
 const LIFE_SHORT = ['', 'simple cells live here', 'cells living on light', 'simple life in oxygen air', 'complex cells live here', 'creatures fill its seas', 'life covers its land', 'minds live here'];
-const lifeShort = () => civ && civPop() ? `${V2.big(civPop())} thinking beings live here` : LIFE_SHORT[W.stage] || 'life lives here';
+const lifeShort = () => civ && civ.left ? 'somebody lived here once' : civ && civPop() ? `${V2.big(civPop())} thinking beings live here` : LIFE_SHORT[W.stage] || 'life lives here';
 // colours for the kinds of living things, in the tree and the food web
 function lifeColour(n) { if (LF.isMicrobe(n)) return '#8fa7a2'; if (LF.isProducer(n)) return V2.rgb(W.pig.map(v => Math.min(1, (v * 1.35 + 30) / 255))); if (n.mind) return '#ffc46e'; return { sea: '#62acd9', shore: '#5fc7b4', land: '#d9b26a', air: '#e3e6f2' }[n.hab] || '#cfd8d5' }
 // the tree of life: each line a kind of life, from when it arose to when it died out (or now), joined to the
@@ -414,7 +414,7 @@ function peoplesPane() {
   const now = V2.yearNow(meta), name = esc(p.name), live = livePeoples().sort((a, b) => b.pop - a.pop), pop = civPop();
   const kinds = [...new Set(civ.peoples.map(P => P.sp))].map(id => (W.sp.find(s => s.id === id) || W.rec.find(s => s.id === id) || {}).name).filter(Boolean);
   const towns = civ.towns.filter(t => !t.gone), best = live.slice().sort((a, b) => b.know.length - a.know.length)[0];
-  const lead = live.length ? `${live.length === 1 ? 'One people lives' : `${live.length} peoples live`} here now, ${V2.big(pop)} beings in all, in ${towns.length} ${towns.length === 1 ? 'town' : 'towns and cities'}. The furthest along have come to the age of <b>${esc(MI.ageOf(best))}</b>.` : 'Every one of its peoples is gone.';
+  const lead = civ.left ? `The streets are still here, and nobody is in them. Everyone who lived on ${name} left it ${fmt(now - civ.left)} years ago, and shut the doors behind them.` : live.length ? `${live.length === 1 ? 'One people lives' : `${live.length} peoples live`} here now, ${V2.big(pop)} beings in all, in ${towns.length} ${towns.length === 1 ? 'town' : 'towns and cities'}. The furthest along have come to the age of <b>${esc(MI.ageOf(best))}</b>.` : 'Every one of its peoples is gone.';
   const warm = civ.warmed >= .3 ? ` Their engines have warmed ${name} by about ${civ.warmed.toFixed(1)} °C.` : '';
   const rows = [['Beings', `${V2.big(pop)}, in ${live.length} ${live.length === 1 ? 'people' : 'peoples'}${civ.peoples.length > live.length ? `; ${fmt(civ.peoples.length - live.length)} more are remembered, now gone` : ''}`], ['Towns', `${towns.length}${towns.length ? `, the largest ${esc(towns.slice().sort((a, b) => b.pop - a.pop)[0].name)}` : ''}`], ['Faiths', civ.faiths.length ? `${civ.faiths.length}` : 'none yet'], ['Wars', `${civ.wars.filter(w => !w.to).length} now`]];
   // where their settlements beyond this world are: on other worlds of this system, or around other stars
@@ -476,11 +476,11 @@ function livesPane() {
 // how its peoples live, and how far they have gone (assets/ways.js)
 function waysPanes() {
   if (!civ || !civ.land || !window.Ways) return;
-  const o = { civ, p, S, swatch, yearOf, now: V2.yearNow(meta), hue: P => V2.rgb(hueRgb(P ? P.hue : 40)) };
+  const o = { civ, p, S, U, swatch, yearOf, now: V2.yearNow(meta), hue: P => V2.rgb(hueRgb(P ? P.hue : 40)) };
   $('tW').hidden = false; Ways.culture($('pW'), o);
   $('tR').hidden = false; Ways.resources($('pR'), o);
   if (civ.finds) { $('tN').hidden = false; Ways.science($('pN'), o) }
-  if (civ.stars.length || civ.ships.length || civ.first) { $('tS').hidden = false; Ways.stars($('pS'), o) }
+  if (!civ.left && (civ.stars.length || civ.ships.length || civ.first || U.others)) { $('tS').hidden = false; Ways.stars($('pS'), o) }
 }
 function overview() {
   const R = PL.radiusOf(p), Rkm = R * PL.EARTH_KM, g = p.mass / (R * R), yr = Math.sqrt(Math.pow(p.a, 3) / Math.max(.08, S.star.m)), st = m ? m.stats : null;

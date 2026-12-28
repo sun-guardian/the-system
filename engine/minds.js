@@ -662,7 +662,7 @@ function summary(civ) {
   if (!civ) return null;
   const live = civ.peoples.filter(alive), pop = live.reduce((a, P0) => a + P0.pop, 0);
   let best = live[0]; for (const P0 of live) if (P0.know.length > best.know.length) best = P0;
-  return { pop, peoples: live.length, towns: civ.towns.filter(t => !t.gone).length, age: best ? ageOf(best) : '', space: live.some(P0 => P0.know.includes('space')) ? 1 : 0, outposts: civ.outposts.length, ...(civ.stars && civ.stars.length ? { stars: civ.stars.filter(s => !s.end).length } : {}) };
+  return { ...(civ.left ? { left: civ.left } : {}), pop, peoples: live.length, towns: civ.towns.filter(t => !t.gone).length, age: best ? ageOf(best) : '', space: live.some(P0 => P0.know.includes('space')) ? 1 : 0, outposts: civ.outposts.length, ...(civ.stars && civ.stars.length ? { stars: civ.stars.filter(s => !s.end).length } : {}) };
 }
 // a person's leaning: the choice its mind favours most when things are calm
 function leaning(mind) { const s = weigh(mind, [1, 0, 0, .5, .5, .5, .5, 0, 0, 0]); const j = s.indexOf(Math.max(...s)); return { war: 'war', peace: 'peace', trade: 'trade', explore: 'exploring', build: 'building', teach: 'teaching' }[CHOICES[j]] }
@@ -697,7 +697,7 @@ function restart(ctx, keep, words) {
     if (r) town(ctx, P0, r, true);
     succeed(ctx, P0, null);
   }
-  civ.rel = {}; civ.routes = []; civ.outposts = []; civ.warmed = 0; civ.met = []; civ.mend = null;
+  civ.rel = {}; civ.routes = []; civ.outposts = []; civ.warmed = 0; civ.met = []; civ.mend = null; civ.ct = [];
   if (hooks.restart) hooks.restart(ctx);
   civ.past = (civ.past || []).concat([civ.firsts]).slice(-5); civ.firsts = {};
   // whole kinds of thinking beings with no lineage brought back are gone

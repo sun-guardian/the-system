@@ -575,9 +575,9 @@ function make(api) {
     pack(out) { out.worlds = {}; for (const [k, W] of Object.entries(worlds)) out.worlds[k] = packWorld(W) },
     unpack(rec) { for (const k of Object.keys(worlds)) delete worlds[k]; for (const [k, W] of Object.entries(rec.worlds || {})) worlds[k] = JSON.parse(JSON.stringify(W)) },
     summary(U) {
-      let living = 0, many = 0, land = 0, minds = 0;
-      for (const [k, W] of Object.entries(worlds)) { if (!k.startsWith(U.id + '/') || W.dead) continue; living++; if (W.stage >= ST.MANY) many++; if (W.stage >= ST.LAND) land++; if (W.stage >= ST.MINDS) minds++ }
-      return { living, many, land, minds };
+      let living = 0, many = 0, land = 0, minds = 0, ruins = 0;
+      for (const [k, W] of Object.entries(worlds)) { if (!k.startsWith(U.id + '/') || W.dead) continue; living++; if (W.stage >= ST.MANY) many++; if (W.stage >= ST.LAND) land++; if (W.stage >= ST.MINDS) { if (W.civ && W.civ.left && !W.civ.peoples.some(P0 => !P0.gone)) ruins++; else minds++ } }
+      return { living, many, land, minds, ...(ruins ? { ruins } : {}) };
     },
     worlds,
   };
@@ -597,6 +597,6 @@ function looks(W, now) {
   });
   return { pig: W.pig, cells, cover, trees, kinds: W.regions.map(r => r.kind), avg: landArea ? covered / landArea : 0, sea: W.stage >= ST.SUN && !W.dead, mats: W.stage >= ST.SUN && W.stage < ST.LAND, RW, RH };
 }
-const plugin = C.use({ make });
+const plugin = C.use({ make, id: 'life' });
 return { plugin, Minds: Mi, ST, STAGE_NAMES, KIND, MIND, looks, unruns, describe, phrase, poolOf, regionWord, brainWord, limbWord, pigmentWord, sizeWord, plantForm, isProducer, isMicrobe, isAnimal, regionsOf };
 });
