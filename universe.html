@@ -29,9 +29,10 @@ try {
 <aside id="side">
   <button id="closeb" aria-label="Close the panel">×</button>
   <div class="tabs" role="tablist">
-    <button id="tG" role="tab">Galaxies</button><button id="tC" role="tab">Chronicle</button><button id="tH" role="tab">History</button><button id="tL" role="tab">Laws</button><button id="tS" role="tab">The Source</button>
+    <button id="tG" role="tab">Galaxies</button><button id="tM" role="tab" hidden>Minds</button><button id="tC" role="tab">Chronicle</button><button id="tH" role="tab">History</button><button id="tL" role="tab">Laws</button><button id="tS" role="tab">The Source</button>
   </div>
   <div class="pane" id="pG"><ul class="list" id="glist"></ul></div>
+  <div class="pane" id="pM"></div>
   <div class="pane" id="pC"></div>
   <div class="pane" id="pH"></div>
   <div class="pane" id="pL"></div>
@@ -190,6 +191,17 @@ function panels() {
   const rows = U.galaxies.map(G => ({ G, c: Cosmos.censusOf(U.laws, U.t, G) })).sort((a, b) => b.c.alive - a.c.alive);
   $('glist').innerHTML = rows.map(({ G, c }) => `<li><a href="${V2.link('galaxy.html', { u: U.id, g: G.id })}"><span class="dot" style="background:${V2.rgb(CV.mix(CV.OLD, CV.YOUNG, CV.youth(G)))}"></span><span>${esc(G.name)}<small>${G.shape.kind} · ${G.systems.length} system${G.systems.length === 1 ? '' : 's'} in detail</small></span><span class="n">${big(c.alive)} stars</span></a></li>`).join('');
   V2.chronicle($('pC'), U.chron);
+  // the worlds where someone thinks, or once did, and what is on its way between them
+  const mw = []; for (const G of U.galaxies) for (const S of G.systems) for (const p of S.planets) if (!p.gone && p.life && p.life.civ) mw.push({ G, S, p, c: p.life.civ });
+  if (mw.length) {
+    const now = V2.yearNow(meta), pn = id => { const m = mw.find(x => x.p.id === id); return m ? esc(m.p.name) : 'somewhere' }, first = meta.firstMinds && mw.find(m => m.p.id === meta.firstMinds.p), ly = m => first && m !== first && m.G === first.G ? Math.round(1000 * Math.hypot(...m.S.pos.map((x, i) => x - first.S.pos[i]))) : 0;
+    $('tM').hidden = false; mw.sort((a, b) => (a === first ? -1 : b === first ? 1 : (a.c.left ? 1 : 0) - (b.c.left ? 1 : 0) || b.c.pop - a.c.pop));
+    const post = (U.post || []).slice().sort((a, b) => a.due - b.due), ships = (U.envoys || []).slice().sort((a, b) => a.due - b.due);
+    $('pM').innerHTML = `<p>${mw.length === 1 ? 'The one world' : 'The worlds'} of ${esc(U.name)} where someone thinks, or once did.</p><ul class="list">${mw.map(m => `<li><a href="${V2.link('planet.html', { u: U.id, g: m.G.id, s: m.S.id, p: m.p.id })}"><span class="dot" style="background:${m.c.left ? '#6f8a84' : '#ffd9a0'}"></span><span>${esc(m.p.name)}<small>around ${esc(m.S.name)}, in ${esc(m.G.name)}${ly(m) ? ` · ${ly(m).toLocaleString('en-US')} light-years from ${esc(first.p.name)}` : ''} · ${m.c.left ? `empty for ${years(now - m.c.left)}` : m.c.peoples ? `the age of ${esc(m.c.age)}` : 'its peoples are gone'}</small></span><span class="n">${m.c.pop ? big(m.c.pop) : ''}</span></a></li>`).join('')}</ul>
+      ${post.length ? `<h3>Letters on their way</h3><ul class="species">${post.map(d => `<li>From ${pn(d.f)} to ${pn(d.t)}: sent ${years(Math.max(0, now - d.y))} ago, and due in ${years(Math.max(0, d.due - now))}.</li>`).join('')}</ul>` : ''}
+      ${ships.length ? `<h3>Ships on their way</h3><ul class="species">${ships.map(e => `<li>${esc(e.who)} and ${e.n.toLocaleString('en-US')} others, from ${pn(e.f)} to ${pn(e.t)}: due in ${years(Math.max(0, e.due - now))}.</li>`).join('')}</ul>` : ''}
+      ${mw.length > 1 ? '<p class="note">They do not know about each other until they hear, or go and look. What is written here is what the record knows, not what they do.</p>' : ''}`;
+  }
   // history: new stars and heavy elements over time
   const h = U.hist;
   $('pH').innerHTML = `<p>How fast new stars have formed across the universe, and how its stars and heavy elements have built up.</p><canvas class="chart" id="chart" width="700" height="300"></canvas><div class="key"><span><i style="background:#7fe0d0"></i>New stars a year</span><span><i style="background:#ffc46e"></i>Stars alive</span><span><i style="background:#ff8a6b"></i>Heavy elements</span></div>
@@ -213,7 +225,7 @@ function panels() {
   document.title = `${U.name} · The System`; $('title').textContent = U.name;
   V2.crumbs([{ label: 'Multiverse', href: V2.link('index.html') }, { label: U.name }]);
   V2.previewBar(); V2.sidePanel();
-  const showPane = V2.tabs({ g: { tab: 'tG', pane: 'pG' }, c: { tab: 'tC', pane: 'pC' }, h: { tab: 'tH', pane: 'pH' }, l: { tab: 'tL', pane: 'pL' }, s: { tab: 'tS', pane: 'pS' } });
+  const showPane = V2.tabs({ g: { tab: 'tG', pane: 'pG' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' }, h: { tab: 'tH', pane: 'pH' }, l: { tab: 'tL', pane: 'pL' }, s: { tab: 'tS', pane: 'pS' } });
   panels(); status(V2.yearNow(meta)); $('codeb').href = V2.link('code.html', { u: U.id });
   // the Source of this universe, and those who resist it; years there count from when minds arose in it
   await Hidden.load();
@@ -221,6 +233,7 @@ function panels() {
   const sourcePane = () => { $('pS').innerHTML = Hidden.sourcePane(U.id, U, t0); Hidden.sourceChronicles(U.id, t0) };
   sourcePane(); setInterval(() => { if ($('pS').hidden) sourcePane() }, 180000);
   if (V2.param('tab') === 'source') showPane('s');
+  if (V2.param('tab') === 'minds' && !$('tM').hidden) showPane('m');
   Hidden.watch({ u: U.id, ends: d => d.scope === 'universe' ? [d.a, d.b] : [], visible: e => !replay && !!galAt(e.g, 1), flash: e => flashes.push({ g: e.g, t: performance.now() }) });
   try { view = GLKit.View($('cv'), { maxDpr: phone ? 1.5 : 2 }) } catch (e) { if (window.Decode) Decode.stop(); V2.noGL(); setInterval(() => status(V2.yearNow(meta)), 1000); return }
   F = Cosmos.makeField(U.seed);

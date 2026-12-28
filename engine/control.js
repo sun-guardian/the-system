@@ -1073,6 +1073,9 @@ function make(api) {
     if (spare && spare.all) say(X, U, `The Source let every living thing in ${U.name} go on, as it had promised the One, ${O ? O.name : ''}.`, true);
     if (!s0.rules.includes('mercy') && !(spare && spare.all)) for (const m of list) {
       if (spare && spare.world && m.k === spare.w) continue;
+      // a universe with other worlds that think: the Source keeps them apart, and what it ends, it ends where the One was
+      // (so the others live on, and some of them remember: see others.js)
+      if (U.others && O && m.k !== O.w) continue;
       const live = m.civ.peoples.filter(Mi.alive); if (!live.length) continue;
       const spared = P => spare && m.k === spare.w && (spare.peoples || []).includes(P.id);
       const score = P => (O && P.id === O.people && m.k === O.w ? 100 : 0) + X.awake.filter(a => a.w === m.k && a.people === P.id).length * 3 + (P.cult[VI('cu')] - P.cult[VI('tr')]) + rng.next() * .5 - (spared(P) ? 1000 : 0);
@@ -2027,7 +2030,7 @@ function make(api) {
     const c = X.chaos;
     c.acc += h; while (c.acc >= 7) { c.acc -= 7; c.x = r3(clamp(3.99 * c.x * (1 - c.x), .001, .999)) }
     if (rng.chance(h / 6000)) c.base = r2(rng.range(-6.5, -3.5) - Math.log10(guard(X)));
-    const awake = X.awake.filter(a => !a.died).length, minds = list.reduce((a, m) => a + Math.log10(1 + m.civ.peoples.filter(Mi.alive).reduce((s, P) => s + P.pop, 0)), 0);
+    const awake = X.awake.filter(a => !a.died).length, minds = list.reduce((a, m) => Math.max(a, Math.log10(1 + m.civ.peoples.filter(Mi.alive).reduce((s, P) => s + P.pop, 0))), 0);   // (a One comes no oftener for there being more worlds: only somewhere else)
     return h * Math.pow(10, c.base) * Math.exp(4 * (c.x - .5)) * (1 + .4 * Math.sqrt(awake)) * (1 + X.glitches / 4) * (minds / 7);
   }
   function tick(U, X, list, rng, y, h) {

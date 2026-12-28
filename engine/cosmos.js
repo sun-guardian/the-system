@@ -242,7 +242,8 @@ const volcanism = (mass, ageGyr) => { const q = Math.sqrt(Math.max(.01, mass)); 
 const GREEN = { thin: [2, 25], thick: [10, 80], crushing: [60, 160], deep: [0, 0] };   // greenhouse range by air, K
 
 // ---------------------------------------------------------------- the engine
-function create() {
+// (only: the names of the plugged-in parts to run with, for a world grown on its own: see others.js)
+function create(only) {
   const M = { v: 1, era: 2, cycle: 1, stage: 0, year: 0, launched: 0, savedAt: 0, universes: [], chron: [], marks: [], firstLife: null, firstMinds: null, shifts: [] };
   const univ = {};       // id -> universe
   const fields = {};     // universe id -> its primordial field (rebuilt from the seed, never saved)
@@ -879,8 +880,10 @@ function create() {
     return true;
   }
   const api = { M, univ, plog, slog, glog, ulog, mlog, mark, first, classify, slowClock, setPace, realAt, wet, makeUniverse, endUniverse, now: () => curY, time: () => curT, peer: name => plugins.find(pl => pl.name === name) };
-  const plugins = PLUGINS.map(pl => pl.make(api));
+  const plugins = PLUGINS.filter(pl => !only || only.includes(pl.id)).map(pl => pl.make(api));
   return {
+    // one star and its worlds, stepped by themselves
+    grow: { system: (U, G, rng) => { univ[U.id] = U; curT = curY = M.year = U.t; return makeSystem(U, G, rng) }, step: (U, G, dt, rng) => { U.t += dt; curT = curY = M.year = U.t; stepSystems(U, G, dt, rng) } },
     M, univ, bigBang, advance, advanceYears, pack, unpack, summary, totals, census, living, field: F, mlog, ulog, plugins,
     start(opts) { M.launched = (opts && opts.launched) || Date.now(); M.year = 0; return bigBang(opts) },
   };

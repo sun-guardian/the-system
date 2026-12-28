@@ -62,6 +62,14 @@ function science(el, o) {
     ${civ.inv.length ? `<h3>Small inventions</h3><ul class="chron">${civ.inv.map(v => `<li><span class="y">${yearOf(v.y)}</span><span>${esc(cap(v.n))}, by <b>${esc(v.by)}</b> of the ${esc(v.pname)}. ${esc(v.fate)}.</span></li>`).join('')}</ul>` : ''}`;
 }
 
+// the other worlds that think: what is known of them here, letter by letter, and (for whoever is reading) the rest
+function others(o) {
+  const { civ, p, U, yearOf } = o, ct = (civ.ct || []).slice().sort((a, b) => a.ly - b.ly), rest = [];
+  for (const G of U.galaxies) for (const S of G.systems) for (const q of S.planets) if (q.life && q.life.civ && q.id !== p.id && !q.gone) { const r = ct.find(c => c.w === q.id), url = V2.link('planet.html', { u: U.id, g: G.id, s: S.id, p: q.id }); if (r) r._url = url; else rest.push(`<a href="${url}">${esc(q.name)}</a>`) }
+  const how = r => r.met ? 'They have met.' : r.watch ? 'They have been seen, and do not know it.' : r.hush ? `Silent for ${fmt(o.now - r.hush)} years.` : r.n ? `${r.n === 1 ? 'One letter has' : `${r.n} letters have`} come from there.` : r.mum ? 'Heard, and not answered.' : r.how === 'settlers' ? 'Empty.' : 'Heard, and answered. Nothing has come back yet.';
+  return `${ct.length ? `<h3>Somebody else</h3>${ct.map(r => `<details><summary><b>${esc(r.name)}</b>, around ${esc(r.star)} <span class="r">${fmt(r.ly)} light-years</span></summary><p>The ${esc(r.who)}: ${esc(r.looks)}. ${how(r)}</p><ul class="chron">${r.log.map(l => `<li><span class="y">${yearOf(l.y)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul></details>`).join('')}` : ''}${rest.length ? `<h3>Nobody here knows this</h3><p>${ct.length ? 'There are others still' : `${esc(p.name)} is not the only world that thinks`}: ${rest.join(', ')}.</p>` : ''}`;
+}
+
 function stars(el, o) {
   css(); const { civ, p, S, yearOf, now, hue } = o, here = civ.stars.filter(s => !s.end), gone = civ.stars.filter(s => s.end), pOf = id => civ.peoples.find(x => x.id === id);
   const far1 = s => s.ly > 1000, near = here.concat(gone).filter(s => !far1(s)), all = near.map(s => s.at).concat(civ.ships.filter(v => Math.hypot(...v.at) < 1000).map(v => v.at)), R = Math.max(8, ...all.map(a => Math.hypot(a[0], a[1]))) * 1.12, W = 340, c = W / 2, k = (c - 8) / R, X = a => (c + a[0] * k).toFixed(1), Y = a => (c + a[1] * k).toFixed(1);
@@ -85,6 +93,7 @@ function stars(el, o) {
     ${civ.ships.length ? `<h3>On their way</h3><ul class="species">${civ.ships.map(v => `<li>${aboutShip(v)}</li>`).join('')}</ul>` : ''}
     ${list.length ? `<h3>Where they live now</h3><ul class="species">${list.map(s => `<li>${about(s)}</li>`).join('')}</ul>` : ''}
     ${gone.length || (civ.lostShips || []).length ? `<h3>Lost</h3><ul class="species">${gone.map(s => `<li>${about(s)}</li>`).join('')}${(civ.lostShips || []).map(v => `<li><b><i>${esc(v.n)}</i></b> never reached ${esc(v.star)}, as far as anyone knows.</li>`).join('')}</ul>` : ''}
+    ${others(o)}
     <p class="note">Ships cross at a small part of the speed of light. ${window.Science && Science.has(civ, 'sleep') ? 'Those who board one now can sleep until it arrives; before that, only their children did.' : 'Those who leave never arrive: their children do.'} News travels no faster than light. The map is seen from above.</p>`;
   el.querySelector('svg').addEventListener('click', e => { const t = e.target.closest('.hit'); if (!t) return; el.querySelectorAll('.on').forEach(x => x.classList.remove('on')); t.classList.add('on'); const s = byId[t.dataset.s], v = civ.ships.find(x => String(x.id) === t.dataset.v); el.querySelector('#starnow').innerHTML = s ? about(s) : v ? aboutShip(v) : '' });
 }

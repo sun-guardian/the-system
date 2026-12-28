@@ -198,5 +198,5 @@ const refusal = P => P.cul && P.cul.no ? REFUSE[P.cul.no.i] : null;
 // the questions open now: what is needed is known, and nobody has answered it yet
 function open(civ) { const live = civ.peoples.filter(P => alive(P)); return FINDS.filter(f => civ.finds && !has(civ, f.k) && live.some(P => P.know.includes('printing') && openTo(civ, P, f))) }
 Cu.parts.push({ tick, restart });
-return { tick, restart, how, open, refusal, has, rword, FINDS, FN, RES, INV, REFUSE };
+return { tick, restart, effects, how, open, refusal, has, rword, FINDS, FN, RES, INV, REFUSE };
 });
