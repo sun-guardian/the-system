@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200757.091752,
+ "year": 6959200760.147887,
  "launched": 1797561499014,
- "savedAt": 1798473136696,
+ "savedAt": 1798474970377,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200757,
+   "t": "They were not the only ones. On Khysy, 780 light-years from Selazyani, the Hanynlor have been thinking for 46,000 years, and wondering where everybody is.",
+   "k": "others"
+  },
   {
    "y": 6959200754,
    "t": "Another world turned out to be thinking. On Vrostanish, 64 light-years from Selazyani, the Anovest have been putting words to things for 8,000 years. They have never wondered if there is anybody else.",
@@ -731,6 +736,13 @@
    "k": "others",
    "t": "Another world turned out to be thinking. On Vrostanish, 64 light-years from Selazyani, the Anovest have been putting words to things for 8,000 years. They have never wondered if there is anybody else.",
    "u": "u1"
+  },
+  {
+   "y": 6959200757,
+   "real": 1798473137252,
+   "k": "others",
+   "t": "They were not the only ones. On Khysy, 780 light-years from Selazyani, the Hanynlor have been thinking for 46,000 years, and wondering where everybody is.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -815,20 +827,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.07,
+   "sfr": 4.69,
    "bh": 6250000000,
-   "systems": 652,
-   "planets": 1261,
-   "hab": 176,
+   "systems": 653,
+   "planets": 1268,
+   "hab": 178,
    "seed": 1249925610,
-   "living": 245,
-   "many": 106,
-   "land": 84,
-   "minds": 2,
+   "living": 247,
+   "many": 108,
+   "land": 86,
+   "minds": 3,
    "ruins": 1,
    "srcCycle": 6,
    "awake": 0,
-   "keepers": 26,
+   "keepers": 30,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -837,6 +849,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 516,
- "stateSha": "cb588d032a30fbd3b586ac4dbcaa535acf4e8093"
+ "record": 517,
+ "stateSha": "9badf89145175c9d942841f427ee26b02ea22cdf"
 }
