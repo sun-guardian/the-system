@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200794.332191,
+ "year": 6959200797.475554,
  "launched": 1797561499014,
- "savedAt": 1798495480960,
+ "savedAt": 1798497366978,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200794,
+   "t": "In another galaxy, Khidiast, a very small one, there is Noin. The Laun have been alone there for 24,000 years, and are going to go on being alone, and have written some very good songs about it.",
+   "k": "others"
+  },
   {
    "y": 6959200791,
    "t": "The third of them is Seleselald, 900 light-years from Sothux. It is very hot there, and the Khoteir have been thinking for 9,000 years that this is how everything is.",
@@ -895,6 +900,13 @@
    "k": "others",
    "t": "The third of them is Seleselald, 900 light-years from Sothux. It is very hot there, and the Khoteir have been thinking for 9,000 years that this is how everything is.",
    "u": "u1"
+  },
+  {
+   "y": 6959200794,
+   "real": 1798495481515,
+   "k": "others",
+   "t": "In another galaxy, Khidiast, a very small one, there is Noin. The Laun have been alone there for 24,000 years, and are going to go on being alone, and have written some very good songs about it.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -979,20 +991,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 13.1,
+   "sfr": 12,
    "bh": 6250000000,
-   "systems": 1129,
-   "planets": 3260,
-   "hab": 546,
+   "systems": 1194,
+   "planets": 3501,
+   "hab": 593,
    "seed": 1249925610,
-   "living": 721,
-   "many": 374,
-   "land": 308,
-   "minds": 13,
+   "living": 777,
+   "many": 397,
+   "land": 325,
+   "minds": 14,
    "ruins": 2,
    "srcCycle": 6,
    "awake": 9,
-   "keepers": 54,
+   "keepers": 56,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -1001,6 +1013,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 528,
- "stateSha": "e0961317f6f95fb6a712bc68864abe0bea09d15a"
+ "record": 529,
+ "stateSha": "21bd9653d5183bd428111c992fa7b60a235c2a74"
 }
