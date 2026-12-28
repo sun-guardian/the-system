@@ -21,13 +21,17 @@
 </header>
 <aside id="side">
   <button id="closeb" aria-label="Close the panel">×</button>
-  <div class="tabs" role="tablist"><button id="tO" role="tab">This world</button><button id="tM" role="tab">Map</button><button id="tC" role="tab">Climate</button><button id="tL" role="tab">Life</button><button id="tP" role="tab" hidden>Peoples</button><button id="tV" role="tab" hidden>Lives</button></div>
+  <div class="tabs" role="tablist"><button id="tO" role="tab">This world</button><button id="tM" role="tab">Map</button><button id="tC" role="tab">Climate</button><button id="tL" role="tab">Life</button><button id="tP" role="tab" hidden>Peoples</button><button id="tV" role="tab" hidden>Lives</button><button id="tW" role="tab" hidden>Culture</button><button id="tN" role="tab" hidden>Science</button><button id="tR" role="tab" hidden>Resources</button><button id="tS" role="tab" hidden>Stars</button></div>
   <div class="pane" id="pO"></div>
   <div class="pane" id="pM"></div>
   <div class="pane" id="pC"></div>
   <div class="pane" id="pL"></div>
   <div class="pane" id="pP"></div>
   <div class="pane" id="pV"></div>
+  <div class="pane" id="pW"></div>
+  <div class="pane" id="pN"></div>
+  <div class="pane" id="pR"></div>
+  <div class="pane" id="pS"></div>
 </aside>
 <button class="btn" id="sideb">This world</button>
 <div id="tools"><button class="btn" id="spinb" aria-pressed="true">Turning</button><button class="btn" id="cloudb" aria-pressed="true">Clouds</button><a class="btn" id="downb" hidden></a></div>
@@ -38,9 +42,12 @@
 <script src="engine/cosmos.js"></script>
 <script src="engine/planet.js"></script>
 <script src="engine/minds.js"></script>
+<script src="engine/culture.js"></script>
+<script src="engine/science.js"></script>
 <script src="engine/life.js"></script>
 <script src="assets/v2.js"></script>
 <script src="assets/hidden.js"></script>
+<script src="assets/ways.js"></script>
 <script src="assets/gl.js"></script>
 <script src="assets/cosmos-view.js"></script>
 <script src="assets/planet-view.js"></script>
@@ -399,8 +406,8 @@ function townTip(T, x, y) {
   tp.innerHTML = `<b>${esc(t.name)}</b>${cap(article(MI.townWord(t.pop)))} of the ${esc(P ? P.name : 'unknown')}, ${V2.big(t.pop)} ${t.pop === 1 ? 'being' : 'beings'}. Founded in ${yearOf(t.founded)}.${inst.length ? ` It has ${inst.join(', ')}.` : ''}${t.held ? ` The Source holds it still: every being in it stopped where they stood, unharmed.` : ''}${t.taken && !t.held ? ' The Source has taken it: every being in it a Keeper\'s, wearing their own faces.' : ''} <a href="${townLink(T)}">Walk its streets</a>`;
   tp.hidden = false; tp.style.left = Math.min(innerWidth - 290, x + 14) + 'px'; tp.style.top = Math.min(innerHeight - 120, y + 14) + 'px';
 }
-const ROLE = { leader: 'leader', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', founder: 'founder', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage' };
-const FIRST_WORDS = { crossing: 'first crossing to new lands', faith: 'first faith', warm: 'their engines begin to warm the world', clean: 'first turn to cleaner power', starship: 'first ship to reach another star' };
+const ROLE = { leader: 'leader', prophet: 'prophet', inventor: 'inventor', explorer: 'explorer', founder: 'founder', healer: 'healer', warrior: 'warrior', trader: 'trader', sage: 'sage', artist: 'artist', player: 'player', scholar: 'scholar' };
+const FIRST_WORDS = { settled: 'first home around another star', ownstar: 'first people born among the stars', crossing: 'first crossing to new lands', faith: 'first faith', warm: 'their engines begin to warm the world', clean: 'first turn to cleaner power', starship: 'first ship to reach another star' };
 function firstWord(k) { return FIRST_WORDS[k] || (MI.KN[k] ? MI.KN[k].name : k) }
 function peoplesPane() {
   const el = $('pP'); if (!civ) { el.innerHTML = ''; return }
@@ -455,7 +462,7 @@ function livesPane() {
   const el = $('pV'); if (!civ) { el.innerHTML = ''; return }
   const now = V2.yearNow(meta), legends = civ.beings.concat(civ.lives).filter(b => b.legend).sort((a, b) => b.legend.y - a.legend.y);
   const living = civ.beings.filter(b => !b.legend).sort((a, b) => (b.fame || 0) - (a.fame || 0)), past = civ.lives.filter(b => !b.legend).sort((a, b) => (b.fame || 0) - (a.fame || 0)).slice(0, 40);
-  el.innerHTML = `<p>Most beings here are followed only as peoples and families. The ones remembered by name are the notable few: leaders, prophets, inventors, explorers, healers, warriors and traders. Each has a mind of its own: the values it grew up with, which its life can change, and a way of choosing that it learns from how its choices turn out.</p>
+  el.innerHTML = `<p>Most beings here are followed only as peoples and families. The ones remembered by name are the notable few: leaders, prophets, inventors, scholars, explorers, healers, artists, warriors and traders. Each has a mind of its own: the values it grew up with, which its life can change, and a way of choosing that it learns from how its choices turn out.</p>
     ${legends.length ? `<h3>Legends</h3><div class="lives">${legends.map(b => lifeItem(b, now)).join('')}</div><p class="note">Those whose deeds rose far above the rest: great leaders, prophets and explorers, and heroes who did something for others at a cost to themselves. Some became legends in their own lifetime; some long after, as their story was told and retold.</p>` : ''}
     ${living.length ? `<h3>Living now</h3><div class="lives">${living.map(b => lifeItem(b, now)).join('')}</div>` : ''}
     ${past.length ? `<h3>Remembered</h3><div class="lives">${past.map(b => lifeItem(b, now)).join('')}</div><p class="note">The most remembered ${past.length === 1 ? 'life' : `${past.length} lives`}, out of all who have lived here.</p>` : ''}
@@ -465,6 +472,15 @@ function livesPane() {
     if (ones.length) el.insertAdjacentHTML('afterbegin', `<h3>Ones born here</h3><ul class="species">${ones.map(O => `<li>${Hidden.oneLink(O)}, of the ${esc(O.pname)}: ${O.end ? esc(Hidden.ENDS[O.end.how] || O.end.how) : esc(Hidden.phaseWord(O))}</li>`).join('')}</ul>`);
     el.insertAdjacentHTML('beforeend', Hidden.awakeLives(U.id, `${U.id}/${p.id}`, civT0()));
   }
+}
+// how its peoples live, and how far they have gone (assets/ways.js)
+function waysPanes() {
+  if (!civ || !civ.land || !window.Ways) return;
+  const o = { civ, p, S, swatch, yearOf, now: V2.yearNow(meta), hue: P => V2.rgb(hueRgb(P ? P.hue : 40)) };
+  $('tW').hidden = false; Ways.culture($('pW'), o);
+  $('tR').hidden = false; Ways.resources($('pR'), o);
+  if (civ.finds) { $('tN').hidden = false; Ways.science($('pN'), o) }
+  if (civ.stars.length || civ.ships.length || civ.first) { $('tS').hidden = false; Ways.stars($('pS'), o) }
 }
 function overview() {
   const R = PL.radiusOf(p), Rkm = R * PL.EARTH_KM, g = p.mass / (R * R), yr = Math.sqrt(Math.pow(p.a, 3) / Math.max(.08, S.star.m)), st = m ? m.stats : null;
@@ -528,7 +544,7 @@ function climatePane() {
   if (!p) { $('st').textContent = 'The Source no longer keeps this world in detail.'; return }
   document.title = `${p.name} · The System`; $('title').textContent = p.name;
   if (p.gone) { $('st').textContent = p.gone === 'swallowed' ? `${p.name} is gone: its star swelled and swallowed it.` : p.gone === 'flung' ? `${p.name} was flung out of its system and now drifts between the stars.` : `${p.name} is gone: destroyed when its star exploded.`; return }
-  const panes = { o: { tab: 'tO', pane: 'pO' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' }, l: { tab: 'tL', pane: 'pL' }, pe: { tab: 'tP', pane: 'pP' }, v: { tab: 'tV', pane: 'pV' } };
+  const panes = { o: { tab: 'tO', pane: 'pO' }, m: { tab: 'tM', pane: 'pM' }, c: { tab: 'tC', pane: 'pC' }, l: { tab: 'tL', pane: 'pL' }, pe: { tab: 'tP', pane: 'pP' }, v: { tab: 'tV', pane: 'pV' }, w: { tab: 'tW', pane: 'pW' }, n: { tab: 'tN', pane: 'pN' }, r: { tab: 'tR', pane: 'pR' }, s: { tab: 'tS', pane: 'pS' } };
   const showPane = V2.tabs(panes);
   status(); $('st').textContent += ' · shaping the world…';
   // let the page paint, then build the world
@@ -541,10 +557,14 @@ function climatePane() {
   // the hidden side of this universe
   await Hidden.load(); hX = Hidden.control && Hidden.control.u[U.id] || null;
   if (civ) { $('tP').hidden = $('tV').hidden = false; townsOf(); if (m && !giant()) m.civ = cityLookOf(); document.querySelector('#hd .wide').textContent += ` Towns show as dots in the colour of their people; zoom in and you see the towns themselves, their fields, and their lights at night. ${phone ? 'Tap' : 'Point at'} one to see it.` }
-  hiddenOf(); overview(); mapPane(); climatePane(); lifePane(); peoplesPane(); livesPane(); status();
+  hiddenOf(); overview(); mapPane(); climatePane(); lifePane(); peoplesPane(); livesPane(); waysPanes(); status();
   if (V2.param('tab') === 'life' && !$('tL').hidden) showPane('l');
   if (civ && V2.param('tab') === 'peoples') showPane('pe');
   if (civ && (V2.param('tab') === 'lives' || V2.param('life'))) showPane('v');
+  if (civ && V2.param('tab') === 'culture' && !$('tW').hidden) showPane('w');
+  if (civ && V2.param('tab') === 'science' && !$('tN').hidden) showPane('n');
+  if (civ && V2.param('tab') === 'resources' && !$('tR').hidden) showPane('r');
+  if (civ && V2.param('tab') === 'stars' && !$('tS').hidden) showPane('s');
   // ?life=<id>: open one life (a legend, from the hall of legends) and bring it into view
   if (civ && V2.param('life')) { const d = document.getElementById(`life-${V2.param('life')}`); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 300) } }
   // doors used while you watch: you see it happen if the door is on the side of the world facing you

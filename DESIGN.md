@@ -109,6 +109,7 @@ Inspired by ideas from *The Matrix* series and other works. The ideas are borrow
 - **Intelligence evolves.** It isn't given to any species. When a species becomes intelligent, its members get real, evolving minds, and from there build language, tools, towns, culture, faiths, schools, healing, trade, war, knowledge and spaceflight.
 - **Several intelligent species** can arise on one planet or meet across space. They may trade, fight, or one may wipe out another.
 - **Notable beings** (leaders, the Keymaker, Ones, heroes) and anyone you're watching have names and life stories. Everyone else is followed as families and peoples.
+- **Culture:** each people builds, harvests, makes art, plays and longs for things in its own way (see Culture, at the end).
 - **Heroes and legends:** some deeds are heroic: done for others, at a cost (tending the sick through a plague and sometimes dying of it, keeping a people alive through a famine, holding a town against an attack, a last stand, making peace). A notable whose great and heroic deeds rise far above the rest becomes a legend, in their lifetime or long after. Legends are few (no more than one in a world a century). After a legend dies, their people keep remembering: towns and statues, songs and epics, saints, leaders named after them, and tales that grow in the telling. Every world keeps its greatest legends, and the hall of legends gathers them from the whole multiverse.
 
 ---
@@ -257,3 +258,43 @@ points, joined like a name, in a colour of its own) pulsing at its own rhythm, w
 no one else's is. Other kinds carry their own markings. The One is drawn as itself in every scene (by its name), the
 friend and the one they love the same in every scene too, and everyone else as someone (by their place in the scene,
 or in the town by who they are there). Beings.knowWords says, for the books, how a kind tells its own apart.
+
+## Culture: what a people makes of being alive (engine/culture.js)
+
+A people is more than what it knows and whom it fights. Each has its own ways, which come out of its values and what
+it has lived through, and change as it does:
+
+- **Building:** in what its own world gives (grown coral, vent glass, salt crystal, timber, brick), in the shape its
+  values prefer (rings round a shared court, thick walls with narrow doors, roofs like prayers). The towns are drawn so.
+- **Harvest:** some peoples take what they want, some take by count, some put back more than they take. The living
+  sea or soil wears down in lifetimes, comes back slower, and feeds fewer when it is worn. Rich ore and buried fuel
+  never come back: a world that has had engines for long enough makes everything new out of something old.
+- **Art:** each people keeps up to four arts, and named artists make named works, about its own wars, plagues, legends
+  and suppers. Movements rise against the ones before. Works are copied, forbidden, lost and found. A conquered
+  people can leave its songs in the mouths of those who conquered it.
+- **Play:** every people has its game and its festival. Once enough peoples can travel they hold games together, and
+  now and then a war is not started again after them.
+- **Great works** take longer than a life, and some are never finished.
+- **What they long for:** room, metal, to know, their god, to be first, somewhere safe, not to be forgotten, or only to
+  stay. It is always written down with its reason, and it is the only thing that sends ships.
+- **The stars:** a crossing takes lifetimes, at a small part of the speed of light, and word comes home no faster than
+  light. Settlements grow, fail, fall silent, become peoples of their own and send ships in their turn (at most ninety
+  at once). A ship recorded before there were reasons is still out there, and is heard from when its message could
+  have arrived.
+- **When a cycle ends** all of it goes. A few works lie in the ground for whoever digs, and the metal of the old
+  cities can be mined.
+
+## Science, technology and resources (engine/science.js)
+
+- **Science is a list of open questions**, not a ladder of ages. Someone with a name answers one, overturning what
+  everybody had been taught, and it changes how they live: fewer die in plagues, a harvest takes less out of the
+  world, thrown-away metal is used again, a ship's crew can sleep the whole way, ships cross faster, a dead world can be
+  given air, they live longer. Each answer opens others, and the later ones take thousands of years.
+- **The last questions are about the world itself:** that it has a grain, and that the numbers it runs on were once
+  changed. Those who know this wake more easily when they see a glitch. The Source does not leave such answers lying
+  about: sooner or later the experiment stops working, and it is taught as an old mistake, until someone finds it again.
+- **Technology is how a people does the ordinary things** (light, power, getting about, talking far off, work, the sick,
+  food), and follows from what is known. Some peoples refuse some of it, and say why. Small inventions have names, too.
+- **Resources:** ore, bright metals and buried fuel are used up; living things come back if they are let. Every people
+  has plenty of two things and none of another. They buy from each other, come to depend on it, and fall out over it, and
+  a war stops the trade.
