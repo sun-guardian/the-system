@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200775.5549135,
+ "year": 6959200778.621785,
  "launched": 1797561499014,
- "savedAt": 1798484214593,
+ "savedAt": 1798486054716,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200776,
+   "t": "And at Dekubul, 1,450 light-years from Selazyani, the Dram have been getting on with it for 30,000 years.",
+   "k": "others"
+  },
   {
    "y": 6959200772,
    "t": "On Nyrim, 48 light-years from Selazyani, there is one thin line in the rock that should not be there. It is a city. The Thyeth left it 2.1 million years ago, and that is what is left of them.",
@@ -803,6 +808,13 @@
    "k": "others",
    "t": "On Nyrim, 48 light-years from Selazyani, there is one thin line in the rock that should not be there. It is a city. The Thyeth left it 2.1 million years ago, and that is what is left of them.",
    "u": "u1"
+  },
+  {
+   "y": 6959200776,
+   "real": 1798484215149,
+   "k": "others",
+   "t": "And at Dekubul, 1,450 light-years from Selazyani, the Dram have been getting on with it for 30,000 years.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -887,20 +899,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 6.33,
+   "sfr": 5.59,
    "bh": 6250000000,
-   "systems": 739,
-   "planets": 1695,
-   "hab": 261,
+   "systems": 804,
+   "planets": 1954,
+   "hab": 303,
    "seed": 1249925610,
-   "living": 359,
-   "many": 173,
-   "land": 138,
-   "minds": 7,
+   "living": 411,
+   "many": 203,
+   "land": 164,
+   "minds": 8,
    "ruins": 2,
    "srcCycle": 6,
-   "awake": 3,
-   "keepers": 38,
+   "awake": 4,
+   "keepers": 43,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -909,6 +921,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 522,
- "stateSha": "80577b66685e0d9bc26c4c03ff7fcc9bdfa251bc"
+ "record": 523,
+ "stateSha": "f43f90c35540fbb555a835c6d612fbb807a07cec"
 }
