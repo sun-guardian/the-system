@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200766.313814,
+ "year": 6959200769.397671,
  "launched": 1797561499014,
- "savedAt": 1798478669933,
+ "savedAt": 1798480520247,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200766,
+   "t": "There is somebody at Miakanarn, 340 light-years from Selazyani. The Thekhasken have been thinking for 15,000 years. They find their way by listening to the shape of a sound, and have a great many opinions.",
+   "k": "others"
+  },
   {
    "y": 6959200763,
    "t": "And very far away, in another galaxy, Vruqes, on Paen, there are the Qaind. No light of theirs will ever be told apart from the rest of it here. They are having a perfectly ordinary day.",
@@ -767,6 +772,13 @@
    "k": "others",
    "t": "And very far away, in another galaxy, Vruqes, on Paen, there are the Qaind. No light of theirs will ever be told apart from the rest of it here. They are having a perfectly ordinary day.",
    "u": "u1"
+  },
+  {
+   "y": 6959200766,
+   "real": 1798478670489,
+   "k": "others",
+   "t": "There is somebody at Miakanarn, 340 light-years from Selazyani. The Thekhasken have been thinking for 15,000 years. They find their way by listening to the shape of a sound, and have a great many opinions.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -851,20 +863,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 7.19,
+   "sfr": 7.01,
    "bh": 6250000000,
-   "systems": 682,
-   "planets": 1418,
-   "hab": 207,
+   "systems": 701,
+   "planets": 1514,
+   "hab": 227,
    "seed": 1249925610,
-   "living": 286,
-   "many": 131,
-   "land": 105,
-   "minds": 5,
+   "living": 311,
+   "many": 146,
+   "land": 117,
+   "minds": 6,
    "ruins": 1,
    "srcCycle": 6,
    "awake": 0,
-   "keepers": 32,
+   "keepers": 35,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -873,6 +885,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 519,
- "stateSha": "62c31bc8786f4ce5f35fe229f8cb39718e7dbafa"
+ "record": 520,
+ "stateSha": "d2d8c3e946c0e55981e9e73042c93dc257ac6e41"
 }
