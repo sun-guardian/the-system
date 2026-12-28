@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200781.758375,
+ "year": 6959200784.899573,
  "launched": 1797561499014,
- "savedAt": 1798487936670,
+ "savedAt": 1798489821389,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200782,
+   "t": "Along the shores of Komais, 1,900 light-years from Selazyani, live the Bahav. They feel warmth the way others see colours, and have been trying to describe it to each other for 20,000 years.",
+   "k": "others"
+  },
   {
    "y": 6959200779,
    "t": "In the seas of Selaithyl, 3,900 light-years from Selazyani, the Kiakanenim have been thinking for 38,000 years, by the light of a small red star that has never moved in their sky.",
@@ -827,6 +832,13 @@
    "k": "others",
    "t": "In the seas of Selaithyl, 3,900 light-years from Selazyani, the Kiakanenim have been thinking for 38,000 years, by the light of a small red star that has never moved in their sky.",
    "u": "u1"
+  },
+  {
+   "y": 6959200782,
+   "real": 1798487937226,
+   "k": "others",
+   "t": "Along the shores of Komais, 1,900 light-years from Selazyani, live the Bahav. They feel warmth the way others see colours, and have been trying to describe it to each other for 20,000 years.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -911,20 +923,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 11.4,
+   "sfr": 11.8,
    "bh": 6250000000,
-   "systems": 869,
-   "planets": 2201,
-   "hab": 350,
+   "systems": 934,
+   "planets": 2468,
+   "hab": 406,
    "seed": 1249925610,
-   "living": 471,
-   "many": 244,
-   "land": 197,
-   "minds": 9,
+   "living": 537,
+   "many": 285,
+   "land": 232,
+   "minds": 10,
    "ruins": 2,
    "srcCycle": 6,
-   "awake": 9,
-   "keepers": 45,
+   "awake": 11,
+   "keepers": 47,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -933,6 +945,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 524,
- "stateSha": "a3ef2a81c8b40dec0ce2d19300b108b979bad736"
+ "record": 525,
+ "stateSha": "1070928270e0987b75819f1391c3298a7ddea1f6"
 }
