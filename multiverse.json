@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200754.031078,
+ "year": 6959200757.091752,
  "launched": 1797561499014,
- "savedAt": 1798471300292,
+ "savedAt": 1798473136696,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200754,
+   "t": "Another world turned out to be thinking. On Vrostanish, 64 light-years from Selazyani, the Anovest have been putting words to things for 8,000 years. They have never wondered if there is anybody else.",
+   "k": "others"
+  },
   {
    "y": 6959200751,
    "t": "There had been others. On Rorceir, only 23 light-years from Selazyani, there are streets with nobody in them. The Casarn, who built them, thought and argued there for 26,000 years, and have been gone for 41,300. Nobody knows that yet.",
@@ -719,6 +724,13 @@
    "k": "others",
    "t": "There had been others. On Rorceir, only 23 light-years from Selazyani, there are streets with nobody in them. The Casarn, who built them, thought and argued there for 26,000 years, and have been gone for 41,300. Nobody knows that yet.",
    "u": "u1"
+  },
+  {
+   "y": 6959200754,
+   "real": 1798471300847,
+   "k": "others",
+   "t": "Another world turned out to be thinking. On Vrostanish, 64 light-years from Selazyani, the Anovest have been putting words to things for 8,000 years. They have never wondered if there is anybody else.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -803,16 +815,16 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.96,
+   "sfr": 5.07,
    "bh": 6250000000,
-   "systems": 651,
-   "planets": 1253,
-   "hab": 174,
+   "systems": 652,
+   "planets": 1261,
+   "hab": 176,
    "seed": 1249925610,
-   "living": 243,
-   "many": 104,
-   "land": 82,
-   "minds": 1,
+   "living": 245,
+   "many": 106,
+   "land": 84,
+   "minds": 2,
    "ruins": 1,
    "srcCycle": 6,
    "awake": 0,
@@ -825,6 +837,6 @@
    "refuge": "Siivreirn"
   }
  ],
- "record": 515,
- "stateSha": "d39b9720075aa2038c7383aad994554b10815424"
+ "record": 516,
+ "stateSha": "cb588d032a30fbd3b586ac4dbcaa535acf4e8093"
 }
