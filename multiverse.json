@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959205616.158111,
+ "year": 6959205619.219108,
  "launched": 1797561499014,
- "savedAt": 1798560605827,
+ "savedAt": 1798562442425,
  "universes": [
   "u1"
  ],
@@ -2075,7 +2075,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.81,
+   "sfr": 5.1,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2087,7 +2087,7 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 7,
-   "awake": 76,
+   "awake": 78,
    "keepers": 48,
    "one": {
     "id": 5,
@@ -2097,6 +2097,6 @@
    "refuge": "Selan"
   }
  ],
- "record": 563,
- "stateSha": "0e9c19ab9416b54064663357c6eccc78773f9331"
+ "record": 564,
+ "stateSha": "1b6e6e6ef2ffda77a3e3aa13d0146c7a063b1a2e"
 }
