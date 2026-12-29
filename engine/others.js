@@ -325,7 +325,12 @@ function make(api) {
         if (r.n >= 1 && !r.ship && !r.met && ly < 1500 && knows(A.civ, 'stars') && living(B.civ) && chance(rng, dt, 1 / 6000)) embark(U, A, B, r, y, ly, rng);
       }
     }
-    for (const d of (U.post || []).filter(d => d.due <= y).sort((a, b) => a.due - b.due)) { U.post.splice(U.post.indexOf(d), 1); deliver(U, d, by, rng) }
+    // every letter due by now, and any answer to it that also had time to cross: close neighbours write back and forth
+    // many times in one long step. One left over from before this step arrives as it begins, since what is recorded stays
+    for (let i = 0; i < 500; i++) {
+      const d = (U.post || []).filter(d => d.due <= y).sort((a, b) => a.due - b.due)[0]; if (!d) break;
+      U.post.splice(U.post.indexOf(d), 1); if (d.due < y - dt) d.due = Math.ceil(y - dt); deliver(U, d, by, rng);
+    }
     for (const e of (U.envoys || []).filter(e => e.due <= y)) { U.envoys.splice(U.envoys.indexOf(e), 1); land(U, e, by, rng) }
   }
   return { id: 'others', name: 'others', universe, places };

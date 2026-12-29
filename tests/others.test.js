@@ -59,6 +59,21 @@ for (let i = 0; i < 60 && read() < 4; i++) { again(); E.advanceYears(1500); cons
 const all = names().map(id => life().worlds['u1/' + id].civ); heard = all.reduce((a, c) => a + (c.ct || []).length, 0); letters = all.reduce((a, c) => a + (c.ct || []).reduce((b, r) => b + r.n, 0), 0);
 ok(heard > 0 && letters > 0, `they heard each other ${heard} times and read ${letters} letters, none of them faster than light`);
 
+// however close they are, no letter waits: every one that has had time to cross has been read
+{
+  const O = () => U().post || [], late = () => O().filter(d => d.due <= E.M.year), logs = () => names().flatMap(id => (life().worlds['u1/' + id].civ.ct || []).flatMap(r => r.log.map(l => ({ id, w: r.w, ...l })))).filter(l => l.t.startsWith('A letter came'));
+  const pair = names().flatMap(a => names().filter(b => b > a).map(b => [a, b])).map(([a, b]) => { const A = at(a), B = at(b); return A.G === B.G ? { a, b, ly: 1000 * Math.hypot(...A.S.pos.map((x, i) => x - B.S.pos[i])) } : null }).filter(Boolean).sort((p, q) => p.ly - q.ly)
+    .find(p => [p.a, p.b].every(id => { const c = life().worlds['u1/' + id].civ; return c && !c.left && c.peoples.some(P => P.pop > 0 && P.know.includes('power')) }));
+  let worst = 0; for (let i = 0; i < 6; i++) { again(); E.advanceYears(1000); worst = Math.max(worst, late().length) }
+  ok(!worst, `no letter is left waiting after it was due (${O().length} still on their way)`);
+  // one that was left behind by the old way of doing it: read now, and written down now, not slipped into years already recorded
+  if (pair) {
+    const y0 = E.M.year, seen = new Set(logs().map(l => l.id + l.w + l.y + l.t)); O().length || (U().post = []); U().post.push({ f: pair.a, t: pair.b, y: Math.round(y0 - 3000), due: Math.round(y0 - 2700), k: 'day', c: 0 });
+    E.advanceYears(1000); const got = logs().filter(l => !seen.has(l.id + l.w + l.y + l.t));
+    ok(!late().length && got.length && got.every(l => l.y >= y0 - 1), `an overdue letter, ${Math.round(pair.ly)} light-years, arrives now and leaves the past alone (${got.length} read since)`);
+  } else ok(false, 'two worlds near enough to write');
+}
+
 // the Source ends a cycle where the One was, and only there
 {
   const X = E.plugins.find(p => p.ctl).ctl.u.u1, old = names().map(id => [id, (life().worlds['u1/' + id].civ.cycles || []).length]); let n = 0, c0 = X.src.cycle;
