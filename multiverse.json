@@ -2,14 +2,29 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 3,
- "year": 6959200834.626964,
+ "stage": 2,
+ "year": 6959201232.016764,
  "launched": 1797561499014,
- "savedAt": 1798519657823,
+ "savedAt": 1798521516806,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959200837,
+   "t": "For the first time, a message sent on purpose from one world was read on another. A letter came to Elam from Sothux, 150 light-years away. It said who they were: 22 billion of them, each a tentacled forager about the size of a wolf. It said that they had no idea if any of this would make sense, and then it said it again, more slowly, with pictures.",
+   "k": "others"
+  },
+  {
+   "y": 6959200836,
+   "t": "A cycle ended in The Iron Reach: the Source won. Cycle 7 began.",
+   "k": "cycle"
+  },
+  {
+   "y": 6959200836,
+   "t": "The life of the One, Anein, ended: gave themselves up to the Source, so that it would stop, and spare the Codo.",
+   "k": "oneend"
+  },
   {
    "y": 6959200797,
    "t": "The oldest of all of them are in another galaxy, Biagiorae. The Briuk of Eloush have been thinking for 3.4 million years. If they have found out what it is for, they have not said.",
@@ -951,6 +966,187 @@
    "t": "On Feneir, the Nylddish conquered the Baedrarn and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959200836,
+   "real": 1798520482200,
+   "k": "oneend",
+   "t": "The life of the One, Anein, ended: gave themselves up to the Source, so that it would stop, and spare the Codo.",
+   "u": "u1"
+  },
+  {
+   "y": 6959200836,
+   "real": 1798520482200,
+   "k": "cycle",
+   "t": "A cycle ended in The Iron Reach: the Source won. Cycle 7 began.",
+   "u": "u1"
+  },
+  {
+   "y": 6959200855,
+   "real": 1798520889000,
+   "k": "conquest",
+   "t": "On Elobeik, the Oraekhen conquered the Tovrul and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959200876,
+   "real": 1798520924000,
+   "k": "conquest",
+   "t": "On Feneir, the Nylddish conquered the Shuaneld and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959200963,
+   "real": 1798521069000,
+   "k": "conquest",
+   "t": "On Khysy, the Khevrurn conquered the Elacu and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201006,
+   "real": 1798521140667,
+   "k": "conquest",
+   "t": "On Feneir, the Elum conquered the Thaeqoqor and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201017,
+   "real": 1798521159000,
+   "k": "conquest",
+   "t": "On Dekubul, the Shithicash conquered the Khern and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201028,
+   "real": 1798521177334,
+   "k": "conquest",
+   "t": "On Khysy, the Latha conquered the Zanish and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201033,
+   "real": 1798521185667,
+   "k": "conquest",
+   "t": "On Khysy, the Selecuk conquered the Sevredres and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201097,
+   "real": 1798521292334,
+   "k": "conquest",
+   "t": "On Dekubul, the Vrireir conquered the Ceimthind and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201099,
+   "real": 1798521295667,
+   "k": "conquest",
+   "t": "On Elam, the Kabaeld conquered the Dati and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201143,
+   "real": 1798521369000,
+   "k": "conquest",
+   "t": "On Khysy, the Kion conquered the Elathofur and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201156,
+   "real": 1798521390667,
+   "k": "conquest",
+   "t": "On Feneir, the Vrornkurn conquered the Bainim and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201173,
+   "real": 1798521419000,
+   "k": "conquest",
+   "t": "On Khysy, the Veem conquered the Befaom and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201199,
+   "real": 1798521462334,
+   "k": "conquest",
+   "t": "On Elam, the Band conquered the Selen and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "others",
+   "t": "Khysy heard Selazyani, 780 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "others",
+   "t": "Khysy heard Selaithyl, 4,156 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "others",
+   "t": "Feneir heard Selazyani, 2,600 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "others",
+   "t": "Feneir heard Khysy, 2,311 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "others",
+   "t": "Feneir heard Selaithyl, 3,891 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "others",
+   "t": "Elam heard Sothux, 150 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959200837,
+   "real": 1798520858379,
+   "k": "others",
+   "t": "For the first time, a message sent on purpose from one world was read on another. A letter came to Elam from Sothux, 150 light-years away. It said who they were: 22 billion of them, each a tentacled forager about the size of a wolf. It said that they had no idea if any of this would make sense, and then it said it again, more slowly, with pictures.",
+   "u": "u1"
+  },
+  {
+   "y": 6959200958,
+   "real": 1798521060667,
+   "k": "others",
+   "t": "Elam had its first letter from Sothux.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -998,6 +1194,10 @@
   [
    6959200668.079987,
    3
+  ],
+  [
+   6959200836.626964,
+   2
   ]
  ],
  "stages": [
@@ -1028,35 +1228,31 @@
    "name": "The Iron Reach",
    "kind": "anchor",
    "born": 0,
-   "cycle": 6,
+   "cycle": 7,
    "parent": null,
    "by": null,
    "copyOf": null,
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 10.3,
+   "sfr": 83.6,
    "bh": 6250000000,
-   "systems": 1864,
-   "planets": 5852,
-   "hab": 951,
+   "systems": 1919,
+   "planets": 6023,
+   "hab": 979,
    "seed": 1249925610,
-   "living": 1228,
-   "many": 550,
-   "land": 453,
+   "living": 1263,
+   "many": 553,
+   "land": 454,
    "minds": 15,
    "ruins": 2,
-   "srcCycle": 6,
-   "awake": 16,
-   "keepers": 87,
-   "one": {
-    "id": 4,
-    "name": "Anein",
-    "woke": true
-   },
-   "refuge": "Haav"
+   "srcCycle": 7,
+   "awake": 80,
+   "keepers": 90,
+   "one": null,
+   "refuge": "Selan"
   }
  ],
- "record": 541,
- "stateSha": "9ed4d0ad053e8f02fc73619cf4bb55f35eb4bcc1"
+ "record": 542,
+ "stateSha": "d627f5ec4e4e24371a337efa03907980aead5325"
 }
