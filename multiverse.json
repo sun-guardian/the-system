@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959205655.93433,
+ "year": 6959205659.025327,
  "launched": 1797561499014,
- "savedAt": 1798584471558,
+ "savedAt": 1798586326156,
  "universes": [
   "u1"
  ],
@@ -2087,7 +2087,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.86,
+   "sfr": 7.61,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2099,8 +2099,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 7,
-   "awake": 32,
-   "keepers": 62,
+   "awake": 35,
+   "keepers": 60,
    "one": {
     "id": 5,
     "name": "Bacussy",
@@ -2109,6 +2109,6 @@
    "refuge": "Selold"
   }
  ],
- "record": 576,
- "stateSha": "775d6860ce10b484e19e9c83873d753d5836ea4f"
+ "record": 577,
+ "stateSha": "6d82648ca3a76c263f54c968ade7b4c966478bcc"
 }
