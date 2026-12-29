@@ -2,14 +2,19 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 2,
- "year": 6959204563.040363,
+ "stage": 3,
+ "year": 6959205563.342387,
  "launched": 1797561499014,
- "savedAt": 1798527068512,
+ "savedAt": 1798528916393,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959205563,
+   "t": "A One was born: Bacussy, of the Dresyvreix, on Eloush. No one knew it, least of all Bacussy.",
+   "k": "one"
+  },
   {
    "y": 6959203451,
    "t": "For the first time, a people was born among the stars: the Bruanaern, around Byelyzald, whose forebears had come from Noin.",
@@ -1771,6 +1776,173 @@
    "t": "Feneir had its first letter from Khysy.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959204567,
+   "real": 1798527075667,
+   "k": "conquest",
+   "t": "On Seleselald, the Raeshlur conquered the Ciasa and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204568,
+   "real": 1798527077334,
+   "k": "conquest",
+   "t": "On Khysy, the Qifesdus conquered the Latha and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204577,
+   "real": 1798527092334,
+   "k": "conquest",
+   "t": "On Dekubul, the Pooraesurn conquered the Venorusain and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204597,
+   "real": 1798527125667,
+   "k": "conquest",
+   "t": "On Seleselald, the Mauk conquered the Quer and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204601,
+   "real": 1798527132334,
+   "k": "conquest",
+   "t": "On Feneir, the Vebeivym conquered the Rakzern and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204603,
+   "real": 1798527135667,
+   "k": "conquest",
+   "t": "On Khysy, the Reikhest conquered the Vruolvro and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204607,
+   "real": 1798527142334,
+   "k": "conquest",
+   "t": "On Dekubul, the Qycaer conquered the Riho and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204737,
+   "real": 1798527359000,
+   "k": "conquest",
+   "t": "On Dekubul, the Qycaer conquered the Sexthyelax and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204838,
+   "real": 1798527527334,
+   "k": "conquest",
+   "t": "On Selazyani, the Povrold conquered the Vraer and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204898,
+   "real": 1798527627334,
+   "k": "conquest",
+   "t": "On Khysy, the Lald conquered the Fazurthil and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204958,
+   "real": 1798527727334,
+   "k": "conquest",
+   "t": "On Khysy, the Tiathacin conquered the Seiteirn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205108,
+   "real": 1798527977334,
+   "k": "conquest",
+   "t": "On Khysy, the Brindruld conquered the Veem and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205123,
+   "real": 1798528002334,
+   "k": "others",
+   "t": "Selaithyl had its first letter from Feneir.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205156,
+   "real": 1798528057334,
+   "k": "conquest",
+   "t": "On Feneir, the Kimodrax conquered the Vrornkurn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205158,
+   "real": 1798528060667,
+   "k": "conquest",
+   "t": "On Khysy, the Brindruld conquered the Tiathacin and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205388,
+   "real": 1798528444000,
+   "k": "others",
+   "t": "Selaithyl had its first letter from Khysy.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205466,
+   "real": 1798528574000,
+   "k": "conquest",
+   "t": "On Feneir, the Rupith conquered the Thir and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205488,
+   "real": 1798528610667,
+   "k": "conquest",
+   "t": "On Selazyani, the Codo conquered the Gyath and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205496,
+   "real": 1798528624000,
+   "k": "conquest",
+   "t": "On Feneir, the Nogis conquered the Taibai and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205512,
+   "real": 1798528650667,
+   "k": "conquest",
+   "t": "On Dekubul, the Tiaduth conquered the Pooraesurn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205563,
+   "real": 1798528735667,
+   "k": "one",
+   "t": "A One was born: Bacussy, of the Dresyvreix, on Eloush. No one knew it, least of all Bacussy.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -1822,6 +1994,10 @@
   [
    6959200836.626964,
    2
+  ],
+  [
+   6959205563.040363,
+   3
   ]
  ],
  "stages": [
@@ -1859,13 +2035,13 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 83.6,
+   "sfr": 25.3,
    "bh": 6250000000,
-   "systems": 2084,
-   "planets": 6492,
-   "hab": 1057,
+   "systems": 2095,
+   "planets": 6535,
+   "hab": 1064,
    "seed": 1249925610,
-   "living": 1359,
+   "living": 1366,
    "many": 585,
    "land": 482,
    "minds": 15,
@@ -1873,10 +2049,14 @@
    "srcCycle": 7,
    "awake": 80,
    "keepers": 40,
-   "one": null,
+   "one": {
+    "id": 5,
+    "name": "Bacussy",
+    "woke": false
+   },
    "refuge": "Selan"
   }
  ],
- "record": 545,
- "stateSha": "db284b9a3f31ddbad2b3044e49a2cb7e1f433b09"
+ "record": 546,
+ "stateSha": "260b720d33771c583d09958472ceca0e2761b3c1"
 }
