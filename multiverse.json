@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200803.696127,
+ "year": 6959200806.779294,
  "launched": 1797561499014,
- "savedAt": 1798501099322,
+ "savedAt": 1798502949222,
  "universes": [
   "u1"
  ],
@@ -1003,28 +1003,28 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 10.2,
+   "sfr": 6.95,
    "bh": 6250000000,
-   "systems": 1314,
-   "planets": 3986,
-   "hab": 663,
+   "systems": 1369,
+   "planets": 4178,
+   "hab": 690,
    "seed": 1249925610,
-   "living": 860,
-   "many": 425,
-   "land": 349,
+   "living": 894,
+   "many": 434,
+   "land": 356,
    "minds": 15,
    "ruins": 2,
    "srcCycle": 6,
-   "awake": 8,
+   "awake": 4,
    "keepers": 58,
    "one": {
     "id": 4,
     "name": "Anein",
     "woke": true
    },
-   "refuge": "Siivreirn"
+   "refuge": "Haav"
   }
  ],
- "record": 531,
- "stateSha": "5da0e24639625a9719092a11536f81e0b7dae01b"
+ "record": 532,
+ "stateSha": "211c0d5e14300c89a09815a77145e74923cfb0d2"
 }
