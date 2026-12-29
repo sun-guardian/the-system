@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959205563.342387,
+ "year": 6959205566.410319,
  "launched": 1797561499014,
- "savedAt": 1798528916393,
+ "savedAt": 1798530757152,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959205563,
+   "t": "The record of The Iron Reach looked closer. It follows 2,095 stars now, and everything that lives around them.",
+   "k": "others"
+  },
   {
    "y": 6959205563,
    "t": "A One was born: Bacussy, of the Dresyvreix, on Eloush. No one knew it, least of all Bacussy.",
@@ -1943,6 +1948,13 @@
    "k": "one",
    "t": "A One was born: Bacussy, of the Dresyvreix, on Eloush. No one knew it, least of all Bacussy.",
    "u": "u1"
+  },
+  {
+   "y": 6959205563,
+   "real": 1798528916949,
+   "k": "others",
+   "t": "The record of The Iron Reach looked closer. It follows 2,095 stars now, and everything that lives around them.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -2035,7 +2047,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 25.3,
+   "sfr": 5.68,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2057,6 +2069,6 @@
    "refuge": "Selan"
   }
  ],
- "record": 546,
- "stateSha": "260b720d33771c583d09958472ceca0e2761b3c1"
+ "record": 547,
+ "stateSha": "c7e94de4274a9a2c4376e9715a36fdc72a5db178"
 }
