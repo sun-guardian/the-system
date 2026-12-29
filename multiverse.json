@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200806.779294,
+ "year": 6959200809.847924,
  "launched": 1797561499014,
- "savedAt": 1798502949222,
+ "savedAt": 1798504790400,
  "universes": [
   "u1"
  ],
@@ -919,6 +919,14 @@
    "k": "others",
    "t": "The oldest of all of them are in another galaxy, Biagiorae. The Briuk of Eloush have been thinking for 3.4 million years. If they have found out what it is for, they have not said.",
    "u": "u1"
+  },
+  {
+   "y": 6959200808,
+   "real": 1798503549777,
+   "k": "others",
+   "t": "Sothux heard Elam, 150 light-years away.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -1003,15 +1011,15 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 6.95,
+   "sfr": 5.74,
    "bh": 6250000000,
-   "systems": 1369,
-   "planets": 4178,
-   "hab": 690,
+   "systems": 1424,
+   "planets": 4369,
+   "hab": 721,
    "seed": 1249925610,
-   "living": 894,
-   "many": 434,
-   "land": 356,
+   "living": 932,
+   "many": 447,
+   "land": 366,
    "minds": 15,
    "ruins": 2,
    "srcCycle": 6,
@@ -1025,6 +1033,6 @@
    "refuge": "Haav"
   }
  ],
- "record": 532,
- "stateSha": "211c0d5e14300c89a09815a77145e74923cfb0d2"
+ "record": 533,
+ "stateSha": "98d9c8af3744a7d1c89ac3039d71ed6948542530"
 }
