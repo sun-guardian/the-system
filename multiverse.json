@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959202336.805163,
+ "year": 6959203451.476764,
  "launched": 1797561499014,
- "savedAt": 1798523358120,
+ "savedAt": 1798525215906,
  "universes": [
   "u1"
  ],
@@ -1359,6 +1359,238 @@
    "t": "On Khysy, the Shodru conquered the Biahaest and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959202338,
+   "real": 1798523360667,
+   "k": "conquest",
+   "t": "On Khysy, the Latha conquered the Qaeth and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202407,
+   "real": 1798523475667,
+   "k": "conquest",
+   "t": "On Dekubul, the Vrireir conquered the Shithicash and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202417,
+   "real": 1798523492334,
+   "k": "conquest",
+   "t": "On Seleselald, the Leanibae conquered the Gaivaniast and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202582,
+   "real": 1798523767334,
+   "k": "conquest",
+   "t": "On Seleselald, the Vetiabry conquered the Sakhia and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202598,
+   "real": 1798523794000,
+   "k": "conquest",
+   "t": "On Khysy, the Khevrurn conquered the Oraebast and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202642,
+   "real": 1798523867334,
+   "k": "conquest",
+   "t": "On Seleselald, the Mauk conquered the Diorazy and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202718,
+   "real": 1798523994000,
+   "k": "conquest",
+   "t": "On Khysy, the Pashu conquered the Theik and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202753,
+   "real": 1798524052334,
+   "k": "conquest",
+   "t": "On Khysy, the Pashu conquered the Liniath and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202822,
+   "real": 1798524167334,
+   "k": "conquest",
+   "t": "On Dekubul, the Vrexoneir conquered the Vrireir and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202822,
+   "real": 1798524167334,
+   "k": "conquest",
+   "t": "On Seleselald, the Vetiabry conquered the Teithdem and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202825,
+   "real": 1798524172334,
+   "k": "others",
+   "t": "Khysy had its first letter from Dekubul.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202839,
+   "real": 1798524195667,
+   "k": "conquest",
+   "t": "On Elam, the Cosela conquered the Brafoov and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202846,
+   "real": 1798524207334,
+   "k": "conquest",
+   "t": "On Feneir, the Hifilgain conquered the Faikhus and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202873,
+   "real": 1798524252334,
+   "k": "conquest",
+   "t": "On Khysy, the Pashu conquered the Shiathgir and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202882,
+   "real": 1798524267334,
+   "k": "conquest",
+   "t": "On Dekubul, the Kiklaist conquered the Hakyn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202908,
+   "real": 1798524310667,
+   "k": "conquest",
+   "t": "On Khysy, the Latha conquered the Somelond and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202937,
+   "real": 1798524359000,
+   "k": "conquest",
+   "t": "On Dekubul, the Hiavaidrel conquered the Nucar and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203018,
+   "real": 1798524494000,
+   "k": "conquest",
+   "t": "On Khysy, the Vruolvro conquered the Vrevevan and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203032,
+   "real": 1798524517334,
+   "k": "conquest",
+   "t": "On Seleselald, the Mabratham conquered the Brind and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203046,
+   "real": 1798524540667,
+   "k": "conquest",
+   "t": "On Feneir, the Seleivre conquered the Orernil and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203077,
+   "real": 1798524592334,
+   "k": "conquest",
+   "t": "On Seleselald, the Zebyst conquered the Biqav and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203094,
+   "real": 1798524620667,
+   "k": "others",
+   "t": "Dekubul had its first letter from Feneir.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203137,
+   "real": 1798524692334,
+   "k": "conquest",
+   "t": "On Dekubul, the Hiavaidrel conquered the Dyrmyl and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203137,
+   "real": 1798524692334,
+   "k": "conquest",
+   "t": "On Dekubul, the Anuvi conquered the Vrexoneir and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203166,
+   "real": 1798524740667,
+   "k": "conquest",
+   "t": "On Feneir, the Hifilgain conquered the Keneira and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203183,
+   "real": 1798524769000,
+   "k": "conquest",
+   "t": "On Khysy, the Pashu conquered the Syshiish and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203227,
+   "real": 1798524842334,
+   "k": "conquest",
+   "t": "On Seleselald, the Mabratham conquered the Orarniv and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203276,
+   "real": 1798524924000,
+   "k": "conquest",
+   "t": "On Feneir, the Hifilgain conquered the Kiakiald and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203419,
+   "real": 1798525162334,
+   "k": "conquest",
+   "t": "On Elam, the Cosela conquered the Band and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -1449,13 +1681,13 @@
    "stars": 1680000000000,
    "sfr": 83.6,
    "bh": 6250000000,
-   "systems": 1974,
-   "planets": 6208,
-   "hab": 1009,
+   "systems": 2029,
+   "planets": 6346,
+   "hab": 1033,
    "seed": 1249925610,
-   "living": 1300,
-   "many": 565,
-   "land": 465,
+   "living": 1331,
+   "many": 579,
+   "land": 477,
    "minds": 15,
    "ruins": 2,
    "srcCycle": 7,
@@ -1465,6 +1697,6 @@
    "refuge": "Selan"
   }
  ],
- "record": 543,
- "stateSha": "367876af32f1583539d2630d7607684ac22e80c9"
+ "record": 544,
+ "stateSha": "7e64c6c675f5744f10a6c1a0a58960694076a814"
 }
