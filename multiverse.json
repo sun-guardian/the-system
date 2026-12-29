@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959205585.52015,
+ "year": 6959205588.57709,
  "launched": 1797561499014,
- "savedAt": 1798542223050,
+ "savedAt": 1798544057214,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959205587,
+   "t": "The One, Bacussy, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959205563,
    "t": "The record of The Iron Reach looked closer. It follows 2,095 stars now, and everything that lives around them.",
@@ -1971,6 +1976,13 @@
    "t": "On Elam, the Kabaeld conquered the Vryselald and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959205587,
+   "real": 1798543111516,
+   "k": "onewoke",
+   "t": "The One, Bacussy, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -2063,7 +2075,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.61,
+   "sfr": 4.76,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2080,11 +2092,11 @@
    "one": {
     "id": 5,
     "name": "Bacussy",
-    "woke": false
+    "woke": true
    },
    "refuge": "Selan"
   }
  ],
- "record": 553,
- "stateSha": "3ff4869f4019a718dcfbb0843b280cba30ef095e"
+ "record": 554,
+ "stateSha": "c53c952ff214ae44e850a4e3b393a4eab6c5255e"
 }
