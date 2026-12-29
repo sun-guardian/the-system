@@ -3,13 +3,28 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959201232.016764,
+ "year": 6959202336.805163,
  "launched": 1797561499014,
- "savedAt": 1798521516806,
+ "savedAt": 1798523358120,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959202232,
+   "t": "For the first time, beings found the grain of the world they live in: Orukhekyl of the Shishunlas, on Selaithyl. They could not say why it should have one.",
+   "k": "found"
+  },
+  {
+   "y": 6959201232,
+   "t": "For the first time, one world heard another fall silent: Selazyani, from Khysy, 780 years after it happened. Nobody listening knew that a cycle had ended there.",
+   "k": "others"
+  },
+  {
+   "y": 6959201232,
+   "t": "For the first time, beings heard from people of their own who live around another star: Dryshtaer, around Byelyzald, founded from Noin.",
+   "k": "settled"
+  },
   {
    "y": 6959200837,
    "t": "For the first time, a message sent on purpose from one world was read on another. A letter came to Elam from Sothux, 150 light-years away. It said who they were: 22 billion of them, each a tentacled forager about the size of a wolf. It said that they had no idea if any of this would make sense, and then it said it again, more slowly, with pictures.",
@@ -1147,6 +1162,203 @@
    "t": "Elam had its first letter from Sothux.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959201137,
+   "real": 1798521359000,
+   "k": "others",
+   "t": "Sothux had its first letter from Elam.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201468,
+   "real": 1798521910667,
+   "k": "conquest",
+   "t": "On Khysy, the Vrevevan conquered the Kion and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201503,
+   "real": 1798521969000,
+   "k": "conquest",
+   "t": "On Khysy, the Shodru conquered the Qaeraim and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201533,
+   "real": 1798522019000,
+   "k": "conquest",
+   "t": "On Khysy, the Qaeth conquered the Selecuk and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201534,
+   "real": 1798522020667,
+   "k": "conquest",
+   "t": "On Elam, the Brafoov conquered the Koranun and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201691,
+   "real": 1798522282334,
+   "k": "conquest",
+   "t": "On Feneir, the Lokhur conquered the Nylddish and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201943,
+   "real": 1798522702334,
+   "k": "conquest",
+   "t": "On Khysy, the Vruolvro conquered the Vrondiar and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202038,
+   "real": 1798522860667,
+   "k": "conquest",
+   "t": "On Khysy, the Qaeth conquered the Tyfacox and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202083,
+   "real": 1798522935667,
+   "k": "conquest",
+   "t": "On Khysy, the Dandren conquered the Elamdrorn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202140,
+   "real": 1798523030667,
+   "k": "conquest",
+   "t": "On Vrostanish, the Garn conquered the Khaivrucil and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202191,
+   "real": 1798523115667,
+   "k": "conquest",
+   "t": "On Feneir, the Zeser conquered the Gaemamai and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "settled",
+   "t": "For the first time, beings heard from people of their own who live around another star: Dryshtaer, around Byelyzald, founded from Noin.",
+   "u": "u1"
+  },
+  {
+   "y": 6959201232,
+   "real": 1798521517362,
+   "k": "others",
+   "t": "For the first time, one world heard another fall silent: Selazyani, from Khysy, 780 years after it happened. Nobody listening knew that a cycle had ended there.",
+   "u": "u1"
+  },
+  {
+   "y": 6959201787,
+   "real": 1798522442334,
+   "k": "others",
+   "t": "Dekubul had its first letter from Khysy.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Khysy heard Feneir, 2,311 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Dekubul heard Selazyani, 1,450 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Dekubul heard Khysy, 1,000 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Dekubul heard Feneir, 2,282 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Dekubul heard Selaithyl, 3,563 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Selaithyl heard Selazyani, 3,900 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Selaithyl heard Khysy, 4,156 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "others",
+   "t": "Selaithyl heard Dekubul, 3,563 light-years away.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202232,
+   "real": 1798523184028,
+   "k": "found",
+   "t": "For the first time, beings found the grain of the world they live in: Orukhekyl of the Shishunlas, on Selaithyl. They could not say why it should have one.",
+   "u": "u1"
+  },
+  {
+   "y": 6959202276,
+   "real": 1798523257334,
+   "k": "conquest",
+   "t": "On Feneir, the Zeser conquered the Fimfo and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959202303,
+   "real": 1798523302334,
+   "k": "conquest",
+   "t": "On Khysy, the Shodru conquered the Biahaest and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -1237,22 +1449,22 @@
    "stars": 1680000000000,
    "sfr": 83.6,
    "bh": 6250000000,
-   "systems": 1919,
-   "planets": 6023,
-   "hab": 979,
+   "systems": 1974,
+   "planets": 6208,
+   "hab": 1009,
    "seed": 1249925610,
-   "living": 1263,
-   "many": 553,
-   "land": 454,
+   "living": 1300,
+   "many": 565,
+   "land": 465,
    "minds": 15,
    "ruins": 2,
    "srcCycle": 7,
    "awake": 80,
-   "keepers": 90,
+   "keepers": 40,
    "one": null,
    "refuge": "Selan"
   }
  ],
- "record": 542,
- "stateSha": "d627f5ec4e4e24371a337efa03907980aead5325"
+ "record": 543,
+ "stateSha": "367876af32f1583539d2630d7607684ac22e80c9"
 }
