@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 2,
- "year": 6959203451.476764,
+ "year": 6959204563.040363,
  "launched": 1797561499014,
- "savedAt": 1798525215906,
+ "savedAt": 1798527068512,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959203451,
+   "t": "For the first time, a people was born among the stars: the Bruanaern, around Byelyzald, whose forebears had come from Noin.",
+   "k": "settled"
+  },
   {
    "y": 6959202232,
    "t": "For the first time, beings found the grain of the world they live in: Orukhekyl of the Shishunlas, on Selaithyl. They could not say why it should have one.",
@@ -1591,6 +1596,181 @@
    "t": "On Elam, the Cosela conquered the Band and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959203578,
+   "real": 1798525427334,
+   "k": "conquest",
+   "t": "On Khysy, the Vruolvro conquered the Zader and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203621,
+   "real": 1798525499000,
+   "k": "conquest",
+   "t": "On Feneir, the Hifilgain conquered the Vraihex and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203662,
+   "real": 1798525567334,
+   "k": "conquest",
+   "t": "On Dekubul, the Anuvi conquered the Kiklaist and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203718,
+   "real": 1798525660667,
+   "k": "conquest",
+   "t": "On Khysy, the Pashu conquered the Dandren and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203741,
+   "real": 1798525699000,
+   "k": "conquest",
+   "t": "On Feneir, the Anik conquered the Khapodiv and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203807,
+   "real": 1798525809000,
+   "k": "conquest",
+   "t": "On Dekubul, the Riho conquered the Fadrol and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203881,
+   "real": 1798525932334,
+   "k": "conquest",
+   "t": "On Feneir, the Thir conquered the Seleivre and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203903,
+   "real": 1798525969000,
+   "k": "conquest",
+   "t": "On Khysy, the Vruolvro conquered the Tays and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203927,
+   "real": 1798526009000,
+   "k": "conquest",
+   "t": "On Dekubul, the Venorusain conquered the Hiavaidrel and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203973,
+   "real": 1798526085667,
+   "k": "conquest",
+   "t": "On Khysy, the Qifesdus conquered the Gaebril and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204088,
+   "real": 1798526277334,
+   "k": "conquest",
+   "t": "On Khysy, the Dryx conquered the Pashu and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204147,
+   "real": 1798526375667,
+   "k": "conquest",
+   "t": "On Dekubul, the Riho conquered the Anuvi and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204238,
+   "real": 1798526527334,
+   "k": "conquest",
+   "t": "On Khysy, the Vruolvro conquered the Shodru and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204263,
+   "real": 1798526569000,
+   "k": "conquest",
+   "t": "On Khysy, the Lald conquered the Haxind and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204264,
+   "real": 1798526570667,
+   "k": "conquest",
+   "t": "On Elam, the Lanais conquered the Cosela and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204326,
+   "real": 1798526674000,
+   "k": "conquest",
+   "t": "On Feneir, the Fivurthyrn conquered the Anik and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959203451,
+   "real": 1798525216462,
+   "k": "settled",
+   "t": "For the first time, a people was born among the stars: the Bruanaern, around Byelyzald, whose forebears had come from Noin.",
+   "u": "u1"
+  },
+  {
+   "y": 6959203543,
+   "real": 1798525369000,
+   "k": "others",
+   "t": "Khysy had its first letter from Feneir.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204503,
+   "real": 1798526969000,
+   "k": "conquest",
+   "t": "On Khysy, the Qifesdus conquered the Neiriar and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204514,
+   "real": 1798526987334,
+   "k": "others",
+   "t": "Feneir had its first letter from Dekubul.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204517,
+   "real": 1798526992334,
+   "k": "conquest",
+   "t": "On Seleselald, the Mauk conquered the Mabratham and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959204543,
+   "real": 1798527035667,
+   "k": "others",
+   "t": "Feneir had its first letter from Khysy.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -1681,13 +1861,13 @@
    "stars": 1680000000000,
    "sfr": 83.6,
    "bh": 6250000000,
-   "systems": 2029,
-   "planets": 6346,
-   "hab": 1033,
+   "systems": 2084,
+   "planets": 6492,
+   "hab": 1057,
    "seed": 1249925610,
-   "living": 1331,
-   "many": 579,
-   "land": 477,
+   "living": 1359,
+   "many": 585,
+   "land": 482,
    "minds": 15,
    "ruins": 2,
    "srcCycle": 7,
@@ -1697,6 +1877,6 @@
    "refuge": "Selan"
   }
  ],
- "record": 544,
- "stateSha": "7e64c6c675f5744f10a6c1a0a58960694076a814"
+ "record": 545,
+ "stateSha": "db284b9a3f31ddbad2b3044e49a2cb7e1f433b09"
 }
