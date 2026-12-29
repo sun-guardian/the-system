@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959200809.847924,
+ "year": 6959200812.923133,
  "launched": 1797561499014,
- "savedAt": 1798504790400,
+ "savedAt": 1798506635525,
  "universes": [
   "u1"
  ],
@@ -927,6 +927,14 @@
    "t": "Sothux heard Elam, 150 light-years away.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959200812,
+   "real": 1798505990955,
+   "k": "others",
+   "t": "Feneir heard Dekubul, 2,282 light-years away.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -1011,20 +1019,20 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.74,
+   "sfr": 6.29,
    "bh": 6250000000,
-   "systems": 1424,
-   "planets": 4369,
-   "hab": 721,
+   "systems": 1479,
+   "planets": 4539,
+   "hab": 739,
    "seed": 1249925610,
-   "living": 932,
-   "many": 447,
-   "land": 366,
+   "living": 971,
+   "many": 461,
+   "land": 376,
    "minds": 15,
    "ruins": 2,
    "srcCycle": 6,
-   "awake": 4,
-   "keepers": 58,
+   "awake": 5,
+   "keepers": 59,
    "one": {
     "id": 4,
     "name": "Anein",
@@ -1033,6 +1041,6 @@
    "refuge": "Haav"
   }
  ],
- "record": 533,
- "stateSha": "98d9c8af3744a7d1c89ac3039d71ed6948542530"
+ "record": 534,
+ "stateSha": "ff6b919c1af5aa422dac09aa70e6845b4cf13ee7"
 }
