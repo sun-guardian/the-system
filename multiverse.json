@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959205582.453102,
+ "year": 6959205585.52015,
  "launched": 1797561499014,
- "savedAt": 1798540382821,
+ "savedAt": 1798542223050,
  "universes": [
   "u1"
  ],
@@ -1963,6 +1963,14 @@
    "t": "On Feneir, the Brafiath conquered the Vebeivym and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959205584,
+   "real": 1798541311516,
+   "k": "conquest",
+   "t": "On Elam, the Kabaeld conquered the Vryselald and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -2055,7 +2063,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 16.1,
+   "sfr": 5.61,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2077,6 +2085,6 @@
    "refuge": "Selan"
   }
  ],
- "record": 552,
- "stateSha": "2fd544f1059d7d776e6292e632f018f4e62db597"
+ "record": 553,
+ "stateSha": "3ff4869f4019a718dcfbb0843b280cba30ef095e"
 }
