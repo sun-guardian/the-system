@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959207445.018058,
+ "year": 6959207448.077024,
  "launched": 1797561499014,
- "savedAt": 1798617646897,
+ "savedAt": 1798619482277,
  "universes": [
   "u1"
  ],
@@ -2335,6 +2335,14 @@
    "k": "one",
    "t": "A One was born: Sathern, of the Khaidriarn, on Dekubul. No one knew it, least of all Sathern.",
    "u": "u1"
+  },
+  {
+   "y": 6959207448,
+   "real": 1798619436618,
+   "k": "conquest",
+   "t": "On Khysy, the Qozik conquered the Myndam and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -2435,7 +2443,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 8.47,
+   "sfr": 4.93,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2457,6 +2465,6 @@
    "refuge": "Ceim"
   }
  ],
- "record": 594,
- "stateSha": "6c55632a4ecd41648dee49667e39922618072013"
+ "record": 595,
+ "stateSha": "8143c2e603dcdca4f0b70e7d307f0b697503c7c9"
 }
