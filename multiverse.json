@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959207472.62186,
+ "year": 6959207475.699724,
  "launched": 1797561499014,
- "savedAt": 1798634209178,
+ "savedAt": 1798636055897,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959207473,
+   "t": "The One, Sathern, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959207442,
    "t": "A One was born: Sathern, of the Khaidriarn, on Dekubul. No one knew it, least of all Sathern.",
@@ -2343,6 +2348,13 @@
    "t": "On Khysy, the Qozik conquered the Myndam and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959207473,
+   "real": 1798634436618,
+   "k": "onewoke",
+   "t": "The One, Sathern, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -2443,7 +2455,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.43,
+   "sfr": 6.51,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2455,16 +2467,16 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 8,
-   "awake": 79,
+   "awake": 78,
    "keepers": 40,
    "one": {
     "id": 6,
     "name": "Sathern",
-    "woke": false
+    "woke": true
    },
    "refuge": "Ceim"
   }
  ],
- "record": 603,
- "stateSha": "8f70d83a9f9fffcfb4bbb3a64e52e7ed9922c8b7"
+ "record": 604,
+ "stateSha": "8bcf8f2047cac210da6f93a27c05b8fd90365791"
 }
