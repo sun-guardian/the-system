@@ -2,14 +2,29 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 3,
- "year": 6959205701.956042,
+ "stage": 2,
+ "year": 6959206441.577043,
  "launched": 1797561499014,
- "savedAt": 1798612084586,
+ "savedAt": 1798613915621,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959205702,
+   "t": "A cycle ended in The Iron Reach with the One, and nothing else that lived was wiped out. Cycle 8 began, and the Keepers stood down for a time.",
+   "k": "cycle"
+  },
+  {
+   "y": 6959205702,
+   "t": "The life of the One, Bacussy, ended: went into the rogue Pathom and ended with it, so that both sides of the equation were empty.",
+   "k": "oneend"
+  },
+  {
+   "y": 6959205702,
+   "t": "The One, Bacussy, gave themselves to end the rogue Pathom, all 2,244 of it. With no One, there was nothing left for it to balance.",
+   "k": "deal"
+  },
   {
    "y": 6959205654,
    "t": "The Keeper Pathom, made against the One, Bacussy, did not come apart when they unmade it: something of the One had gone into it. It broke from its directives, and began copying itself into beings and into other Keepers.",
@@ -1995,6 +2010,163 @@
    "k": "rogue",
    "t": "The Keeper Pathom, made against the One, Bacussy, did not come apart when they unmade it: something of the One had gone into it. It broke from its directives, and began copying itself into beings and into other Keepers.",
    "u": "u1"
+  },
+  {
+   "y": 6959205702,
+   "real": 1798612111516,
+   "k": "deal",
+   "t": "The One, Bacussy, gave themselves to end the rogue Pathom, all 2,244 of it. With no One, there was nothing left for it to balance.",
+   "u": "u1"
+  },
+  {
+   "y": 6959205702,
+   "real": 1798612111516,
+   "k": "oneend",
+   "t": "The life of the One, Bacussy, ended: went into the rogue Pathom and ended with it, so that both sides of the equation were empty.",
+   "u": "u1"
+  },
+  {
+   "y": 6959205702,
+   "real": 1798612111516,
+   "k": "cycle",
+   "t": "A cycle ended in The Iron Reach with the One, and nothing else that lived was wiped out. Cycle 8 began, and the Keepers stood down for a time.",
+   "u": "u1"
+  },
+  {
+   "y": 6959205715,
+   "real": 1798612705215,
+   "k": "conquest",
+   "t": "On Vrostanish, the Bashuar conquered the Shour and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205731,
+   "real": 1798612731882,
+   "k": "conquest",
+   "t": "On Feneir, the Doke conquered the Elaildnam and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205765,
+   "real": 1798612788548,
+   "k": "conquest",
+   "t": "On Vrostanish, the Gaefiarn conquered the Orekal and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205830,
+   "real": 1798612896882,
+   "k": "conquest",
+   "t": "On Vrostanish, the Lesh conquered the Givyth and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205860,
+   "real": 1798612946882,
+   "k": "conquest",
+   "t": "On Vrostanish, the Selernpir conquered the Sheidaes and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205938,
+   "real": 1798613076882,
+   "k": "conquest",
+   "t": "On Khysy, the Deinvri conquered the Brindruld and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959205970,
+   "real": 1798613130215,
+   "k": "conquest",
+   "t": "On Vrostanish, the Kaige conquered the Aniaxen and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206053,
+   "real": 1798613268548,
+   "k": "conquest",
+   "t": "On Selazyani, the Codo conquered the Aneoroser and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206190,
+   "real": 1798613496882,
+   "k": "conquest",
+   "t": "On Vrostanish, the Pimagaik conquered the Vextex and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206218,
+   "real": 1798613543548,
+   "k": "conquest",
+   "t": "On Khysy, the Caash conquered the Qifesdus and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206328,
+   "real": 1798613726882,
+   "k": "conquest",
+   "t": "On Khysy, the Reikhest conquered the Pith and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206352,
+   "real": 1798613766882,
+   "k": "conquest",
+   "t": "On Dekubul, the Khaidriarn conquered the Tiaduth and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206365,
+   "real": 1798613788548,
+   "k": "conquest",
+   "t": "On Vrostanish, the Kineix conquered the Caisdym and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206383,
+   "real": 1798613818548,
+   "k": "conquest",
+   "t": "On Khysy, the Reikhest conquered the Dryx and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206391,
+   "real": 1798613831882,
+   "k": "conquest",
+   "t": "On Feneir, the Rupith conquered the Brafiath and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206395,
+   "real": 1798613838548,
+   "k": "conquest",
+   "t": "On Vrostanish, the Kineix conquered the Lesh and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206430,
+   "real": 1798613896882,
+   "k": "conquest",
+   "t": "On Vrostanish, the Kineix conquered the Aneinana and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -2050,6 +2222,10 @@
   [
    6959205563.040363,
    3
+  ],
+  [
+   6959205702.956042,
+   2
   ]
  ],
  "stages": [
@@ -2080,14 +2256,14 @@
    "name": "The Iron Reach",
    "kind": "anchor",
    "born": 0,
-   "cycle": 7,
+   "cycle": 8,
    "parent": null,
    "by": null,
    "copyOf": null,
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 6.63,
+   "sfr": 83.6,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2098,17 +2274,13 @@
    "land": 482,
    "minds": 15,
    "ruins": 2,
-   "srcCycle": 7,
-   "awake": 4,
-   "keepers": 62,
-   "one": {
-    "id": 5,
-    "name": "Bacussy",
-    "woke": true
-   },
+   "srcCycle": 8,
+   "awake": 79,
+   "keepers": 61,
+   "one": null,
    "refuge": "Ceim"
   }
  ],
- "record": 591,
- "stateSha": "f008a7bbbc2c46759da64e9ca1d1599bb3a3299f"
+ "record": 592,
+ "stateSha": "1bd290cabc2e37ed900e5d08768b51908d7fea6f"
 }
