@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959207475.699724,
+ "year": 6959207478.753118,
  "launched": 1797561499014,
- "savedAt": 1798636055897,
+ "savedAt": 1798637887933,
  "universes": [
   "u1"
  ],
@@ -2455,7 +2455,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 6.51,
+   "sfr": 4.46,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2467,7 +2467,7 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 8,
-   "awake": 78,
+   "awake": 79,
    "keepers": 40,
    "one": {
     "id": 6,
@@ -2477,6 +2477,6 @@
    "refuge": "Ceim"
   }
  ],
- "record": 604,
- "stateSha": "8bcf8f2047cac210da6f93a27c05b8fd90365791"
+ "record": 605,
+ "stateSha": "7959497762b306cf77846b3a01ca02cecc490b5b"
 }
