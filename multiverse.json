@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959207506.421345,
+ "year": 6959207509.477295,
  "launched": 1797561499014,
- "savedAt": 1798654488870,
+ "savedAt": 1798656322440,
  "universes": [
   "u1"
  ],
@@ -2363,6 +2363,14 @@
    "t": "On Seleselald, the Vidrokhais conquered the Batia and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959207508,
+   "real": 1798655436618,
+   "k": "conquest",
+   "t": "On Khysy, the Siath conquered the Qarthe and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -2463,7 +2471,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.3,
+   "sfr": 4.68,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2475,7 +2483,7 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 8,
-   "awake": 75,
+   "awake": 76,
    "keepers": 55,
    "one": {
     "id": 6,
@@ -2485,6 +2493,6 @@
    "refuge": "Ceim"
   }
  ],
- "record": 614,
- "stateSha": "a8c4d5baf562d7016a4cda41a3267041664e0d78"
+ "record": 615,
+ "stateSha": "063a7e95f78127d5ba34a5e8714e09185eb81e2c"
 }
