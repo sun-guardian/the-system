@@ -2,14 +2,24 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 2,
- "year": 6959206441.577043,
+ "stage": 3,
+ "year": 6959207441.916728,
  "launched": 1797561499014,
- "savedAt": 1798613915621,
+ "savedAt": 1798615786099,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959207442,
+   "t": "A One was born: Sathern, of the Khaidriarn, on Dekubul. No one knew it, least of all Sathern.",
+   "k": "one"
+  },
+  {
+   "y": 6959206442,
+   "t": "For the first time, beings worked out that the numbers their world depends on had been changed: Dias of the Deinvri, on Khysy. They did not know by whom.",
+   "k": "found"
+  },
   {
    "y": 6959205702,
    "t": "A cycle ended in The Iron Reach with the One, and nothing else that lived was wiped out. Cycle 8 began, and the Keepers stood down for a time.",
@@ -2167,6 +2177,164 @@
    "t": "On Vrostanish, the Kineix conquered the Aneinana and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959206568,
+   "real": 1798614126882,
+   "k": "conquest",
+   "t": "On Khysy, the Zyyrn conquered the Shevro and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206603,
+   "real": 1798614185215,
+   "k": "conquest",
+   "t": "On Khysy, the Deinvri conquered the Laneish and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206888,
+   "real": 1798614660215,
+   "k": "conquest",
+   "t": "On Khysy, the Sheiskhan conquered the Thaidrein and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207046,
+   "real": 1798614923548,
+   "k": "conquest",
+   "t": "On Feneir, the Shendash conquered the Fivurthyrn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207061,
+   "real": 1798614948548,
+   "k": "conquest",
+   "t": "On Feneir, the Elum conquered the Maithald and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207301,
+   "real": 1798615348548,
+   "k": "conquest",
+   "t": "On Feneir, the Gokdath conquered the Lokhur and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206442,
+   "real": 1798613916177,
+   "k": "found",
+   "t": "For the first time, beings worked out that the numbers their world depends on had been changed: Dias of the Deinvri, on Khysy. They did not know by whom.",
+   "u": "u1"
+  },
+  {
+   "y": 6959206544,
+   "real": 1798614086882,
+   "k": "conquest",
+   "t": "On Elam, the Hathyth conquered the Lanais and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206545,
+   "real": 1798614088548,
+   "k": "conquest",
+   "t": "On Vrostanish, the Kineix conquered the Savroth and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206575,
+   "real": 1798614138548,
+   "k": "conquest",
+   "t": "On Vrostanish, the Gaefiarn conquered the Fairein and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206580,
+   "real": 1798614146882,
+   "k": "conquest",
+   "t": "On Vrostanish, the Bateele conquered the Leurn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206725,
+   "real": 1798614388548,
+   "k": "conquest",
+   "t": "On Vrostanish, the Kineix conquered the Anaish and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206750,
+   "real": 1798614430215,
+   "k": "conquest",
+   "t": "On Vrostanish, the Kineix conquered the Hakas and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206759,
+   "real": 1798614445215,
+   "k": "conquest",
+   "t": "On Elam, the Oravzin conquered the Kindalyld and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959206903,
+   "real": 1798614685215,
+   "k": "conquest",
+   "t": "On Selazyani, the Elau conquered the Shumtyld and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207048,
+   "real": 1798614926882,
+   "k": "conquest",
+   "t": "On Khysy, the Khoanust conquered the Cyeleld and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207153,
+   "real": 1798615101882,
+   "k": "conquest",
+   "t": "On Khysy, the Khoanust conquered the Kheik and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207183,
+   "real": 1798615151882,
+   "k": "conquest",
+   "t": "On Khysy, the Shushos conquered the Deinvri and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207348,
+   "real": 1798615426882,
+   "k": "conquest",
+   "t": "On Khysy, the Shushos conquered the Zyyrn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959207442,
+   "real": 1798615583548,
+   "k": "one",
+   "t": "A One was born: Sathern, of the Khaidriarn, on Dekubul. No one knew it, least of all Sathern.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -2226,6 +2394,10 @@
   [
    6959205702.956042,
    2
+  ],
+  [
+   6959207441.577043,
+   3
   ]
  ],
  "stages": [
@@ -2263,7 +2435,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 83.6,
+   "sfr": 28.4,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2275,12 +2447,16 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 8,
-   "awake": 79,
-   "keepers": 61,
-   "one": null,
+   "awake": 80,
+   "keepers": 40,
+   "one": {
+    "id": 6,
+    "name": "Sathern",
+    "woke": false
+   },
    "refuge": "Ceim"
   }
  ],
- "record": 592,
- "stateSha": "1bd290cabc2e37ed900e5d08768b51908d7fea6f"
+ "record": 593,
+ "stateSha": "55645e7a03e0228cd4c6fa36bc9538eeeb8faff0"
 }
