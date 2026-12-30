@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959207497.252532,
+ "year": 6959207500.311932,
  "launched": 1797561499014,
- "savedAt": 1798648987582,
+ "savedAt": 1798650823222,
  "universes": [
   "u1"
  ],
@@ -2463,7 +2463,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.62,
+   "sfr": 4.97,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2475,8 +2475,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 8,
-   "awake": 77,
-   "keepers": 44,
+   "awake": 79,
+   "keepers": 48,
    "one": {
     "id": 6,
     "name": "Sathern",
@@ -2485,6 +2485,6 @@
    "refuge": "Ceim"
   }
  ],
- "record": 611,
- "stateSha": "7dc44f2a4c4fc9b2d04a16fc60aa8a226677faa8"
+ "record": 612,
+ "stateSha": "702e172333579019e1e4b9c779b99a353ffad24e"
 }
