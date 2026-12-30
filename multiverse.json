@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959207451.13765,
+ "year": 6959207454.192616,
  "launched": 1797561499014,
- "savedAt": 1798621318652,
+ "savedAt": 1798623151632,
  "universes": [
   "u1"
  ],
@@ -2443,7 +2443,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.07,
+   "sfr": 4.6,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -2465,6 +2465,6 @@
    "refuge": "Ceim"
   }
  ],
- "record": 596,
- "stateSha": "1a8040d91b853688d5698755c43d9247c4a94458"
+ "record": 597,
+ "stateSha": "c979d0ec7dd5dfac2339714960a1eb61545d3b00"
 }
