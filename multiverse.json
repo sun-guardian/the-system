@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959221119.231999,
+ "year": 6959221122.309949,
  "launched": 1797561499014,
- "savedAt": 1798707915935,
+ "savedAt": 1798709762705,
  "universes": [
   "u1"
  ],
@@ -4303,7 +4303,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 7.13,
+   "sfr": 6.52,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4315,8 +4315,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 9,
-   "awake": 79,
-   "keepers": 46,
+   "awake": 75,
+   "keepers": 51,
    "one": {
     "id": 7,
     "name": "Selian",
@@ -4325,6 +4325,6 @@
    "refuge": "Khishash"
   }
  ],
- "record": 643,
- "stateSha": "f52ada6c7f59555ecba730a1ded956ef71cb028b"
+ "record": 644,
+ "stateSha": "ef37fb5c1a42fd440b268d40a7f79988ea46453c"
 }
