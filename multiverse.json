@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959221094.703201,
+ "year": 6959221097.757885,
  "launched": 1797561499014,
- "savedAt": 1798693198657,
+ "savedAt": 1798695031467,
  "universes": [
   "u1"
  ],
@@ -4279,7 +4279,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.43,
+   "sfr": 4.57,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4301,6 +4301,6 @@
    "refuge": "Khishash"
   }
  ],
- "record": 635,
- "stateSha": "f73c96e832965ac224f736346ec329b5475fb34b"
+ "record": 636,
+ "stateSha": "aff851aede1381ab55898af69c6e394b52856955"
 }
