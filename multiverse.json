@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959221128.418859,
+ "year": 6959221131.478588,
  "launched": 1797561499014,
- "savedAt": 1798713428051,
+ "savedAt": 1798715263889,
  "universes": [
   "u1"
  ],
@@ -974,14 +974,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959213830,
-   "real": 1798677262997,
-   "k": "conquest",
-   "t": "On Vrostanish, the Pimagaik conquered the Brather and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959213840,
@@ -4195,6 +4187,14 @@
    "k": "rogue",
    "t": "The Keeper Theix fought the One, Selian, and broke from its directives. It began copying itself into beings and into other Keepers.",
    "u": "u1"
+  },
+  {
+   "y": 6959221130,
+   "real": 1798714377291,
+   "k": "conquest",
+   "t": "On Vrostanish, the Hiarn conquered the Drohist and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4303,7 +4303,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.46,
+   "sfr": 4.99,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4315,8 +4315,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 9,
-   "awake": 76,
-   "keepers": 59,
+   "awake": 73,
+   "keepers": 62,
    "one": {
     "id": 7,
     "name": "Selian",
@@ -4325,6 +4325,6 @@
    "refuge": "Khishash"
   }
  ],
- "record": 646,
- "stateSha": "a3218aa16432b9038a87fe66f929561343aa0ad3"
+ "record": 647,
+ "stateSha": "1c9f221ba1d9039840ece53d102dc607eb2e54ee"
 }
