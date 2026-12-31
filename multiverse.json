@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959221908.131925,
+ "year": 6959221911.174668,
  "launched": 1797561499014,
- "savedAt": 1798740987265,
+ "savedAt": 1798742812911,
  "universes": [
   "u1"
  ],
@@ -4359,7 +4359,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.43,
+   "sfr": 3.57,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4371,8 +4371,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 10,
-   "awake": 75,
-   "keepers": 52,
+   "awake": 72,
+   "keepers": 55,
    "one": {
     "id": 8,
     "name": "Vriend",
@@ -4381,6 +4381,6 @@
    "refuge": "Birim"
   }
  ],
- "record": 661,
- "stateSha": "49a678a9f7010fc3ee4fd47797332b97453d629c"
+ "record": 662,
+ "stateSha": "f4e94ac0b17363b02837649d17c6c5d79d1f14fa"
 }
