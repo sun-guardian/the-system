@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959221097.757885,
+ "year": 6959221100.812165,
  "launched": 1797561499014,
- "savedAt": 1798695031467,
+ "savedAt": 1798696864035,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959221098,
+   "t": "The One, Selian, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959221088,
    "t": "A One was born: Selian, of the Eloys, on Feneir. No one knew it, least of all Selian.",
@@ -4171,6 +4176,13 @@
    "t": "Vrostanish heard Komais, 1,846 light-years away.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959221098,
+   "real": 1798695177291,
+   "k": "onewoke",
+   "t": "The One, Selian, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -4279,7 +4291,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.57,
+   "sfr": 4.54,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4291,16 +4303,16 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 9,
-   "awake": 80,
+   "awake": 79,
    "keepers": 40,
    "one": {
     "id": 7,
     "name": "Selian",
-    "woke": false
+    "woke": true
    },
    "refuge": "Khishash"
   }
  ],
- "record": 636,
- "stateSha": "aff851aede1381ab55898af69c6e394b52856955"
+ "record": 637,
+ "stateSha": "03c83e2743dc69c087445ec42a1e530144a4d08b"
 }
