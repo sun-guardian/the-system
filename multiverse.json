@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959221871.36117,
+ "year": 6959221874.426675,
  "launched": 1797561499014,
- "savedAt": 1798718924813,
+ "savedAt": 1798720764116,
  "universes": [
   "u1"
  ],
@@ -4347,7 +4347,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 83.6,
+   "sfr": 5.48,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4369,6 +4369,6 @@
    "refuge": "Birim"
   }
  ],
- "record": 649,
- "stateSha": "43e16c58c3ac0f061ce95bb4f85980789ce722aa"
+ "record": 650,
+ "stateSha": "28ff8f4323b3f717e0c9def17c7e2f4eee25039f"
 }
