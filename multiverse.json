@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959221880.567647,
+ "year": 6959221883.611659,
  "launched": 1797561499014,
- "savedAt": 1798724448699,
+ "savedAt": 1798726275106,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959221882,
+   "t": "The One, Vriend, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959221871,
    "t": "A One was born: Vriend, of the Zoarn, on Selazyani. No one knew it, least of all Vriend.",
@@ -4231,6 +4236,13 @@
    "t": "Komais heard Vrostanish, 1,846 light-years away.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959221882,
+   "real": 1798725308666,
+   "k": "onewoke",
+   "t": "The One, Vriend, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -4347,7 +4359,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 4.61,
+   "sfr": 3.68,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4359,16 +4371,16 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 10,
-   "awake": 80,
+   "awake": 79,
    "keepers": 40,
    "one": {
     "id": 8,
     "name": "Vriend",
-    "woke": false
+    "woke": true
    },
    "refuge": "Birim"
   }
  ],
- "record": 652,
- "stateSha": "3a83cdaff6366ff4eca34ed1eaa713f98d69d2e6"
+ "record": 653,
+ "stateSha": "94849f66e39ebd8b60ddcac11d8b5ff7b4702fcb"
 }
