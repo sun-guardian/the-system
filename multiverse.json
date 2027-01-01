@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228216.852093,
+ "year": 6959228219.927969,
  "launched": 1797561499014,
- "savedAt": 1798772209139,
+ "savedAt": 1798774054665,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959228217,
+   "t": "The One, Kiabald, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959228205,
    "t": "A One was born: Kiabald, of the Cepashgeth, on Seleselald. No one knew it, least of all Kiabald.",
@@ -4279,6 +4284,13 @@
    "t": "On Komais, the Rokkhaen conquered the Nastqeish and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959228217,
+   "real": 1798772298439,
+   "k": "onewoke",
+   "t": "The One, Kiabald, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -4403,7 +4415,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.38,
+   "sfr": 6.35,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4415,16 +4427,16 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 11,
-   "awake": 80,
-   "keepers": 40,
+   "awake": 79,
+   "keepers": 41,
    "one": {
     "id": 9,
     "name": "Kiabald",
-    "woke": false
+    "woke": true
    },
    "refuge": "Selymest"
   }
  ],
- "record": 678,
- "stateSha": "6c22a3a5d10eef93d74cee279d35c6b46d8c2fd8"
+ "record": 679,
+ "stateSha": "9878c884f1e4e49369dd0eaba4d608782d8ce3d3"
 }
