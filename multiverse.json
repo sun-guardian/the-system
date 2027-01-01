@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228204.635149,
+ "year": 6959228207.688341,
  "launched": 1797561499014,
- "savedAt": 1798764878973,
+ "savedAt": 1798766710888,
  "universes": [
   "u1"
  ],
@@ -4403,7 +4403,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 83.6,
+   "sfr": 4.45,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4425,6 +4425,6 @@
    "refuge": "Selymest"
   }
  ],
- "record": 674,
- "stateSha": "814e99ed9ff9af90999ac872d46c4f4b527174c9"
+ "record": 675,
+ "stateSha": "a3c2ac69e18c26742b7335d314bccb07d3c55394"
 }
