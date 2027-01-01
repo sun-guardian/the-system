@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228323.643651,
+ "year": 6959228326.692786,
  "launched": 1797561499014,
- "savedAt": 1798836284075,
+ "savedAt": 1798838113556,
  "universes": [
   "u1"
  ],
@@ -4415,7 +4415,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.92,
+   "sfr": 4.11,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4427,8 +4427,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 11,
-   "awake": 41,
-   "keepers": 66,
+   "awake": 35,
+   "keepers": 90,
    "one": {
     "id": 9,
     "name": "Kiabald",
@@ -4437,6 +4437,6 @@
    "refuge": "Selymest"
   }
  ],
- "record": 714,
- "stateSha": "280296b78976c9004ce5c8b7a706e8aae65dc68a"
+ "record": 715,
+ "stateSha": "6fce474a3b2ac9acaa1fb60d632c848baca17968"
 }
