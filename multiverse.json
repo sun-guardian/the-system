@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228247.381779,
+ "year": 6959228250.43056,
  "launched": 1797561499014,
- "savedAt": 1798790526952,
+ "savedAt": 1798792356221,
  "universes": [
   "u1"
  ],
@@ -1014,14 +1014,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959218507,
-   "real": 1798685057997,
-   "k": "conquest",
-   "t": "On Dekubul, the Oreimor conquered the Hashaem and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959218515,
@@ -4291,6 +4283,14 @@
    "t": "On Elam, the Fofiath conquered the Sialdzir and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959228250,
+   "real": 1798792098439,
+   "k": "conquest",
+   "t": "On Vrostanish, the Selunkhust conquered the Zaidren and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4415,7 +4415,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.4,
+   "sfr": 4.08,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4427,8 +4427,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 11,
-   "awake": 79,
-   "keepers": 48,
+   "awake": 78,
+   "keepers": 51,
    "one": {
     "id": 9,
     "name": "Kiabald",
@@ -4437,6 +4437,6 @@
    "refuge": "Selymest"
   }
  ],
- "record": 689,
- "stateSha": "0987c26224967047e3e85c5905e6b31843b0973f"
+ "record": 690,
+ "stateSha": "870e5afa6749e1184dce6b6fd748351ca4dbfeb4"
 }
