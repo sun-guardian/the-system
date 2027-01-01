@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228219.927969,
+ "year": 6959228222.97,
  "launched": 1797561499014,
- "savedAt": 1798774054665,
+ "savedAt": 1798775879884,
  "universes": [
   "u1"
  ],
@@ -1014,14 +1014,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959218493,
-   "real": 1798685034664,
-   "k": "conquest",
-   "t": "On Komais, the Khathdaiv conquered the Bravold and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959218496,
@@ -4291,6 +4283,14 @@
    "k": "onewoke",
    "t": "The One, Kiabald, woke.",
    "u": "u1"
+  },
+  {
+   "y": 6959228220,
+   "real": 1798774098439,
+   "k": "conquest",
+   "t": "On Vrostanish, the Dizildbu conquered the Hineipa and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4415,7 +4415,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 6.35,
+   "sfr": 3.51,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4427,8 +4427,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 11,
-   "awake": 79,
-   "keepers": 41,
+   "awake": 80,
+   "keepers": 44,
    "one": {
     "id": 9,
     "name": "Kiabald",
@@ -4437,6 +4437,6 @@
    "refuge": "Selymest"
   }
  ],
- "record": 679,
- "stateSha": "9878c884f1e4e49369dd0eaba4d608782d8ce3d3"
+ "record": 680,
+ "stateSha": "9e4664bc51c5b1231430165390099b5c3f032229"
 }
