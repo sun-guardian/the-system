@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228226.036148,
+ "year": 6959228229.090786,
  "launched": 1797561499014,
- "savedAt": 1798777719573,
+ "savedAt": 1798779552356,
  "universes": [
   "u1"
  ],
@@ -1014,14 +1014,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959218503,
-   "real": 1798685051331,
-   "k": "conquest",
-   "t": "On Khysy, the Nabeky conquered the Veikhon and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959218507,
@@ -4291,6 +4283,14 @@
    "t": "On Elam, the Pazeild conquered the Reika and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959228229,
+   "real": 1798779498439,
+   "k": "conquest",
+   "t": "On Elam, the Fofiath conquered the Sialdzir and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4415,7 +4415,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 2.49,
+   "sfr": 4.57,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4427,8 +4427,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 11,
-   "awake": 80,
-   "keepers": 44,
+   "awake": 79,
+   "keepers": 48,
    "one": {
     "id": 9,
     "name": "Kiabald",
@@ -4437,6 +4437,6 @@
    "refuge": "Selymest"
   }
  ],
- "record": 682,
- "stateSha": "e80e149fe8c5b10eff943df11e3c6cb9be3cf1d9"
+ "record": 683,
+ "stateSha": "f780484ad22eae739824ba2d8cdb12670a11dfc7"
 }
