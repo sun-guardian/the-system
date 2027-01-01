@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228222.97,
+ "year": 6959228226.006353,
  "launched": 1797561499014,
- "savedAt": 1798775879884,
+ "savedAt": 1798777701696,
  "universes": [
   "u1"
  ],
@@ -1014,14 +1014,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959218496,
-   "real": 1798685039664,
-   "k": "conquest",
-   "t": "On Feneir, the Vrozei conquered the Oroelaeker and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959218503,
@@ -4291,6 +4283,14 @@
    "t": "On Vrostanish, the Dizildbu conquered the Hineipa and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959228224,
+   "real": 1798776498439,
+   "k": "conquest",
+   "t": "On Elam, the Pazeild conquered the Reika and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4415,7 +4415,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.51,
+   "sfr": 3.04,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4437,6 +4437,6 @@
    "refuge": "Selymest"
   }
  ],
- "record": 680,
- "stateSha": "9e4664bc51c5b1231430165390099b5c3f032229"
+ "record": 681,
+ "stateSha": "0973ecbe2a639b1aea7770dd6c670363131cd1e3"
 }
