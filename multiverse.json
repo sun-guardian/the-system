@@ -2,14 +2,19 @@
  "v": 1,
  "era": 2,
  "cycle": 1,
- "stage": 2,
- "year": 6959228347.712129,
+ "stage": 3,
+ "year": 6959229347.979386,
  "launched": 1797561499014,
- "savedAt": 1798841760931,
+ "savedAt": 1798843587952,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959229348,
+   "t": "A One was born: Dimor, of the Kokiav, on Noin. No one knew it, least of all Dimor.",
+   "k": "one"
+  },
   {
    "y": 6959228332,
    "t": "A cycle ended in The Iron Reach: the Source won. Cycle 12 began.",
@@ -1024,398 +1029,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959218703,
-   "real": 1798685384664,
-   "k": "conquest",
-   "t": "On Komais, the Hishioryk conquered the Vroqian and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218715,
-   "real": 1798685404664,
-   "k": "conquest",
-   "t": "On Vrostanish, the Garn conquered the Qeelozith and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218746,
-   "real": 1798685456331,
-   "k": "conquest",
-   "t": "On Feneir, the Khihiam conquered the Kaezaeth and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218750,
-   "real": 1798685462997,
-   "k": "conquest",
-   "t": "On Vrostanish, the Thak conquered the Vrays and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218784,
-   "real": 1798685519664,
-   "k": "conquest",
-   "t": "On Elam, the Faqam conquered the Faigox and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218785,
-   "real": 1798685521331,
-   "k": "conquest",
-   "t": "On Vrostanish, the Gaefiarn conquered the Buirma and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218805,
-   "real": 1798685554664,
-   "k": "conquest",
-   "t": "On Elobeik, the Origand conquered the Gothaer and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218825,
-   "real": 1798685587997,
-   "k": "conquest",
-   "t": "On Vrostanish, the Gaefiarn conquered the Naedrir and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218857,
-   "real": 1798685641331,
-   "k": "conquest",
-   "t": "On Dekubul, the Analdatuth conquered the Baqok and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218879,
-   "real": 1798685678056,
-   "k": "others",
-   "t": "Khysy heard Komais, 1,146 light-years away.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218879,
-   "real": 1798685678056,
-   "k": "others",
-   "t": "Selaithyl heard Vrostanish, 3,915 light-years away.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218925,
-   "real": 1798685754664,
-   "k": "conquest",
-   "t": "On Vrostanish, the Bemu conquered the Bavsoteim and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218938,
-   "real": 1798685776331,
-   "k": "conquest",
-   "t": "On Komais, the Sheibe conquered the Cumvrax and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218971,
-   "real": 1798685831331,
-   "k": "conquest",
-   "t": "On Feneir, the Vrozei conquered the Raqis and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218978,
-   "real": 1798685842997,
-   "k": "conquest",
-   "t": "On Komais, the Namyx conquered the Leve and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218983,
-   "real": 1798685851331,
-   "k": "conquest",
-   "t": "On Komais, the Bukeda conquered the Shoororn and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218987,
-   "real": 1798685857249,
-   "k": "others",
-   "t": "Vrostanish heard Selaithyl, 3,915 light-years away.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959218997,
-   "real": 1798685874664,
-   "k": "conquest",
-   "t": "On Dekubul, the Huvyndzost conquered the Hisdrukash and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219006,
-   "real": 1798685889664,
-   "k": "conquest",
-   "t": "On Feneir, the Nesok conquered the Kaekhar and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219025,
-   "real": 1798685921331,
-   "k": "conquest",
-   "t": "On Elobeik, the Origand conquered the Mydes and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219055,
-   "real": 1798685971331,
-   "k": "conquest",
-   "t": "On Elobeik, the Origand conquered the Cesnocis and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219065,
-   "real": 1798685987997,
-   "k": "conquest",
-   "t": "On Elobeik, the Siashfishy conquered the Anaxel and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219110,
-   "real": 1798686062997,
-   "k": "conquest",
-   "t": "On Elobeik, the Origand conquered the Selarae and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219115,
-   "real": 1798686071331,
-   "k": "conquest",
-   "t": "On Elobeik, the Origand conquered the Oraegyn and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219115,
-   "real": 1798686071331,
-   "k": "conquest",
-   "t": "On Elobeik, the Origand conquered the Zevrukfom and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219138,
-   "real": 1798686109664,
-   "k": "conquest",
-   "t": "On Komais, the Fuoraban conquered the Symces and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219138,
-   "real": 1798686109664,
-   "k": "conquest",
-   "t": "On Komais, the Bukeda conquered the Guan and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219139,
-   "real": 1798686111331,
-   "k": "others",
-   "t": "Elobeik had its first letter from Feneir.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219163,
-   "real": 1798686151331,
-   "k": "conquest",
-   "t": "On Komais, the Khathdaiv conquered the Luquselax and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219168,
-   "real": 1798686159664,
-   "k": "conquest",
-   "t": "On Komais, the Bukeda conquered the Vryshul and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219175,
-   "real": 1798686171331,
-   "k": "conquest",
-   "t": "On Vrostanish, the Gaefiarn conquered the Shiorest and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219197,
-   "real": 1798686207997,
-   "k": "conquest",
-   "t": "On Dekubul, the Huvyndzost conquered the Covrem and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219210,
-   "real": 1798686229664,
-   "k": "conquest",
-   "t": "On Vrostanish, the Kyyx conquered the Zibaixpild and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219221,
-   "real": 1798686247997,
-   "k": "conquest",
-   "t": "On Feneir, the Haqus conquered the Shen and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219254,
-   "real": 1798686302997,
-   "k": "conquest",
-   "t": "On Elam, the Pofiazael conquered the Faqam and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219267,
-   "real": 1798686324664,
-   "k": "conquest",
-   "t": "On Dekubul, the Shuarn conquered the Anothaen and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219340,
-   "real": 1798686446331,
-   "k": "conquest",
-   "t": "On Vrostanish, the Kyyx conquered the Zibis and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219355,
-   "real": 1798686471331,
-   "k": "conquest",
-   "t": "On Elobeik, the Qash conquered the Origand and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219375,
-   "real": 1798686504664,
-   "k": "conquest",
-   "t": "On Elobeik, the Gasi conquered the Eleish and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219378,
-   "real": 1798686509664,
-   "k": "conquest",
-   "t": "On Khysy, the Zein conquered the Fethqyth and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219393,
-   "real": 1798686534664,
-   "k": "conquest",
-   "t": "On Khysy, the Bronelem conquered the Laron and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219483,
-   "real": 1798686684664,
-   "k": "conquest",
-   "t": "On Komais, the Bukeda conquered the Saisaeld and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219496,
-   "real": 1798686706331,
-   "k": "conquest",
-   "t": "On Feneir, the Faenmian conquered the Elaikhaes and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219515,
-   "real": 1798686737997,
-   "k": "conquest",
-   "t": "On Elobeik, the Thielom conquered the Vaegush and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219517,
-   "real": 1798686741331,
-   "k": "conquest",
-   "t": "On Dekubul, the Pidaegias conquered the Qabuniak and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219553,
-   "real": 1798686801331,
-   "k": "conquest",
-   "t": "On Khysy, the Orivran conquered the Lopi and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219587,
-   "real": 1798686857997,
-   "k": "conquest",
-   "t": "On Dekubul, the Pielyshy conquered the Vreshaesh and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219618,
-   "real": 1798686909664,
-   "k": "conquest",
-   "t": "On Komais, the Siavav conquered the Orivbi and took their lands.",
-   "u": "u1",
-   "s": 1
-  },
-  {
-   "y": 6959219625,
-   "real": 1798686921331,
-   "k": "conquest",
-   "t": "On Vrostanish, the Dizildbu conquered the Anemgaer and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959219626,
@@ -4315,6 +3928,405 @@
    "t": "On Elam, the Oreinav conquered the Diaca and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959228359,
+   "real": 1798841780299,
+   "k": "conquest",
+   "t": "On Elam, the Fofiath conquered the Nezaanel and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228363,
+   "real": 1798841786966,
+   "k": "conquest",
+   "t": "On Komais, the Taithelem conquered the Hiosh and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228385,
+   "real": 1798841823633,
+   "k": "conquest",
+   "t": "On Vrostanish, the Helast conquered the Giorandpy and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228390,
+   "real": 1798841831966,
+   "k": "conquest",
+   "t": "On Elobeik, the Natiacald conquered the Selerond and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228410,
+   "real": 1798841865299,
+   "k": "conquest",
+   "t": "On Elobeik, the Saond conquered the Raenlind and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228470,
+   "real": 1798841965299,
+   "k": "conquest",
+   "t": "On Elobeik, the Sastsely conquered the Oryfaerind and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228488,
+   "real": 1798841995299,
+   "k": "conquest",
+   "t": "On Khysy, the Kitithaen conquered the Bofynd and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228543,
+   "real": 1798842086966,
+   "k": "conquest",
+   "t": "On Khysy, the Brimi conquered the Hitash and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228568,
+   "real": 1798842128633,
+   "k": "conquest",
+   "t": "On Komais, the Hishioryk conquered the Kilaniskex and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228568,
+   "real": 1798842128633,
+   "k": "conquest",
+   "t": "On Khysy, the Meishhaev conquered the Niny and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228593,
+   "real": 1798842170299,
+   "k": "conquest",
+   "t": "On Selazyani, the Drithos conquered the Elaqak and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228594,
+   "real": 1798842171966,
+   "k": "conquest",
+   "t": "On Elam, the Driateend conquered the Fofiath and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228598,
+   "real": 1798842178633,
+   "k": "conquest",
+   "t": "On Selazyani, the Zakuth conquered the Briam and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228610,
+   "real": 1798842198633,
+   "k": "conquest",
+   "t": "On Elobeik, the Tond conquered the Kordrain and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228613,
+   "real": 1798842203633,
+   "k": "conquest",
+   "t": "On Khysy, the Brimi conquered the Berol and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228635,
+   "real": 1798842240299,
+   "k": "conquest",
+   "t": "On Vrostanish, the Bair conquered the Anusoth and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228638,
+   "real": 1798842245299,
+   "k": "conquest",
+   "t": "On Selazyani, the Qagev conquered the Khokashix and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228664,
+   "real": 1798842288633,
+   "k": "conquest",
+   "t": "On Elam, the Driateend conquered the Fishteikyk and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228708,
+   "real": 1798842361966,
+   "k": "conquest",
+   "t": "On Komais, the Hishioryk conquered the Hebir and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228713,
+   "real": 1798842370299,
+   "k": "conquest",
+   "t": "On Khysy, the Elado conquered the Kyselu and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228760,
+   "real": 1798842448633,
+   "k": "conquest",
+   "t": "On Vrostanish, the Anesheiny conquered the Briszer and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228769,
+   "real": 1798842463633,
+   "k": "conquest",
+   "t": "On Elam, the Qibam conquered the Pazeild and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228783,
+   "real": 1798842486966,
+   "k": "conquest",
+   "t": "On Khysy, the Dezex conquered the Orukaern and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228810,
+   "real": 1798842531966,
+   "k": "conquest",
+   "t": "On Vrostanish, the Mefash conquered the Dozar and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228833,
+   "real": 1798842570299,
+   "k": "conquest",
+   "t": "On Komais, the Gamzei conquered the Kohairn and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228838,
+   "real": 1798842578633,
+   "k": "conquest",
+   "t": "On Khysy, the Dezex conquered the Maipav and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228858,
+   "real": 1798842611966,
+   "k": "conquest",
+   "t": "On Khysy, the Shoyr conquered the Meishhaev and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228863,
+   "real": 1798842620299,
+   "k": "conquest",
+   "t": "On Khysy, the Dezex conquered the Kinmal and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228898,
+   "real": 1798842678633,
+   "k": "conquest",
+   "t": "On Khysy, the Dezex conquered the Nihyr and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228970,
+   "real": 1798842798633,
+   "k": "conquest",
+   "t": "On Elobeik, the Qiandimeil conquered the Sastsely and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228978,
+   "real": 1798842811966,
+   "k": "conquest",
+   "t": "On Komais, the Fuoraban conquered the Elarul and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228978,
+   "real": 1798842811966,
+   "k": "conquest",
+   "t": "On Khysy, the Shoyr conquered the Kean and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959228979,
+   "real": 1798842813633,
+   "k": "conquest",
+   "t": "On Elam, the Oreinav conquered the Kyna and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229043,
+   "real": 1798842920299,
+   "k": "conquest",
+   "t": "On Khysy, the Dezex conquered the Peek and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229053,
+   "real": 1798842936966,
+   "k": "conquest",
+   "t": "On Komais, the Hishioryk conquered the Peixi and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229056,
+   "real": 1798842941966,
+   "k": "conquest",
+   "t": "On Feneir, the Oraicua conquered the Ania and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229100,
+   "real": 1798843015299,
+   "k": "conquest",
+   "t": "On Elobeik, the Timlum conquered the Saldrein and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229121,
+   "real": 1798843050299,
+   "k": "conquest",
+   "t": "On Feneir, the Oraicua conquered the Thuk and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229141,
+   "real": 1798843083633,
+   "k": "conquest",
+   "t": "On Feneir, the Oraicua conquered the Vruvaehair and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229153,
+   "real": 1798843103633,
+   "k": "conquest",
+   "t": "On Selazyani, the Zoarn conquered the Reir and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229210,
+   "real": 1798843198633,
+   "k": "conquest",
+   "t": "On Vrostanish, the Mosthaern conquered the Anesheiny and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229211,
+   "real": 1798843200299,
+   "k": "conquest",
+   "t": "On Feneir, the Paekox conquered the Selapoth and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229224,
+   "real": 1798843221966,
+   "k": "conquest",
+   "t": "On Elam, the Maeselaesh conquered the Driateend and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229230,
+   "real": 1798843231966,
+   "k": "conquest",
+   "t": "On Elobeik, the Qiandimeil conquered the Oracald and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229238,
+   "real": 1798843245299,
+   "k": "conquest",
+   "t": "On Selazyani, the Sararn conquered the Lyfaoth and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229309,
+   "real": 1798843363633,
+   "k": "conquest",
+   "t": "On Elam, the Oreiklund conquered the Qibam and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229310,
+   "real": 1798843365299,
+   "k": "conquest",
+   "t": "On Vrostanish, the Thasom conquered the Mosthaern and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229333,
+   "real": 1798843403633,
+   "k": "conquest",
+   "t": "On Selazyani, the Thysh conquered the Elyna and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229345,
+   "real": 1798843423633,
+   "k": "conquest",
+   "t": "On Elobeik, the Qiandimeil conquered the Hetath and took their lands.",
+   "u": "u1",
+   "s": 1
+  },
+  {
+   "y": 6959229348,
+   "real": 1798843428633,
+   "k": "one",
+   "t": "A One was born: Dimor, of the Kokiav, on Noin. No one knew it, least of all Dimor.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -4406,6 +4418,10 @@
   [
    6959228332.730128,
    2
+  ],
+  [
+   6959229347.712129,
+   3
   ]
  ],
  "stages": [
@@ -4443,7 +4459,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 83.6,
+   "sfr": 22.3,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4455,12 +4471,16 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 12,
-   "awake": 16,
-   "keepers": 90,
-   "one": null,
+   "awake": 80,
+   "keepers": 40,
+   "one": {
+    "id": 10,
+    "name": "Dimor",
+    "woke": false
+   },
    "refuge": "Selozaex"
   }
  ],
- "record": 717,
- "stateSha": "231a4339d04c6b1d510ec1ffc97e57acd10f3a76"
+ "record": 718,
+ "stateSha": "dd44fd52b0693663d401a32c588fd3653d70c696"
 }
