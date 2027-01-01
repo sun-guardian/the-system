@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959229347.979386,
+ "year": 6959229351.033043,
  "launched": 1797561499014,
- "savedAt": 1798843587952,
+ "savedAt": 1798845420146,
  "universes": [
   "u1"
  ],
@@ -4459,7 +4459,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 22.3,
+   "sfr": 4.49,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4481,6 +4481,6 @@
    "refuge": "Selozaex"
   }
  ],
- "record": 718,
- "stateSha": "dd44fd52b0693663d401a32c588fd3653d70c696"
+ "record": 719,
+ "stateSha": "d205e5ceef6065775f2e48605fb7400b76499f0a"
 }
