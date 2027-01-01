@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959228302.293051,
+ "year": 6959228305.331144,
  "launched": 1797561499014,
- "savedAt": 1798823473715,
+ "savedAt": 1798825296571,
  "universes": [
   "u1"
  ],
@@ -1014,14 +1014,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959218638,
-   "real": 1798685276331,
-   "k": "conquest",
-   "t": "On Komais, the Hishioryk conquered the Guskhel and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959218640,
@@ -4291,6 +4283,14 @@
    "t": "On Khysy, the Fimak conquered the Thoma and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959228304,
+   "real": 1798824498439,
+   "k": "conquest",
+   "t": "On Elam, the Kyna conquered the Byqaemirn and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4415,7 +4415,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.3,
+   "sfr": 3.19,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4427,7 +4427,7 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 11,
-   "awake": 68,
+   "awake": 66,
    "keepers": 66,
    "one": {
     "id": 9,
@@ -4437,6 +4437,6 @@
    "refuge": "Selymest"
   }
  ],
- "record": 707,
- "stateSha": "32b6d9dd00492c3007ebe7a374a28a93fd000dbc"
+ "record": 708,
+ "stateSha": "1db95039697faa1c4b2b06828a6fa4f86db3d796"
 }
