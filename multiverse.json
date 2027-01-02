@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959229406.552508,
+ "year": 6959229409.622864,
  "launched": 1797561499014,
- "savedAt": 1798878731824,
+ "savedAt": 1798880574037,
  "universes": [
   "u1"
  ],
@@ -4471,7 +4471,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.98,
+   "sfr": 5.88,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4483,8 +4483,8 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 12,
-   "awake": 62,
-   "keepers": 55,
+   "awake": 58,
+   "keepers": 56,
    "one": {
     "id": 10,
     "name": "Dimor",
@@ -4493,6 +4493,6 @@
    "refuge": "Selozaex"
   }
  ],
- "record": 737,
- "stateSha": "47d58c0ff6a5e7beebf51a58422a0a2b7bb93511"
+ "record": 738,
+ "stateSha": "25746e4c8134c4dee7bb9befef8a0cfc27bcfcb2"
 }
