@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959229397.362711,
+ "year": 6959229400.442608,
  "launched": 1797561499014,
- "savedAt": 1798873217946,
+ "savedAt": 1798875065884,
  "universes": [
   "u1"
  ],
@@ -1034,14 +1034,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959219675,
-   "real": 1798687004664,
-   "k": "conquest",
-   "t": "On Vrostanish, the Zaidren conquered the Rous and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959219703,
@@ -4339,6 +4331,14 @@
    "t": "On Feneir, the Laevuker conquered the Ranae and took their lands.",
    "u": "u1",
    "s": 1
+  },
+  {
+   "y": 6959229398,
+   "real": 1798873600876,
+   "k": "conquest",
+   "t": "On Selazyani, the Oriagosbiv conquered the Taizial and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4471,7 +4471,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.7,
+   "sfr": 6.68,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4483,7 +4483,7 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 12,
-   "awake": 69,
+   "awake": 67,
    "keepers": 52,
    "one": {
     "id": 10,
@@ -4493,6 +4493,6 @@
    "refuge": "Selozaex"
   }
  ],
- "record": 734,
- "stateSha": "8759f130bee4bd5fade70073ec9ccca96dfd50f5"
+ "record": 735,
+ "stateSha": "a39634501299144a42c020609659f8eecc145066"
 }
