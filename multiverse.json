@@ -3,13 +3,18 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959229357.710963,
+ "year": 6959229360.752368,
  "launched": 1797561499014,
- "savedAt": 1798849426898,
+ "savedAt": 1798851251741,
  "universes": [
   "u1"
  ],
  "chron": [
+  {
+   "y": 6959229360,
+   "t": "The One, Dimor, woke.",
+   "k": "onewoke"
+  },
   {
    "y": 6959229348,
    "t": "A One was born: Dimor, of the Kokiav, on Noin. No one knew it, least of all Dimor.",
@@ -4327,6 +4332,13 @@
    "k": "one",
    "t": "A One was born: Dimor, of the Kokiav, on Noin. No one knew it, least of all Dimor.",
    "u": "u1"
+  },
+  {
+   "y": 6959229360,
+   "real": 1798850800876,
+   "k": "onewoke",
+   "t": "The One, Dimor, woke.",
+   "u": "u1"
   }
  ],
  "firstLife": {
@@ -4459,7 +4471,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 52.9,
+   "sfr": 3.46,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4471,16 +4483,16 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 12,
-   "awake": 80,
+   "awake": 77,
    "keepers": 40,
    "one": {
     "id": 10,
     "name": "Dimor",
-    "woke": false
+    "woke": true
    },
    "refuge": "Selozaex"
   }
  ],
- "record": 721,
- "stateSha": "7612fb0314071b3367b627ba86b29860494085bb"
+ "record": 722,
+ "stateSha": "fd23ca460f94debe9946116ec06b4bf005f97123"
 }
