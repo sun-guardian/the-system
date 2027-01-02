@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959229385.167352,
+ "year": 6959229388.237212,
  "launched": 1797561499014,
- "savedAt": 1798865900731,
+ "savedAt": 1798867742647,
  "universes": [
   "u1"
  ],
@@ -4471,7 +4471,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 3.46,
+   "sfr": 5.84,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4483,7 +4483,7 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 12,
-   "awake": 75,
+   "awake": 79,
    "keepers": 48,
    "one": {
     "id": 10,
@@ -4493,6 +4493,6 @@
    "refuge": "Selozaex"
   }
  ],
- "record": 730,
- "stateSha": "d3724c995e366ef1a1d118bf17c5ddc7adf1c9d7"
+ "record": 731,
+ "stateSha": "84eb8e1bbf0e2a4c7aa4254cb3d77d8b38d9a0e6"
 }
