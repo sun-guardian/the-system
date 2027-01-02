@@ -3,9 +3,9 @@
  "era": 2,
  "cycle": 1,
  "stage": 3,
- "year": 6959229363.822581,
+ "year": 6959229366.884468,
  "launched": 1797561499014,
- "savedAt": 1798853093869,
+ "savedAt": 1798854931001,
  "universes": [
   "u1"
  ],
@@ -1034,14 +1034,6 @@
    "k": "met",
    "t": "For the first time, beings from two worlds stood in the same room. A ship from Sothux arrived at Elam, 761 years after it set out, with the same 645 who had left it aboard. They were given a place of their own, Sheoriath. For the first hour nobody said anything, and then everybody did.",
    "u": "u1"
-  },
-  {
-   "y": 6959219626,
-   "real": 1798686922997,
-   "k": "conquest",
-   "t": "On Feneir, the Faenmian conquered the Daix and took their lands.",
-   "u": "u1",
-   "s": 1
   },
   {
    "y": 6959219663,
@@ -4339,6 +4331,14 @@
    "k": "onewoke",
    "t": "The One, Dimor, woke.",
    "u": "u1"
+  },
+  {
+   "y": 6959229365,
+   "real": 1798853800876,
+   "k": "conquest",
+   "t": "On Elobeik, the Geihyld conquered the Eladeth and took their lands.",
+   "u": "u1",
+   "s": 1
   }
  ],
  "firstLife": {
@@ -4471,7 +4471,7 @@
    "galaxies": 172,
    "forming": 0,
    "stars": 1680000000000,
-   "sfr": 5.87,
+   "sfr": 5.18,
    "bh": 6250000000,
    "systems": 2095,
    "planets": 6535,
@@ -4483,7 +4483,7 @@
    "minds": 15,
    "ruins": 2,
    "srcCycle": 12,
-   "awake": 80,
+   "awake": 79,
    "keepers": 44,
    "one": {
     "id": 10,
@@ -4493,6 +4493,6 @@
    "refuge": "Selozaex"
   }
  ],
- "record": 723,
- "stateSha": "ecb5ad1b161a341af3ae37ce6aa46923c765fd2a"
+ "record": 724,
+ "stateSha": "7b0951627141bdf56823563eeaa6a382e43e91f3"
 }
